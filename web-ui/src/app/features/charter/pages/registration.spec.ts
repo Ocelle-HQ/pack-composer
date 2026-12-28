@@ -403,6 +403,17 @@ describe('RegistrationState', () => {
     });
   }
 
+  it('does not read what Charter holds again after a dry run that succeeded', async () => {
+    const port = new FixtureCharterPort({ registerFromArchive: ok({ registrationId: 'R1', state: 'succeeded', packId: 'foundation', acceptedAt: 't' }) });
+    const { state } = stateAt(port);
+    await settle();
+    const before = [reads(port, 'offering'), reads(port, 'pack')];
+    state.submit({ ...UPLOAD, dryRun: true });
+    await settle();
+    expect(state.inHand()).toMatchObject({ following: false, result: { kind: 'ok', data: { state: 'succeeded' } } });
+    expect([reads(port, 'offering'), reads(port, 'pack')]).toEqual(before);
+  });
+
   for (const status of [412, 409]) {
     it(`${status === 412 ? 'treats' : 'does not treat'} an accepted registration refused with ${status} as stale`, async () => {
       vi.useFakeTimers();
