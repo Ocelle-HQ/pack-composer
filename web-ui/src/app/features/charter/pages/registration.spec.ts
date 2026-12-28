@@ -690,6 +690,71 @@ describe('RegistrationPage, on a pack whose closure Charter refuses', () => {
   });
 });
 
+/** The page with the pack of your own filled in for an upload, so that its buttons are otherwise enabled. */
+async function ownForm(port: FixtureCharterPort) {
+  const fixture = setup(port);
+  const el = fixture.nativeElement as HTMLElement;
+  const update = async () => {
+    await settle();
+    fixture.detectChanges();
+  };
+  fixture.detectChanges();
+  await update();
+  const form = el.querySelector('app-registration-form')!;
+  const id = form.querySelector<HTMLInputElement>('input:not([type])')!;
+  id.value = 'foundation';
+  id.dispatchEvent(new Event('input'));
+  const file = form.querySelector<HTMLInputElement>('input[type="file"]')!;
+  Object.defineProperty(file, 'files', { value: [new File(['x'], 'f.tar.gz')] });
+  file.dispatchEvent(new Event('change'));
+  await update();
+  return {
+    el,
+    update,
+    state: fixture.debugElement.injector.get(RegistrationState),
+    controls: () => Array.from(form.querySelectorAll('input, button')),
+    button: (name: string) => Array.from(form.querySelectorAll('button')).find((b) => b.textContent?.trim() === name)!,
+  };
+}
+
+describe('RegistrationPage, on a pack of your own', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('disables every control of the form while a registration is followed', async () => {
+    const port = new FixtureCharterPort();
+    let answer = () => {};
+    port.registerFromArchive = () =>
+      new Promise((r) => (answer = () => r(refused({ title: 'Validation failed', status: 422 }))));
+    const p = await ownForm(port);
+    expect(p.controls().length).toBeGreaterThan(6);
+    expect(p.controls().every((c) => !c.matches(':disabled'))).toBe(true);
+    p.button('Replace held pack').click();
+    await p.update();
+    expect(p.controls().every((c) => c.matches(':disabled'))).toBe(true);
+    answer();
+    await p.update();
+    expect(p.controls().every((c) => !c.matches(':disabled'))).toBe(true);
+  });
+
+  it('disables every control of the form while the holdings are read again', async () => {
+    const port = new FixtureCharterPort();
+    const p = await ownForm(port);
+    const read = port.offering.bind(port);
+    let release = () => {};
+    const gate = new Promise<void>((r) => (release = r));
+    port.offering = async () => {
+      await gate;
+      return read();
+    };
+    p.state.reread();
+    await p.update();
+    expect(p.controls().every((c) => c.matches(':disabled'))).toBe(true);
+    release();
+    await p.update();
+    expect(p.controls().every((c) => !c.matches(':disabled'))).toBe(true);
+  });
+});
+
 describe('RegistrationState', () => {
   afterEach(() => TestBed.resetTestingModule());
 
