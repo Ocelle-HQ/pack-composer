@@ -1,7 +1,7 @@
 {
-  "event_count": 27,
-  "last_event_id": "01MAZ4EX151WCZYV5VN31WHP6Q",
-  "materialized_at": "2026-12-28T20:11:23.557736+00:00",
+  "event_count": 28,
+  "last_event_id": "01MAZ4F2RFDD6YPGPH80K3TP5D",
+  "materialized_at": "2026-12-28T20:11:29.423066+00:00",
   "mission_number": "",
   "mission_slug": "charter-test-gaps-01MAYYAM",
   "mission_type": "software-dev",
@@ -12,22 +12,22 @@
     "canceled": 0,
     "claimed": 0,
     "done": 0,
-    "for_review": 1,
+    "for_review": 0,
     "in_progress": 0,
-    "in_review": 0,
+    "in_review": 1,
     "planned": 0
   },
   "work_packages": {
     "WP01": {
       "actor": "claude",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
+      "agent_profile": "reviewer-renata",
+      "agent_profile_version": "1.0",
       "force_count": 3,
       "implementer_of_record": "claude",
-      "lane": "for_review",
-      "last_event_id": "01MAZ4EX151WCZYV5VN31WHP6Q",
-      "last_transition_at": "2026-12-28T20:11:23.557736+00:00",
+      "lane": "in_review",
+      "last_event_id": "01MAZ4F2RFDD6YPGPH80K3TP5D",
+      "last_transition_at": "2026-12-28T20:11:29.423066+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Ready for review: seven spec files; mutation run reports 0 problems; suite and build pass",
@@ -46,9 +46,9 @@
         "reviewer": "Claude",
         "verdict": "approved"
       },
-      "role": "implementer",
-      "shell_pid": 11643,
-      "shell_pid_created_at": "1798488312.75",
+      "role": "reviewer",
+      "shell_pid": 15491,
+      "shell_pid_created_at": "1798488672.43",
       "subtasks": {
         "T001": "done",
         "T002": "done",
