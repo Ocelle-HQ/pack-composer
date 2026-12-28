@@ -54,3 +54,10 @@
 | The tab colour is undecided | accepted: resolved before WP01 starts |
 | Waiting for every animation hangs on an endless one, and one can replace another | accepted: finite ones only, asked again |
 | Provider override, own output path, type-check project, string evaluation and address blocking | tried in a disposable copy; all work |
+
+## Found during implementation
+
+- Filled fixtures showed `heading-order` errors in `preset-apply.ts` and `governance-reports.ts`. Repaired by changing three
+  headings from level three to two; their classes set the size, so nothing looks different. In the issue's scope: the page
+  is on its list, and the alternative was to hide the finding by emptying the fixtures.
+- Unselected tab labels in light mode after the repair: 5.44:1 in the shipped theme, 7.28:1 in the neutral fallback.

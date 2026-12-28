@@ -21,7 +21,7 @@
 **Goal**: `npm run test:a11y` checks every page and tab in light and dark, and passes.
 **Independent Test**: the command is red before the repairs with exactly the two known errors, and green after.
 **Prompt**: `tasks/WP01-axe-checks-and-repairs.md`
-**Requirement Refs**: FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-008, FR-011, NFR-001, NFR-002, NFR-003, C-001, C-002, C-003, C-004, C-005, C-007
+**Requirement Refs**: FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-008, FR-008a, FR-011, NFR-001, NFR-002, NFR-003, C-001, C-002, C-003, C-004, C-005, C-007
 
 ### Included Subtasks
 

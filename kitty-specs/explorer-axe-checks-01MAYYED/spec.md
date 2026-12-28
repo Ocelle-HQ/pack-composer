@@ -25,6 +25,9 @@ A trial run over all nine pages and every tab, in both themes, found exactly two
 | Every page, both themes | The "Connection status" link hides its visible text from its accessible name (WCAG 2.5.3). |
 | Pack, Activation, Register, light theme | Labels of unselected tabs have a contrast of 4.01:1; 4.5:1 is needed (WCAG 1.4.3). |
 
+A third appeared during implementation, once the Presets and Tensions tabs had something to show: their headings skip
+from level one to level three (axe `heading-order`), on Activation in both themes.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - A regression turns the check red (Priority: P1)
@@ -87,6 +90,7 @@ A contributor runs one documented command, without a running Charter.
 | FR-006 | New pages are covered | As a maintainer, I want the check to fail when a page of the explorer, or a tab on a page, has no entry in it, so that coverage cannot fall behind. | Medium | Open | [build] | no |
 | FR-007 | Status link name | As a screen reader or voice user, I want the connection status link's name to contain the status it shows, so that I hear the status and can address the link by what I see. | High | Open | [build] | no |
 | FR-008 | Tab label contrast | As a person with low vision, I want unselected tab labels to have a contrast of at least 4.5:1 in light mode, so that I can read them. | High | Open | [build] | no |
+| FR-008a | Heading levels | As a screen reader user, I want the headings in the Presets and Tensions tabs to follow the page's own without a gap, so that I can move by heading. | Medium | Open | [build] | no |
 | FR-009 | Runs on pull requests | As a maintainer, I want the check to run as its own job in the existing workflow, so that a regression is visible before landing. | High | Open | [build] | no |
 | FR-010 | Runs locally | As a contributor, I want one documented command that runs the check without a Charter, so that I can find errors before I push. | Medium | Open | [build] | no |
 | FR-011 | Unit tests stay separate | As a contributor, I want the unit-test run to leave the browser checks out, so that it stays green and quick. | High | Open | [ratchet] | yes: paired with FR-001, which adds browser checks to the same project; the runner's own list of tests must not name them |
@@ -105,7 +109,7 @@ A contributor runs one documented command, without a running Charter.
 |----|-------|------------|----------|----------|--------|
 | C-001 | No weakening | No rule is disabled and no element is excluded from the check. | Quality | High | Open |
 | C-002 | Fixtures stay out of production | The production output does not contain the fixture adapter. | Technical | High | Open |
-| C-003 | Small repairs | Only the two errors found are repaired in the application; nothing is reformatted; `index-table` and `problem-view` are not touched. | Technical | High | Open |
+| C-003 | Small repairs | Only the three errors found are repaired in the application; nothing is reformatted; `index-table` and `problem-view` are not touched. | Technical | High | Open |
 | C-004 | Visible change needs a yes | The tab label colour changes only as the operator decides. | Business | High | Open |
 | C-005 | Dependencies | Only `axe-core` and `@playwright/test`, with what they bring, are added, as development dependencies. The `@open-kitty/design` lockfile entry does not change and a clean install works. | Technical | High | Open |
 | C-006 | Permissions | The workflow's permissions do not change. | Security | High | Open |
@@ -116,7 +120,7 @@ A contributor runs one documented command, without a running Charter.
 - **SC-001**: 9 of 9 pages are checked in 2 of 2 themes with 0 errors and 0 undecided results. — [build] · no-op passable: no
 - **SC-002**: Each of the two seeded errors (contrast, missing name) turns the check red in both themes, and a refused page does too. — [build] · no-op passable: no
 - **SC-003**: The existing 77 unit tests and 20 host tests still pass. — [ratchet] · no-op passable: yes, paired with SC-001
-- **SC-004**: The two errors found on `main` are reported by the check before their repair and not after. — [build] · no-op passable: no
+- **SC-004**: The three errors found are reported by the check before their repair and not after. — [build] · no-op passable: no
 
 ## Assumptions
 
