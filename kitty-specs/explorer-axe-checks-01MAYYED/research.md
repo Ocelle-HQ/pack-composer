@@ -61,3 +61,19 @@
   headings from level three to two; their classes set the size, so nothing looks different. In the issue's scope: the page
   is on its list, and the alternative was to hide the finding by emptying the fixtures.
 - Unselected tab labels in light mode after the repair: 5.44:1 in the shipped theme, 7.28:1 in the neutral fallback.
+
+## Landing review (final diff)
+
+Two independent lenses, correctness and design; no blocking defect.
+
+| Finding | Outcome |
+|---|---|
+| Fixture answers sat in the bootstrap file, a second source | Folded: defaults of `FixtureCharterPort` |
+| Checks hard-coded fixture values | Folded: they read `FIXTURES` |
+| Heading level skipped after a successful write | Folded: `h2`, with a browser test that was red first |
+| "A pack of your own" judged only as the empty form | Folded: the filled form has a test of its own |
+| A missing route or tab gives a bare diff | Folded: the message says to list it |
+| Docs claim more than is checked; `allowScripts` wording | Folded |
+| Commit subjects differ from older history | Kept: conventional subjects, as the mission process asks |
+| A refusal has no heading level that fits everywhere (`ProblemView`: `h3` after the page's `h1`; a refused page has no `h1`) | Deferred: `ProblemView` is shared by six places at different levels, so its interface and every caller would change |
+| Theme menu content lies outside landmarks; the delete dialog needs a look by a person | Deferred: overlay behaviour of the component library, not a page or tab |
