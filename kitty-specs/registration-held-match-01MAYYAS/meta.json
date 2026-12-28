@@ -15,5 +15,7 @@
   "slug": "registration-held-match-01MAYYAS",
   "target_branch": "claude/mission-18-registration-display",
   "topology": "single_branch",
-  "topology_source": "explicit"
+  "topology_source": "explicit",
+  "contracts": "none",
+  "contracts_rationale": "No interface is defined or changed; the mission reads fields and a header of existing contracts."
 }
