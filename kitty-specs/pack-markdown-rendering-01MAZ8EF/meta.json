@@ -1,6 +1,8 @@
 {
+  "accept_commit": "b0049e3567ac3b438258a3faf119fadd5fc6c7ff",
   "acceptance_history": [
     {
+      "accept_commit": "b0049e3567ac3b438258a3faf119fadd5fc6c7ff",
       "acceptance_mode": "local",
       "accepted_at": "2026-12-28T22:02:45.994707+00:00",
       "accepted_by": "claude",
