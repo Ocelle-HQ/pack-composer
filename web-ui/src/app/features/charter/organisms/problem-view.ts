@@ -23,6 +23,9 @@ import type { Problem } from '../data-access/charter.models';
       @if (p.detail) {
         <p class="text-sm">{{ p.detail }}</p>
       }
+      @if (wait(); as w) {
+        <p class="text-sm">{{ w }}</p>
+      }
       @if (p.violations?.length) {
         <div>
           <h4 class="mb-1 text-xs font-medium uppercase tracking-wide">Violations</h4>
@@ -76,10 +79,18 @@ export class ProblemView {
   readonly problem = input.required<Problem>();
   /** A label for what was refused, for example "Charter refused this read". */
   readonly context = input<string | null>(null);
+  /** How long Charter asked to wait: whole seconds or an HTTP date, as sent. */
+  readonly retryAfter = input<string>();
 
   protected readonly heading = computed(() => {
     const ctx = this.context();
     return ctx ? `${ctx}: ${this.problem().title}` : this.problem().title;
+  });
+  protected readonly wait = computed(() => {
+    const after = this.retryAfter();
+    if (!after) return null;
+    if (!/^\d+$/.test(after)) return `Charter asked to wait until ${after}.`;
+    return `Charter asked to wait ${after} ${after === '1' ? 'second' : 'seconds'} before trying again.`;
   });
   protected readonly fromHost = computed(() => (this.problem().code ?? '').startsWith('host_'));
 }
