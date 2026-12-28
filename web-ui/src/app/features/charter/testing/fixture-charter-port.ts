@@ -227,7 +227,6 @@ export class FixtureCharterPort extends CharterPort {
         refused({
           title: 'Conflict',
           status: 409,
-          code: 'artifact_locked',
           detail: `${kind} ${artifactId} is required and locked.`,
           requiredBy: [{ packId: item.packId }],
         }),
@@ -253,7 +252,10 @@ export class FixtureCharterPort extends CharterPort {
     const asked = [...this.calls].reverse().find((c) => c.method.startsWith('registerFrom'));
     const source = asked?.args[0] as PackSource | string | undefined;
     const packId = (typeof source === 'string' ? source : source?.packId) ?? 'foundation';
-    const { descriptorPackId, version } = packId === 'rust' ? { descriptorPackId: 'D-R', version: '2.1.0' } : { descriptorPackId: 'D-F', version: '4.0.0' };
+    const { descriptorPackId, version } =
+      packId === 'rust'
+        ? { descriptorPackId: 'D-R', version: '2.1.0' }
+        : (FIXTURES.offering.packs.find((p) => p.packId === packId) ?? { descriptorPackId: 'D-OWN', version: '1.0.0' });
     return this.answer<PackRegistrationStatus>('registration', [registrationId], ok({
       registrationId, state: 'succeeded', packId, acceptedAt: 't', finishedAt: 't2',
       result: {

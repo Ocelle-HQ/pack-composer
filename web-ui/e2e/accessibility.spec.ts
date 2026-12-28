@@ -257,7 +257,7 @@ for (const [path, check] of Object.entries(PAGES)) {
   });
 }
 
-test('no accessibility error after a write', async ({ page }) => {
+test('no accessibility error after a successful change to an activation', async ({ page }) => {
   const check = PAGES['activations/:activationId'];
   await page.goto(check.url);
   const panel = page.getByRole('tabpanel', { name: 'Effective', exact: true });
@@ -268,14 +268,48 @@ test('no accessibility error after a write', async ({ page }) => {
   expect(await scan(page)).toEqual([]);
 });
 
+/** Completes each source of the form for a pack of your own, by the label it is chosen with. */
+const SOURCES: Record<string, (panel: Locator) => Promise<void>> = {
+  'Upload an archive': (panel) =>
+    // Through the page: Playwright's own file upload needs Node's types.
+    panel.getByLabel('Archive (.tar.gz or .zip)', { exact: true }).evaluate((input: HTMLInputElement) => {
+      const chosen = new DataTransfer();
+      chosen.items.add(new File(['zip'], 'my-pack.zip'));
+      input.files = chosen.files;
+      input.dispatchEvent(new Event('change'));
+    }),
+  'Git repository': async (panel) => {
+    await textbox(panel, 'Repository URL').fill('https://example.test/my-pack.git');
+    await textbox(panel, 'Ref').fill('refs/tags/v1.0.0');
+  },
+  'https archive': (panel) => textbox(panel, 'Archive URL').fill('https://example.test/my-pack.tar.gz'),
+  "Charter's filesystem root": (panel) => textbox(panel, "Path under Charter's filesystem root").fill('my-pack'),
+};
+
 // Its buttons are disabled until a source is complete, and axe does not judge disabled controls.
-test('no accessibility error in the filled form for a pack of your own', async ({ page }) => {
+for (const [source, fill] of Object.entries(SOURCES)) {
+  test(`no accessibility error in the filled form for a pack of your own: ${source}`, async ({ page }) => {
+    await page.goto(PAGES['register'].url);
+    const panel = await selectTab(page, 'A pack of your own');
+    await panel.getByRole('radio', { name: source, exact: true }).check();
+    await textbox(panel, 'Pack id').fill('my-pack');
+    await fill(panel);
+    await expectReady(page, [button(panel, 'Register')]);
+
+    expect(await scan(page)).toEqual([]);
+  });
+}
+
+test('no accessibility error in the notice that a registration replaces a held pack', async ({ page }) => {
   await page.goto(PAGES['register'].url);
   const panel = await selectTab(page, 'A pack of your own');
   await panel.getByRole('radio', { name: 'https archive', exact: true }).check();
-  await textbox(panel, 'Pack id').fill('my-pack');
-  await textbox(panel, 'Archive URL').fill('https://example.test/my-pack.tar.gz');
-  await expectReady(page, [button(panel, 'Register')]);
+  await textbox(panel, 'Pack id').fill(FIXTURES.offering.packs[0].packId);
+  await SOURCES['https archive'](panel);
+  await expectReady(page, [
+    panel.getByText('Registering replaces it whole'),
+    button(panel, 'Replace held pack'),
+  ]);
 
   expect(await scan(page)).toEqual([]);
 });
