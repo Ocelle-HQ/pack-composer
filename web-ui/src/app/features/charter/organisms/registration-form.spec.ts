@@ -5,6 +5,7 @@ import { RegistrationForm } from './registration-form';
 
 const PATH = "Path under Charter's filesystem root";
 const FILE = 'Archive (.tar.gz or .zip)';
+const HINT = 'Charter takes a .tar.gz or a .zip archive';
 
 async function setup() {
   const fixture = TestBed.createComponent(RegistrationForm);
@@ -45,7 +46,10 @@ async function setup() {
     fixture.componentRef.setInput('disabled', true);
     await fixture.whenStable();
   };
-  return { el, disable, asked, source, fill, pick, preview, register, offered };
+  /** The fields that still take input. */
+  const open = () =>
+    Array.from(el.querySelectorAll('input')).filter((i) => !i.matches(':disabled'));
+  return { el, disable, open, asked, source, fill, pick, preview, register, offered };
 }
 
 const OFFERED = [true, true];
@@ -151,12 +155,13 @@ describe('RegistrationForm', () => {
   it('offers nothing for an archive of a type Charter does not take, and says so', async () => {
     const form = await setup();
     await form.fill({ 'Pack id': 'mine' });
+    expect(form.el.textContent).not.toContain(HINT);
     await form.pick(new File(['x'], 'pack.tar'));
     expect(form.offered()).toEqual(NOT_OFFERED);
-    expect(form.el.textContent).toContain('Charter takes a .tar.gz or a .zip archive');
+    expect(form.el.textContent).toContain(HINT);
     await form.pick(new File(['x'], 'PACK.ZIP'));
     expect(form.offered()).toEqual(OFFERED);
-    expect(form.el.textContent).not.toContain('Charter takes a .tar.gz or a .zip archive');
+    expect(form.el.textContent).not.toContain(HINT);
     form.register.click();
     expect(form.asked).toMatchObject([{ contentType: 'application/zip' }]);
   });
@@ -197,13 +202,24 @@ describe('RegistrationForm', () => {
     expect(form.asked).toMatchObject([{ packId: 'mine' }]);
   });
 
-  it('offers nothing while it is disabled', async () => {
+  it('offers nothing for an upload while it is disabled', async () => {
     const form = await setup();
     await form.fill({ 'Pack id': 'mine' });
     await form.pick(new File(['x'], 'p.zip'));
     expect(form.offered()).toEqual(OFFERED);
     await form.disable();
     expect(form.offered()).toEqual(NOT_OFFERED);
+    expect(form.open()).toEqual([]);
+  });
+
+  it.each(Object.keys(COMPLETE))('offers nothing for %s while it is disabled', async (source) => {
+    const form = await setup();
+    await form.source(source);
+    await form.fill(COMPLETE[source].values);
+    expect(form.offered()).toEqual(OFFERED);
+    await form.disable();
+    expect(form.offered()).toEqual(NOT_OFFERED);
+    expect(form.open()).toEqual([]);
   });
 
   it('asks for a dry run on Preview and a real registration on Register', async () => {

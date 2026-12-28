@@ -162,7 +162,7 @@ describe('renderMarkdown styling', () => {
   it('shows the numbers of an ordered list, and none for an unordered one', () => {
     const root = render(EVERYTHING);
 
-    // The one class checked by name: the page's base styles remove list markers, so without it the
+    // The one styling class checked by name: the page's base styles remove list markers, so without it the
     // numbers, which are content, are lost.
     expect(root.querySelector('ol')?.classList).toContain('list-decimal');
     expect(root.querySelector('ul')?.classList).not.toContain('list-decimal');

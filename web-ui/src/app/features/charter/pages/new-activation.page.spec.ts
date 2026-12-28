@@ -77,7 +77,7 @@ describe('NewActivationPage', () => {
     expect(url).toBe('/activations/as-charter-has-it');
   });
 
-  it('sends one create, however often it is pressed before Charter answers', async () => {
+  it('offers no second create while Charter has not answered', async () => {
     const port = new FixtureCharterPort();
     let sent = 0;
     port.createActivation = () => {
@@ -92,13 +92,17 @@ describe('NewActivationPage', () => {
   it.each([
     ['refuses', refused({ title: 'Conflict', status: 409 }), 'Conflict'],
     ['does not answer', unavailable('charter', 'ECONNREFUSED'), 'Charter could not be reached'],
-  ])('stays and says so when Charter %s the create', async (_, answer, shown) => {
-    const { el, writes, url } = await create(
-      new FixtureCharterPort({ createActivation: answer }),
-      'mine',
-    );
-    expect(writes).toHaveLength(1);
-    expect(el.textContent).toContain(shown);
-    expect(url).toBe('/');
-  });
+  ])(
+    'stays, says so and can be tried again when Charter %s the create',
+    async (_, answer, shown) => {
+      const port = new FixtureCharterPort({ createActivation: answer });
+      const { el, press, writes, url } = await create(port, 'mine');
+      expect(writes).toHaveLength(1);
+      expect(el.textContent).toContain(shown);
+      expect(url).toBe('/');
+
+      await press();
+      expect(port.calls.filter((c) => c.method === 'createActivation')).toHaveLength(2);
+    },
+  );
 });

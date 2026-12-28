@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 
 import { CharterPort } from '../data-access/charter-port';
+import type { ArtifactPage } from '../data-access/charter.models';
 import { ok, refused, unavailable, type Result } from '../data-access/result';
 import { FixtureCharterPort, FIXTURES } from '../testing';
 import { ActivationPage } from './activation.page';
@@ -28,10 +29,10 @@ interface Listing {
   further: string;
   /** What is chosen in each filter, by its label. */
   filters: Record<string, string>;
-  /** What a further page is asked with: the cursor and every filter. */
-  asked: Asked;
-  /** A port with a further page, whose later reads are answered by `later`. */
-  port: (later: <T>(asked: Asked, page: T) => Result<T>) => FixtureCharterPort;
+  /** What every read must then ask for. */
+  chosen: Asked;
+  /** A port with two pages, whose reads are answered by `read`. */
+  port: (read: <T>(asked: Asked, first: T, further: T) => Result<T>) => FixtureCharterPort;
 }
 
 const EFFECTIVE = {
@@ -49,15 +50,13 @@ const LISTINGS: Listing[] = [
     count: EFFECTIVE.items.length,
     further: 'DIRECTIVE_099',
     filters: { Kind: 'directive', State: 'active' },
-    asked: { pageCursor: 'c1', kind: 'directive', state: 'active' },
-    port: (later) => {
+    chosen: { kind: 'directive', state: 'active' },
+    port: (read) => {
       const port = new FixtureCharterPort();
-      port.effectiveArtifacts = (_, query) => {
-        if (!query?.pageCursor)
-          return Promise.resolve(ok(query?.kind ? EFFECTIVE : FIXTURES.effective));
+      port.effectiveArtifacts = (_, query = {}) => {
         const item = { ...EFFECTIVE.items[0], artifactId: 'DIRECTIVE_099' };
-        const last = { ...EFFECTIVE, items: [item], pageInfo: undefined };
-        return Promise.resolve(later(query, last));
+        const further = { ...EFFECTIVE, items: [item], pageInfo: undefined };
+        return Promise.resolve(read(query, query.kind ? EFFECTIVE : FIXTURES.effective, further));
       };
       return port;
     },
@@ -71,18 +70,17 @@ const LISTINGS: Listing[] = [
     count: 1,
     further: 'DIRECTIVE_099',
     filters: { Kind: 'directive' },
-    asked: { pageCursor: 'c1', kind: 'directive' },
-    port: (later) => {
+    chosen: { kind: 'directive' },
+    port: (read) => {
       const port = new FixtureCharterPort();
       const page = { hasNextPage: true, nextPageCursor: 'c1', pageSize: 1 };
-      port.packArtifacts = (_, kind, cursor) =>
+      port.packArtifacts = (_, kind, pageCursor) =>
         Promise.resolve(
-          cursor
-            ? later(
-                { pageCursor: cursor, kind },
-                { items: [{ kind: 'directive', id: 'DIRECTIVE_099' }] },
-              )
-            : ok({ items: [{ kind: 'directive', id: 'DIRECTIVE_001' }], page }),
+          read<ArtifactPage>(
+            { pageCursor, kind },
+            { items: [{ kind: 'directive', id: 'DIRECTIVE_001' }], page },
+            { items: [{ kind: 'directive', id: 'DIRECTIVE_099' }] },
+          ),
         );
       return port;
     },
@@ -91,10 +89,11 @@ const LISTINGS: Listing[] = [
 
 /** The listing with its further page asked for once, and answered by `failure`. */
 async function setup(listing: Listing, failure: Result<never>) {
-  const further: Asked[] = [];
-  const port = listing.port(<T>(asked: Asked, page: T) => {
-    further.push(asked);
-    return further.length === 1 ? failure : ok(page);
+  const reads: Asked[] = [];
+  const port = listing.port(<T>(asked: Asked, first: T, further: T) => {
+    reads.push(asked);
+    if (!asked.pageCursor) return ok(first);
+    return reads.filter((r) => r.pageCursor).length === 1 ? failure : ok(further);
   });
   TestBed.configureTestingModule({
     providers: [provideRouter([]), provideSpartanHlm(), { provide: CharterPort, useValue: port }],
@@ -118,7 +117,6 @@ async function setup(listing: Listing, failure: Result<never>) {
     await settle();
   };
   const rows = () => Array.from(el.querySelectorAll(listing.rows)).map((r) => r.textContent ?? '');
-  // What is chosen must be kept when a further page is asked for.
   for (const [name, value] of Object.entries(listing.filters)) {
     const select = Array.from(el.querySelectorAll('label'))
       .find((l) => l.querySelector('span')?.textContent === name)
@@ -128,7 +126,7 @@ async function setup(listing: Listing, failure: Result<never>) {
     await settle();
   }
   await press('Load more');
-  return { el, press, rows, further };
+  return { el, press, rows, reads };
 }
 
 describe.each(LISTINGS)('Further pages on the $name page', (listing) => {
@@ -146,7 +144,8 @@ describe.each(LISTINGS)('Further pages on the $name page', (listing) => {
       expect(page.rows()[0]).toContain(listing.shown);
 
       await page.press(retry);
-      expect(page.further).toEqual([listing.asked, listing.asked]);
+      const further = { ...listing.chosen, pageCursor: 'c1' };
+      expect(page.reads.slice(-3)).toEqual([listing.chosen, further, further]);
       expect(page.rows()).toHaveLength(listing.count + 1);
       expect(page.rows()[0]).toContain(listing.shown);
       expect(page.rows().at(-1)).toContain(listing.further);

@@ -102,11 +102,14 @@ describe('ActivationPage', () => {
     expect(page.router.url).toBe(PAGE);
   });
 
-  it('stays on the page after a successful write that is not a delete', async () => {
+  it('stays on the page after a successful write that is not a delete, ready for the next', async () => {
     const page = await setup(new FixtureCharterPort());
     await page.press('Select');
     expect(page.writes('selectArtifact')).toHaveLength(1);
     expect(page.router.url).toBe(PAGE);
+
+    await page.press('Select');
+    expect(page.writes('selectArtifact')).toHaveLength(2);
   });
 
   it('sends one write, however often it is pressed before Charter answers', async () => {
