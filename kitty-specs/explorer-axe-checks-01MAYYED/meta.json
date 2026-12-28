@@ -1,0 +1,18 @@
+{
+  "created_at": "2026-12-28T18:26:17.128599+00:00",
+  "flattened": false,
+  "friendly_name": "Automated accessibility checks for the explorer",
+  "mid8": "01MAYYED",
+  "mission_base_sha": "5b24e8a6d8660c10c238e70bc07910e5fe613036",
+  "mission_branch": "kitty/mission-explorer-axe-checks-01MAYYED",
+  "mission_id": "01MAYYEDGG1MHBJ24ZXEFP87SP",
+  "mission_number": null,
+  "mission_slug": "explorer-axe-checks-01MAYYED",
+  "mission_type": "software-dev",
+  "purpose_context": "The web UI must pass all axe checks, but nothing runs them. This mission adds a browser check over the explorer's pages against fixture data, fixes what it finds, and runs it in CI so a regression turns the build red.",
+  "purpose_tldr": "Every explorer page is checked for accessibility errors, in light and dark, on every change.",
+  "slug": "explorer-axe-checks-01MAYYED",
+  "target_branch": "claude/mission-15-axe-checks",
+  "topology": "single_branch",
+  "topology_source": "explicit"
+}
