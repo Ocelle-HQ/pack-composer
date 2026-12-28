@@ -9,7 +9,7 @@ import { FixtureCharterPort, FIXTURES } from '../testing';
 import { ActivationPage } from './activation.page';
 import { PackPage } from './pack.page';
 
-const PROBLEM = { title: 'Cursor expired', status: 400, code: 'cursor_invalid' };
+const PROBLEM = { title: 'Cursor expired', status: 400 };
 
 interface Listing {
   name: string;
@@ -26,6 +26,11 @@ interface Listing {
   ) => FixtureCharterPort;
 }
 
+const EFFECTIVE = {
+  ...FIXTURES.effective,
+  items: FIXTURES.effective.items.filter((item) => item.kind === 'directive'),
+};
+
 const LISTINGS: Listing[] = [
   {
     name: 'activation',
@@ -33,14 +38,15 @@ const LISTINGS: Listing[] = [
     inputs: { activationId: 'my-project' },
     rows: 'app-effective-table tbody tr',
     shown: 'DIRECTIVE_001',
-    count: FIXTURES.effective.items.length,
+    count: EFFECTIVE.items.length,
     further: 'DIRECTIVE_099',
     port: (later) => {
       const port = new FixtureCharterPort();
       port.effectiveArtifacts = (_, query) => {
-        if (!query?.pageCursor) return Promise.resolve(ok(FIXTURES.effective));
-        const item = { ...FIXTURES.effective.items[0], artifactId: 'DIRECTIVE_099' };
-        const last = { ...FIXTURES.effective, items: [item], pageInfo: undefined };
+        if (!query?.pageCursor)
+          return Promise.resolve(ok(query?.kind ? EFFECTIVE : FIXTURES.effective));
+        const item = { ...EFFECTIVE.items[0], artifactId: 'DIRECTIVE_099' };
+        const last = { ...EFFECTIVE, items: [item], pageInfo: undefined };
         return Promise.resolve(later(query.pageCursor, query.kind, last));
       };
       return port;
@@ -97,6 +103,7 @@ async function setup(listing: Listing, failure: Result<never>) {
     await settle();
   };
   const rows = () => Array.from(el.querySelectorAll(listing.rows)).map((r) => r.textContent ?? '');
+  // A chosen kind must be kept when a further page is asked for.
   const kind = el.querySelector('select') as HTMLSelectElement;
   kind.value = 'directive';
   kind.dispatchEvent(new Event('change'));
@@ -109,7 +116,7 @@ describe.each(LISTINGS)('Further pages on the $name page', (listing) => {
   afterEach(() => TestBed.resetTestingModule());
 
   it.each([
-    ['refuses', refused(PROBLEM), 'cursor_invalid', 'Load more'],
+    ['refuses', refused(PROBLEM), PROBLEM.title, 'Load more'],
     ['does not answer', unavailable('charter', 'down'), 'Charter is unavailable', 'Try again'],
   ])(
     'keeps the rows when Charter %s, and reads the same page again',

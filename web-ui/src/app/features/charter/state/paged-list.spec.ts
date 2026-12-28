@@ -19,7 +19,7 @@ function rows(items: string[], next?: string, member: 'page' | 'pageInfo' = 'pag
   return ok<Rows>({ items, [member]: paging });
 }
 
-const PROBLEM = { title: 'Cursor expired', status: 400, code: 'cursor_invalid' };
+const PROBLEM = { title: 'Cursor expired', status: 400 };
 
 /** A list whose reads the test answers by hand, in any order. */
 function setup() {
@@ -59,6 +59,7 @@ describe('pagedList', () => {
     expect(list.view().data).toEqual(['a1', 'a2', 'a3']);
 
     list.loadMore();
+    // A cursor alone does not mean that a further page exists.
     const paging = { hasNextPage: false, nextPageCursor: 'c3', pageSize: 1 };
     await answer(2, ok<Rows>({ items: ['a4'], page: paging }));
     expect(list.view().data).toEqual(['a1', 'a2', 'a3', 'a4']);
@@ -81,6 +82,7 @@ describe('pagedList', () => {
     list.loadMore();
     expect(asked).toHaveLength(2);
 
+    // An empty later page can still have one after it.
     await answer(1, rows([], 'c2'));
     expect(list.hasMore()).toBe(true);
     list.loadMore();
@@ -163,6 +165,7 @@ describe('pagedList', () => {
 
   it('keeps the rows when a later page is refused, and reads that page again on request', async () => {
     const { list, asked, answer } = setup();
+    // `pageInfo` is the other name under which Charter sends a page's cursor.
     await answer(0, rows(['a1', 'a2'], 'c1', 'pageInfo'));
     list.loadMore();
     await answer(1, refused(PROBLEM));

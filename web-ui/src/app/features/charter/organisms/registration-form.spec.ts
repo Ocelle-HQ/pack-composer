@@ -47,19 +47,20 @@ async function setup() {
 const OFFERED = [true, true];
 const NOT_OFFERED = [false, false];
 
-const COMPLETE: { source: string; values: Record<string, string> }[] = [
-  {
-    source: 'Git repository',
+/** The required fields of each source, and the source Charter is sent for them. */
+const COMPLETE: Record<string, { values: Record<string, string>; sent: object }> = {
+  'Git repository': {
     values: { 'Pack id': 'mine', 'Repository URL': 'https://h/r.git', Ref: 'refs/tags/v1' },
+    sent: { kind: 'git', packId: 'mine', url: 'https://h/r.git', ref: 'refs/tags/v1' },
   },
-  { source: 'https archive', values: { 'Pack id': 'mine', 'Archive URL': 'https://h/p.zip' } },
-  { source: "Charter's filesystem root", values: { 'Pack id': 'mine', [PATH]: 'my-pack' } },
-];
-
-const SENT: Record<string, object> = {
-  'Git repository': { kind: 'git', packId: 'mine', url: 'https://h/r.git', ref: 'refs/tags/v1' },
-  'https archive': { kind: 'https_archive', packId: 'mine', url: 'https://h/p.zip' },
-  "Charter's filesystem root": { kind: 'filesystem', packId: 'mine', path: 'my-pack' },
+  'https archive': {
+    values: { 'Pack id': 'mine', 'Archive URL': 'https://h/p.zip' },
+    sent: { kind: 'https_archive', packId: 'mine', url: 'https://h/p.zip' },
+  },
+  "Charter's filesystem root": {
+    values: { 'Pack id': 'mine', [PATH]: 'my-pack' },
+    sent: { kind: 'filesystem', packId: 'mine', path: 'my-pack' },
+  },
 };
 
 const TYPED: { source: string; typed: Record<string, string>; sent: object }[] = [
@@ -91,16 +92,17 @@ const TYPED: { source: string; typed: Record<string, string>; sent: object }[] =
 
 describe('RegistrationForm', () => {
   it.each(
-    COMPLETE.flatMap(({ source, values }) =>
-      Object.keys(values).map((field) => ({ source, values, field })),
+    Object.entries(COMPLETE).flatMap(([source, { values }]) =>
+      Object.keys(values).map((field) => ({ source, field })),
     ),
-  )('offers nothing for $source once $field is blank', async ({ source, values, field }) => {
+  )('offers nothing for $source once $field is blank', async ({ source, field }) => {
+    const { values, sent } = COMPLETE[source];
     const form = await setup();
     await form.source(source);
     await form.fill(values);
     expect(form.offered()).toEqual(OFFERED);
     form.register.click();
-    expect(form.asked).toStrictEqual([{ via: 'source', source: SENT[source], dryRun: false }]);
+    expect(form.asked).toStrictEqual([{ via: 'source', source: sent, dryRun: false }]);
 
     for (const blank of ['', '   ']) {
       await form.fill({ [field]: blank });
@@ -159,14 +161,14 @@ describe('RegistrationForm', () => {
   ])('leaves an empty or blank $member out of the request', async ({ source, label }) => {
     const form = await setup();
     await form.source(source);
-    await form.fill(COMPLETE.find((c) => c.source === source)!.values);
+    await form.fill(COMPLETE[source].values);
     for (const blank of ['', '   ']) {
       // Typed and then cleared, so the empty case is not merely the untouched field.
       await form.fill({ [label]: 'abc' });
       await form.fill({ [label]: blank });
       form.register.click();
     }
-    const expected = { via: 'source', source: SENT[source], dryRun: false };
+    const expected = { via: 'source', source: COMPLETE[source].sent, dryRun: false };
     expect(form.asked).toStrictEqual([expected, expected]);
   });
 
@@ -213,14 +215,13 @@ describe('RegistrationForm', () => {
       optional: { 'SHA-256 (optional)': 'abc123' },
       to: "Charter's filesystem root",
     },
-  ])('carries nothing of $from into $to', async ({ from, optional, to }) => {
+  ])('sends only what $to takes after $from was filled in', async ({ from, optional, to }) => {
     const form = await setup();
-    const complete = (source: string) => COMPLETE.find((c) => c.source === source)!.values;
     await form.source(from);
-    await form.fill({ ...complete(from), ...optional });
+    await form.fill({ ...COMPLETE[from].values, ...optional });
     await form.source(to);
-    await form.fill(complete(to));
+    await form.fill(COMPLETE[to].values);
     form.register.click();
-    expect(form.asked).toStrictEqual([{ via: 'source', source: SENT[to], dryRun: false }]);
+    expect(form.asked).toStrictEqual([{ via: 'source', source: COMPLETE[to].sent, dryRun: false }]);
   });
 });

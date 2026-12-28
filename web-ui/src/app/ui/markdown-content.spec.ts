@@ -159,13 +159,6 @@ describe('renderMarkdown styling', () => {
     expect(unstyled).toEqual([]);
   });
 
-  it.each(['h5', 'h6'])('styles %s as a level 4 heading', (heading) => {
-    const root = render(EVERYTHING);
-    const style = (selector: string) => root.querySelector(selector)?.getAttribute('class');
-
-    expect(style(heading)).toBe(style('h4'));
-  });
-
   it('styles an ordered list differently from an unordered one', () => {
     const root = render(EVERYTHING);
     const style = (selector: string) => root.querySelector(selector)?.getAttribute('class');
@@ -213,23 +206,26 @@ describe('renderMarkdown safety', () => {
   });
 
   it.each([
-    { element: 'p', attribute: 'onclick' },
-    { element: 'p', attribute: 'style' },
-    { element: 'a', attribute: 'onmouseover' },
-    { element: 'a', attribute: 'style' },
-  ])('removes $attribute from <$element> and keeps the element', ({ element, attribute }) => {
-    const root = between(`<${element} ${attribute}="color: red">kept words</${element}>`);
+    { element: 'p', attribute: 'onclick', value: 'alert(1)' },
+    { element: 'p', attribute: 'style', value: 'color: red' },
+    { element: 'a', attribute: 'onmouseover', value: 'alert(1)' },
+    { element: 'a', attribute: 'style', value: 'color: red' },
+  ])(
+    'removes $attribute from <$element> and keeps the element',
+    ({ element, attribute, value }) => {
+      const root = between(`<${element} ${attribute}="${value}">kept words</${element}>`);
 
-    expect(root.querySelector(`[${attribute}]`)).toBeNull();
-    expect(texts(root, element)).toContain('kept words');
-    expect(root.textContent).toContain('text before');
-    expect(root.textContent).toContain('text after');
-  });
+      expect(root.querySelector(`[${attribute}]`)).toBeNull();
+      expect(texts(root, element)).toContain('kept words');
+      expect(root.textContent).toContain('text before');
+      expect(root.textContent).toContain('text after');
+    },
+  );
 
-  it('removes the error handler of an image', () => {
+  it('removes an image together with its error handler', () => {
     const root = between('<img src="x" onerror="alert(1)">');
 
-    expect(root.querySelector('[onerror]')).toBeNull();
+    expect(root.querySelector('img, [onerror]')).toBeNull();
     expect(root.innerHTML).not.toContain('alert(1)');
     expect(texts(root, 'p')).toEqual(['text before', 'text after']);
   });

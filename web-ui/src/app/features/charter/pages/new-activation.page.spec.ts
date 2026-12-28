@@ -75,11 +75,7 @@ describe('NewActivationPage', () => {
   });
 
   it.each([
-    [
-      'refuses',
-      refused({ title: 'Conflict', status: 409, code: 'activation_exists' }),
-      'activation_exists',
-    ],
+    ['refuses', refused({ title: 'Conflict', status: 409 }), 'Conflict'],
     ['does not answer', unavailable('charter', 'ECONNREFUSED'), 'Charter could not be reached'],
   ])('stays and says so when Charter %s the create', async (_, answer, shown) => {
     const { el, writes, url } = await create(

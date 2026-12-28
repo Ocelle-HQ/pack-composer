@@ -53,13 +53,13 @@ async function setup(port: FixtureCharterPort) {
   return { el, router, dialog, press, confirmDelete, writes, settle };
 }
 
-describe('ActivationPage delete', () => {
+describe('ActivationPage', () => {
   afterEach(() => {
     TestBed.resetTestingModule();
     document.body.replaceChildren();
   });
 
-  it('asks for confirmation first, and cancelling sends nothing', async () => {
+  it('asks for confirmation before a delete, and cancelling sends nothing', async () => {
     const page = await setup(new FixtureCharterPort());
     await page.press('Delete');
     expect(page.dialog()).not.toBeNull();
@@ -92,11 +92,7 @@ describe('ActivationPage delete', () => {
   });
 
   it.each([
-    [
-      'refuses',
-      refused({ title: 'Precondition Failed', status: 412, code: 'revision_mismatch' }),
-      'revision_mismatch',
-    ],
+    ['refuses', refused({ title: 'Precondition Failed', status: 412 }), 'Precondition Failed'],
     ['does not answer', unavailable('charter', 'ECONNREFUSED'), 'Charter could not be reached'],
   ])('stays and says so when Charter %s the delete', async (_, answer, shown) => {
     const page = await setup(new FixtureCharterPort({ deleteActivation: answer }));
@@ -108,17 +104,21 @@ describe('ActivationPage delete', () => {
 
   it('stays on the page after a successful write that is not a delete', async () => {
     const page = await setup(new FixtureCharterPort());
-    const python = Array.from(page.el.querySelectorAll('app-pack-chooser label')).find(
-      (l) => l.querySelector('span')?.textContent === 'python',
-    );
-    const save = Array.from(page.el.querySelectorAll('button')).find(
+    await page.press('Select');
+    expect(page.writes('selectArtifact')).toHaveLength(1);
+    expect(page.router.url).toBe(PAGE);
+  });
+
+  it('has no packs to save until the choice differs from the stored one', async () => {
+    const page = await setup(new FixtureCharterPort());
+    const packs = page.el.querySelector('app-pack-chooser');
+    const save = Array.from(packs?.querySelectorAll('button') ?? []).find(
       (b) => b.textContent?.trim() === 'Save packs',
     );
     expect(save?.disabled).toBe(true);
-    (python?.querySelector('input') as HTMLInputElement).click();
+
+    packs?.querySelector('input')?.click();
     await page.settle();
-    await page.press('Save packs');
-    expect(page.writes('replaceActivation')).toHaveLength(1);
-    expect(page.router.url).toBe(PAGE);
+    expect(save?.disabled).toBe(false);
   });
 });
