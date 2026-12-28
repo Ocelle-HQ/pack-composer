@@ -2,7 +2,7 @@
   "mission_slug": "registration-held-match-01MAYYAS",
   "mission_number": "",
   "mission_type": "software-dev",
-  "overall_verdict": "pending",
+  "overall_verdict": "pass",
   "criteria": [
     {
       "criterion_id": "FR-001",
@@ -108,11 +108,11 @@
       "criterion_id": "FR-009",
       "description": "Verify FR-009 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "pages.spec.ts: one write after 6 seconds, for all three writes",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-28T18:48:41.487304+00:00",
+      "notes": "One request in 12 seconds after a real 503"
     }
   ],
   "negative_invariants": []
