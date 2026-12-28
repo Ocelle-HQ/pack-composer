@@ -18,11 +18,11 @@
       "criterion_id": "FR-002",
       "description": "Verify FR-002 is satisfied",
       "proof_type": "automated_test",
-      "evidence": "registration.spec.ts: 'says another pack holds the id, and offers only a preview at the held revision'",
+      "evidence": "registration.spec.ts: 'says another pack holds the id, and still offers to replace it'; 'shows Charter's refusal to replace another pack as it came'",
       "pass_fail": "pass",
       "verified_by": "orchestrator",
-      "verified_at": "2026-12-28T18:48:14.935543+00:00",
-      "notes": "also seen against a locally built Charter with the real v0.6.0 index; Charter refused the preview with 422, a replace keeps the pack_id"
+      "verified_at": "2026-12-28T18:57:37.014019+00:00",
+      "notes": "Also seen against a locally built Charter: 422 validation_failed, shown unchanged"
     },
     {
       "criterion_id": "FR-002a",
