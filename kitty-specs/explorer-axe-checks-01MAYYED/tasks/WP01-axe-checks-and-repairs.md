@@ -41,6 +41,7 @@ create_intent:
 - web-ui/playwright.config.ts
 - web-ui/tsconfig.e2e.json
 - web-ui/src/main.fixture.ts
+- web-ui/src/app/features/charter/organisms/governance-reports.spec.ts
 execution_mode: code_change
 owned_files:
 - web-ui/e2e/accessibility.spec.ts
@@ -53,6 +54,9 @@ owned_files:
 - web-ui/package-lock.json
 - web-ui/.gitignore
 - web-ui/src/app/layout/app-shell.ts
+- web-ui/src/app/features/charter/organisms/preset-apply.ts
+- web-ui/src/app/features/charter/organisms/governance-reports.ts
+- web-ui/src/app/features/charter/organisms/governance-reports.spec.ts
 - web-ui/libs/ui/tabs/src/lib/hlm-tabs-trigger.ts
 role: implementer
 tags: []
