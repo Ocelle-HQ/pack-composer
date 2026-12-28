@@ -66,13 +66,13 @@
     },
     {
       "criterion_id": "FR-007",
-      "description": "Verify FR-007 is satisfied",
+      "description": "The status link's name contains the status it shows",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "web-ui/e2e/accessibility.spec.ts; 24 of 24 browser tests at 397a95b; red on every page with the repair undone",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-28T19:28:57.957446+00:00",
+      "notes": " "
     },
     {
       "criterion_id": "FR-008",
