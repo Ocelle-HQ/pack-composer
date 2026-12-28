@@ -20,9 +20,9 @@
   "work_packages": {
     "WP01": {
       "actor": "claude",
-      "agent": "claude::reviewer-renata",
-      "agent_profile": "reviewer-renata",
-      "agent_profile_version": "1.0",
+      "agent": "claude::frontend-freddy",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
       "lane": "for_review",
@@ -32,7 +32,8 @@
       "notes": [
         "Red first on unchanged code: 11 new tests failed on assertions (other/elsewhere/not-compared rows, own-pack descriptor id, pending re-read, new revision after 412 and after replacement, accepted 412 stale). Ratchets: same, none, FR-005 preview, accepted 409. After: build ok, web-ui 92/92, host 20/20. docs/architecture.md is left to WP02; no axe result claimed.",
         "Review passed: 18 of 20 mutations caught, no blocking finding; the refused-offering gap is closed by its own test",
-        "Operator decision: keep the button enabled when another pack holds the id, and let Charter refuse. The lane also moved after approval (9f73f06)."
+        "Operator decision: keep the button enabled when another pack holds the id, and let Charter refuse. The lane also moved after approval (9f73f06).",
+        "Ready for review again"
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
@@ -41,7 +42,7 @@
         "reviewer": "claude::reviewer-renata",
         "verdict": "approved"
       },
-      "role": "reviewer",
+      "role": "implementer",
       "shell_pid": 436,
       "shell_pid_created_at": "1798482835.95",
       "subtasks": {
