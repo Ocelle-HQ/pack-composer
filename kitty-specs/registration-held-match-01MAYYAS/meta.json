@@ -32,6 +32,7 @@
   "purpose_context": "The registration page matches Open Packs' packs to what Charter holds by name only, so another pack under the same name looks held and replaceable. It also hides the delay Charter gives when it is busy. This mission shows both faithfully.",
   "purpose_tldr": "Show which pack Charter really holds, and how long Charter asks to wait.",
   "slug": "registration-held-match-01MAYYAS",
+  "status_phase": "1",
   "target_branch": "claude/mission-18-registration-display",
   "topology": "single_branch",
   "topology_source": "explicit"
