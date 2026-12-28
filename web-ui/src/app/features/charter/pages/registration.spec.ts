@@ -228,6 +228,20 @@ describe('RegistrationPage', () => {
     expect(row.text).toContain('held D-X');
   });
 
+  it('says why nothing was sent when a held revision could not be read', async () => {
+    const row = await firstRow(holding({ foundation: 'D-F' }, { pack: refused({ title: 'Internal error', status: 500 }) }));
+    await row.click('Replace');
+    const page = await row.page();
+    expect(page).toContain('could not be read, so a registration could replace it unseen. Nothing was sent.');
+    expect(page).not.toContain('Charter could not be reached');
+  });
+
+  it('says it is not known how a registration stands when a sent one gets no answer', async () => {
+    const row = await firstRow(holding({ foundation: 'D-F' }, { registerFromSource: unavailable('charter', 'blip') }));
+    await row.click('Replace');
+    expect(await row.page()).toContain('it is not known how the registration stands');
+  });
+
   it('says when the identity could not be compared', async () => {
     const answer = await new FixtureCharterPort().openPacksIndex();
     if (answer.kind !== 'ok') throw new Error('fixture index');

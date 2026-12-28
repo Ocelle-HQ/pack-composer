@@ -23,6 +23,8 @@ export interface RegistrationInHand {
   readonly following: boolean;
   /** Charter refused the request because its copy changed since the page read it (412). */
   readonly stale?: boolean;
+  /** Nothing was sent to Charter; the result's reason says why. */
+  readonly unsent?: boolean;
   /** A word on how following stands, when it is not plain. */
   readonly note?: string;
 }
@@ -230,6 +232,7 @@ export class RegistrationState {
       this.inHand.set({
         ...base,
         following: false,
+        unsent: true,
         result: unavailable('charter', 'What Charter holds under this id could not be read, so a registration could replace it unseen. Nothing was sent.'),
       });
       this.holdings.reload();

@@ -93,7 +93,11 @@ import { toneOf } from './tones';
       }
       @if (h.result?.kind === 'unavailable') {
         <p class="text-destructive text-sm" role="alert">
-          Charter could not be reached; it is not known how the registration stands. Read the offering before trying again.
+          @if (h.unsent) {
+            {{ h.result.reason }}
+          } @else {
+            Charter could not be reached; it is not known how the registration stands. Read the offering before trying again.
+          }
         </p>
       }
     </section>
