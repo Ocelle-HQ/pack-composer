@@ -146,7 +146,8 @@ const SANITIZE_CONFIG = {
 };
 
 /**
- * Parses and sanitises Markdown text; never throws. Missing text gives ''.
+ * Parses and sanitises Markdown text. Missing text gives '', and text that
+ * cannot be parsed is shown as it is.
  *
  * Pack text is untrusted and may hold raw HTML, so a `class` counts as the
  * renderer's own only when it starts with a random mark made for this call.

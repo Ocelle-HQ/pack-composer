@@ -120,7 +120,7 @@ describe('renderMarkdown and images', () => {
 
 describe('renderMarkdown and missing text', () => {
   it.each([undefined, null, ''])('gives nothing for %o', (missing) => {
-    expect(renderMarkdown(missing as string)).toBe('');
+    expect(renderMarkdown(missing)).toBe('');
   });
 });
 
