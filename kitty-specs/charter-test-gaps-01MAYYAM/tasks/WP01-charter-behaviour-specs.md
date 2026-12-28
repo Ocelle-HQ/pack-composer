@@ -80,6 +80,7 @@ Create `pagedList` with `TestBed.runInInjectionContext`, params from a signal, r
 - The same for a later page in flight when the list is reloaded with the same params (rows must not be doubled).
 - A refused later page: `moreView` is `refused` with Charter's problem, `view` stays `ready` with its rows, `hasMore` stays true; asking again sends the same cursor, appends once and clears `moreView`.
 - Cover both paging member names (`page` and `pageInfo`), once each, within the tests above.
+- Do not pin: an empty first page that has a next cursor (reported defect).
 
 And in `pages/load-more.spec.ts`: on the activation page and on the pack page, a refused later page shows Charter's code beside the rows already read, and the frame's retry asks for the same page again and shows its rows. Check the code's text and the rows, not the layout of the problem.
 
@@ -102,6 +103,7 @@ Drive the DOM: radios, inputs found by their label text, the file input (define 
 - Empty and blank commit or digest: the emitted source has no such member. Use `toStrictEqual` (`toEqual` ignores `undefined`). Filled: sent, trimmed. Other values are trimmed too.
 - Preview emits `dryRun: true`, Register `dryRun: false`.
 - After switching from git to https archive, the emitted source carries no `ref` or `commit`.
+- Do not pin what happens to a chosen file after switching source and back (reported defect).
 
 ### T004 - `state/registration-following.spec.ts` (FR-008)
 
@@ -114,7 +116,7 @@ Submit A, then B, with A (1) not yet accepted, (2) between status reads, (3) in 
 - In stages 1 and 3 (in stage 2 no answer is pending): A's late answer, released **after** B's own answer, never changes `inHand`; check on `packId`, `following` and `result`.
 - Control: before B is submitted, A really is at the stage named.
 
-Do not check notes, labels or whole objects; do not count reads of the offering or packs; do not pin the poll interval (advance generously).
+Do not check notes, labels or whole objects; do not count reads of the offering or packs; do not pin the poll interval (advance generously); do not touch the blocked submission for an unreadable revision.
 
 ### T005 - `pages/new-activation.page.spec.ts` (FR-009)
 
@@ -123,6 +125,7 @@ Render the page with stub routes for `activations/:activationId` and `activation
 - Id left empty, and only spaces: `createActivation` is called with `undefined` as id and the chosen packs; the URL becomes `/activations/<the id Charter answered>`.
 - A typed id is sent trimmed; the port answers a *different* id and the URL uses Charter's.
 - Refused, and unavailable: the write was sent, its outcome shows (check Charter's code or detail, or that the page says Charter could not be reached; not the layout), and the URL is unchanged.
+- Do not pin the id `new` (reported defect).
 
 ### T006 - `pages/activation.page.spec.ts` (FR-010)
 
@@ -144,7 +147,6 @@ See Proof. Include at least: both generation guards separately; append replaced,
 - No real-time waits. A zero-delay turn of the event loop is allowed; polling uses `vi.useFakeTimers()` with `vi.useRealTimers()` in a `finally` or `afterEach`.
 - Every "nothing happens" check has a positive control on the same fixture.
 - Keep it small: share a set-up function inside a file, use `it.each` for variants, no new helper files. Comment only what the code cannot say.
-- Pin only behaviour the requirements name.
 - If a test shows a defect in the product, do not bend the test and do not pin the defect: leave that check out and report it.
 - No personal data, machine-local paths, issue numbers, AI model names or mission names in the test files.
 

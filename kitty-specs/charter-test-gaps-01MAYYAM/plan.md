@@ -74,4 +74,4 @@ web-ui/src/app/
 - **Relevant requirements**: FR-011, FR-012
 - **Affected surfaces**: `ui/markdown-content.spec.ts`
 - **Sequencing/depends-on**: none
-- **Risks**: lost coverage, met by the assertion map (NFR-003); pinning behaviour the requirements do not name.
+- **Risks**: lost coverage, met by the assertion map (NFR-003); pinning the reported `class` defect.

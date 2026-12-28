@@ -55,7 +55,7 @@ Parse the string `renderMarkdown` returns into a detached element and query it. 
 - Blockquote. Inline code is `code` outside `pre`; a fence is `pre > code`, content exact, and the fence's language kept as a `language-` class (it comes from the input, so it may be checked).
 - A table: headers in `th`, cells in `td`, in the right order; column alignment kept.
 - Emphasis, strong and a safe `https` link with its address and label.
-- One check that styling survives at all: every kind of element the renderer styles carries some non-empty class. No class name in the check. Without names too: an ordered list is styled differently from an unordered one.
+- One check that styling survives at all: every kind of element the renderer styles carries some non-empty class. No class name in the check. Without names too: levels 5 and 6 are styled as level 4, and an ordered list is styled differently from an unordered one.
 - The component: puts the rendered content on the page, and renders nothing for blank text, `null` and `undefined`, with a populated control. Keep the realistic pack text as one case.
 
 ### T009 - Safety (FR-012)
@@ -66,7 +66,7 @@ On `renderMarkdown` itself: Angular sanitises `[innerHTML]` again, so a componen
 - Event handlers and `style` attributes gone from **allowed** elements (`<p onclick>`, `<a onmouseover>`), the element and its text kept. Keep the existing `<img onerror>` case.
 - `javascript:` gone from a Markdown link and from a raw `<a href>`, also written with entities or mixed case; `data:` and `vbscript:` links too. The label stays. A safe link on the same fixture keeps its address.
 - Markup in inline code and in a fence shows as text and creates no element. A fence language that tries to close the attribute creates none either. Use an allowed tag such as `<em>` as the payload: the sanitiser would hide a forbidden one. Put text before a `<style>`.
-- Pin only behaviour the requirements name. If a listed case turns out not to be handled today, leave it out and report it.
+- Do not pin that `class` from raw HTML survives, that task-list checkboxes or image alt text vanish, or what `undefined` does to the function (reported). If a listed case turns out not to be handled today, leave it out and report it.
 
 ### T010 - Assertion map, mutation list and proof
 
