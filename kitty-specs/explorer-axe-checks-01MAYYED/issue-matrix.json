@@ -1,7 +1,7 @@
 {
   "rows": {
     "#15": {
-      "evidence_ref": "",
+      "evidence_ref": "WP01: web-ui/e2e/accessibility.spec.ts, commits eca3e30 and 0207aa4; WP02 adds the CI job",
       "fr": null,
       "nfr": null,
       "repo": null,
