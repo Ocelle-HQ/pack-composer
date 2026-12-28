@@ -35,6 +35,8 @@ export interface HeldPack {
   readonly pack: Pick<Pack, 'packId' | 'descriptorPackId' | 'version' | 'registrationState'>;
   /** The stored revision, from GET /packs/{id}; null when it could not be read. */
   readonly revision: string | null;
+  /** Why the revision could not be read: Charter's detail or title, or why it did not answer. */
+  readonly unreadable?: string;
 }
 
 /**
@@ -135,7 +137,10 @@ export class RegistrationState {
       const held = await Promise.all(
         offering.data.packs.map(async (pack): Promise<[string, HeldPack]> => {
           const stored = await this.port.pack(pack.packId);
-          const held: HeldPack = stored.kind === 'ok' ? { pack: stored.data, revision: stored.data.revision } : { pack, revision: null };
+          const held: HeldPack =
+            stored.kind === 'ok'
+              ? { pack: stored.data, revision: stored.data.revision }
+              : { pack, revision: null, unreadable: stored.kind === 'refused' ? stored.problem.detail || stored.problem.title : stored.reason };
           return [pack.packId, held];
         }),
       );

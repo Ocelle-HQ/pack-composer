@@ -298,6 +298,32 @@ describe('RegistrationPage', () => {
     expect(form.textContent).not.toContain('has descriptor id');
   });
 
+  const unreadable = [
+    ['the same pack', 'D-F', refused({ title: 'Internal error', status: 500, detail: 'pack.yaml cannot be read' }), 'pack.yaml cannot be read'],
+    ['another pack', 'D-X', refused({ title: 'Internal error', status: 500 }), 'Internal error'],
+    ['an unanswered read', 'D-F', unavailable('charter', 'Charter did not answer in time.'), 'Charter did not answer in time.'],
+  ] as const;
+  for (const [what, descriptor, answer, why] of unreadable) {
+    it(`says in the row why a revision could not be read: ${what}`, async () => {
+      const row = await firstRow(holding({ foundation: descriptor }, { pack: answer }));
+      expect(row.text).toContain(`revision could not be read: ${why}`);
+    });
+  }
+
+  it('says a pack of your own would not be sent when the held revision could not be read', async () => {
+    const fixture = setup(holding({ foundation: 'D-F' }, { pack: refused({ title: 'Internal error', status: 500 }) }));
+    fixture.detectChanges();
+    await settle();
+    fixture.detectChanges();
+    const form = (fixture.nativeElement as HTMLElement).querySelector('app-registration-form')!;
+    const input = form.querySelector('input:not([type])') as HTMLInputElement;
+    input.value = 'foundation';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(form.textContent).toContain('Its revision could not be read, so nothing would be sent.');
+    expect(form.textContent).not.toContain('still at revision');
+  });
+
   it('keeps the rows, and sends nothing, while what Charter holds is read again', async () => {
     const port = new FixtureCharterPort();
     const fixture = setup(port);

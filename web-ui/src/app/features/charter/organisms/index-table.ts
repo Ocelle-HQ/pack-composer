@@ -72,6 +72,8 @@ export interface IndexPackIntent {
                   <app-tone-badge class="ml-1" [label]="m.held.pack.registrationState" [tone]="tone(m.held.pack.registrationState)" />
                   @if (m.held.revision) {
                     <div class="text-muted-foreground font-mono" [title]="m.held.revision">{{ m.held.revision.slice(0, 15) }}…</div>
+                  } @else {
+                    <div class="text-muted-foreground break-words">revision could not be read: {{ m.held.unreadable }}</div>
                   }
                   @if (m.kind === 'other') {
                     <div>held descriptor id <span class="font-mono break-all">{{ m.held.pack.descriptorPackId }}</span></div>

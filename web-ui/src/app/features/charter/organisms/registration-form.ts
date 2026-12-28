@@ -88,8 +88,12 @@ export function archiveContentType(fileName: string): string | null {
       @if (replacing(); as h) {
         <p class="rounded-md border border-caution-border bg-caution-surface p-2 text-sm">
           Charter holds <span class="font-mono">{{ h.pack.packId }} {{ h.pack.version }}</span> ({{ h.pack.registrationState }}).
-          Registering replaces it whole, and only if it is still at revision
-          <span class="font-mono break-all">{{ h.revision ?? 'unknown' }}</span>.
+          @if (h.revision) {
+            Registering replaces it whole, and only if it is still at revision
+            <span class="font-mono break-all">{{ h.revision }}</span>.
+          } @else {
+            Its revision could not be read, so nothing would be sent.
+          }
           @if (h.pack.descriptorPackId) {
             The held pack has descriptor id <span class="font-mono break-all">{{ h.pack.descriptorPackId }}</span>.
           }
