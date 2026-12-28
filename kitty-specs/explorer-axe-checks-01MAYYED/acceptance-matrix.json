@@ -2,7 +2,7 @@
   "mission_slug": "explorer-axe-checks-01MAYYED",
   "mission_number": "",
   "mission_type": "software-dev",
-  "overall_verdict": "pending",
+  "overall_verdict": "pass",
   "criteria": [
     {
       "criterion_id": "FR-001",
@@ -106,13 +106,13 @@
     },
     {
       "criterion_id": "FR-011",
-      "description": "Verify FR-011 is satisfied",
+      "description": "The unit-test run leaves the browser checks out",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "79 of 79 unit tests at 397a95b, none from e2e/",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-28T19:29:13.831688+00:00",
+      "notes": " "
     }
   ],
   "negative_invariants": []
