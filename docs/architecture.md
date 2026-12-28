@@ -47,8 +47,8 @@ Rules the code keeps:
   write, or "Read again") keeps the previous answer on screen, marked as refreshing, until the new one is in; a read
   for something else starts from loading. An answer that cannot be read (cut off, not JSON) is unavailable, not empty.
 - **Words are Charter's.** States, reasons, codes and details are shown as Charter answers them. Colour is a display
-  choice; an unknown word is neutral. A refused write shows Charter's
-  `Retry-After` when it is whole seconds or an HTTP date; the page never acts on it.
+  choice; an unknown word is neutral. A refused write shows Charter's `Retry-After` when it
+  is whole seconds or an HTTP date; the page never acts on it.
 - **No composition in the frontend.** The offering is shown in Charter's order; what is in force is read per
   activation from Charter. Dependencies are labelled by the names the same offering gives them, nothing more.
 - **Writes are intentions.** `state/activation-editor.ts` holds the intent table: each intention (select, unselect,
