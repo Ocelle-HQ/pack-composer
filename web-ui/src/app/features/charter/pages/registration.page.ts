@@ -1,9 +1,13 @@
-import { Component, inject } from '@angular/core';
+import { DOCUMENT, Component, ElementRef, Injector, afterNextRender, effect, inject, untracked, viewChild } from '@angular/core';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
+
+import { LoadingIndicator } from '../../../ui';
 
 import {
   CharterViewFrame,
   IndexTable,
+  ProblemView,
   RegistrationForm,
   RegistrationStatusView,
   type IndexPackIntent,
@@ -17,12 +21,12 @@ import { RegistrationState } from '../state';
  */
 @Component({
   selector: 'app-registration-page',
-  imports: [CharterViewFrame, IndexTable, RegistrationForm, RegistrationStatusView, HlmTabsImports],
+  imports: [CharterViewFrame, IndexTable, LoadingIndicator, ProblemView, RegistrationForm, RegistrationStatusView, HlmButtonImports, HlmTabsImports],
   providers: [RegistrationState],
   host: { class: 'flex flex-col gap-4' },
   template: `
     <header>
-      <h1 class="text-2xl font-semibold tracking-tight">Register packs</h1>
+      <h1 #heading tabindex="-1" class="text-2xl font-semibold tracking-tight focus:outline-none">Register packs</h1>
       <p class="text-muted-foreground text-sm">
         Registering hands Charter a whole pack, which it validates and then holds. It adopts the pack nowhere: an
         activation puts it in force. A pack's files are written and versioned in its own repository, not here.
@@ -35,6 +39,26 @@ import { RegistrationState } from '../state';
         <app-registration-status [inHand]="h" (reread)="state.reread()" />
       }
     </div>
+
+    @let holdings = state.holdingsView();
+    @if (holdings.refreshing) {
+      <p class="text-muted-foreground text-sm" role="status">Reading what Charter holds again…</p>
+    }
+    @switch (holdings.status) {
+      @case ('loading') {
+        <app-loading-indicator label="Reading what Charter holds…" />
+      }
+      @case ('refused') {
+        <div class="flex flex-col items-start gap-2">
+          <h2 class="sr-only">What Charter holds</h2>
+          <app-problem-view class="self-stretch" [problem]="holdings.problem!" context="Charter refused to say what it holds" />
+          <button hlmBtn size="sm" variant="outline" type="button" (click)="readAgain()">Read it again</button>
+        </div>
+      }
+      @case ('unavailable') {
+        <app-charter-view-frame [view]="holdings" retryLabel="Read it again" (retry)="readAgain()" />
+      }
+    }
 
     <hlm-tabs tab="index" class="w-full">
       <hlm-tabs-list aria-label="Where the pack comes from" class="justify-start">
@@ -61,6 +85,7 @@ import { RegistrationState } from '../state';
               [tag]="answer.index.tag"
               [assetBaseUrl]="answer.assetBaseUrl"
               [matches]="state.matches()"
+              [reading]="holdings.status === 'loading' || !!holdings.refreshing"
               [disabled]="!state.canSubmit()"
               (intent)="registerFromIndex($event, answer.assetBaseUrl)"
             />
@@ -73,9 +98,6 @@ import { RegistrationState } from '../state';
       </div>
 
       <div hlmTabsContent="own" class="mt-4">
-        @if (state.held() === null) {
-          <p class="text-muted-foreground mb-2 text-sm" role="status">Reading what Charter holds first, so a registration never replaces a pack unseen…</p>
-        }
         <app-registration-form [disabled]="!state.canSubmit()" [held]="state.held()" (register)="state.submit($event)" />
       </div>
     </hlm-tabs>
@@ -83,6 +105,33 @@ import { RegistrationState } from '../state';
 })
 export class RegistrationPage {
   protected readonly state = inject(RegistrationState);
+  private readonly document = inject(DOCUMENT);
+  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+  /** Whether the holdings are being read because the person pressed "Read it again". */
+  private asked = false;
+
+  constructor() {
+    const injector = inject(Injector);
+    // The answer may take that button away: focus that fell to the body with it moves to the heading.
+    effect(() => {
+      const { refreshing } = this.state.holdingsView();
+      if (!this.asked || refreshing) return;
+      this.asked = false;
+      untracked(() =>
+        afterNextRender(
+          () => {
+            if (this.document.activeElement === this.document.body) this.heading().nativeElement.focus({ preventScroll: true });
+          },
+          { injector },
+        ),
+      );
+    });
+  }
+
+  protected readAgain(): void {
+    this.asked = true;
+    this.state.reread();
+  }
 
   protected registerFromIndex(intent: IndexPackIntent, assetBaseUrl: string | null): void {
     if (!assetBaseUrl) return;

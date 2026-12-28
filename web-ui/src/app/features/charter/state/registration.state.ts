@@ -23,6 +23,8 @@ export interface RegistrationInHand {
   readonly following: boolean;
   /** Charter refused the request because its copy changed since the page read it (412). */
   readonly stale?: boolean;
+  /** Nothing was sent to Charter; the result's reason says why. */
+  readonly unsent?: boolean;
   /** A word on how following stands, when it is not plain. */
   readonly note?: string;
 }
@@ -33,6 +35,8 @@ export interface HeldPack {
   readonly pack: Pick<Pack, 'packId' | 'descriptorPackId' | 'version' | 'registrationState'>;
   /** The stored revision, from GET /packs/{id}; null when it could not be read. */
   readonly revision: string | null;
+  /** Why the revision could not be read: Charter's detail or title, or why it did not answer. */
+  readonly unreadable?: string;
 }
 
 /**
@@ -133,13 +137,18 @@ export class RegistrationState {
       const held = await Promise.all(
         offering.data.packs.map(async (pack): Promise<[string, HeldPack]> => {
           const stored = await this.port.pack(pack.packId);
-          const held: HeldPack = stored.kind === 'ok' ? { pack: stored.data, revision: stored.data.revision } : { pack, revision: null };
+          const held: HeldPack =
+            stored.kind === 'ok'
+              ? { pack: stored.data, revision: stored.data.revision }
+              : { pack, revision: null, unreadable: stored.kind === 'refused' ? stored.problem.detail || stored.problem.title : stored.reason };
           return [pack.packId, held];
         }),
       );
       return ok(new Map(held));
     },
   });
+  /** How reading the holdings stands, for the page to say. */
+  readonly holdingsView = this.holdings.view;
 
   readonly inHand = signal<RegistrationInHand | null>(null);
   readonly busy = computed(() => this.inHand()?.following ?? false);
@@ -231,7 +240,8 @@ export class RegistrationState {
       this.inHand.set({
         ...base,
         following: false,
-        result: unavailable('charter', 'What Charter holds under this id could not be read, so a registration could replace it unseen. Nothing was sent.'),
+        unsent: true,
+        result: unavailable('charter', 'What Charter holds under this id could not be read, so a registration could replace it unseen. Nothing was sent. Check what the page shows now, then try again.'),
       });
       this.holdings.reload();
       return;
@@ -240,7 +250,7 @@ export class RegistrationState {
     this.requests.next({ request, precondition });
   }
 
-  /** Reads what Charter holds again, after a stale refusal. */
+  /** Reads what Charter holds again, at the person's request: after a stale refusal, or when it could not be read. */
   reread(): void {
     this.holdings.reload();
   }

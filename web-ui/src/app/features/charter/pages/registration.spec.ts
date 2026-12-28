@@ -240,6 +240,38 @@ describe('RegistrationPage', () => {
     expect(row.text).toContain('held descriptor id D-X');
   });
 
+  it('says why nothing was sent when a held revision could not be read', async () => {
+    const row = await firstRow(holding({ foundation: 'D-F' }, { pack: refused({ title: 'Internal error', status: 500 }) }));
+    await row.click('Replace');
+    const page = await row.page();
+    expect(page).toContain('could not be read, so a registration could replace it unseen. Nothing was sent. Check what the page shows now, then try again.');
+    expect(page).not.toContain('Charter could not be reached');
+  });
+
+  it('says it is not known how a registration stands when a sent one gets no answer', async () => {
+    const row = await firstRow(holding({ foundation: 'D-F' }, { registerFromSource: unavailable('charter', 'blip') }));
+    await row.click('Replace');
+    expect(await row.page()).toContain('it is not known how the registration stands');
+  });
+
+  it('reads what Charter holds once more from the "Read it again" of a stale refusal', async () => {
+    const port = holding({ foundation: 'D-F' }, { registerFromSource: refused({ title: 'Precondition Failed', status: 412 }) });
+    const fixture = setup(port);
+    const el = fixture.nativeElement as HTMLElement;
+    const update = async () => {
+      await settle();
+      fixture.detectChanges();
+    };
+    fixture.detectChanges();
+    await update();
+    el.querySelector<HTMLButtonElement>('[aria-label="Replace held foundation"]')!.click();
+    await update();
+    const before = reads(port, 'offering');
+    el.querySelector<HTMLButtonElement>('app-registration-status button')!.click();
+    await update();
+    expect(reads(port, 'offering')).toBe(before + 1);
+  });
+
   it('says when the identity could not be compared', async () => {
     const answer = await new FixtureCharterPort().openPacksIndex();
     if (answer.kind !== 'ok') throw new Error('fixture index');
@@ -283,6 +315,32 @@ describe('RegistrationPage', () => {
     expect(form.textContent).not.toContain('has descriptor id');
   });
 
+  const unreadable = [
+    ['the same pack', 'D-F', refused({ title: 'Internal error', status: 500, detail: 'pack.yaml cannot be read' }), 'pack.yaml cannot be read'],
+    ['another pack', 'D-X', refused({ title: 'Internal error', status: 500 }), 'Internal error'],
+    ['an unanswered read', 'D-F', unavailable('charter', 'Charter did not answer in time.'), 'Charter did not answer in time.'],
+  ] as const;
+  for (const [what, descriptor, answer, why] of unreadable) {
+    it(`says in the row why a revision could not be read: ${what}`, async () => {
+      const row = await firstRow(holding({ foundation: descriptor }, { pack: answer }));
+      expect(row.text).toContain(`revision could not be read: ${why}`);
+    });
+  }
+
+  it('says a pack of your own would not be sent when the held revision could not be read', async () => {
+    const fixture = setup(holding({ foundation: 'D-F' }, { pack: refused({ title: 'Internal error', status: 500 }) }));
+    fixture.detectChanges();
+    await settle();
+    fixture.detectChanges();
+    const form = (fixture.nativeElement as HTMLElement).querySelector('app-registration-form')!;
+    const input = form.querySelector('input:not([type])') as HTMLInputElement;
+    input.value = 'foundation';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(form.textContent).toContain('Its revision could not be read, so nothing would be sent.');
+    expect(form.textContent).not.toContain('still at revision');
+  });
+
   it('keeps the rows, and sends nothing, while what Charter holds is read again', async () => {
     const port = new FixtureCharterPort();
     const fixture = setup(port);
@@ -312,6 +370,216 @@ describe('RegistrationPage', () => {
     await settle();
     expect(state.canSubmit()).toBe(true);
   });
+});
+
+describe('RegistrationPage, on what Charter holds', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  const AGAIN = 'Reading what Charter holds again…';
+  const problem = { title: 'Pack unreadable', status: 500, code: 'pack_unreadable', detail: 'pack.yaml of foundation cannot be read' };
+  const failures = [
+    ['refused', refused(problem)],
+    ['unavailable', unavailable('charter', problem.detail, problem)],
+  ] as const;
+
+  /** A port whose offering answers what `next.answer` holds (null: the fixture's), after `next.gate`. */
+  function scripted(first: Awaited<ReturnType<CharterPort['offering']>> | null) {
+    const port = new FixtureCharterPort();
+    const read = port.offering.bind(port);
+    const next = { answer: first, gate: Promise.resolve() };
+    port.offering = async () => {
+      const answer = next.answer;
+      await next.gate;
+      return answer ?? read();
+    };
+    return { port, next };
+  }
+
+  /** Holds the next answers back until the returned function is called. */
+  function hold(next: { gate: Promise<void> }) {
+    let release = () => {};
+    next.gate = new Promise<void>((r) => (release = r));
+    return release;
+  }
+
+  async function page(port: FixtureCharterPort) {
+    const fixture = setup(port);
+    const el = fixture.nativeElement as HTMLElement;
+    const update = async () => {
+      await settle();
+      fixture.detectChanges();
+    };
+    fixture.detectChanges();
+    await update();
+    return {
+      update,
+      el,
+      heading: () => el.querySelector('h1'),
+      state: fixture.debugElement.injector.get(RegistrationState),
+      text: () => el.textContent ?? '',
+      rowButtons: () => Array.from(el.querySelectorAll<HTMLButtonElement>('app-index-table tbody button')),
+      again: () => Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.trim() === 'Read it again'),
+      statusLines: () => Array.from(el.querySelectorAll('[role="status"]')).filter((s) => s.textContent?.trim() === AGAIN).length,
+    };
+  }
+
+  it('shows the reason when Charter is unavailable and names no detail', async () => {
+    const p = await page(scripted(unavailable('charter', 'Charter answered 500 without a problem body.')).port);
+    expect(p.text()).toContain('Charter answered 500 without a problem body.');
+  });
+
+  it("shows a host failure's detail once", async () => {
+    const detail = 'The host has no token for Charter.';
+    const p = await page(scripted(unavailable('host', detail, { title: 'Token missing', status: 503, detail })).port);
+    expect(p.text().split(detail).length - 1).toBe(1);
+  });
+
+  it('says it is reading, only while it is', async () => {
+    const { port, next } = scripted(null);
+    const release = hold(next);
+    const p = await page(port);
+    expect(p.text()).toContain('Reading what Charter holds…');
+    expect(p.text()).toContain('reading Charter…');
+    release();
+    await p.update();
+    expect(p.text()).not.toContain('Reading what Charter holds');
+    expect(p.text()).not.toContain('reading Charter…');
+  });
+
+  it('skips no heading level before the tabs when the holdings are refused', async () => {
+    const fixture = setup(scripted(refused(problem)).port);
+    fixture.detectChanges();
+    await settle();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const tabs = el.querySelector('hlm-tabs')!;
+    const levels = Array.from(el.querySelectorAll('h1, h2, h3, h4, h5, h6'))
+      .filter((h) => h.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_FOLLOWING)
+      .map((h) => Number(h.tagName[1]));
+    expect(levels.length).toBeGreaterThan(1);
+    expect(levels.filter((level, i) => i > 0 && level > levels[i - 1] + 1)).toEqual([]);
+  });
+
+  /** A page whose first read is refused, with "Read it again" focused and clicked; the answer is held back. */
+  async function readingAgain(answer: (typeof failures)[number][1], then: (typeof failures)[number][1] | null = null) {
+    const { port, next } = scripted(answer);
+    const p = await page(port);
+    next.answer = then;
+    const release = hold(next);
+    p.again()!.focus();
+    p.again()!.click();
+    await p.update();
+    return { p, next, release };
+  }
+
+  for (const [what, answer] of failures) {
+    it(`focuses the heading when "Read it again" succeeds after a ${what} read`, async () => {
+      const { p, release } = await readingAgain(answer);
+      release();
+      await p.update();
+      expect(document.activeElement).toBe(p.heading());
+      expect(p.heading()?.getAttribute('tabindex')).toBe('-1');
+    });
+  }
+
+  it('focuses the heading when the read fails another way and takes the button with it', async () => {
+    const { p, release } = await readingAgain(refused(problem), unavailable('charter', problem.detail, problem));
+    release();
+    await p.update();
+    expect(p.again()).toBeDefined();
+    expect(document.activeElement).toBe(p.heading());
+  });
+
+  it('keeps focus on the button when the read fails the same way', async () => {
+    const { p, release } = await readingAgain(refused(problem), refused(problem));
+    const button = p.again();
+    release();
+    await p.update();
+    expect(document.activeElement).toBe(button);
+  });
+
+  it('moves focus without scrolling the page', async () => {
+    const { p, release } = await readingAgain(refused(problem));
+    const focus = vi.spyOn(p.heading()!, 'focus');
+    release();
+    await p.update();
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+
+  it('leaves focus where the person put it while the holdings were read again', async () => {
+    const { p, release } = await readingAgain(refused(problem));
+    const tab = p.el.querySelector<HTMLButtonElement>('hlm-tabs button')!;
+    tab.focus();
+    release();
+    await p.update();
+    expect(document.activeElement).toBe(tab);
+  });
+
+  it('leaves focus alone on the first load and on a re-read its button did not start', async () => {
+    const { port, next } = scripted(refused(problem));
+    const p = await page(port);
+    expect(document.activeElement).toBe(document.body);
+    next.answer = null;
+    p.state.reread();
+    await p.update();
+    expect(p.rowButtons().every((b) => !b.disabled)).toBe(true);
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('leaves focus alone on a later re-read after its button read in vain', async () => {
+    const { port, next } = scripted(refused(problem));
+    const p = await page(port);
+    p.again()!.focus();
+    p.again()!.click();
+    await p.update();
+    next.answer = null;
+    p.state.reread();
+    await p.update();
+    expect(p.rowButtons().every((b) => !b.disabled)).toBe(true);
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  for (const [what, answer] of failures) {
+    it(`shows why when the first read is ${what}, and reads again on request`, async () => {
+      const { port, next } = scripted(answer);
+      const p = await page(port);
+      expect(p.text()).toContain(problem.detail);
+      expect(p.text()).toContain('not known');
+      expect(p.text()).not.toContain('reading Charter');
+      expect(p.text()).not.toContain('Reading what Charter holds');
+      expect(p.rowButtons().every((b) => b.disabled)).toBe(true);
+      expect(p.again()).toBeDefined();
+
+      next.answer = null;
+      const release = hold(next);
+      p.again()!.click();
+      await p.update();
+      expect(p.statusLines()).toBe(1);
+      expect(p.text()).toContain('reading Charter…');
+      release();
+      await p.update();
+      expect(p.text()).not.toContain(problem.detail);
+      expect(p.statusLines()).toBe(0);
+      expect(p.rowButtons().every((b) => !b.disabled)).toBe(true);
+    });
+
+    it(`shows why when a later read is ${what}`, async () => {
+      const { port, next } = scripted(null);
+      const p = await page(port);
+      next.answer = answer;
+      const release = hold(next);
+      p.state.reread();
+      await p.update();
+      expect(p.statusLines()).toBe(1);
+      expect(p.text()).not.toContain('Reading Charter again…');
+      release();
+      await p.update();
+      expect(p.statusLines()).toBe(0);
+      expect(p.text()).toContain(problem.detail);
+      expect(p.text()).toContain('not known');
+      expect(p.again()).toBeDefined();
+    });
+  }
 });
 
 describe('RegistrationState', () => {
