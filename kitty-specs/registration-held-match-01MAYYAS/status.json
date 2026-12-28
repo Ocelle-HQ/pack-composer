@@ -31,7 +31,8 @@
       "model": "__resolved_model_absent__",
       "notes": [
         "Red first on unchanged code: 11 new tests failed on assertions (other/elsewhere/not-compared rows, own-pack descriptor id, pending re-read, new revision after 412 and after replacement, accepted 412 stale). Ratchets: same, none, FR-005 preview, accepted 409. After: build ok, web-ui 92/92, host 20/20. docs/architecture.md is left to WP02; no axe result claimed.",
-        "Review passed: 18 of 20 mutations caught, no blocking finding; the refused-offering gap is closed by its own test"
+        "Review passed: 18 of 20 mutations caught, no blocking finding; the refused-offering gap is closed by its own test",
+        "Operator decision: keep the button enabled when another pack holds the id, and let Charter refuse. The lane also moved after approval (9f73f06)."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
