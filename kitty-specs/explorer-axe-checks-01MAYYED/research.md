@@ -25,7 +25,7 @@
 
 | Finding | Disposition |
 |---|---|
-| Presets, references and tensions are empty with the default fixtures | accepted: filled through overrides; spec assumption corrected |
+| Presets, references and tensions are empty with the default fixtures | accepted: filled, first through overrides, since the landing review as the adapter's defaults |
 | A heading or route parameter could pass as ready content | accepted: FR-003 |
 | Disabled controls are skipped by axe's contrast rule | accepted: FR-003, enabled controls are part of ready |
 | Seeded errors on a blank page prove only the scanner | accepted: FR-004, same steps, a tab not open at first, both themes, plus a refused page |
@@ -48,7 +48,7 @@
 | A page without listed tabs never fails when tabs are added | accepted: WP01 expects none there, and proves it |
 | The refused-page control could pass because a locator is missing | accepted: a locator present on the refused page, and the error must name the refusal |
 | Pack and Activation need page-level data as well as tabs | accepted |
-| "Create activation" and "Save packs" are disabled until a pack is chosen, so axe skips them | accepted: a pack is ticked. Register's form buttons: out of scope in the spec, their styles are judged elsewhere |
+| "Create activation" and "Save packs" are disabled until a pack is chosen, so axe skips them | accepted: a pack is ticked. Register's form buttons: added at the landing review |
 | Text in closed panels makes locators ambiguous | accepted: look in the selected panel, exact text, no `.first()` |
 | The `effectiveBody` override would never show for a directive | accepted: removed |
 | The tab colour is undecided | accepted: resolved before WP01 starts |
@@ -74,6 +74,17 @@ Two independent lenses, correctness and design; no blocking defect.
 | "A pack of your own" judged only as the empty form | Folded: the filled form has a test of its own |
 | A missing route or tab gives a bare diff | Folded: the message says to list it |
 | Docs claim more than is checked; `allowScripts` wording | Folded |
+| The check's limits were then written in three places | Folded: only in `docs/architecture.md` |
 | Commit subjects differ from older history | Kept: conventional subjects, as the mission process asks |
 | A refusal has no heading level that fits everywhere (`ProblemView`: `h3` after the page's `h1`; a refused page has no `h1`) | Deferred: `ProblemView` is shared by six places at different levels, so its interface and every caller would change |
 | Theme menu content lies outside landmarks; the delete dialog needs a look by a person | Deferred: overlay behaviour of the component library, not a page or tab |
+
+### Evidence
+
+- With the repairs undone on the final product files: 24 of 28 browser tests fail, in both themes (status link name,
+  tab contrast in light, heading order on three elements; two unit tests fail as well). The four that pass do not
+  scan a page: the route list and the refused page, in each theme.
+- With them: 28 of 28 browser tests, 79 unit tests, 20 host tests; production build 670.00 kB, no warning, no fixture
+  strings.
+- The pull request branch holds the same product files in three commits, each checked alone from a clean install.
+- Not verified: the CI job on GitHub.

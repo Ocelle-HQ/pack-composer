@@ -6,7 +6,7 @@
 ## Summary
 
 A second bootstrap file starts the real application with the fixture adapter. Playwright serves it, opens each page and
-tab in light and dark, confirms the real content and theme, and runs axe on it. The two errors this finds today are
+tab in light and dark, confirms the real content and theme, and runs axe on it. The errors this finds are
 repaired. A new CI job runs the same command.
 
 ```mermaid
@@ -44,15 +44,17 @@ place, "for tests and for work without a running Charter"). The design keeps all
 
 | File | Change |
 |---|---|
-| `web-ui/src/main.fixture.ts` | New. `mergeApplicationConfig(appConfig, …)` provides `CharterPort` as a `FixtureCharterPort` with filled presets, references and tensions. No second provider list. |
+| `web-ui/src/main.fixture.ts` | New. `mergeApplicationConfig(appConfig, …)` provides `CharterPort` as a `FixtureCharterPort`. No second provider list. |
+| `web-ui/src/app/features/charter/testing/fixture-charter-port.ts` | Presets, references and tensions are answered with content. |
 | `web-ui/angular.json` | New `fixture` build configuration (`browser`, own `outputPath` so it can never land where the host serves from) and serve configuration. |
 | `web-ui/playwright.config.ts` | New. Two projects by colour scheme; own port; an existing server is never reused; no retries. |
 | `web-ui/e2e/accessibility.spec.ts` | New. Page list, readiness, scan, controls. |
 | `web-ui/tsconfig.e2e.json`, `web-ui/tsconfig.json` | New project for the browser checks, type-checked by the command. |
-| `web-ui/package.json`, `package-lock.json` | Two development dependencies; script `test:a11y`. |
+| `web-ui/package.json`, `package-lock.json` | Two development dependencies; script `test:a11y`; the `less` install script, which installs browsers, is denied. |
 | `web-ui/.gitignore` | `/test-results`. |
 | `web-ui/src/app/layout/app-shell.ts` | The status link's name includes the status. |
-| `web-ui/libs/ui/tabs/src/lib/hlm-tabs-trigger.ts` | One colour class, as the operator decides. |
+| `web-ui/libs/ui/tabs/src/lib/hlm-tabs-trigger.ts` | One colour class, as the operator decided. |
+| `preset-apply.ts`, `governance-reports.ts`, `write-outcome.ts` in `organisms/` | Four headings from level three to two; `governance-reports.spec.ts` guards two of them. |
 | `.github/workflows/ci.yml` | New job. |
 | `README.md`, `web-ui/README.md`, `docs/architecture.md` | The command, and what may import `testing/`. |
 

@@ -3,7 +3,7 @@
 In `web-ui`, after `npm ci`:
 
 ```sh
-npx playwright install chromium   # once
+npx playwright install chromium   # before the first run and after a Playwright update
 npm run test:a11y
 ```
 

@@ -2,7 +2,7 @@
 
 **Mission Branch**: `claude/mission-15-axe-checks`
 **Created**: 2026-12-28
-**Status**: Draft
+**Status**: Implemented; the CI job has not run on GitHub yet
 **Input**: Upstream issue #15, "Automated accessibility checks (axe) for the explorer"
 
 ## Intent Summary
@@ -26,7 +26,8 @@ A trial run over all nine pages and every tab, in both themes, found exactly two
 | Pack, Activation, Register, light theme | Labels of unselected tabs have a contrast of 4.01:1; 4.5:1 is needed (WCAG 1.4.3). |
 
 A third appeared during implementation, once the Presets and Tensions tabs had something to show: their headings skip
-from level one to level three (axe `heading-order`), on Activation in both themes.
+from level one to level three (axe `heading-order`), on Activation in both themes. The landing review found the same
+skip in the message shown after a write.
 
 ## User Scenarios & Testing
 
@@ -82,56 +83,57 @@ A contributor runs one documented command, without a running Charter.
 
 | ID | Title | User Story | Priority | Status | Delivery | No-op passable? |
 |----|-------|------------|----------|--------|----------|-----------------|
-| FR-001 | Check every page | As a contributor, I want Connection, Offering, Pack, Artefact, Activations, Activation, Register, New activation and Effective artefact checked with every default axe rule, each tab included and folded details opened, so that no page can regress unseen. | High | Open | [build] | no |
-| FR-002 | Both themes | As a person using either theme, I want each page checked in light and in dark, with the theme the application applied (not only the one asked for) confirmed first, so that a colour error in one theme is found. | High | Open | [build] | no |
-| FR-003 | Real content only | As a maintainer, I want each page and tab to show data from its own answer, its expected controls enabled, and no loading, refused, unavailable, empty or re-reading state, before it is judged, so that a loading or error screen cannot pass. A fixed heading does not count. | High | Open | [build] | no |
-| FR-004 | Proven to fail | As a maintainer, I want the check itself to show, through the same steps as the real pages, in each theme and inside a tab that is not open at first, that a contrast error and a missing name are reported, and that a refused page is not accepted as ready, so that a check that finds nothing is not mistaken for a clean page. | High | Open | [build] | no |
-| FR-005 | Undecided is not a pass | As a maintainer, I want the check to fail when axe cannot decide, so that a gap in the evidence is visible. | Medium | Open | [build] | no |
-| FR-006 | New pages are covered | As a maintainer, I want the check to fail when a page of the explorer, or a tab on a page, has no entry in it, so that coverage cannot fall behind. | Medium | Open | [build] | no |
-| FR-007 | Status link name | As a screen reader or voice user, I want the connection status link's name to contain the status it shows, so that I hear the status and can address the link by what I see. | High | Open | [build] | no |
-| FR-008 | Tab label contrast | As a person with low vision, I want unselected tab labels to have a contrast of at least 4.5:1 in light mode, so that I can read them. | High | Open | [build] | no |
-| FR-008a | Heading levels | As a screen reader user, I want the headings in the Presets and Tensions tabs to follow the page's own without a gap, so that I can move by heading. | Medium | Open | [build] | no |
-| FR-009 | Runs on pull requests | As a maintainer, I want the check to run as its own job in the existing workflow, so that a regression is visible before landing. | High | Open | [build] | no |
-| FR-010 | Runs locally | As a contributor, I want one documented command that runs the check without a Charter, so that I can find errors before I push. | Medium | Open | [build] | no |
-| FR-011 | Unit tests stay separate | As a contributor, I want the unit-test run to leave the browser checks out, so that it stays green and quick. | High | Open | [ratchet] | yes: paired with FR-001, which adds browser checks to the same project; the runner's own list of tests must not name them |
+| FR-001 | Check every page | As a contributor, I want Connection, Offering, Pack, Artefact, Activations, Activation, Register, New activation and Effective artefact checked with every default axe rule, each tab included and folded details opened, so that no page can regress unseen. | High | Met | [build] | no |
+| FR-002 | Both themes | As a person using either theme, I want each page checked in light and in dark, with the theme the application applied (not only the one asked for) confirmed first, so that a colour error in one theme is found. | High | Met | [build] | no |
+| FR-003 | Real content only | As a maintainer, I want each page and tab to show data from its own answer, its expected controls enabled, and no loading, refused, unavailable, empty or re-reading state, before it is judged, so that a loading or error screen cannot pass. A fixed heading does not count. | High | Met | [build] | no |
+| FR-004 | Proven to fail | As a maintainer, I want the check itself to show, through the same steps as the real pages, in each theme and inside a tab that is not open at first, that a contrast error and a missing name are reported, and that a refused page is not accepted as ready, so that a check that finds nothing is not mistaken for a clean page. | High | Met | [build] | no |
+| FR-005 | Undecided is not a pass | As a maintainer, I want the check to fail when axe cannot decide, so that a gap in the evidence is visible. | Medium | Met | [build] | no |
+| FR-006 | New pages are covered | As a maintainer, I want the check to fail when a page of the explorer, or a tab on a page, has no entry in it, so that coverage cannot fall behind. | Medium | Met | [build] | no |
+| FR-007 | Status link name | As a screen reader or voice user, I want the connection status link's name to contain the status it shows, so that I hear the status and can address the link by what I see. | High | Met | [build] | no |
+| FR-008 | Tab label contrast | As a person with low vision, I want unselected tab labels to have a contrast of at least 4.5:1 in light mode, so that I can read them. | High | Met | [build] | no |
+| FR-008a | Heading levels | As a screen reader user, I want the headings in the Presets and Tensions tabs, and the one shown after a write, to follow the page's own without a gap, so that I can move by heading. | Medium | Met | [build] | no |
+| FR-009 | Runs on pull requests | As a maintainer, I want the check to run as its own job in the existing workflow, so that a regression is visible before landing. | High | Met | [build] | no |
+| FR-010 | Runs locally | As a contributor, I want one documented command that runs the check without a Charter, so that I can find errors before I push. | Medium | Met | [build] | no |
+| FR-011 | Unit tests stay separate | As a contributor, I want the unit-test run to leave the browser checks out, so that it stays green and quick. | High | Met | [ratchet] | yes: paired with FR-001, which adds browser checks to the same project; the runner's own list of tests must not name them |
 
 ### Non-Functional Requirements
 
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
-| NFR-001 | Run time | The whole check, including starting the application, finishes within 90 seconds on a four-core machine. | Performance | Medium | Open |
-| NFR-002 | Production size | The production build stays inside its present budgets with no new warning, and its initial size grows by less than 1 kB. | Performance | High | Open |
-| NFR-003 | Repeatable | Three runs in a row give the same result, with no retries configured. | Reliability | High | Open |
+| NFR-001 | Run time | The whole check, including starting the application, finishes within 90 seconds on a four-core machine. | Performance | Medium | Met |
+| NFR-002 | Production size | The production build stays inside its present budgets with no new warning, and its initial size grows by less than 1 kB. | Performance | High | Met |
+| NFR-003 | Repeatable | Three runs in a row give the same result, with no retries configured. | Reliability | High | Met |
 
 ### Constraints
 
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
-| C-001 | No weakening | No rule is disabled and no element is excluded from the check. | Quality | High | Open |
-| C-002 | Fixtures stay out of production | The production output does not contain the fixture adapter. | Technical | High | Open |
-| C-003 | Small repairs | Only the three errors found are repaired in the application; nothing is reformatted; `index-table` and `problem-view` are not touched. | Technical | High | Open |
-| C-004 | Visible change needs a yes | The tab label colour changes only as the operator decides. | Business | High | Open |
-| C-005 | Dependencies | Only `axe-core` and `@playwright/test`, with what they bring, are added, as development dependencies. The `@open-kitty/design` lockfile entry does not change and a clean install works. | Technical | High | Open |
-| C-006 | Permissions | The workflow's permissions do not change. | Security | High | Open |
-| C-007 | Portable | No machine-local path, personal detail or company name is committed. | Business | High | Open |
+| C-001 | No weakening | No rule is disabled and no element is excluded from the check. | Quality | High | Met |
+| C-002 | Fixtures stay out of production | The production output does not contain the fixture adapter. | Technical | High | Met |
+| C-003 | Small repairs | Only the errors found (status link name, tab contrast, heading levels) are repaired in the application; nothing is reformatted; `index-table` and `problem-view` are not touched. | Technical | High | Met |
+| C-004 | Visible change needs a yes | The tab label colour changes only as the operator decides. | Business | High | Met |
+| C-005 | Dependencies | Only `axe-core` and `@playwright/test`, with what they bring, are added, as development dependencies. The `@open-kitty/design` lockfile entry does not change and a clean install works. | Technical | High | Met |
+| C-006 | Permissions | The workflow's permissions do not change. | Security | High | Met |
+| C-007 | Portable | No machine-local path, personal detail or company name is committed. | Business | High | Met |
 
 ## Success Criteria
 
 - **SC-001**: 9 of 9 pages are checked in 2 of 2 themes with 0 errors and 0 undecided results. — [build] · no-op passable: no
 - **SC-002**: Each of the two seeded errors (contrast, missing name) turns the check red in both themes, and a refused page does too. — [build] · no-op passable: no
-- **SC-003**: The existing 77 unit tests and 20 host tests still pass. — [ratchet] · no-op passable: yes, paired with SC-001
-- **SC-004**: The three errors found are reported by the check before their repair and not after. — [build] · no-op passable: no
+- **SC-003**: The existing 77 unit tests and 20 host tests still pass, with two unit tests added. — [ratchet] · no-op passable: yes, paired with SC-001
+- **SC-004**: The errors found are reported by the check before their repair and not after. — [build] · no-op passable: no
 
 ## Assumptions
 
-- Every listed page reaches its ready state with the fixture answers. Presets, references and tensions are empty in the
-  default answers, so the fixture application supplies filled ones through the adapter's own overrides.
+- Every listed page reaches its ready state with the fixture answers. Presets, references and tensions were empty
+  in the default answers; the fixture adapter now answers them with content.
 - One browser engine is enough: the rules judge the document and computed colours, not engine differences.
 
 ## Out of scope
 
-- The states other than ready (loading, empty, refused, unavailable), open dialogs and menus, and the results of writes.
+- The states other than ready (loading, empty, refused, unavailable), open dialogs and menus, and the results of
+  writes other than one successful change to an activation.
 - Keyboard and screen reader walkthroughs, which axe cannot judge.
 - The neutral fallback theme, which is not shipped as the default.
-- Rules axe leaves off by default (such as target size), the Register form's three sources that
-  are not chosen first, and its buttons, which need a complete form.
+- Rules axe leaves off by default (such as target size), and the Register form's git and
+  filesystem sources. Its upload form is checked empty and its https form filled.
