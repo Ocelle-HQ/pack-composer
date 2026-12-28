@@ -40,7 +40,7 @@ const kindFilter = (panel: Locator) =>
     .getByRole('combobox', { name: 'Kind', exact: true })
     .filter({ has: panel.page().locator('option[value="directive"]') });
 
-/** Keyed by the route's path, so a new route fails the run until it is listed. */
+/** Keyed by the Charter feature's route paths, so a new route there fails the run until it is listed. */
 const PAGES: Record<string, PageCheck> = {
   '': {
     url: '/',
@@ -218,7 +218,9 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('every route of the explorer is checked, and nothing else', () => {
-  expect(Object.keys(PAGES).sort()).toEqual(CHARTER_ROUTES.map((route) => route.path).sort());
+  expect(Object.keys(PAGES).sort(), 'list every route in PAGES').toEqual(
+    CHARTER_ROUTES.map((route) => route.path).sort(),
+  );
 });
 
 for (const [path, check] of Object.entries(PAGES)) {
@@ -230,7 +232,9 @@ for (const [path, check] of Object.entries(PAGES)) {
     await expectReady(page, check.ready(page));
 
     const tabs = Object.entries(check.tabs ?? {});
-    await expect(page.getByRole('tab')).toHaveText(tabs.map(([name]) => name));
+    await expect(page.getByRole('tab'), 'list every tab in PAGES').toHaveText(
+      tabs.map(([name]) => name),
+    );
     if (!tabs.length) {
       expect(await scan(page)).toEqual([]);
     }
