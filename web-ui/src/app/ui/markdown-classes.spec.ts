@@ -9,6 +9,7 @@ import {
   hlmP,
   hlmUl,
 } from '@spartan-ng/helm/typography';
+import { Marked } from 'marked';
 import { vi } from 'vitest';
 
 import { MarkdownContent, renderMarkdown } from './markdown-content';
@@ -100,9 +101,24 @@ describe('renderMarkdown and text that cannot be shown', () => {
   it.each(['<frameset>', '<frameset></frameset>\n\n# words'])('gives nothing for %o', (text) => {
     expect(renderMarkdown(text)).toBe('');
   });
+
+  it('shows text the parser cannot read as it is, in the style of a paragraph', () => {
+    // Nested deeper than the parser can follow.
+    const text = `${'>'.repeat(10_000)}<b class="fixed">words</b>`;
+    expect(() => new Marked().parse(text)).toThrow();
+
+    const root = render(text);
+
+    expect(root.textContent).toBe(text);
+    expect(classed(root)).toEqual([['p', hlmP]]);
+  });
 });
 
 describe('renderMarkdown and its own classes', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   const PRE =
     'border-border bg-muted/40 overflow-auto rounded-lg border p-3 text-xs leading-relaxed';
 
@@ -160,7 +176,6 @@ describe('renderMarkdown and its own classes', () => {
     expect(first).toBeTruthy();
     expect(second).toBeTruthy();
     expect(second).not.toBe(first);
-    random.mockRestore();
   });
 });
 
