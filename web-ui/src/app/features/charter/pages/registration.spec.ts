@@ -396,6 +396,8 @@ describe('RegistrationPage, on what Charter holds', () => {
     await update();
     return {
       update,
+      el,
+      heading: () => el.querySelector('h1'),
       state: fixture.debugElement.injector.get(RegistrationState),
       text: () => el.textContent ?? '',
       rowButtons: () => Array.from(el.querySelectorAll<HTMLButtonElement>('app-index-table tbody button')),
@@ -439,6 +441,60 @@ describe('RegistrationPage, on what Charter holds', () => {
       .map((h) => Number(h.tagName[1]));
     expect(levels.length).toBeGreaterThan(1);
     expect(levels.filter((level, i) => i > 0 && level > levels[i - 1] + 1)).toEqual([]);
+  });
+
+  /** A page whose first read is refused, with "Read it again" focused and clicked; the answer is held back. */
+  async function readingAgain(answer: (typeof failures)[number][1]) {
+    const { port, next } = scripted(answer);
+    const p = await page(port);
+    next.answer = null;
+    const release = hold(next);
+    p.again()!.focus();
+    p.again()!.click();
+    await p.update();
+    return { p, next, release };
+  }
+
+  for (const [what, answer] of failures) {
+    it(`focuses the heading when "Read it again" succeeds after a ${what} read`, async () => {
+      const { p, release } = await readingAgain(answer);
+      release();
+      await p.update();
+      expect(document.activeElement).toBe(p.heading());
+      expect(p.heading()?.getAttribute('tabindex')).toBe('-1');
+    });
+  }
+
+  it('leaves focus where the person put it while the holdings were read again', async () => {
+    const { p, release } = await readingAgain(refused(problem));
+    const tab = p.el.querySelector<HTMLButtonElement>('hlm-tabs button')!;
+    tab.focus();
+    release();
+    await p.update();
+    expect(document.activeElement).toBe(tab);
+  });
+
+  it('leaves focus alone on the first load and on a re-read its button did not start', async () => {
+    const { port, next } = scripted(refused(problem));
+    const p = await page(port);
+    expect(document.activeElement).toBe(document.body);
+    next.answer = null;
+    p.state.reread();
+    await p.update();
+    expect(p.rowButtons().every((b) => !b.disabled)).toBe(true);
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('leaves focus alone on a later re-read after its button read in vain', async () => {
+    const { port, next } = scripted(refused(problem));
+    const p = await page(port);
+    p.again()!.click();
+    await p.update();
+    next.answer = null;
+    p.state.reread();
+    await p.update();
+    expect(p.rowButtons().every((b) => !b.disabled)).toBe(true);
+    expect(document.activeElement).toBe(document.body);
   });
 
   for (const [what, answer] of failures) {
