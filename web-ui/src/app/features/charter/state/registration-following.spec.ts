@@ -23,7 +23,7 @@ async function setup() {
   const sent: string[] = [];
   const accept = new Map<string, Resolve>();
   const reads: { id: string; answer: Resolve }[] = [];
-  const port = new FixtureCharterPort();
+  const port = new FixtureCharterPort({ offering: ok({ packs: [], refusedClosures: [] }) });
   port.registerFromSource = (source) => {
     sent.push(source.packId);
     return new Promise((resolve) => accept.set(source.packId, resolve));
@@ -102,6 +102,9 @@ describe('RegistrationState following', () => {
     submit('b');
     await pass();
     expect(sent).toEqual(['a', 'b']);
+    expect(state.inHand()).toMatchObject({ packId: 'b', following: true, result: null });
+    await pass(LONG);
+    expect(readIds()).toHaveLength(readsOfA);
 
     accept.get('b')!(status('b', 'pending'));
     await pass(LONG);

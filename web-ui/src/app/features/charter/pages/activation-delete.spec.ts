@@ -111,6 +111,10 @@ describe('ActivationPage delete', () => {
     const python = Array.from(page.el.querySelectorAll('app-pack-chooser label')).find(
       (l) => l.querySelector('span')?.textContent === 'python',
     );
+    const save = Array.from(page.el.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === 'Save packs',
+    );
+    expect(save?.disabled).toBe(true);
     (python?.querySelector('input') as HTMLInputElement).click();
     await page.settle();
     await page.press('Save packs');

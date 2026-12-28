@@ -198,18 +198,18 @@ describe('RegistrationForm', () => {
     expect(form.asked.map((r) => r.dryRun)).toEqual([true, false]);
   });
 
-  it('carries nothing of a git source into an https archive', async () => {
+  it.each([
+    { from: 'Git repository', optional: 'Commit (optional)', to: 'https archive' },
+    { from: 'https archive', optional: 'SHA-256 (optional)', to: 'Git repository' },
+    { from: 'https archive', optional: 'SHA-256 (optional)', to: "Charter's filesystem root" },
+  ])('carries nothing of $from into $to', async ({ from, optional, to }) => {
     const form = await setup();
-    await form.source('Git repository');
-    await form.fill({
-      ...COMPLETE.find((c) => c.source === 'Git repository')!.values,
-      'Commit (optional)': 'abc123',
-    });
-    await form.source('https archive');
-    await form.fill({ 'Archive URL': 'https://h/p.zip' });
+    const complete = (source: string) => COMPLETE.find((c) => c.source === source)!.values;
+    await form.source(from);
+    await form.fill({ ...complete(from), [optional]: 'abc123' });
+    await form.source(to);
+    await form.fill(complete(to));
     form.register.click();
-    expect(form.asked).toStrictEqual([
-      { via: 'source', source: SENT['https archive'], dryRun: false },
-    ]);
+    expect(form.asked).toStrictEqual([{ via: 'source', source: SENT[to], dryRun: false }]);
   });
 });

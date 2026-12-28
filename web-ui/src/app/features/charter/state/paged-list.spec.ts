@@ -59,7 +59,8 @@ describe('pagedList', () => {
     expect(list.view().data).toEqual(['a1', 'a2', 'a3']);
 
     list.loadMore();
-    await answer(2, rows(['a4']));
+    const paging = { hasNextPage: false, nextPageCursor: 'c3', pageSize: 1 };
+    await answer(2, ok<Rows>({ items: ['a4'], page: paging }));
     expect(list.view().data).toEqual(['a1', 'a2', 'a3', 'a4']);
     expect(list.hasMore()).toBe(false);
 
@@ -86,13 +87,16 @@ describe('pagedList', () => {
     expect(asked).toHaveLength(3);
   });
 
-  it("drops the previous filter's first page when it arrives after the new one", async () => {
+  it.each([
+    ['first page', rows(['a1'], 'a-next')],
+    ["first page's refusal", refused(PROBLEM)],
+  ])("drops the previous filter's %s when it arrives after the new one", async (_, late) => {
     const { list, asked, answer, choose } = setup();
     choose('b');
     await answer(1, rows(['b1'], 'b-next'));
-    await answer(0, rows(['a1'], 'a-next'));
+    await answer(0, late);
 
-    expect(list.view().data).toEqual(['b1']);
+    expect(list.view()).toMatchObject({ status: 'ready', data: ['b1'] });
     expect(list.moreView()).toBeNull();
     list.loadMore();
     expect(asked.at(-1)).toEqual(['b', 'b-next']);
@@ -106,6 +110,8 @@ describe('pagedList', () => {
     await answer(0, rows(['a1'], 'a-next'));
     list.loadMore();
     choose('b');
+    list.loadMore();
+    expect(asked).toHaveLength(3);
     await answer(2, rows(['b1'], 'b-next'));
     await answer(1, late);
 

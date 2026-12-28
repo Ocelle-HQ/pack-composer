@@ -17,6 +17,8 @@ interface Listing {
   inputs: Record<string, string>;
   rows: string;
   shown: string;
+  /** The rows of the first page. */
+  count: number;
   further: string;
   /** A port with a further page, whose later reads are answered by `later`. */
   port: (later: <T>(cursor: string, page: T) => Result<T>) => FixtureCharterPort;
@@ -29,6 +31,7 @@ const LISTINGS: Listing[] = [
     inputs: { activationId: 'my-project' },
     rows: 'app-effective-table tbody tr',
     shown: 'DIRECTIVE_001',
+    count: FIXTURES.effective.items.length,
     further: 'DIRECTIVE_099',
     port: (later) => {
       const port = new FixtureCharterPort();
@@ -47,6 +50,7 @@ const LISTINGS: Listing[] = [
     inputs: { packId: 'foundation' },
     rows: 'app-artifact-table tbody tr',
     shown: 'DIRECTIVE_001',
+    count: 1,
     further: 'DIRECTIVE_099',
     port: (later) => {
       const port = new FixtureCharterPort();
@@ -106,10 +110,12 @@ describe.each(LISTINGS)('Further pages on the $name page', (listing) => {
     async (_, failure, said, retry) => {
       const page = await setup(listing, failure);
       expect(page.el.textContent).toContain(said);
+      expect(page.rows()).toHaveLength(listing.count);
       expect(page.rows()[0]).toContain(listing.shown);
 
       await page.press(retry);
       expect(page.cursors).toEqual(['c1', 'c1']);
+      expect(page.rows()).toHaveLength(listing.count + 1);
       expect(page.rows()[0]).toContain(listing.shown);
       expect(page.rows().at(-1)).toContain(listing.further);
       expect(page.el.textContent).not.toContain(said);

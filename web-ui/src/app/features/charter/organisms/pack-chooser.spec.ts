@@ -68,10 +68,13 @@ describe('PackChooser', () => {
     expect(save.disabled).toBe(false);
     await toggle('alpha');
     expect(save.disabled).toBe(true);
-    await toggle('bravo');
-    expect(save.disabled).toBe(false);
-    await toggle('bravo');
-    expect(save.disabled).toBe(true);
+    // The last stored pack leaves a shorter list; the first, put back, must return to its place.
+    for (const stored of ['bravo', 'delta']) {
+      await toggle(stored);
+      expect(save.disabled).toBe(false);
+      await toggle(stored);
+      expect(save.disabled).toBe(true);
+    }
   });
 
   it('can submit an untouched choice where unchanged choices are allowed', async () => {
