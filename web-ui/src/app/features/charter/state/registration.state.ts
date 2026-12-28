@@ -52,6 +52,12 @@ function endsFollowing(result: Result<PackRegistrationStatus>, misses: number): 
   return misses >= MAX_MISSES;
 }
 
+/** Whether Charter refused because its copy changed since the page read it (412): at the request, or once accepted. */
+function isStale(result: Result<PackRegistrationStatus>): boolean {
+  if (result.kind === 'refused') return result.status === 412;
+  return result.kind === 'ok' && result.data.state === 'refused' && result.data.problem?.status === 412;
+}
+
 /**
  * The precondition a registration of this pack id names, from what the page
  * shows Charter holds: replace only at the revision read, or create only if
@@ -88,37 +94,35 @@ export class RegistrationState {
     load: () => this.port.openPacksIndex(),
     isEmpty: (a) => a.index.packs.length === 0,
   });
-  readonly offering = charterResource({ params: () => true, load: () => this.port.offering() });
-
-  private readonly heldIds = computed(
-    () => {
-      const v = this.offering.view();
-      return v.status === 'ready' || v.status === 'empty' ? (v.data?.packs ?? []).map((p) => p.packId) : undefined;
-    },
-    { equal: (a, b) => a === b || (!!a && !!b && a.length === b.length && a.every((id, i) => id === b[i])) },
-  );
-  /** The stored revision of each held pack: what a replacement names in If-Match. */
-  private readonly revisions = charterResource({
-    params: () => this.heldIds(),
-    load: async (ids) => {
-      const packs = await Promise.all(ids.map((id) => this.port.pack(id)));
-      return ok(new Map(ids.map((id, i) => [id, packs[i].kind === 'ok' ? packs[i].data.revision : null])));
+  /**
+   * What Charter holds: the offering, then each pack's stored revision, which a
+   * replacement names in If-Match. One read, so that reading the offering again
+   * reads the revisions again, even when the ids are the same.
+   */
+  private readonly holdings = charterResource({
+    params: () => true,
+    load: async () => {
+      const offering = await this.port.offering();
+      if (offering.kind !== 'ok') return offering;
+      const held = await Promise.all(
+        offering.data.packs.map(async (pack): Promise<[string, HeldPack]> => {
+          const stored = await this.port.pack(pack.packId);
+          return [pack.packId, { pack, revision: stored.kind === 'ok' ? stored.data.revision : null }];
+        }),
+      );
+      return ok(new Map(held));
     },
   });
 
   readonly inHand = signal<RegistrationInHand | null>(null);
   readonly busy = computed(() => this.inHand()?.following ?? false);
-  /** A registration can be sent once what Charter holds is known, and none is being followed. */
-  readonly canSubmit = computed(() => !this.busy() && this.held() !== null);
+  /** A registration can be sent once what Charter holds is known and not being read again, and none is being followed. */
+  readonly canSubmit = computed(() => !this.busy() && this.held() !== null && !this.holdings.view().refreshing);
 
   /** What Charter holds, by pack id, with the revision read; null while that is not known. */
   readonly held = computed<ReadonlyMap<string, HeldPack> | null>(() => {
-    const offering = this.offering.view();
-    const revisions = this.revisions.view();
-    if (!(offering.status === 'ready' || offering.status === 'empty') || revisions.status !== 'ready') return null;
-    return new Map(
-      (offering.data?.packs ?? []).map((pack) => [pack.packId, { pack, revision: revisions.data?.get(pack.packId) ?? null }]),
-    );
+    const v = this.holdings.view();
+    return v.status === 'ready' ? (v.data ?? null) : null;
   });
 
   constructor() {
@@ -131,8 +135,7 @@ export class RegistrationState {
           const base = { label: registrationLabel(request), dryRun: request.dryRun, packId: packIdOf(request) };
           return from(this.send(request, precondition)).pipe(
             switchMap((accepted) => {
-              const stale = accepted.kind === 'refused' && accepted.status === 412;
-              const first = of<RegistrationInHand>({ ...base, result: accepted, following: !isTerminal(accepted), stale });
+              const first = of<RegistrationInHand>({ ...base, result: accepted, following: !isTerminal(accepted), stale: isStale(accepted) });
               if (isTerminal(accepted) || accepted.kind !== 'ok') return first;
               const id = accepted.data.registrationId;
               let last: RegistrationInHand | null = { ...base, result: accepted, following: true };
@@ -153,7 +156,7 @@ export class RegistrationState {
                         ? `Charter did not answer ${misses} status reads in a row; this page stopped following. The registration may still finish: read the offering.`
                         : 'Charter did not answer the last status read; still following.'
                       : undefined;
-                  return { ...base, result: keep, following: !done, note };
+                  return { ...base, result: keep, following: !done, note, stale: isStale(keep) };
                 }),
                 tap((inHand) => (last = inHand)),
               );
@@ -175,7 +178,7 @@ export class RegistrationState {
       .subscribe((inHand) => {
         this.inHand.set(inHand);
         const finished = !inHand.following && inHand.result?.kind === 'ok' && inHand.result.data.state === 'succeeded';
-        if ((finished && !inHand.dryRun) || inHand.stale) this.offering.reload();
+        if ((finished && !inHand.dryRun) || inHand.stale) this.holdings.reload();
       });
   }
 
@@ -185,6 +188,8 @@ export class RegistrationState {
    * only if Charter still holds none under its id.
    */
   submit(request: RegistrationRequest): void {
+    // The revisions shown are about to change: nothing is sent on them.
+    if (this.holdings.view().refreshing) return;
     const base = { label: registrationLabel(request), dryRun: request.dryRun, packId: packIdOf(request) };
     const held = this.held();
     const precondition = held ? preconditionFor(base.packId, held) : null;
@@ -194,7 +199,7 @@ export class RegistrationState {
         following: false,
         result: unavailable('charter', 'What Charter holds under this id could not be read, so a registration could replace it unseen. Nothing was sent.'),
       });
-      this.offering.reload();
+      this.holdings.reload();
       return;
     }
     this.inHand.set({ ...base, result: null, following: true });
@@ -203,7 +208,7 @@ export class RegistrationState {
 
   /** Reads what Charter holds again, after a stale refusal. */
   reread(): void {
-    this.offering.reload();
+    this.holdings.reload();
   }
 
   private send(request: RegistrationRequest, precondition: RegistrationPrecondition): Promise<Result<PackRegistrationStatus>> {

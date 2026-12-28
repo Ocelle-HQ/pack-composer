@@ -18,6 +18,29 @@ function setup(port: FixtureCharterPort) {
   return fixture;
 }
 
+/** Lets reads and answers that are already due arrive. */
+async function settle() {
+  for (let i = 0; i < 4; i++) {
+    TestBed.tick();
+    await new Promise((r) => setTimeout(r, 0));
+  }
+}
+
+/** The state on its own, over a port whose held packs are at `held.revision`, read once. */
+function stateAt(port: FixtureCharterPort) {
+  const held = { revision: 'sha256:p' };
+  const read = port.pack.bind(port);
+  port.pack = async (id: string) => {
+    const r = await read(id);
+    return r.kind === 'ok' ? ok({ ...r.data, revision: held.revision }) : r;
+  };
+  TestBed.configureTestingModule({ providers: [RegistrationState, { provide: CharterPort, useValue: port }] });
+  return { state: TestBed.inject(RegistrationState), held };
+}
+
+const UPLOAD = { via: 'archive', packId: 'foundation', archive: new Blob(['x']), contentType: 'application/gzip', fileName: 'f.tar.gz', dryRun: false } as const;
+const reads = (port: FixtureCharterPort, method: string) => port.calls.filter((c) => c.method === method).length;
+
 describe('RegistrationPage', () => {
   afterEach(() => TestBed.resetTestingModule());
 
@@ -63,6 +86,16 @@ describe('RegistrationPage', () => {
     expect(port.calls.find((c) => c.method === 'registerFromSource')?.args[2]).toEqual({ ifMatch: '"sha256:p"' });
   });
 
+  it('says nothing of what Charter holds, and sends nothing, when the offering is refused', async () => {
+    const fixture = setup(new FixtureCharterPort({ offering: refused({ title: 'Pack unreadable', status: 500, code: 'pack_unreadable' }) }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const table = (fixture.nativeElement as HTMLElement).querySelector('app-index-table') as HTMLElement;
+    expect(table.textContent).not.toContain('not held');
+    expect(Array.from(table.querySelectorAll('button')).every((b) => b.disabled)).toBe(true);
+  });
+
   it('a native submit event reaching the form sends nothing and throws nothing', async () => {
     const port = new FixtureCharterPort();
     const errors: unknown[] = [];
@@ -80,6 +113,36 @@ describe('RegistrationPage', () => {
     await fixture.whenStable();
     expect(errors).toEqual([]);
     expect(port.calls.some((c) => c.method.startsWith('register'))).toBe(false);
+  });
+
+  it('keeps the rows, and sends nothing, while what Charter holds is read again', async () => {
+    const port = new FixtureCharterPort();
+    const fixture = setup(port);
+    fixture.detectChanges();
+    await settle();
+    const state = fixture.debugElement.injector.get(RegistrationState);
+    const read = port.pack.bind(port);
+    let release = () => {};
+    const gate = new Promise<void>((r) => (release = r));
+    port.pack = async (id: string) => {
+      const r = await read(id);
+      await gate;
+      return r;
+    };
+    state.reread();
+    await settle();
+    const row = (fixture.nativeElement as HTMLElement).querySelector('app-index-table tbody tr')!;
+    expect(row.textContent).toContain('sha256:p');
+    expect(state.canSubmit()).toBe(false);
+    const before = [reads(port, 'offering'), reads(port, 'pack')];
+    state.submit(UPLOAD);
+    await settle();
+    expect(state.inHand()).toBeNull();
+    expect(reads(port, 'registerFromArchive')).toBe(0);
+    expect([reads(port, 'offering'), reads(port, 'pack')]).toEqual(before);
+    release();
+    await settle();
+    expect(state.canSubmit()).toBe(true);
   });
 });
 
@@ -168,6 +231,89 @@ describe('RegistrationState', () => {
     expect(state.inHand()).toMatchObject({ following: false, result: { kind: 'unavailable' } });
     expect(port.calls.some((c) => c.method === 'registerFromArchive')).toBe(false);
   });
+
+  it('reads a revision it could not read again, and then replaces at it', async () => {
+    const port = new FixtureCharterPort();
+    const read = port.pack.bind(port);
+    let refusing = true;
+    port.pack = (id: string) => (refusing ? Promise.resolve(refused({ title: 'Internal error', status: 500 })) : read(id));
+    const { state } = stateAt(port);
+    await settle();
+    refusing = false;
+    state.submit(UPLOAD);
+    expect(reads(port, 'registerFromArchive')).toBe(0);
+    await settle();
+    state.submit(UPLOAD);
+    await settle();
+    expect(port.calls.find((c) => c.method === 'registerFromArchive')?.args[4]).toEqual({ ifMatch: '"sha256:p"' });
+  });
+
+  const replacements = [
+    ['a stale refusal', refused({ title: 'Precondition Failed', status: 412 })],
+    ['a replacement', ok({ registrationId: 'R1', state: 'succeeded', packId: 'foundation', acceptedAt: 't' })],
+  ] as const;
+  for (const [what, answer] of replacements) {
+    it(`names the new revision after ${what}`, async () => {
+      const port = new FixtureCharterPort({ registerFromArchive: answer });
+      const { state, held } = stateAt(port);
+      await settle();
+      held.revision = 'sha256:q';
+      state.submit(UPLOAD);
+      await settle();
+      expect(state.held()?.get('foundation')?.revision).toBe('sha256:q');
+      state.submit(UPLOAD);
+      await settle();
+      expect(port.calls.filter((c) => c.method === 'registerFromArchive').at(-1)?.args[4]).toEqual({ ifMatch: '"sha256:q"' });
+    });
+  }
+
+  it('does not read what Charter holds again after a dry run that succeeded', async () => {
+    const port = new FixtureCharterPort({ registerFromArchive: ok({ registrationId: 'R1', state: 'succeeded', packId: 'foundation', acceptedAt: 't' }) });
+    const { state } = stateAt(port);
+    await settle();
+    const before = [reads(port, 'offering'), reads(port, 'pack')];
+    state.submit({ ...UPLOAD, dryRun: true });
+    await settle();
+    expect(state.inHand()).toMatchObject({ following: false, result: { kind: 'ok', data: { state: 'succeeded' } } });
+    expect([reads(port, 'offering'), reads(port, 'pack')]).toEqual(before);
+  });
+
+  for (const status of [412, 409]) {
+    it(`${status === 412 ? 'treats' : 'does not treat'} an accepted registration refused with ${status} as stale`, async () => {
+      vi.useFakeTimers();
+      try {
+        const port = new FixtureCharterPort({
+          registration: ok({ registrationId: 'R1', state: 'refused', packId: 'foundation', acceptedAt: 't', problem: { title: 'Refused', status } }),
+        });
+        const { state, held } = stateAt(port);
+        const pass = async (ms: number) => {
+          for (let i = 0; i < 4; i++) {
+            TestBed.tick();
+            await vi.advanceTimersByTimeAsync(i === 0 ? ms : 0);
+          }
+        };
+        await pass(0);
+        const before = [reads(port, 'offering'), reads(port, 'pack')];
+        held.revision = 'sha256:q';
+        state.submit(UPLOAD);
+        await pass(1100);
+        expect(state.inHand()?.following).toBe(false);
+        if (status === 412) {
+          expect(state.inHand()?.stale).toBe(true);
+          expect(reads(port, 'offering')).toBeGreaterThan(before[0]);
+          expect(reads(port, 'pack')).toBeGreaterThan(before[1]);
+          state.submit(UPLOAD);
+          await pass(0);
+          expect(port.calls.filter((c) => c.method === 'registerFromArchive').at(-1)?.args[4]).toEqual({ ifMatch: '"sha256:q"' });
+        } else {
+          expect(state.inHand()?.stale).toBeFalsy();
+          expect([reads(port, 'offering'), reads(port, 'pack')]).toEqual(before);
+        }
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  }
 
   it('labels and types requests from what the person gave', () => {
     expect(registrationLabel({ via: 'source', source: { kind: 'filesystem', packId: 'p', path: 'p' }, dryRun: true })).toBe('Preview of p from filesystem p');
