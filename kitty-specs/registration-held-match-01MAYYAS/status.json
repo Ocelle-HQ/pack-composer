@@ -55,7 +55,7 @@
     },
     "WP02": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": "claude::reviewer-renata",
       "agent_profile": "reviewer-renata",
       "agent_profile_version": "1.0",
       "force_count": 1,
@@ -68,7 +68,8 @@
         "Retry-After shown for the three writes, never acted on; docs updated. Red first with declarations only: 11 assertion failures (adapter 3, ProblemView 4, performIntent 1, pages 3), e.g. expected undefined to be '5'; then 111/111 web tests, build ok, host 20/20. Ratchets passing at once: 5 unreadable/absent delays, host refusal, no-delay ProblemView, host Retry-After pass-through (existing behaviour).",
         "Review passed",
         "Tests and docs added after approval (9f73f06 and the squad's follow-ups); reviewed again.",
-        "Ready for review again"
+        "Ready for review again",
+        "Review passed"
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
