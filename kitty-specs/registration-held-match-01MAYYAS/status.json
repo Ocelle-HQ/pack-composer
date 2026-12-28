@@ -29,6 +29,9 @@
       "last_event_id": "01MAYYVYN8JAGV1YGA8PJWFX6N",
       "last_transition_at": "2026-12-28T18:33:39.752707+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Red first on unchanged code: 11 new tests failed on assertions (other/elsewhere/not-compared rows, own-pack descriptor id, pending re-read, new revision after 412 and after replacement, accepted 412 stale). Ratchets: same, none, FR-005 preview, accepted 409. After: build ok, web-ui 92/92, host 20/20. docs/architecture.md is left to WP02; no axe result claimed."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 31078,
