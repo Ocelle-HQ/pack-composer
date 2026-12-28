@@ -28,11 +28,11 @@
       "criterion_id": "FR-003",
       "description": "Verify FR-003 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "markdown-classes.spec.ts: 'styles \u2026 as before, also beside a class from pack text'",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-28T22:02:24.289115+00:00",
+      "notes": "The full HTML of a text with every element is byte-identical before and after"
     },
     {
       "criterion_id": "FR-004",
