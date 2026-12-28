@@ -783,7 +783,7 @@ describe('RegistrationPage, on focus after sending a registration', () => {
       await p.update();
       expect(document.activeElement).toBe(heading(p.el));
       expect(heading(p.el)?.getAttribute('tabindex')).toBe('-1');
-      expect(heading(p.el)?.classList).not.toContain('outline-none');
+      expect(heading(p.el)?.className).not.toContain('outline-none');
     });
   }
 
@@ -796,6 +796,14 @@ describe('RegistrationPage, on focus after sending a registration', () => {
       expect(document.activeElement).toBe(heading(p.el));
     });
   }
+
+  it('focuses the status heading after a press that never focused the button', async () => {
+    const p = await row(unanswered());
+    expect(document.activeElement).toBe(document.body);
+    p.rowButton('Replace held foundation').click();
+    await p.update();
+    expect(document.activeElement).toBe(heading(p.el));
+  });
 
   it('focuses the status heading when nothing was sent', async () => {
     const port = new FixtureCharterPort({ pack: refused({ title: 'Internal error', status: 500 }) });

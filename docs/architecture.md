@@ -70,7 +70,8 @@ Rules the code keeps:
   retried. The revisions are read again together with the offering, and nothing is sent meanwhile, nor until the
   holdings are known. The page says when the holdings are being read, and when they cannot be, why, with a button
   that reads them again; if the answer takes the button away, focus that would be lost with it goes to the page's
-  heading.
+  heading. After a registration is sent, focus lost with the disabled button goes to the registration's heading,
+  which is scrolled into view only for keyboard users.
 - **Registration is followed, not stored.** A registration answers `202` with a status; `state/registration.state.ts`
   follows it with an RxJS stream (one request, then one status read at a time, a second after each answer, until
   `succeeded` or `refused`; a few unanswered reads in a row are tolerated; a new request cancels the old; the page says
