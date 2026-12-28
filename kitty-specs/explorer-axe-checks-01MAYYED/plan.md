@@ -36,9 +36,14 @@ flowchart LR
 
 ## Charter Check
 
-The charter selects no directives. The binding rules are the repository's: `AGENT.md` (no local paths, platform
-neutral), `web-ui/AGENTS.md` (strict types, AA minimums) and `docs/architecture.md` (`testing/` is the fixture adapter's
-place, "for tests and for work without a running Charter"). The design keeps all of them.
+When this was planned, the project charter named no rules of its own; the binding ones were `AGENT.md` (no local paths,
+platform neutral), `web-ui/AGENTS.md` (strict types, AA minimums) and `docs/architecture.md` (`testing/` is the fixture
+adapter's place, "for tests and for work without a running Charter").
+
+The approved project charter (PC-001 to PC-015) came at the end. The finished change was checked against it: no conflict.
+The rules it touches most are PC-006 (layers), PC-007 (accessibility, no rule switched off), PC-009 (tests shown to
+fail) and PC-014 (the operator chose the tab colour). The heading gaps in refusals are older than this change and are
+listed as follow-ups.
 
 ## Structure Decision
 
