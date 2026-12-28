@@ -19,7 +19,7 @@ import { ActivationListState } from '../state';
         An activation names the packs it is built on and what it selects and excludes. Charter decides what is in force under it.
       </p>
       </div>
-      <a hlmBtn size="sm" routerLink="/activations/new">New activation</a>
+      <a hlmBtn size="sm" routerLink="/activations/-/new">New activation</a>
     </header>
     <app-charter-view-frame
       [view]="state.activations.view()"
