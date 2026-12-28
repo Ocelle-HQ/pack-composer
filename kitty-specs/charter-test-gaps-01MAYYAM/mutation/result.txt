@@ -1,13 +1,11 @@
-Full run on the final tests. Its one problem is a test title that was out of date in the list (K29), not a test.
-
-ok   unmutated features/charter/state/paged-list.spec.ts: 10 tests
+ok   unmutated features/charter/state/paged-list.spec.ts: 11 tests
 ok   unmutated features/charter/state/registration-following.spec.ts: 3 tests
-ok   unmutated features/charter/organisms/pack-chooser.spec.ts: 7 tests
-ok   unmutated features/charter/organisms/registration-form.spec.ts: 24 tests
-ok   unmutated features/charter/pages/new-activation.page.spec.ts: 5 tests
-ok   unmutated features/charter/pages/activation.page.spec.ts: 6 tests
+ok   unmutated features/charter/organisms/pack-chooser.spec.ts: 8 tests
+ok   unmutated features/charter/organisms/registration-form.spec.ts: 28 tests
+ok   unmutated features/charter/pages/new-activation.page.spec.ts: 6 tests
+ok   unmutated features/charter/pages/activation.page.spec.ts: 8 tests
 ok   unmutated features/charter/pages/load-more.spec.ts: 4 tests
-ok   unmutated ui/markdown-content.spec.ts: 60 tests
+ok   unmutated ui/markdown-content.spec.ts: 66 tests
 ok   M01 later page replaces the rows
        * pagedList appends each further page in order, asking by Charter's cursor until none is left: AssertionError: expected [ 'a3' ] to deeply equal [ 'a1', 'a2', 'a3' ]
        - pagedList does not repeat rows when a later page arrives after the list was reloaded: AssertionError: expected [ 'a2' ] to deeply equal [ 'a1', 'a2' ]
@@ -26,7 +24,7 @@ ok   M06 a second read of the same page is sent
        * pagedList asks for nothing more while a later page is being read: AssertionError: expected [ [ 'a', undefined ], …(2) ] to have a length of 2 but got 3
 ok   M07 no generation guard on the first page
        * pagedList drops the previous filter's first page when it arrives after the new one: AssertionError: expected { status: 'ready', …(3) } to match object { status: 'ready', data: [ 'b1' ] }
-       - pagedList drops the previous filter's first page's refusal when it arrives after the new one: AssertionError: expected { status: 'refused', …(3) } to match object { status: 'ready', data: [ '
+       - pagedList drops the previous filter's first page's refusal when it arrives after the new one: AssertionError: expected { status: 'refused', …(3) } to match object { status: 'ready', data: [ 'b1' ] }
        - pagedList shows nothing of the previous filter while the new one's first page is read: AssertionError: expected { status: 'ready', …(3) } to deeply equal { status: 'loading' }
        * pagedList drops a first page asked before the list was reloaded: AssertionError: expected [ 'old' ] to deeply equal [ 'new' ]
 ok   M08 no generation guard on later pages
@@ -40,7 +38,7 @@ ok   M10 a reload does not start a new generation
        * pagedList drops a first page asked before the list was reloaded: AssertionError: expected [ 'old' ] to deeply equal [ 'new' ]
        * pagedList does not repeat rows when a later page arrives after the list was reloaded: AssertionError: expected [ 'a1', 'a2' ] to deeply equal [ 'a1' ]
 ok   M11 refusal clears the rows
-       * pagedList keeps the rows when a later page is refused, and reads that page again on request: AssertionError: expected { status: 'ready', data: [], …(2) } to match object { status: 'ready', …(
+       * pagedList keeps the rows when a later page is refused, and reads that page again on request: AssertionError: expected { status: 'ready', data: [], …(2) } to match object { status: 'ready', …(1) }
 ok   M12 refusal clears the cursor
        * pagedList keeps the rows when a later page is refused, and reads that page again on request: AssertionError: expected false to be true // Object.is equality
 ok   M13 refusal of a later page replaces the list view
@@ -69,16 +67,16 @@ ok   M18 added packs first
        - PackChooser can be saved when one stored pack is swapped for another: AssertionError: expected [ [ 'alpha', 'delta', 'unlisted' ] ] to deeply equal [ [ 'delta', 'unlisted', 'alpha' ] ]
        - PackChooser starts again from the stored packs when these change: AssertionError: expected [ [ 'bravo', 'charlie' ] ] to deeply equal [ [ 'charlie', 'bravo' ] ]
 ok   M19 added packs in click order
-       * PackChooser gives stored packs first in stored order, then added ones in Charter's order: AssertionError: expected [ [ 'delta', 'unlisted', …(4) ] ] to deeply equal [ [ 'delta', 'unlisted', …
+       * PackChooser gives stored packs first in stored order, then added ones in Charter's order: AssertionError: expected [ [ 'delta', 'unlisted', …(4) ] ] to deeply equal [ [ 'delta', 'unlisted', …(4) ] ]
 ok   M20 Charter's order for all
-       * PackChooser gives stored packs first in stored order, then added ones in Charter's order: AssertionError: expected [ [ 'alpha', 'bravo', …(3) ] ] to deeply equal [ [ 'delta', 'unlisted', …(4)
+       * PackChooser gives stored packs first in stored order, then added ones in Charter's order: AssertionError: expected [ [ 'alpha', 'bravo', …(3) ] ] to deeply equal [ [ 'delta', 'unlisted', …(4) ] ]
        * PackChooser keeps the others in stored order when a stored pack is removed: AssertionError: expected [ [ 'bravo' ] ] to deeply equal [ [ 'unlisted', 'bravo' ] ]
        - PackChooser can be saved when one stored pack is swapped for another: AssertionError: expected [ [ 'alpha', 'delta' ] ] to deeply equal [ [ 'delta', 'unlisted', 'alpha' ] ]
        - PackChooser can be saved only while the choice differs from the stored one: AssertionError: expected false to be true // Object.is equality
        - PackChooser starts again from the stored packs when these change: AssertionError: expected [ [ 'bravo', 'charlie' ] ] to deeply equal [ [ 'charlie', 'bravo' ] ]
        - PackChooser can submit an untouched choice where unchanged choices are allowed: AssertionError: expected [ [ 'bravo', 'delta' ] ] to deeply equal [ [ 'delta', 'bravo' ] ]
 ok   M21 stored packs re-sorted
-       * PackChooser gives stored packs first in stored order, then added ones in Charter's order: AssertionError: expected [ [ 'bravo', 'delta', …(4) ] ] to deeply equal [ [ 'delta', 'unlisted', …(4)
+       * PackChooser gives stored packs first in stored order, then added ones in Charter's order: AssertionError: expected [ [ 'bravo', 'delta', …(4) ] ] to deeply equal [ [ 'delta', 'unlisted', …(4) ] ]
        * PackChooser keeps the others in stored order when a stored pack is removed: AssertionError: expected [ [ 'bravo', 'unlisted' ] ] to deeply equal [ [ 'unlisted', 'bravo' ] ]
        - PackChooser can be saved only while the choice differs from the stored one: AssertionError: expected false to be true // Object.is equality
        - PackChooser can submit an untouched choice where unchanged choices are allowed: AssertionError: expected [ [ 'bravo', 'delta' ] ] to deeply equal [ [ 'delta', 'bravo' ] ]
@@ -110,7 +108,7 @@ ok   M29 pack id not trimmed
        * RegistrationForm offers nothing for an upload whose pack id is "   ": AssertionError: expected [ true, true ] to deeply equal [ false, false ]
        * RegistrationForm sends what is typed for 'Git repository' without surrounding spaces: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
        - RegistrationForm sends what is typed for 'https archive' without surrounding spaces: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
-       - RegistrationForm sends what is typed for 'Charter\'s filesystem root' without surrounding spaces: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2
+       - RegistrationForm sends what is typed for 'Charter\'s filesystem root' without surrounding spaces: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
        * RegistrationForm sends the pack id of an upload without surrounding spaces: AssertionError: expected [ { via: 'archive', …(5) } ] to match object [ { packId: 'mine' } ]
 ok   M30 git: no URL guard
        * RegistrationForm offers nothing for 'Git repository' once 'Repository URL' is blank: AssertionError: expected [ true, true ] to deeply equal [ false, false ]
@@ -125,21 +123,21 @@ ok   M34 https: no URL guard
 ok   M35 https: blank URL accepted
        * RegistrationForm offers nothing for 'https archive' once 'Archive URL' is blank: AssertionError: expected [ true, true ] to deeply equal [ false, false ]
 ok   M36 filesystem: no path guard
-       * RegistrationForm offers nothing for 'Charter\'s filesystem root' once 'Path under Charter\'s filesystem root' is blank: AssertionError: expected [ true, true ] to deeply equal [ false, false
+       * RegistrationForm offers nothing for 'Charter\'s filesystem root' once 'Path under Charter\'s filesystem root' is blank: AssertionError: expected [ true, true ] to deeply equal [ false, false ]
 ok   M37 filesystem: blank path accepted
-       * RegistrationForm offers nothing for 'Charter\'s filesystem root' once 'Path under Charter\'s filesystem root' is blank: AssertionError: expected [ true, true ] to deeply equal [ false, false
+       * RegistrationForm offers nothing for 'Charter\'s filesystem root' once 'Path under Charter\'s filesystem root' is blank: AssertionError: expected [ true, true ] to deeply equal [ false, false ]
 ok   M38 upload offered with no file
        * RegistrationForm offers nothing for an upload with no file chosen: AssertionError: expected [ true, true ] to deeply equal [ false, false ]
 ok   M39 any file type is uploaded
-       * RegistrationForm offers nothing for an archive of a type Charter does not take: AssertionError: expected [ true, true ] to deeply equal [ false, false ]
+       * RegistrationForm offers nothing for an archive of a type Charter does not take, and says so: AssertionError: expected [ true, true ] to deeply equal [ false, false ]
 ok   M40 zip sent as gzip
-       * RegistrationForm offers nothing for an archive of a type Charter does not take: AssertionError: expected [ { via: 'archive', …(5) } ] to match object [ { contentType: 'application/zip' } ]
+       * RegistrationForm offers nothing for an archive of a type Charter does not take, and says so: AssertionError: expected [ { via: 'archive', …(5) } ] to match object [ { contentType: 'application/zip' } ]
 ok   M41 commit always set
        - RegistrationForm offers nothing for 'Git repository' once 'Pack id' is blank: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
        - RegistrationForm offers nothing for 'Git repository' once 'Repository URL' is blank: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
        - RegistrationForm offers nothing for 'Git repository' once 'Ref' is blank: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
        * RegistrationForm leaves an empty or blank 'commit' out of the request: AssertionError: expected [ { via: 'source', …(2) }, …(1) ] to strictly equal [ { via: 'source', …(2) }, …(1) ]
-       - RegistrationForm sends only what 'Git repository' takes after 'Charter\'s filesystem root' was filled in: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'sour
+       - RegistrationForm sends only what 'Git repository' takes after 'Charter\'s filesystem root' was filled in: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
        - RegistrationForm sends only what 'Git repository' takes after 'https archive' was filled in: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
 ok   M42 blank commit sent
        * RegistrationForm leaves an empty or blank 'commit' out of the request: AssertionError: expected [ { via: 'source', …(2) }, …(1) ] to strictly equal [ { via: 'source', …(2) }, …(1) ]
@@ -150,7 +148,7 @@ ok   M44 sha256 always set
        - RegistrationForm offers nothing for 'https archive' once 'Archive URL' is blank: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
        * RegistrationForm leaves an empty or blank 'sha256' out of the request: AssertionError: expected [ { via: 'source', …(2) }, …(1) ] to strictly equal [ { via: 'source', …(2) }, …(1) ]
        - RegistrationForm sends only what 'https archive' takes after 'Git repository' was filled in: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
-       - RegistrationForm sends only what 'https archive' takes after 'Charter\'s filesystem root' was filled in: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'sourc
+       - RegistrationForm sends only what 'https archive' takes after 'Charter\'s filesystem root' was filled in: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
 ok   M45 blank sha256 sent
        * RegistrationForm leaves an empty or blank 'sha256' out of the request: AssertionError: expected [ { via: 'source', …(2) }, …(1) ] to strictly equal [ { via: 'source', …(2) }, …(1) ]
 ok   M46 sha256 not trimmed
@@ -162,7 +160,7 @@ ok   M48 ref not trimmed
 ok   M49 archive URL not trimmed
        * RegistrationForm sends what is typed for 'https archive' without surrounding spaces: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
 ok   M50 path not trimmed
-       * RegistrationForm sends what is typed for 'Charter\'s filesystem root' without surrounding spaces: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2
+       * RegistrationForm sends what is typed for 'Charter\'s filesystem root' without surrounding spaces: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
 ok   M51 Preview registers
        * RegistrationForm asks for a dry run on Preview and a real registration on Register: AssertionError: expected [ false, false ] to deeply equal [ true, false ]
 ok   M52 Register only previews
@@ -172,27 +170,27 @@ ok   M52 Register only previews
        - RegistrationForm offers nothing for 'https archive' once 'Pack id' is blank: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
        - RegistrationForm offers nothing for 'https archive' once 'Archive URL' is blank: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
        - RegistrationForm offers nothing for 'Charter\'s filesystem root' once 'Pack id' is blank: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
-       - RegistrationForm offers nothing for 'Charter\'s filesystem root' once 'Path under Charter\'s filesystem root' is blank: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal
+       - RegistrationForm offers nothing for 'Charter\'s filesystem root' once 'Path under Charter\'s filesystem root' is blank: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
        - RegistrationForm offers nothing for an upload whose pack id is "": AssertionError: expected [ { via: 'archive', …(5) } ] to strictly equal [ { via: 'archive', …(5) } ]
        - RegistrationForm offers nothing for an upload whose pack id is "   ": AssertionError: expected [ { via: 'archive', …(5) } ] to strictly equal [ { via: 'archive', …(5) } ]
        - RegistrationForm leaves an empty or blank 'commit' out of the request: AssertionError: expected [ { via: 'source', …(2) }, …(1) ] to strictly equal [ { via: 'source', …(2) }, …(1) ]
        - RegistrationForm leaves an empty or blank 'sha256' out of the request: AssertionError: expected [ { via: 'source', …(2) }, …(1) ] to strictly equal [ { via: 'source', …(2) }, …(1) ]
        - RegistrationForm sends what is typed for 'Git repository' without surrounding spaces: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
        - RegistrationForm sends what is typed for 'https archive' without surrounding spaces: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
-       - RegistrationForm sends what is typed for 'Charter\'s filesystem root' without surrounding spaces: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2
+       - RegistrationForm sends what is typed for 'Charter\'s filesystem root' without surrounding spaces: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
        * RegistrationForm asks for a dry run on Preview and a real registration on Register: AssertionError: expected [ true, true ] to deeply equal [ true, false ]
        - RegistrationForm sends only what 'https archive' takes after 'Git repository' was filled in: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
-       - RegistrationForm sends only what 'Charter\'s filesystem root' takes after 'Git repository' was filled in: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'sour
-       - RegistrationForm sends only what 'Git repository' takes after 'Charter\'s filesystem root' was filled in: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'sour
-       - RegistrationForm sends only what 'https archive' takes after 'Charter\'s filesystem root' was filled in: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'sourc
+       - RegistrationForm sends only what 'Charter\'s filesystem root' takes after 'Git repository' was filled in: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
+       - RegistrationForm sends only what 'Git repository' takes after 'Charter\'s filesystem root' was filled in: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
+       - RegistrationForm sends only what 'https archive' takes after 'Charter\'s filesystem root' was filled in: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
        - RegistrationForm sends only what 'Git repository' takes after 'https archive' was filled in: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
-       - RegistrationForm sends only what 'Charter\'s filesystem root' takes after 'https archive' was filled in: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'sourc
+       - RegistrationForm sends only what 'Charter\'s filesystem root' takes after 'https archive' was filled in: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
 ok   M53 git ref carried into the https archive
        * RegistrationForm sends only what 'https archive' takes after 'Git repository' was filled in: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
 ok   M54 outer switchMap to mergeMap
        * RegistrationState following follows only the new registration when the earlier is not yet accepted: AssertionError: expected { …(6) } to match object { packId: 'b', following: false, …(1) }
        * RegistrationState following follows only the new registration when the earlier is between status reads: AssertionError: expected [ 'R-a', 'R-a' ] to have a length of 1 but got 2
-       * RegistrationState following follows only the new registration when the earlier is in the middle of a status read: AssertionError: expected { …(6) } to match object { packId: 'b', following: f
+       * RegistrationState following follows only the new registration when the earlier is in the middle of a status read: AssertionError: expected { …(6) } to match object { packId: 'b', following: false, …(1) }
 ok   M55 outer switchMap to concatMap
        * RegistrationState following follows only the new registration when the earlier is not yet accepted: AssertionError: expected [ 'a' ] to deeply equal [ 'a', 'b' ]
        * RegistrationState following follows only the new registration when the earlier is between status reads: AssertionError: expected [ 'a' ] to deeply equal [ 'a', 'b' ]
@@ -207,7 +205,7 @@ ok   M57 reads the first registration id ever accepted
 ok   M58 a late acceptance is still shown
        * RegistrationState following follows only the new registration when the earlier is not yet accepted: AssertionError: expected { …(5) } to match object { packId: 'b', following: false, …(1) }
 ok   M59 a late status read is still shown
-       * RegistrationState following follows only the new registration when the earlier is in the middle of a status read: AssertionError: expected { …(5) } to match object { packId: 'b', following: f
+       * RegistrationState following follows only the new registration when the earlier is in the middle of a status read: AssertionError: expected { …(5) } to match object { packId: 'b', following: false, …(1) }
 ok   M60 blank id sent
        * NewActivationPage lets Charter choose the id when it is empty, and opens it: AssertionError: expected [ [ { schemaVersion: 2, …(1) }, '' ] ] to strictly equal [ Array(1) ]
        * NewActivationPage lets Charter choose the id when it is only spaces, and opens it: AssertionError: expected [ [ { schemaVersion: 2, …(1) }, '' ] ] to strictly equal [ Array(1) ]
@@ -225,12 +223,12 @@ ok   M64 no navigation after a create
        * NewActivationPage lets Charter choose the id when it is only spaces, and opens it: AssertionError: expected '/' to be '/activations/01MINTED' // Object.is equality
        * NewActivationPage sends a typed id trimmed and opens the id Charter answered: AssertionError: expected '/' to be '/activations/as-charter-has-it' // Object.is equality
 ok   M65 leaves for the activation after a failure
-       * NewActivationPage stays and says so when Charter refuses the create: AssertionError: expected '/activations/mine' to be '/' // Object.is equality
-       * NewActivationPage stays and says so when Charter does not answer the create: AssertionError: expected '/activations/mine' to be '/' // Object.is equality
+       * NewActivationPage stays, says so and can be tried again when Charter refuses the create: AssertionError: expected '/activations/mine' to be '/' // Object.is equality
+       * NewActivationPage stays, says so and can be tried again when Charter does not answer the create: AssertionError: expected '/activations/mine' to be '/' // Object.is equality
 ok   M66 refusal not shown
-       * NewActivationPage stays and says so when Charter refuses the create: AssertionError: expected 'ActivationsNewNew activation An activ…' to contain 'Conflict'
+       * NewActivationPage stays, says so and can be tried again when Charter refuses the create: AssertionError: expected 'ActivationsNewNew activation An activ…' to contain 'Conflict'
 ok   M67 no answer not shown
-       * NewActivationPage stays and says so when Charter does not answer the create: AssertionError: expected 'ActivationsNewNew activation An activ…' to contain 'Charter could not be reached'
+       * NewActivationPage stays, says so and can be tried again when Charter does not answer the create: AssertionError: expected 'ActivationsNewNew activation An activ…' to contain 'Charter could not be reached'
 ok   M68 delete without confirmation
        * ActivationPage asks for confirmation before a delete, and cancelling sends nothing: AssertionError: expected null not to be null
        - ActivationPage opens the list of activations only once Charter has deleted: AssertionError: expected undefined to be defined
@@ -246,39 +244,41 @@ ok   M71 leaves after a failed delete
        * ActivationPage stays and says so when Charter refuses the delete: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
        * ActivationPage stays and says so when Charter does not answer the delete: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
 ok   M72 leaves after any successful write
-       * ActivationPage stays on the page after a successful write that is not a delete: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
+       * ActivationPage stays on the page after a successful write that is not a delete, ready for the next: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
+       - ActivationPage saves the stored packs with the added one, and only once the choice differs: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
 ok   M73 stays after a delete
        * ActivationPage opens the list of activations only once Charter has deleted: AssertionError: expected '/activations/my-project' to be '/activations' // Object.is equality
-       - ActivationPage stays on the page after a successful write that is not a delete: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
+       - ActivationPage stays on the page after a successful write that is not a delete, ready for the next: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
+       - ActivationPage saves the stored packs with the added one, and only once the choice differs: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
 ok   M74 deletes at any revision
        * ActivationPage opens the list of activations only once Charter has deleted: AssertionError: expected [ [ 'my-project', '*' ] ] to deeply equal [ [ 'my-project', '"sha256:etag"' ] ]
 ok   M75 failed delete not shown
        * ActivationPage stays and says so when Charter refuses the delete: AssertionError: expected 'Activationsmy-projectmy-projectRevisi…' to contain 'Precondition Failed'
        * ActivationPage stays and says so when Charter does not answer the delete: AssertionError: expected 'Activationsmy-projectmy-projectRevisi…' to contain 'Charter could not be reached'
 ok   M76 activation page: retry reads the list again
-       * Further pages on the 'activation' page keeps the rows when Charter does not answer, and reads the same page again: AssertionError: expected [ [ 'c1', 'directive' ] ] to deeply equal [ [ 'c1',
+       * Further pages on the 'activation' page keeps the rows when Charter does not answer, and reads the same page again: AssertionError: expected [ { kind: 'directive', …(2) }, …(2) ] to deeply equal [ { kind: 'directive', …(1) }, …(2) ]
 ok   M77 activation page: later failure not shown
-       * Further pages on the 'activation' page keeps the rows when Charter refuses, and reads the same page again: AssertionError: expected 'Activationsmy-projectmy-projectRevisi…' to contain 'Cursor
-       * Further pages on the 'activation' page keeps the rows when Charter does not answer, and reads the same page again: AssertionError: expected 'Activationsmy-projectmy-projectRevisi…' to contain
+       * Further pages on the 'activation' page keeps the rows when Charter refuses, and reads the same page again: AssertionError: expected 'Activationsmy-projectmy-projectRevisi…' to contain 'Cursor expired'
+       * Further pages on the 'activation' page keeps the rows when Charter does not answer, and reads the same page again: AssertionError: expected 'Activationsmy-projectmy-projectRevisi…' to contain 'Charter is unavailable'
 ok   M78 activation page: no Load more after a failure
        * Further pages on the 'activation' page keeps the rows when Charter refuses, and reads the same page again: AssertionError: expected undefined to be defined
 ok   M79 pack page: retry reads the list again
-       * Further pages on the 'pack' page keeps the rows when Charter does not answer, and reads the same page again: AssertionError: expected [ [ 'c1', 'directive' ] ] to deeply equal [ [ 'c1', 'dire
+       * Further pages on the 'pack' page keeps the rows when Charter does not answer, and reads the same page again: AssertionError: expected [ …(3) ] to deeply equal [ { kind: 'directive' }, …(2) ]
 ok   M80 pack page: later failure not shown
-       * Further pages on the 'pack' page keeps the rows when Charter refuses, and reads the same page again: AssertionError: expected 'Offeringfoundationfoundation1register…' to contain 'Cursor expir
-       * Further pages on the 'pack' page keeps the rows when Charter does not answer, and reads the same page again: AssertionError: expected 'Offeringfoundationfoundation1register…' to contain 'Char
+       * Further pages on the 'pack' page keeps the rows when Charter refuses, and reads the same page again: AssertionError: expected 'Offeringfoundationfoundation1register…' to contain 'Cursor expired'
+       * Further pages on the 'pack' page keeps the rows when Charter does not answer, and reads the same page again: AssertionError: expected 'Offeringfoundationfoundation1register…' to contain 'Charter is unavailable'
 ok   M81 pack page: no Load more after a failure
        * Further pages on the 'pack' page keeps the rows when Charter refuses, and reads the same page again: AssertionError: expected undefined to be defined
 ok   M82 activation page: cursor not sent
-       * Further pages on the 'activation' page keeps the rows when Charter refuses, and reads the same page again: AssertionError: expected 'Activationsmy-projectmy-projectRevisi…' to contain 'Cursor
-       - Further pages on the 'activation' page keeps the rows when Charter does not answer, and reads the same page again: AssertionError: expected 'Activationsmy-projectmy-projectRevisi…' to contain
+       * Further pages on the 'activation' page keeps the rows when Charter refuses, and reads the same page again: AssertionError: expected 'Activationsmy-projectmy-projectRevisi…' to contain 'Cursor expired'
+       - Further pages on the 'activation' page keeps the rows when Charter does not answer, and reads the same page again: AssertionError: expected 'Activationsmy-projectmy-projectRevisi…' to contain 'Charter is unavailable'
 ok   M83 pack page: cursor not sent
-       * Further pages on the 'pack' page keeps the rows when Charter refuses, and reads the same page again: AssertionError: expected 'Offeringfoundationfoundation1register…' to contain 'Cursor expir
-       - Further pages on the 'pack' page keeps the rows when Charter does not answer, and reads the same page again: AssertionError: expected 'Offeringfoundationfoundation1register…' to contain 'Char
+       * Further pages on the 'pack' page keeps the rows when Charter refuses, and reads the same page again: AssertionError: expected 'Offeringfoundationfoundation1register…' to contain 'Cursor expired'
+       - Further pages on the 'pack' page keeps the rows when Charter does not answer, and reads the same page again: AssertionError: expected 'Offeringfoundationfoundation1register…' to contain 'Charter is unavailable'
 ok   M84 cursor used though hasNextPage is false
        * pagedList appends each further page in order, asking by Charter's cursor until none is left: AssertionError: expected true to be false // Object.is equality
 ok   M85 stale refusal of a FIRST page passes the guard
-       * pagedList drops the previous filter's first page's refusal when it arrives after the new one: AssertionError: expected { status: 'refused', …(3) } to match object { status: 'ready', data: [ '
+       * pagedList drops the previous filter's first page's refusal when it arrives after the new one: AssertionError: expected { status: 'refused', …(3) } to match object { status: 'ready', data: [ 'b1' ] }
 ok   M86 old cursor survives a filter change until the new page is in
        * pagedList drops the previous filter's later page when it arrives after the new rows: AssertionError: expected [ [ 'a', undefined ], …(3) ] to have a length of 3 but got 4
        - pagedList drops the previous filter's later page's refusal when it arrives after the new rows: AssertionError: expected [ [ 'a', undefined ], …(3) ] to have a length of 3 but got 4
@@ -286,15 +286,15 @@ ok   M87 a stored pack removed and put back moves to the end
        * PackChooser can be saved only while the choice differs from the stored one: AssertionError: expected false to be true // Object.is equality
 ok   M88 digest carried into other sources
        * RegistrationForm sends only what 'Git repository' takes after 'https archive' was filled in: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
-       * RegistrationForm sends only what 'Charter\'s filesystem root' takes after 'https archive' was filled in: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'sourc
+       * RegistrationForm sends only what 'Charter\'s filesystem root' takes after 'https archive' was filled in: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
 ok   M89 earlier registration stays shown until the new one is accepted
        - RegistrationState following follows only the new registration when the earlier is not yet accepted: AssertionError: expected { …(5) } to match object { packId: 'b', following: true, …(1) }
-       * RegistrationState following follows only the new registration when the earlier is between status reads: AssertionError: expected { …(6) } to match object { packId: 'b', following: true, …(1)
-       - RegistrationState following follows only the new registration when the earlier is in the middle of a status read: AssertionError: expected { …(6) } to match object { packId: 'b', following: t
+       * RegistrationState following follows only the new registration when the earlier is between status reads: AssertionError: expected { …(6) } to match object { packId: 'b', following: true, …(1) }
+       - RegistrationState following follows only the new registration when the earlier is in the middle of a status read: AssertionError: expected { …(6) } to match object { packId: 'b', following: true, …(1) }
 ok   M90 earlier one is read on until the new one is ACCEPTED
        * RegistrationState following follows only the new registration when the earlier is between status reads: AssertionError: expected [ 'R-a', 'R-a' ] to have a length of 1 but got 2
 ok   M91 activation page offers an idle write
-       * ActivationPage has no packs to save until the choice differs from the stored one: AssertionError: expected false to be true // Object.is equality
+       * ActivationPage saves the stored packs with the added one, and only once the choice differs: AssertionError: expected false to be true // Object.is equality
 ok   M92 rows withdrawn while a later page failed
        * Further pages on the 'activation' page keeps the rows when Charter refuses, and reads the same page again: AssertionError: expected [] to have a length of 1 but got +0
        - Further pages on the 'activation' page keeps the rows when Charter does not answer, and reads the same page again: AssertionError: expected [] to have a length of 1 but got +0
@@ -309,16 +309,85 @@ ok   M96 an empty later page ends the list
 ok   M97 choice does not follow a newly stored document
        * PackChooser starts again from the stored packs when these change: AssertionError: expected false to be true // Object.is equality
 ok   M98 commit carried into the filesystem source
-       * RegistrationForm sends only what 'Charter\'s filesystem root' takes after 'Git repository' was filled in: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'sour
+       * RegistrationForm sends only what 'Charter\'s filesystem root' takes after 'Git repository' was filled in: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
 ok   M99 path carried into git and https
-       * RegistrationForm sends only what 'Git repository' takes after 'Charter\'s filesystem root' was filled in: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'sour
-       * RegistrationForm sends only what 'https archive' takes after 'Charter\'s filesystem root' was filled in: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'sourc
+       * RegistrationForm sends only what 'Git repository' takes after 'Charter\'s filesystem root' was filled in: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
+       * RegistrationForm sends only what 'https archive' takes after 'Charter\'s filesystem root' was filled in: AssertionError: expected [ { via: 'source', …(2) } ] to strictly equal [ { via: 'source', …(2) } ]
 ok   M100 upper-case archive name refused
-       * RegistrationForm offers nothing for an archive of a type Charter does not take: AssertionError: expected [ false, false ] to deeply equal [ true, true ]
+       * RegistrationForm offers nothing for an archive of a type Charter does not take, and says so: AssertionError: expected [ false, false ] to deeply equal [ true, true ]
 ok   M101 explicit text type on the id input (harmless)
 ok   M102 activation page: later pages lose the filter
-       * Further pages on the 'activation' page keeps the rows when Charter refuses, and reads the same page again: AssertionError: expected [ [ 'c1', undefined ], …(1) ] to deeply equal [ [ 'c1', 'di
-       - Further pages on the 'activation' page keeps the rows when Charter does not answer, and reads the same page again: AssertionError: expected [ [ 'c1', undefined ], …(1) ] to deeply equal [ [ '
+       * Further pages on the 'activation' page keeps the rows when Charter refuses, and reads the same page again: AssertionError: expected [ { kind: 'directive', …(2) }, …(2) ] to deeply equal [ { kind: 'directive', …(1) }, …(2) ]
+       - Further pages on the 'activation' page keeps the rows when Charter does not answer, and reads the same page again: AssertionError: expected [ { kind: 'directive', …(2) }, …(2) ] to deeply equal [ { kind: 'directive', …(1) }, …(2) ]
+ok   M103 activation page never saves the packs
+       * ActivationPage saves the stored packs with the added one, and only once the choice differs: AssertionError: expected [] to deeply equal [ [ 'my-project', …(2) ] ]
+ok   M104 activation page does not give the choice its stored packs
+       * ActivationPage saves the stored packs with the added one, and only once the choice differs: AssertionError: expected [ [ 'my-project', …(2) ] ] to deeply equal [ [ 'my-project', …(2) ] ]
+ok   M105 leaves after saving packs
+       * ActivationPage saves the stored packs with the added one, and only once the choice differs: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
+ok   M106 create stays pressable while one is unanswered
+       * NewActivationPage offers no second create while Charter has not answered: AssertionError: expected 2 to be 1 // Object.is equality
+ok   M107 a second write is sent while one is unanswered
+       * ActivationPage sends one write, however often it is pressed before Charter answers: AssertionError: expected 2 to be 1 // Object.is equality
+ok   M108 writes stay offered while one is unanswered
+       * ActivationPage sends one write, however often it is pressed before Charter answers: AssertionError: expected false to be true // Object.is equality
+ok   M109 delete offered without a read activation
+       * ActivationPage offers no delete while the activation is not read: AssertionError: expected false to be true // Object.is equality
+ok   M110 activation page: later pages lose the state filter
+       * Further pages on the 'activation' page keeps the rows when Charter refuses, and reads the same page again: AssertionError: expected [ { kind: 'directive', …(2) }, …(2) ] to deeply equal [ { kind: 'directive', …(1) }, …(2) ]
+       * Further pages on the 'activation' page keeps the rows when Charter does not answer, and reads the same page again: AssertionError: expected [ { kind: 'directive', …(2) }, …(2) ] to deeply equal [ { kind: 'directive', …(1) }, …(2) ]
+ok   M111 rows vanish while the list is read again
+       * pagedList keeps the rows while the list is read again: AssertionError: expected { status: 'loading' } to deeply equal { status: 'ready', …(2) }
+ok   M112 nothing says that the list is read again
+       * pagedList keeps the rows while the list is read again: AssertionError: expected { status: 'ready', …(3) } to deeply equal { status: 'ready', …(2) }
+ok   M113 refreshing never ends
+       * pagedList keeps the rows while the list is read again: AssertionError: expected { status: 'ready', …(3) } to deeply equal { status: 'ready', …(2) }
+ok   M114 disabled ignored by the save button
+       * PackChooser takes no choice and saves nothing while it is disabled: AssertionError: expected false to be true // Object.is equality
+ok   M115 disabled ignored by the choices
+       * PackChooser takes no choice and saves nothing while it is disabled: AssertionError: expected false to be true // Object.is equality
+ok   M116 disabled ignored by Preview
+       * RegistrationForm offers nothing for an upload while it is disabled: AssertionError: expected [ true, false ] to deeply equal [ false, false ]
+       * RegistrationForm offers nothing for Git repository while it is disabled: AssertionError: expected [ true, false ] to deeply equal [ false, false ]
+       * RegistrationForm offers nothing for https archive while it is disabled: AssertionError: expected [ true, false ] to deeply equal [ false, false ]
+       * RegistrationForm offers nothing for Charter's filesystem root while it is disabled: AssertionError: expected [ true, false ] to deeply equal [ false, false ]
+ok   M117 disabled ignored by Register
+       * RegistrationForm offers nothing for an upload while it is disabled: AssertionError: expected [ false, true ] to deeply equal [ false, false ]
+       * RegistrationForm offers nothing for Git repository while it is disabled: AssertionError: expected [ false, true ] to deeply equal [ false, false ]
+       * RegistrationForm offers nothing for https archive while it is disabled: AssertionError: expected [ false, true ] to deeply equal [ false, false ]
+       * RegistrationForm offers nothing for Charter's filesystem root while it is disabled: AssertionError: expected [ false, true ] to deeply equal [ false, false ]
+ok   M118 no word on an archive Charter does not take
+       * RegistrationForm offers nothing for an archive of a type Charter does not take, and says so: AssertionError: expected 'Source Upload an archive  Git reposit…' to contain 'Charter takes a .tar.gz or a .zip arc…'
+ok   M119 every archive said to be of a wrong type
+       * RegistrationForm offers nothing for an archive of a type Charter does not take, and says so: AssertionError: expected 'Source Upload an archive  Git reposit…' not to contain 'Charter takes a .tar.gz or a .zip arc…'
+ok   M120 create stays switched off after an answer
+       * NewActivationPage stays, says so and can be tried again when Charter refuses the create: AssertionError: expected [ Array(1) ] to have a length of 2 but got 1
+       * NewActivationPage stays, says so and can be tried again when Charter does not answer the create: AssertionError: expected [ Array(1) ] to have a length of 2 but got 1
+ok   M121 writes stay switched off after an answer
+       * ActivationPage stays on the page after a successful write that is not a delete, ready for the next: AssertionError: expected [ [ 'my-project', …(4) ] ] to have a length of 2 but got 1
+ok   M122 the state filter is sent only for further pages
+       * Further pages on the 'activation' page keeps the rows when Charter refuses, and reads the same page again: AssertionError: expected [ { kind: 'directive', …(2) }, …(2) ] to deeply equal [ { kind: 'directive', …(1) }, …(2) ]
+       - Further pages on the 'activation' page keeps the rows when Charter does not answer, and reads the same page again: AssertionError: expected [ { kind: 'directive', …(2) }, …(2) ] to deeply equal [ { kind: 'directive', …(1) }, …(2) ]
+ok   M123 wrong type said before a file is chosen
+       * RegistrationForm offers nothing for an archive of a type Charter does not take, and says so: AssertionError: expected 'Source Upload an archive  Git reposit…' not to contain 'Charter takes a .tar.gz or a .zip arc…'
+ok   M124 disabled ignored by the choice of source
+       * RegistrationForm offers nothing for an upload while it is disabled: AssertionError: expected [ …(4) ] to deeply equal []
+       - RegistrationForm offers nothing for Git repository while it is disabled: AssertionError: expected [ …(4) ] to deeply equal []
+       - RegistrationForm offers nothing for https archive while it is disabled: AssertionError: expected [ …(4) ] to deeply equal []
+       - RegistrationForm offers nothing for Charter's filesystem root while it is disabled: AssertionError: expected [ …(4) ] to deeply equal []
+ok   M125 disabled ignored by the pack id
+       * RegistrationForm offers nothing for an upload while it is disabled: AssertionError: expected [ <input …(2)></input> ] to deeply equal []
+       - RegistrationForm offers nothing for Git repository while it is disabled: AssertionError: expected [ <input …(2)></input> ] to deeply equal []
+       - RegistrationForm offers nothing for https archive while it is disabled: AssertionError: expected [ <input …(2)></input> ] to deeply equal []
+       - RegistrationForm offers nothing for Charter's filesystem root while it is disabled: AssertionError: expected [ <input …(2)></input> ] to deeply equal []
+ok   M126 disabled ignored by the file
+       * RegistrationForm offers nothing for an upload while it is disabled: AssertionError: expected [ <input type="file" …(1)></input> ] to deeply equal []
+ok   M127 disabled ignored by the ref
+       * RegistrationForm offers nothing for Git repository while it is disabled: AssertionError: expected [ <input …(2)></input> ] to deeply equal []
+ok   M128 disabled ignored by the digest
+       * RegistrationForm offers nothing for https archive while it is disabled: AssertionError: expected [ <input …(1)></input> ] to deeply equal []
+ok   M129 disabled ignored by the path
+       * RegistrationForm offers nothing for Charter's filesystem root while it is disabled: AssertionError: expected [ <input …(2)></input> ] to deeply equal []
 ok   K01 sanitiser removed
        * renderMarkdown safety removes a 'script' element together with its content: AssertionError: expected <script></script> to be null
        * renderMarkdown safety removes a 'style' element together with its content: AssertionError: expected <style></style> to be null
@@ -329,21 +398,27 @@ ok   K01 sanitiser removed
        * renderMarkdown safety removes the 'button' element: AssertionError: expected <button></button> to be null
        * renderMarkdown safety removes the 'textarea' element: AssertionError: expected <textarea></textarea> to be null
        * renderMarkdown safety removes the 'video' element: AssertionError: expected <video …(1)></video> to be null
+       - renderMarkdown safety removes the 'object' element: AssertionError: expected <object …(1)></object> to be null
+       - renderMarkdown safety removes the 'base' element: AssertionError: expected <base href="https://example.com/"></base> to be null
+       - renderMarkdown safety removes the 'link' element: AssertionError: expected <link rel="stylesheet" …(1)></link> to be null
+       - renderMarkdown safety removes the 'meta' element: AssertionError: expected <meta http-equiv="refresh" …(1)></meta> to be null
        * renderMarkdown safety removes the 'svg' element: AssertionError: expected SVGSVGElement{ …(1) } to be null
        * renderMarkdown safety removes 'onclick' from <'p'> and keeps the element: AssertionError: expected <p onclick="alert(1)"></p> to be null
        * renderMarkdown safety removes 'style' from <'p'> and keeps the element: AssertionError: expected <p style="color: red"></p> to be null
        * renderMarkdown safety removes 'onmouseover' from <'a'> and keeps the element: AssertionError: expected <a onmouseover="alert(1)"></a> to be null
        * renderMarkdown safety removes 'style' from <'a'> and keeps the element: AssertionError: expected <a style="color: red"></a> to be null
+       - renderMarkdown safety removes 'id' from <'p'> and keeps the element: AssertionError: expected <p id="taken"></p> to be null
+       - renderMarkdown safety removes 'target' from <'a'> and keeps the element: AssertionError: expected <a target="_top"></a> to be null
        * renderMarkdown safety removes an image together with its error handler: AssertionError: expected <img src="x" onerror="alert(1)"></img> to be null
-       * renderMarkdown safety takes the address from 'a javascript: Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.co
-       * renderMarkdown safety takes the address from 'a mixed-case Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com
-       * renderMarkdown safety takes the address from 'an entity-written Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://exampl
-       * renderMarkdown safety takes the address from 'a javascript: HTML link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/'
+       * renderMarkdown safety takes the address from 'a javascript: Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
+       * renderMarkdown safety takes the address from 'a mixed-case Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
+       * renderMarkdown safety takes the address from 'an entity-written Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
+       * renderMarkdown safety takes the address from 'a javascript: HTML link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
        * renderMarkdown safety takes the address from 'a mixed-case HTML link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
-       * renderMarkdown safety takes the address from 'an entity-written HTML link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.co
+       * renderMarkdown safety takes the address from 'an entity-written HTML link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
        * renderMarkdown safety takes the address from 'a data: Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
        * renderMarkdown safety takes the address from 'a data: HTML link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
-       * renderMarkdown safety takes the address from 'a vbscript: Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/
+       * renderMarkdown safety takes the address from 'a vbscript: Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
        * renderMarkdown safety takes the address from 'a vbscript: HTML link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
 ok   K02 nothing is rendered
        * renderMarkdown structure and text keeps a level 1 heading at its level: AssertionError: expected [] to deeply equal [ [ 'H1', 'Pack notes' ] ]
@@ -363,14 +438,14 @@ ok   K02 nothing is rendered
        - renderMarkdown structure and text keeps a fenced block and its language, with the content exact: AssertionError: expected [] to deeply equal [ 'PRE' ]
        - renderMarkdown structure and text puts headers and cells of a table in order: AssertionError: expected [] to deeply equal [ [ 'TH A', 'TH B' ], …(2) ]
        - renderMarkdown structure and text keeps the alignment of each table column: AssertionError: expected [] to deeply equal [ 'left', 'right', 'center', null ]
-       - renderMarkdown structure and text keeps emphasis, strong text and a safe link with its address and label: AssertionError: expected [] to deeply equal [ [ 'P', …(1) ] ]
+       - renderMarkdown structure and text keeps emphasis, strong text and a safe link with its address, title and label: AssertionError: expected [] to deeply equal [ [ 'P', …(1) ] ]
        - renderMarkdown structure and text renders inline Markdown in 'a heading': AssertionError: expected [] to deeply equal [ 'strong words' ]
        - renderMarkdown structure and text renders inline Markdown in 'a list item': AssertionError: expected [] to deeply equal [ 'strong words' ]
        - renderMarkdown structure and text renders inline Markdown in 'a header cell': AssertionError: expected [] to deeply equal [ 'strong words' ]
        - renderMarkdown structure and text renders inline Markdown in 'a data cell': AssertionError: expected [] to deeply equal [ 'strong words' ]
        - renderMarkdown structure and text keeps line breaks, rules and deleted text: AssertionError: expected [] to have a length of 1 but got +0
        - renderMarkdown styling styles every kind of element it writes: AssertionError: expected [ 'h1', 'h2', 'h3', 'h4', 'h5', …(11) ] to deeply equal []
-       - renderMarkdown styling styles an ordered list differently from an unordered one: AssertionError: expected undefined not to be undefined // Object.is equality
+       - renderMarkdown styling shows the numbers of an ordered list, and none for an unordered one: AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a wea
        * renderMarkdown safety removes a 'script' element together with its content: AssertionError: expected [] to deeply equal [ 'text before', 'text after' ]
        - renderMarkdown safety removes a 'style' element together with its content: AssertionError: expected [] to deeply equal [ 'text before', 'text after' ]
        * renderMarkdown safety removes a script written inside a sentence: AssertionError: expected '' to be 'Some text  more text' // Object.is equality
@@ -380,11 +455,17 @@ ok   K02 nothing is rendered
        - renderMarkdown safety removes the 'button' element: AssertionError: expected [] to deeply equal [ 'text before', 'text after' ]
        - renderMarkdown safety removes the 'textarea' element: AssertionError: expected [] to deeply equal [ 'text before', 'text after' ]
        - renderMarkdown safety removes the 'video' element: AssertionError: expected [] to deeply equal [ 'text before', 'text after' ]
+       - renderMarkdown safety removes the 'object' element: AssertionError: expected [] to deeply equal [ 'text before', 'text after' ]
+       - renderMarkdown safety removes the 'base' element: AssertionError: expected [] to deeply equal [ 'text before', 'text after' ]
+       - renderMarkdown safety removes the 'link' element: AssertionError: expected [] to deeply equal [ 'text before', 'text after' ]
+       - renderMarkdown safety removes the 'meta' element: AssertionError: expected [] to deeply equal [ 'text before', 'text after' ]
        - renderMarkdown safety removes the 'svg' element: AssertionError: expected [] to deeply equal [ 'text before', 'text after' ]
        - renderMarkdown safety removes 'onclick' from <'p'> and keeps the element: AssertionError: expected [] to include 'kept words'
        - renderMarkdown safety removes 'style' from <'p'> and keeps the element: AssertionError: expected [] to include 'kept words'
        - renderMarkdown safety removes 'onmouseover' from <'a'> and keeps the element: AssertionError: expected [] to include 'kept words'
        - renderMarkdown safety removes 'style' from <'a'> and keeps the element: AssertionError: expected [] to include 'kept words'
+       - renderMarkdown safety removes 'id' from <'p'> and keeps the element: AssertionError: expected [] to include 'kept words'
+       - renderMarkdown safety removes 'target' from <'a'> and keeps the element: AssertionError: expected [] to include 'kept words'
        - renderMarkdown safety removes an image together with its error handler: AssertionError: expected [] to deeply equal [ 'text before', 'text after' ]
        * renderMarkdown safety takes the address from 'a javascript: Markdown link' and keeps its label: AssertionError: expected [] to deeply equal [ 'https://example.com/' ]
        * renderMarkdown safety takes the address from 'a mixed-case Markdown link' and keeps its label: AssertionError: expected [] to deeply equal [ 'https://example.com/' ]
@@ -437,24 +518,30 @@ ok   K14 hand-written filter that only drops scripts
        - renderMarkdown safety removes the 'button' element: AssertionError: expected <button></button> to be null
        - renderMarkdown safety removes the 'textarea' element: AssertionError: expected <textarea></textarea> to be null
        - renderMarkdown safety removes the 'video' element: AssertionError: expected <video …(1)></video> to be null
+       - renderMarkdown safety removes the 'object' element: AssertionError: expected <object …(1)></object> to be null
+       - renderMarkdown safety removes the 'base' element: AssertionError: expected <base href="https://example.com/"></base> to be null
+       - renderMarkdown safety removes the 'link' element: AssertionError: expected <link rel="stylesheet" …(1)></link> to be null
+       - renderMarkdown safety removes the 'meta' element: AssertionError: expected <meta http-equiv="refresh" …(1)></meta> to be null
        - renderMarkdown safety removes the 'svg' element: AssertionError: expected SVGSVGElement{ …(1) } to be null
        * renderMarkdown safety removes 'onclick' from <'p'> and keeps the element: AssertionError: expected <p onclick="alert(1)"></p> to be null
        * renderMarkdown safety removes 'style' from <'p'> and keeps the element: AssertionError: expected <p style="color: red"></p> to be null
        * renderMarkdown safety removes 'onmouseover' from <'a'> and keeps the element: AssertionError: expected <a onmouseover="alert(1)"></a> to be null
        * renderMarkdown safety removes 'style' from <'a'> and keeps the element: AssertionError: expected <a style="color: red"></a> to be null
+       - renderMarkdown safety removes 'id' from <'p'> and keeps the element: AssertionError: expected <p id="taken"></p> to be null
+       - renderMarkdown safety removes 'target' from <'a'> and keeps the element: AssertionError: expected <a target="_top"></a> to be null
        * renderMarkdown safety removes an image together with its error handler: AssertionError: expected <img src="x" onerror="alert(1)"></img> to be null
-       - renderMarkdown safety takes the address from 'a javascript: Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.co
-       - renderMarkdown safety takes the address from 'a mixed-case Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com
-       - renderMarkdown safety takes the address from 'an entity-written Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://exampl
-       - renderMarkdown safety takes the address from 'a javascript: HTML link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/'
+       - renderMarkdown safety takes the address from 'a javascript: Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
+       - renderMarkdown safety takes the address from 'a mixed-case Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
+       - renderMarkdown safety takes the address from 'an entity-written Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
+       - renderMarkdown safety takes the address from 'a javascript: HTML link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
        - renderMarkdown safety takes the address from 'a mixed-case HTML link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
-       - renderMarkdown safety takes the address from 'an entity-written HTML link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.co
+       - renderMarkdown safety takes the address from 'an entity-written HTML link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
        - renderMarkdown safety takes the address from 'a data: Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
        - renderMarkdown safety takes the address from 'a data: HTML link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
-       - renderMarkdown safety takes the address from 'a vbscript: Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/
+       - renderMarkdown safety takes the address from 'a vbscript: Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
        - renderMarkdown safety takes the address from 'a vbscript: HTML link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
 ok   K15 link address disallowed
-       * renderMarkdown structure and text keeps emphasis, strong text and a safe link with its address and label: AssertionError: expected [] to deeply equal [ 'label' ]
+       * renderMarkdown structure and text keeps emphasis, strong text and a safe link with its address, title and label: AssertionError: expected [] to deeply equal [ 'label' ]
        * renderMarkdown safety takes the address from 'a javascript: Markdown link' and keeps its label: AssertionError: expected [] to deeply equal [ 'https://example.com/' ]
        * renderMarkdown safety takes the address from 'a mixed-case Markdown link' and keeps its label: AssertionError: expected [] to deeply equal [ 'https://example.com/' ]
        * renderMarkdown safety takes the address from 'an entity-written Markdown link' and keeps its label: AssertionError: expected [] to deeply equal [ 'https://example.com/' ]
@@ -468,7 +555,7 @@ ok   K15 link address disallowed
 ok   K16 class disallowed
        * renderMarkdown structure and text keeps a fenced block and its language, with the content exact: AssertionError: expected "" to contain "language-js"
        * renderMarkdown styling styles every kind of element it writes: AssertionError: expected [ 'h1', 'h2', 'h3', 'h4', 'h5', …(11) ] to deeply equal []
-       - renderMarkdown styling styles an ordered list differently from an unordered one: AssertionError: expected null not to be null // Object.is equality
+       - renderMarkdown styling shows the numbers of an ordered list, and none for an unordered one: AssertionError: expected "" to contain "list-decimal"
        - renderMarkdown safety adds no attribute from a fence language: AssertionError: expected [] to deeply equal [ 'class' ]
 ok   K17 list start disallowed
        * renderMarkdown structure and text keeps the number an ordered list starts at: 0: AssertionError: expected null to be '0' // Object.is equality
@@ -476,15 +563,15 @@ ok   K17 list start disallowed
 ok   K18 cell alignment disallowed
        * renderMarkdown structure and text keeps the alignment of each table column: AssertionError: expected [ null, null, null, null ] to deeply equal [ 'left', 'right', 'center', null ]
 ok   K19 any link scheme allowed
-       * renderMarkdown safety takes the address from 'a javascript: Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.co
-       * renderMarkdown safety takes the address from 'a mixed-case Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com
-       * renderMarkdown safety takes the address from 'an entity-written Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://exampl
-       * renderMarkdown safety takes the address from 'a javascript: HTML link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/'
+       * renderMarkdown safety takes the address from 'a javascript: Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
+       * renderMarkdown safety takes the address from 'a mixed-case Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
+       * renderMarkdown safety takes the address from 'an entity-written Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
+       * renderMarkdown safety takes the address from 'a javascript: HTML link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
        * renderMarkdown safety takes the address from 'a mixed-case HTML link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
-       * renderMarkdown safety takes the address from 'an entity-written HTML link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.co
+       * renderMarkdown safety takes the address from 'an entity-written HTML link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
        * renderMarkdown safety takes the address from 'a data: Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
        * renderMarkdown safety takes the address from 'a data: HTML link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
-       * renderMarkdown safety takes the address from 'a vbscript: Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/
+       * renderMarkdown safety takes the address from 'a vbscript: Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
        * renderMarkdown safety takes the address from 'a vbscript: HTML link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
 ok   K20 data links allowed
        - renderMarkdown structure and text keeps the number an ordered list starts at: 0: AssertionError: expected null to be '0' // Object.is equality
@@ -496,7 +583,7 @@ ok   K21 vbscript links allowed
        - renderMarkdown structure and text keeps the number an ordered list starts at: 0: AssertionError: expected null to be '0' // Object.is equality
        - renderMarkdown structure and text keeps the number an ordered list starts at: 3: AssertionError: expected null to be '3' // Object.is equality
        - renderMarkdown structure and text keeps the alignment of each table column: AssertionError: expected [ null, null, null, null ] to deeply equal [ 'left', 'right', 'center', null ]
-       * renderMarkdown safety takes the address from 'a vbscript: Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/
+       * renderMarkdown safety takes the address from 'a vbscript: Markdown link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
        * renderMarkdown safety takes the address from 'a vbscript: HTML link' and keeps its label: AssertionError: expected [ 'https://example.com/', …(1) ] to deeply equal [ 'https://example.com/' ]
 ok   K22 code span not escaped
        * renderMarkdown safety creates no element from markup in 'inline code': AssertionError: expected <em></em> to be null
@@ -508,7 +595,7 @@ ok   K24 fence language not escaped
 ok   K25 fence language dropped
        * renderMarkdown structure and text keeps a fenced block and its language, with the content exact: AssertionError: expected "font-mono" to contain "language-js"
 ok   K26 fence content trimmed
-       * renderMarkdown structure and text keeps a fenced block and its language, with the content exact: AssertionError: expected 'const x = 1;\nif (x) x++;' to be 'const x = 1;\n\n  if (x) x++;' //
+       * renderMarkdown structure and text keeps a fenced block and its language, with the content exact: AssertionError: expected 'const x = 1;\nif (x) x++;' to be 'const x = 1;\n\n  if (x) x++;' // Object.is equality
 ok   K27 every heading is level 1
        * renderMarkdown structure and text keeps a level 2 heading at its level: AssertionError: expected [ [ 'H1', 'Pack notes' ] ] to deeply equal [ [ 'H2', 'Pack notes' ] ]
        * renderMarkdown structure and text keeps a level 3 heading at its level: AssertionError: expected [ [ 'H1', 'Pack notes' ] ] to deeply equal [ [ 'H3', 'Pack notes' ] ]
@@ -529,12 +616,12 @@ ok   K28 every heading is level 2
        - MarkdownContent renders nothing for 'blank text': AssertionError: expected null not to be null
        - MarkdownContent renders nothing for 'null': AssertionError: expected null not to be null
        - MarkdownContent renders nothing for 'undefined': AssertionError: expected null not to be null
-FAIL K29 paragraph text dropped
+ok   K29 paragraph text dropped
        * renderMarkdown structure and text gives one paragraph with the text intact for 'a paragraph': AssertionError: expected [ [ 'P', '' ] ] to deeply equal [ Array(1) ]
        * renderMarkdown structure and text gives one paragraph with the text intact for 'text with no Markdown in it': AssertionError: expected [ [ 'P', '' ] ] to deeply equal [ [ 'P', …(1) ] ]
        - renderMarkdown structure and text keeps a quote as a block quote: AssertionError: expected [ [ 'BLOCKQUOTE', '' ] ] to deeply equal [ [ 'BLOCKQUOTE', 'a quote' ] ]
        - renderMarkdown structure and text keeps inline code as code inside its sentence: AssertionError: expected [ [ 'P', '' ] ] to deeply equal [ [ 'P', 'some inline code here' ] ]
-       - renderMarkdown structure and text keeps emphasis, strong text and a safe link with its address and label: AssertionError: expected [ [ 'P', '' ] ] to deeply equal [ [ 'P', …(1) ] ]
+       - renderMarkdown structure and text keeps emphasis, strong text and a safe link with its address, title and label: AssertionError: expected [ [ 'P', '' ] ] to deeply equal [ [ 'P', …(1) ] ]
        - renderMarkdown structure and text keeps line breaks, rules and deleted text: AssertionError: expected [] to have a length of 1 but got +0
        - renderMarkdown styling styles every kind of element it writes: AssertionError: expected [ ':not(pre) > code' ] to deeply equal []
        * renderMarkdown safety removes a 'script' element together with its content: AssertionError: expected [ '', '' ] to deeply equal [ 'text before', 'text after' ]
@@ -546,12 +633,18 @@ FAIL K29 paragraph text dropped
        - renderMarkdown safety removes the 'button' element: AssertionError: expected [] to deeply equal [ 'text before', 'text after' ]
        - renderMarkdown safety removes the 'textarea' element: AssertionError: expected [] to deeply equal [ 'text before', 'text after' ]
        - renderMarkdown safety removes the 'video' element: AssertionError: expected [] to deeply equal [ 'text before', 'text after' ]
+       - renderMarkdown safety removes the 'object' element: AssertionError: expected [] to deeply equal [ 'text before', 'text after' ]
+       - renderMarkdown safety removes the 'base' element: AssertionError: expected [] to deeply equal [ 'text before', 'text after' ]
+       - renderMarkdown safety removes the 'link' element: AssertionError: expected [] to deeply equal [ 'text before', 'text after' ]
+       - renderMarkdown safety removes the 'meta' element: AssertionError: expected [] to deeply equal [ 'text before', 'text after' ]
        - renderMarkdown safety removes the 'svg' element: AssertionError: expected [] to deeply equal [ 'text before', 'text after' ]
        - renderMarkdown safety removes 'onclick' from <'p'> and keeps the element: AssertionError: expected '\nkept words\n' to contain 'text before'
        - renderMarkdown safety removes 'style' from <'p'> and keeps the element: AssertionError: expected '\nkept words\n' to contain 'text before'
        - renderMarkdown safety removes 'onmouseover' from <'a'> and keeps the element: AssertionError: expected [] to include 'kept words'
        - renderMarkdown safety removes 'style' from <'a'> and keeps the element: AssertionError: expected [] to include 'kept words'
-       - renderMarkdown safety removes an image together with its error handler: AssertionError: expected [ '', '' ] to deeply equal [ 'text before', 'text after' ]
+       - renderMarkdown safety removes 'id' from <'p'> and keeps the element: AssertionError: expected '\nkept words\n' to contain 'text before'
+       - renderMarkdown safety removes 'target' from <'a'> and keeps the element: AssertionError: expected [] to include 'kept words'
+       * renderMarkdown safety removes an image together with its error handler: AssertionError: expected [ '', '' ] to deeply equal [ 'text before', 'text after' ]
        - renderMarkdown safety takes the address from 'a javascript: Markdown link' and keeps its label: AssertionError: expected [] to deeply equal [ 'https://example.com/' ]
        - renderMarkdown safety takes the address from 'a mixed-case Markdown link' and keeps its label: AssertionError: expected [] to deeply equal [ 'https://example.com/' ]
        - renderMarkdown safety takes the address from 'an entity-written Markdown link' and keeps its label: AssertionError: expected [] to deeply equal [ 'https://example.com/' ]
@@ -568,15 +661,17 @@ FAIL K29 paragraph text dropped
        * MarkdownContent puts the rendered content on the page: AssertionError: expected [ '' ] to deeply equal [ Array(1) ]
 ok   K30 text escaped twice
        * renderMarkdown structure and text keeps inline code as code inside its sentence: AssertionError: expected [ [ 'P', …(1) ] ] to deeply equal [ [ 'P', 'some inline code here' ] ]
-       * renderMarkdown structure and text keeps emphasis, strong text and a safe link with its address and label: AssertionError: expected [ [ 'P', …(1) ] ] to deeply equal [ [ 'P', …(1) ] ]
+       * renderMarkdown structure and text keeps emphasis, strong text and a safe link with its address, title and label: AssertionError: expected [ [ 'P', …(1) ] ] to deeply equal [ [ 'P', …(1) ] ]
        - renderMarkdown structure and text keeps line breaks, rules and deleted text: AssertionError: expected [] to have a length of 1 but got +0
        - renderMarkdown styling styles every kind of element it writes: AssertionError: expected [ ':not(pre) > code' ] to deeply equal []
        - renderMarkdown safety removes a script written inside a sentence: AssertionError: expected 'Some text <script>alert(1)</script> m…' not to contain 'alert(1)'
        - renderMarkdown safety removes the 'button' element: AssertionError: expected [ 'text before', …(2) ] to deeply equal [ 'text before', 'text after' ]
        - renderMarkdown safety removes the 'video' element: AssertionError: expected [ 'text before', …(2) ] to deeply equal [ 'text before', 'text after' ]
+       - renderMarkdown safety removes the 'object' element: AssertionError: expected [ 'text before', …(2) ] to deeply equal [ 'text before', 'text after' ]
        - renderMarkdown safety removes the 'svg' element: AssertionError: expected [ 'text before', …(2) ] to deeply equal [ 'text before', 'text after' ]
        - renderMarkdown safety removes 'onmouseover' from <'a'> and keeps the element: AssertionError: expected [] to include 'kept words'
        - renderMarkdown safety removes 'style' from <'a'> and keeps the element: AssertionError: expected [] to include 'kept words'
+       - renderMarkdown safety removes 'target' from <'a'> and keeps the element: AssertionError: expected [] to include 'kept words'
        - renderMarkdown safety takes the address from 'a javascript: Markdown link' and keeps its label: AssertionError: expected [] to deeply equal [ 'https://example.com/' ]
        - renderMarkdown safety takes the address from 'a mixed-case Markdown link' and keeps its label: AssertionError: expected [] to deeply equal [ 'https://example.com/' ]
        - renderMarkdown safety takes the address from 'an entity-written Markdown link' and keeps its label: AssertionError: expected [] to deeply equal [ 'https://example.com/' ]
@@ -601,6 +696,7 @@ ok   K33 ordered and unordered lists swapped
        * renderMarkdown structure and text keeps the items of 'an ordered' list in order: AssertionError: expected [ 'UL' ] to deeply equal [ 'OL' ]
        - renderMarkdown structure and text keeps the number an ordered list starts at: 0: AssertionError: expected undefined to be '0' // Object.is equality
        - renderMarkdown structure and text keeps the number an ordered list starts at: 3: AssertionError: expected undefined to be '3' // Object.is equality
+       - renderMarkdown styling shows the numbers of an ordered list, and none for an unordered one: AssertionError: expected "my-6 ml-6 list-disc [&>li]:mt-2" to contain "list-decimal"
 ok   K34 list items reversed
        * renderMarkdown structure and text keeps the items of 'an unordered' list in order: AssertionError: expected [ [ 'LI', 'three' ], …(2) ] to deeply equal [ [ 'LI', 'one' ], …(2) ]
        * renderMarkdown structure and text keeps the items of 'an ordered' list in order: AssertionError: expected [ [ 'LI', 'three' ], …(2) ] to deeply equal [ [ 'LI', 'one' ], …(2) ]
@@ -621,7 +717,7 @@ ok   K39 empty text gives a paragraph
        * renderMarkdown structure and text gives nothing for empty text: AssertionError: expected '<p></p>' to be '' // Object.is equality
 ok   K40 levels 5 and 6 get their own styling (harmless)
 ok   K41 ordered list styled as unordered
-       * renderMarkdown styling styles an ordered list differently from an unordered one: AssertionError: expected 'my-6 ml-6 list-disc [&>li]:mt-2' not to be 'my-6 ml-6 list-disc [&>li]:mt-2' // Obje
+       * renderMarkdown styling shows the numbers of an ordered list, and none for an unordered one: AssertionError: expected "my-6 ml-6 list-disc [&>li]:mt-2" to contain "list-decimal"
 ok   K42 level 1 heading unstyled
        * renderMarkdown styling styles every kind of element it writes: AssertionError: expected [ 'h1' ] to deeply equal []
 ok   K43 level 2 heading unstyled
@@ -638,11 +734,12 @@ ok   K48 quote unstyled
        * renderMarkdown styling styles every kind of element it writes: AssertionError: expected [ 'blockquote' ] to deeply equal []
 ok   K49 lists unstyled
        * renderMarkdown styling styles every kind of element it writes: AssertionError: expected [ 'ul', 'ol' ] to deeply equal []
-       - renderMarkdown styling styles an ordered list differently from an unordered one: AssertionError: expected '' not to be '' // Object.is equality
+       - renderMarkdown styling shows the numbers of an ordered list, and none for an unordered one: AssertionError: expected "" to contain "list-decimal"
 ok   K50 unordered list unstyled
        * renderMarkdown styling styles every kind of element it writes: AssertionError: expected [ 'ul' ] to deeply equal []
 ok   K51 ordered list unstyled
        * renderMarkdown styling styles every kind of element it writes: AssertionError: expected [ 'ol' ] to deeply equal []
+       - renderMarkdown styling shows the numbers of an ordered list, and none for an unordered one: AssertionError: expected "" to contain "list-decimal"
 ok   K52 inline code unstyled
        * renderMarkdown styling styles every kind of element it writes: AssertionError: expected [ ':not(pre) > code' ] to deeply equal []
 ok   K53 fenced block unstyled
@@ -695,6 +792,7 @@ ok   K71 list of forbidden tags instead of allowed ones
        * renderMarkdown safety removes the 'button' element: AssertionError: expected <button></button> to be null
        * renderMarkdown safety removes the 'textarea' element: AssertionError: expected <textarea></textarea> to be null
        * renderMarkdown safety removes the 'video' element: AssertionError: expected <video …(1)></video> to be null
+       - renderMarkdown safety removes 'id' from <'p'> and keeps the element: AssertionError: expected <p id="taken"></p> to be null
 ok   K72 host class renamed (harmless)
 ok   K73 wrapper class renamed (harmless)
 ok   K74 hlmBlockquote restyled (harmless)
@@ -705,7 +803,8 @@ ok   K78 hlmH3 restyled (harmless)
 ok   K79 hlmH4 restyled (harmless)
 ok   K80 hlmP restyled (harmless)
 ok   K81 hlmUl restyled (harmless)
-ok   K82 ordered list class renamed (harmless)
+ok   K82 ordered list loses its numbers by another name
+       * renderMarkdown styling shows the numbers of an ordered list, and none for an unordered one: AssertionError: expected "restyled-ol" to contain "list-decimal"
 ok   K83 table class renamed (harmless)
 ok   K84 header cell class renamed (harmless)
 ok   K85 data cell class renamed (harmless)
@@ -713,100 +812,26 @@ ok   K86 code block class renamed (harmless)
 ok   K87 fenced code class renamed (harmless)
 ok   K88 images allowed
        * renderMarkdown safety removes an image together with its error handler: AssertionError: expected <img src="x"></img> to be null
-PROBLEM K29: "removes the error handler" names 0 tests
-172 mutations, 18 harmless changes, 119 tests, 1 problems
-
-K29 again, with the title corrected in the list:
-
-ok   unmutated features/charter/state/paged-list.spec.ts: 10 tests
-ok   unmutated features/charter/state/registration-following.spec.ts: 3 tests
-ok   unmutated features/charter/organisms/pack-chooser.spec.ts: 7 tests
-ok   unmutated features/charter/organisms/registration-form.spec.ts: 24 tests
-ok   unmutated features/charter/pages/new-activation.page.spec.ts: 5 tests
-ok   unmutated features/charter/pages/activation.page.spec.ts: 6 tests
-ok   unmutated features/charter/pages/load-more.spec.ts: 4 tests
-ok   unmutated ui/markdown-content.spec.ts: 60 tests
-ok   K29 paragraph text dropped
-       * renderMarkdown structure and text gives one paragraph with the text intact for 'a paragraph': AssertionError: expected [ [ 'P', '' ] ] to deeply equal [ Array(1) ]
-       * renderMarkdown structure and text gives one paragraph with the text intact for 'text with no Markdown in it': AssertionError: expected [ [ 'P', '' ] ] to deeply equal [ [ 'P', …(1) ] ]
-       - renderMarkdown structure and text keeps a quote as a block quote: AssertionError: expected [ [ 'BLOCKQUOTE', '' ] ] to deeply equal [ [ 'BLOCKQUOTE', 'a quote' ] ]
-       - renderMarkdown structure and text keeps inline code as code inside its sentence: AssertionError: expected [ [ 'P', '' ] ] to deeply equal [ [ 'P', 'some inline code here' ] ]
-       - renderMarkdown structure and text keeps emphasis, strong text and a safe link with its address and label: AssertionError: expected [ [ 'P', '' ] ] to deeply equal [ [ 'P', …(1) ] ]
-       - renderMarkdown structure and text keeps line breaks, rules and deleted text: AssertionError: expected [] to have a length of 1 but got +0
-       - renderMarkdown styling styles every kind of element it writes: AssertionError: expected [ ':not(pre) > code' ] to deeply equal []
-       * renderMarkdown safety removes a 'script' element together with its content: AssertionError: expected [ '', '' ] to deeply equal [ 'text before', 'text after' ]
-       - renderMarkdown safety removes a 'style' element together with its content: AssertionError: expected [ '', '' ] to deeply equal [ 'text before', 'text after' ]
-       - renderMarkdown safety removes a script written inside a sentence: AssertionError: expected '' to be 'Some text  more text' // Object.is equality
-       - renderMarkdown safety removes the 'iframe' element: AssertionError: expected [] to deeply equal [ 'text before', 'text after' ]
-       - renderMarkdown safety removes the 'form' element: AssertionError: expected [] to deeply equal [ 'text before', 'text after' ]
-       - renderMarkdown safety removes the 'input' element: AssertionError: expected [] to deeply equal [ 'text before', 'text after' ]
-       - renderMarkdown safety removes the 'button' element: AssertionError: expected [] to deeply equal [ 'text before', 'text after' ]
-       - renderMarkdown safety removes the 'textarea' element: AssertionError: expected [] to deeply equal [ 'text before', 'text after' ]
-       - renderMarkdown safety removes the 'video' element: AssertionError: expected [] to deeply equal [ 'text before', 'text after' ]
-       - renderMarkdown safety removes the 'svg' element: AssertionError: expected [] to deeply equal [ 'text before', 'text after' ]
-       - renderMarkdown safety removes 'onclick' from <'p'> and keeps the element: AssertionError: expected '\nkept words\n' to contain 'text before'
-       - renderMarkdown safety removes 'style' from <'p'> and keeps the element: AssertionError: expected '\nkept words\n' to contain 'text before'
-       - renderMarkdown safety removes 'onmouseover' from <'a'> and keeps the element: AssertionError: expected [] to include 'kept words'
-       - renderMarkdown safety removes 'style' from <'a'> and keeps the element: AssertionError: expected [] to include 'kept words'
-       * renderMarkdown safety removes an image together with its error handler: AssertionError: expected [ '', '' ] to deeply equal [ 'text before', 'text after' ]
-       - renderMarkdown safety takes the address from 'a javascript: Markdown link' and keeps its label: AssertionError: expected [] to deeply equal [ 'https://example.com/' ]
-       - renderMarkdown safety takes the address from 'a mixed-case Markdown link' and keeps its label: AssertionError: expected [] to deeply equal [ 'https://example.com/' ]
-       - renderMarkdown safety takes the address from 'an entity-written Markdown link' and keeps its label: AssertionError: expected [] to deeply equal [ 'https://example.com/' ]
-       - renderMarkdown safety takes the address from 'a javascript: HTML link' and keeps its label: AssertionError: expected [] to deeply equal [ 'https://example.com/' ]
-       - renderMarkdown safety takes the address from 'a mixed-case HTML link' and keeps its label: AssertionError: expected [] to deeply equal [ 'https://example.com/' ]
-       - renderMarkdown safety takes the address from 'an entity-written HTML link' and keeps its label: AssertionError: expected [] to deeply equal [ 'https://example.com/' ]
-       - renderMarkdown safety takes the address from 'a data: Markdown link' and keeps its label: AssertionError: expected [] to deeply equal [ 'https://example.com/' ]
-       - renderMarkdown safety takes the address from 'a data: HTML link' and keeps its label: AssertionError: expected [] to deeply equal [ 'https://example.com/' ]
-       - renderMarkdown safety takes the address from 'a vbscript: Markdown link' and keeps its label: AssertionError: expected [] to deeply equal [ 'https://example.com/' ]
-       - renderMarkdown safety takes the address from 'a vbscript: HTML link' and keeps its label: AssertionError: expected [] to deeply equal [ 'https://example.com/' ]
-       * renderMarkdown safety creates no element from markup in 'inline code': AssertionError: expected [] to deeply equal [ '&lt;<em>raw</em>' ]
-       * renderMarkdown safety creates no element from markup in 'a fenced block': AssertionError: expected '' to be 'text before' // Object.is equality
-       * renderMarkdown safety creates no element from markup in 'a fence language': AssertionError: expected '' to be 'text before' // Object.is equality
-       * MarkdownContent puts the rendered content on the page: AssertionError: expected [ '' ] to deeply equal [ Array(1) ]
-1 mutations, 0 harmless changes, 119 tests, 0 problems
-
-The activation page's mutations again, after its last test changed (M103 to M105 are new):
-
-ok   unmutated features/charter/state/paged-list.spec.ts: 10 tests
-ok   unmutated features/charter/state/registration-following.spec.ts: 3 tests
-ok   unmutated features/charter/organisms/pack-chooser.spec.ts: 7 tests
-ok   unmutated features/charter/organisms/registration-form.spec.ts: 24 tests
-ok   unmutated features/charter/pages/new-activation.page.spec.ts: 5 tests
-ok   unmutated features/charter/pages/activation.page.spec.ts: 6 tests
-ok   unmutated features/charter/pages/load-more.spec.ts: 4 tests
-ok   unmutated ui/markdown-content.spec.ts: 60 tests
-ok   M68 delete without confirmation
-       * ActivationPage asks for confirmation before a delete, and cancelling sends nothing: AssertionError: expected null not to be null
-       - ActivationPage opens the list of activations only once Charter has deleted: AssertionError: expected undefined to be defined
-       - ActivationPage stays and says so when Charter refuses the delete: AssertionError: expected undefined to be defined
-       - ActivationPage stays and says so when Charter does not answer the delete: AssertionError: expected undefined to be defined
-ok   M69 cancel deletes
-       * ActivationPage asks for confirmation before a delete, and cancelling sends nothing: AssertionError: expected [ [ 'my-project', '"sha256:etag"' ] ] to deeply equal []
-ok   M70 leaves before Charter answers
-       * ActivationPage opens the list of activations only once Charter has deleted: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
-       - ActivationPage stays and says so when Charter refuses the delete: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
-       - ActivationPage stays and says so when Charter does not answer the delete: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
-ok   M71 leaves after a failed delete
-       * ActivationPage stays and says so when Charter refuses the delete: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
-       * ActivationPage stays and says so when Charter does not answer the delete: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
-ok   M72 leaves after any successful write
-       * ActivationPage stays on the page after a successful write that is not a delete: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
-       - ActivationPage saves the stored packs with the added one, and only once the choice differs: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
-ok   M73 stays after a delete
-       * ActivationPage opens the list of activations only once Charter has deleted: AssertionError: expected '/activations/my-project' to be '/activations' // Object.is equality
-       - ActivationPage stays on the page after a successful write that is not a delete: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
-       - ActivationPage saves the stored packs with the added one, and only once the choice differs: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
-ok   M74 deletes at any revision
-       * ActivationPage opens the list of activations only once Charter has deleted: AssertionError: expected [ [ 'my-project', '*' ] ] to deeply equal [ [ 'my-project', '"sha256:etag"' ] ]
-ok   M75 failed delete not shown
-       * ActivationPage stays and says so when Charter refuses the delete: AssertionError: expected 'Activationsmy-projectmy-projectRevisi…' to contain 'Precondition Failed'
-       * ActivationPage stays and says so when Charter does not answer the delete: AssertionError: expected 'Activationsmy-projectmy-projectRevisi…' to contain 'Charter could not be reached'
-ok   M91 activation page offers an idle write
-       * ActivationPage saves the stored packs with the added one, and only once the choice differs: AssertionError: expected false to be true // Object.is equality
-ok   M103 activation page never saves the packs
-       * ActivationPage saves the stored packs with the added one, and only once the choice differs: AssertionError: expected [] to deeply equal [ [ 'my-project', …(2) ] ]
-ok   M104 activation page does not give the choice its stored packs
-       * ActivationPage saves the stored packs with the added one, and only once the choice differs: AssertionError: expected [ [ 'my-project', …(2) ] ] to deeply equal [ [ 'my-project', …(2) ] ]
-ok   M105 leaves after saving packs
-       * ActivationPage saves the stored packs with the added one, and only once the choice differs: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
-12 mutations, 0 harmless changes, 119 tests, 0 problems
+ok   K89 ordered list shows no numbers
+       * renderMarkdown styling shows the numbers of an ordered list, and none for an unordered one: AssertionError: expected "my-6 ml-6 list-none [&>li]:mt-2" to contain "list-decimal"
+ok   K90 markers swapped
+       * renderMarkdown styling shows the numbers of an ordered list, and none for an unordered one: AssertionError: expected "my-6 ml-6 list-disc [&>li]:mt-2" to contain "list-decimal"
+ok   K91 both lists numbered
+       * renderMarkdown styling shows the numbers of an ordered list, and none for an unordered one: AssertionError: expected "my-6 ml-6 list-decimal [&>li]:mt-2" not to contain "list-decimal"
+ok   K92 object allowed
+       * renderMarkdown safety removes the 'object' element: AssertionError: expected <object></object> to be null
+ok   K93 base allowed
+       * renderMarkdown safety removes the 'base' element: AssertionError: expected <base href="https://example.com/"></base> to be null
+ok   K94 link allowed
+       * renderMarkdown safety removes the 'link' element: AssertionError: expected <link href="https://example.com/"></link> to be null
+ok   K95 meta allowed
+       * renderMarkdown safety removes the 'meta' element: AssertionError: expected <meta></meta> to be null
+ok   K96 id allowed
+       * renderMarkdown safety removes 'id' from <'p'> and keeps the element: AssertionError: expected <p id="taken"></p> to be null
+ok   K97 target allowed
+       * renderMarkdown safety removes 'target' from <'a'> and keeps the element: AssertionError: expected <a target="_top"></a> to be null
+ok   K98 link titles dropped
+       * renderMarkdown structure and text keeps emphasis, strong text and a safe link with its address, title and label: AssertionError: expected [] to deeply equal [ 'label' ]
+ok   K99 a list of forbidden tags and attributes instead of allowed ones
+       * renderMarkdown safety removes 'id' from <'p'> and keeps the element: AssertionError: expected <p id="taken"></p> to be null
+211 mutations, 17 harmless changes, 134 tests, 0 problems

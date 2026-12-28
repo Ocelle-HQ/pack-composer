@@ -61,7 +61,10 @@ What was reviewed and checked, on upstream `main` at `8d72e3f`.
 
 ## Proof
 
-Being measured again on the final tests; the figures follow.
+- `mutation/charter.json` and `mutation/markdown.json` list every mutation; `mutation/result.txt` is the output of one full run on the final tests. 211 mutations each turned the named tests red by an assertion, and 17 harmless changes broke nothing. All 134 new or rewritten tests are named by at least one mutation.
+- The mutations ran in private copies. The product differs from `main` in no file but the eight specs.
+- Web UI: 195 tests in 20 files pass (77 before), after a clean `npm ci`. Build passes. Host: 20 tests pass.
+- The web UI suite also passes with the two sibling changes merged in: 285 tests in 21 files.
 
 ## Not verified
 
