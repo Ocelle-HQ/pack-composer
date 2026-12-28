@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "mission_slug": "charter-test-gaps-01MAYYAM",
+  "mission_id": "01MAYYAMBC2JKVMF2RBSMCH2K1",
+  "mission_branch": "kitty/mission-charter-test-gaps-01MAYYAM",
+  "target_branch": "claude/mission-16-test-gaps",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01",
+        "WP02"
+      ],
+      "write_scope": [
+        "web-ui/src/app/features/charter/organisms/pack-chooser.spec.ts",
+        "web-ui/src/app/features/charter/organisms/registration-form.spec.ts",
+        "web-ui/src/app/features/charter/pages/activation-delete.spec.ts",
+        "web-ui/src/app/features/charter/pages/load-more.spec.ts",
+        "web-ui/src/app/features/charter/pages/new-activation.page.spec.ts",
+        "web-ui/src/app/features/charter/state/paged-list.spec.ts",
+        "web-ui/src/app/features/charter/state/registration-following.spec.ts",
+        "web-ui/src/app/ui/markdown-content.spec.ts"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-28T18:35:41.358606+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "fb4156aaa6e178584b6765c54dcc5271d39cd1de"
+}
