@@ -62,6 +62,9 @@
       "last_event_id": "01MAYZ8DMBN2GXT2QPQWSCWQWW",
       "last_transition_at": "2026-12-28T18:40:28.299155+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Retry-After shown for the three writes, never acted on; docs updated. Red first with declarations only: 11 assertion failures (adapter 3, ProblemView 4, performIntent 1, pages 3), e.g. expected undefined to be '5'; then 111/111 web tests, build ok, host 20/20. Ratchets passing at once: 5 unreadable/absent delays, host refusal, no-delay ProblemView, host Retry-After pass-through (existing behaviour)."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 2244,
