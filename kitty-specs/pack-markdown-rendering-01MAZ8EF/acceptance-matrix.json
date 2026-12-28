@@ -48,11 +48,11 @@
       "criterion_id": "FR-005",
       "description": "Verify FR-005 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "markdown-tasks-images.spec.ts: 'shows the description of an image in \u2026, and no image', 'gives a linked image its description as the text of the link'",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-28T22:02:30.797692+00:00",
+      "notes": "Red on the old code"
     },
     {
       "criterion_id": "FR-006",
