@@ -42,7 +42,7 @@ web-ui/src/app/ui/
 
 - `renderMarkdown` makes a mark with `crypto.getRandomValues` (also there on an address that is not a secure context, unlike `randomUUID`) and builds the renderer for it. Nothing is shared between calls.
 - The renderer, and the fallback for text that cannot be parsed, write `class="<mark> …"`.
-- DOMPurify gets the same lists and answers its body element (`RETURN_DOM`). `class` is removed from every element whose value does not start with the mark. The result is the body's `innerHTML`, as before, with every mark removed. That includes marks inside a `title` that swallowed the application's own HTML.
+- DOMPurify gets the same lists and answers its body element (`RETURN_DOM`). `class` is removed from every element whose value does not start with the mark. For text that starts with `<frameset>` it answers no element at all; the result is then an empty string, as today. Otherwise the result is the body's `innerHTML`, as before, with every mark removed. That includes marks inside a `title` that swallowed the application's own HTML.
 - Pack text cannot know the mark: it exists only after the text has arrived, and it never leaves the call.
 
 | Alternative | Why not |

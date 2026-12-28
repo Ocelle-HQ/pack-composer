@@ -63,6 +63,8 @@ A person reads a pack whose text has images. Images stay blocked, and their desc
 - A character written as an entity in a description (`&amp;`) reads as that character.
 - A task with several paragraphs has its state on a line of its own, above the first.
 - `- [x]` without text is no task in Markdown and is shown as written.
+- Images side by side, and a forced line break inside a description, are joined without a space, as browsers do with alternative text.
+- Text the sanitiser gives nothing back for (a leading `<frameset>`) gives nothing and no error, as before.
 - Missing text (`undefined`, `null`) gives nothing and no error.
 
 ## Requirements *(mandatory)*
