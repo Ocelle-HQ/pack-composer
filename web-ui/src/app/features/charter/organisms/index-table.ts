@@ -57,7 +57,7 @@ export interface IndexPackIntent {
                   <span class="text-muted-foreground">—</span>
                 }
               </td>
-              <td hlmTd class="text-xs">
+              <td hlmTd class="min-w-56 text-xs whitespace-normal">
                 @if (!m) {
                   <span class="text-muted-foreground">{{ reading() ? 'reading Charter…' : 'not known' }}</span>
                 } @else if (m.kind === 'none') {
@@ -74,8 +74,8 @@ export interface IndexPackIntent {
                     <div class="text-muted-foreground font-mono" [title]="m.held.revision">{{ m.held.revision.slice(0, 15) }}…</div>
                   }
                   @if (m.kind === 'other') {
-                    <div>held <span class="font-mono break-all">{{ m.held.pack.descriptorPackId }}</span></div>
-                    <div>index <span class="font-mono break-all">{{ p.descriptor_pack_id }}</span></div>
+                    <div>held descriptor id <span class="font-mono break-all">{{ m.held.pack.descriptorPackId }}</span></div>
+                    <div>index descriptor id <span class="font-mono break-all">{{ p.descriptor_pack_id }}</span></div>
                     @if (m.elsewhere.length) {
                       <div>this pack is held as <span class="font-mono">{{ m.elsewhere.join(', ') }}</span></div>
                     }

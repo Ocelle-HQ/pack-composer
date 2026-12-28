@@ -159,10 +159,22 @@ describe('RegistrationPage', () => {
     expect(row.text).toContain('4.0.0');
     expect(row.text).toContain('registered');
     expect(row.text).toContain('sha256:p');
-    expect(row.text).toContain('held D-X');
-    expect(row.text).toContain('index D-F');
+    expect(row.text).toContain('held descriptor id D-X');
+    expect(row.text).toContain('index descriptor id D-F');
     expect(row.text).not.toContain('held as');
     expect(row.labels).toEqual(['Preview foundation', 'Replace the other pack held as foundation']);
+  });
+
+  it('lets what Charter holds wrap, so long descriptor ids do not widen the table', async () => {
+    const fixture = setup(holding({ foundation: 'D-X' }));
+    fixture.detectChanges();
+    await settle();
+    fixture.detectChanges();
+    const cell = (fixture.nativeElement as HTMLElement).querySelectorAll('app-index-table tbody tr:first-child td')[4];
+    expect(cell.textContent).toContain('another pack holds this id');
+    expect(cell.classList).toContain('whitespace-normal');
+    expect(cell.classList).not.toContain('whitespace-nowrap');
+    expect(cell.classList).toContain('min-w-56');
   });
 
   it('previews at the held revision of the pack id, whatever the descriptor id', async () => {
@@ -225,7 +237,7 @@ describe('RegistrationPage', () => {
     const row = await firstRow(holding({ foundation: 'D-F' }, { pack: ok(stored) }));
     expect(row.text).toContain('another pack holds this id');
     expect(row.text).toContain('5.0.0');
-    expect(row.text).toContain('held D-X');
+    expect(row.text).toContain('held descriptor id D-X');
   });
 
   it('says why nothing was sent when a held revision could not be read', async () => {
