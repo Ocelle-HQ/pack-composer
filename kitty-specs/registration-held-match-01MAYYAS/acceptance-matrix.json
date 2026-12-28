@@ -58,11 +58,11 @@
       "criterion_id": "FR-005",
       "description": "Verify FR-005 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "registration.spec.ts: 'previews at the held revision of the pack id, whatever the descriptor id'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-28T18:48:26.754096+00:00",
+      "notes": "also seen against a locally built Charter with the real v0.6.0 index"
     },
     {
       "criterion_id": "FR-006",
