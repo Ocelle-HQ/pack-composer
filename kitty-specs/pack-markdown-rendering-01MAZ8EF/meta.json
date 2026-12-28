@@ -32,6 +32,7 @@
   "purpose_context": "Pack text is shown as sanitised Markdown. Today it can use the application's own style classes, even to cover the page, and it loses which tasks are done and what an image shows. This mission keeps every class out of pack text and shows both as plain text.",
   "purpose_tldr": "Pack text cannot restyle the page, and shows task state and image descriptions.",
   "slug": "pack-markdown-rendering-01MAZ8EF",
+  "status_phase": "1",
   "target_branch": "claude/mission-markdown-fixes",
   "topology": "single_branch",
   "topology_source": "explicit"
