@@ -1,0 +1,1164 @@
+{
+ "specs": [
+  "features/charter/state/paged-list.spec.ts",
+  "features/charter/state/registration-following.spec.ts",
+  "features/charter/organisms/pack-chooser.spec.ts",
+  "features/charter/organisms/registration-form.spec.ts",
+  "features/charter/pages/new-activation.page.spec.ts",
+  "features/charter/pages/activation.page.spec.ts",
+  "features/charter/pages/load-more.spec.ts"
+ ],
+ "mutations": [
+  {
+   "id": "M01",
+   "why": "later page replaces the rows",
+   "file": "features/charter/state/paged-list.ts",
+   "find": "[...(v.data ?? []), ...result.data.items]",
+   "replace": "result.data.items",
+   "spec": "features/charter/state/paged-list.spec.ts",
+   "red": [
+    "appends each further page"
+   ]
+  },
+  {
+   "id": "M02",
+   "why": "later page is prepended",
+   "file": "features/charter/state/paged-list.ts",
+   "find": "[...(v.data ?? []), ...result.data.items]",
+   "replace": "[...result.data.items, ...(v.data ?? [])]",
+   "spec": "features/charter/state/paged-list.spec.ts",
+   "red": [
+    "appends each further page"
+   ]
+  },
+  {
+   "id": "M03",
+   "why": "cursor is reused",
+   "file": "features/charter/state/paged-list.ts",
+   "find": "        cursor.set(nextCursor(result.data));\n",
+   "replace": "",
+   "spec": "features/charter/state/paged-list.spec.ts",
+   "red": [
+    "appends each further page"
+   ]
+  },
+  {
+   "id": "M04",
+   "why": "last page keeps the previous cursor",
+   "file": "features/charter/state/paged-list.ts",
+   "find": "        cursor.set(nextCursor(result.data));\n",
+   "replace": "        cursor.set(nextCursor(result.data) ?? c);\n",
+   "spec": "features/charter/state/paged-list.spec.ts",
+   "red": [
+    "appends each further page"
+   ]
+  },
+  {
+   "id": "M05",
+   "why": "more offered while a page is read",
+   "file": "features/charter/state/paged-list.ts",
+   "find": " && more()?.status !== 'loading'),",
+   "replace": "),",
+   "spec": "features/charter/state/paged-list.spec.ts",
+   "red": [
+    "asks for nothing more while"
+   ]
+  },
+  {
+   "id": "M06",
+   "why": "a second read of the same page is sent",
+   "file": "features/charter/state/paged-list.ts",
+   "find": " || more()?.status === 'loading') return;",
+   "replace": ") return;",
+   "spec": "features/charter/state/paged-list.spec.ts",
+   "red": [
+    "asks for nothing more while"
+   ]
+  },
+  {
+   "id": "M07",
+   "why": "no generation guard on the first page",
+   "file": "features/charter/state/paged-list.ts",
+   "find": "if (gen !== generation) return;\n      const view",
+   "replace": "const view",
+   "spec": "features/charter/state/paged-list.spec.ts",
+   "red": [
+    "previous filter's first page when",
+    "first page asked before the list was reloaded"
+   ]
+  },
+  {
+   "id": "M08",
+   "why": "no generation guard on later pages",
+   "file": "features/charter/state/paged-list.ts",
+   "find": "if (gen !== generation) return;\n        if (result.kind",
+   "replace": "if (result.kind",
+   "spec": "features/charter/state/paged-list.spec.ts",
+   "red": [
+    "previous filter's later page when",
+    "previous filter's later page's refusal",
+    "does not repeat rows"
+   ]
+  },
+  {
+   "id": "M09",
+   "why": "a stale refusal passes the guard",
+   "file": "features/charter/state/paged-list.ts",
+   "find": "if (gen !== generation) return;\n        if (result.kind !== 'ok') {",
+   "replace": "if (gen !== generation && result.kind === 'ok') return;\n        if (result.kind !== 'ok') {",
+   "spec": "features/charter/state/paged-list.spec.ts",
+   "red": [
+    "previous filter's later page's refusal"
+   ]
+  },
+  {
+   "id": "M10",
+   "why": "a reload does not start a new generation",
+   "file": "features/charter/state/paged-list.ts",
+   "find": "const gen = ++generation;",
+   "replace": "const gen = again ? generation : ++generation;",
+   "spec": "features/charter/state/paged-list.spec.ts",
+   "red": [
+    "first page asked before the list was reloaded",
+    "does not repeat rows"
+   ]
+  },
+  {
+   "id": "M11",
+   "why": "refusal clears the rows",
+   "file": "features/charter/state/paged-list.ts",
+   "find": "more.set(viewOf(result));",
+   "replace": "more.set(viewOf(result));\n          first.update((v) => ({ ...v, data: [] }));",
+   "spec": "features/charter/state/paged-list.spec.ts",
+   "red": [
+    "keeps the rows when a later page is refused"
+   ]
+  },
+  {
+   "id": "M12",
+   "why": "refusal clears the cursor",
+   "file": "features/charter/state/paged-list.ts",
+   "find": "more.set(viewOf(result));",
+   "replace": "more.set(viewOf(result));\n          cursor.set(null);",
+   "spec": "features/charter/state/paged-list.spec.ts",
+   "red": [
+    "keeps the rows when a later page is refused"
+   ]
+  },
+  {
+   "id": "M13",
+   "why": "refusal of a later page replaces the list view",
+   "file": "features/charter/state/paged-list.ts",
+   "find": "more.set(viewOf(result));",
+   "replace": "first.set(viewOf(result) as CharterView<T[]>);",
+   "spec": "features/charter/state/paged-list.spec.ts",
+   "red": [
+    "keeps the rows when a later page is refused"
+   ]
+  },
+  {
+   "id": "M14",
+   "why": "later-page state is not cleared on success",
+   "file": "features/charter/state/paged-list.ts",
+   "find": "more.set(null);\n        first.update",
+   "replace": "first.update",
+   "spec": "features/charter/state/paged-list.spec.ts",
+   "red": [
+    "keeps the rows when a later page is refused"
+   ]
+  },
+  {
+   "id": "M15",
+   "why": "later-page state survives a filter change",
+   "file": "features/charter/state/paged-list.ts",
+   "find": "more.set(null);\n    cursor.set(null);",
+   "replace": "cursor.set(null);",
+   "spec": "features/charter/state/paged-list.spec.ts",
+   "red": [
+    "previous filter's later page when"
+   ]
+  },
+  {
+   "id": "M16",
+   "why": "pageInfo is ignored",
+   "file": "features/charter/state/paged-list.ts",
+   "find": "page.page ?? page.pageInfo",
+   "replace": "page.page",
+   "spec": "features/charter/state/paged-list.spec.ts",
+   "red": [
+    "keeps the rows when a later page is refused"
+   ]
+  },
+  {
+   "id": "M17",
+   "why": "page is ignored",
+   "file": "features/charter/state/paged-list.ts",
+   "find": "page.page ?? page.pageInfo",
+   "replace": "page.pageInfo",
+   "spec": "features/charter/state/paged-list.spec.ts",
+   "red": [
+    "appends each further page"
+   ]
+  },
+  {
+   "id": "M18",
+   "why": "added packs first",
+   "file": "features/charter/organisms/pack-chooser.ts",
+   "find": "return [...kept, ...added];",
+   "replace": "return [...added, ...kept];",
+   "spec": "features/charter/organisms/pack-chooser.spec.ts",
+   "red": [
+    "gives stored packs first"
+   ]
+  },
+  {
+   "id": "M19",
+   "why": "added packs in click order",
+   "file": "features/charter/organisms/pack-chooser.ts",
+   "find": "return [...kept, ...added];",
+   "replace": "return [...kept, ...[...chosen].filter((id) => !kept.includes(id))];",
+   "spec": "features/charter/organisms/pack-chooser.spec.ts",
+   "red": [
+    "gives stored packs first"
+   ]
+  },
+  {
+   "id": "M20",
+   "why": "Charter's order for all",
+   "file": "features/charter/organisms/pack-chooser.ts",
+   "find": "return [...kept, ...added];",
+   "replace": "return this.packs().map((p) => p.packId).filter((id) => chosen.has(id));",
+   "spec": "features/charter/organisms/pack-chooser.spec.ts",
+   "red": [
+    "gives stored packs first",
+    "keeps the others in stored order"
+   ]
+  },
+  {
+   "id": "M21",
+   "why": "stored packs re-sorted",
+   "file": "features/charter/organisms/pack-chooser.ts",
+   "find": "const kept = this.initial().filter((id) => chosen.has(id));",
+   "replace": "const kept = this.initial().filter((id) => chosen.has(id)).sort();",
+   "spec": "features/charter/organisms/pack-chooser.spec.ts",
+   "red": [
+    "keeps the others in stored order",
+    "gives stored packs first"
+   ]
+  },
+  {
+   "id": "M22",
+   "why": "choice compared by count only",
+   "file": "features/charter/organisms/pack-chooser.ts",
+   "find": "return a.length !== b.length || a.some((id, i) => id !== b[i]);",
+   "replace": "return a.length !== b.length;",
+   "spec": "features/charter/organisms/pack-chooser.spec.ts",
+   "red": [
+    "one stored pack is swapped"
+   ]
+  },
+  {
+   "id": "M23",
+   "why": "removal is not seen as a change",
+   "file": "features/charter/organisms/pack-chooser.ts",
+   "find": "return a.length !== b.length || a.some((id, i) => id !== b[i]);",
+   "replace": "return a.some((id, i) => id !== b[i]);",
+   "spec": "features/charter/organisms/pack-chooser.spec.ts",
+   "red": [
+    "only while the choice differs"
+   ]
+  },
+  {
+   "id": "M24",
+   "why": "always changed",
+   "file": "features/charter/organisms/pack-chooser.ts",
+   "find": "return a.length !== b.length || a.some((id, i) => id !== b[i]);",
+   "replace": "return true;",
+   "spec": "features/charter/organisms/pack-chooser.spec.ts",
+   "red": [
+    "only while the choice differs"
+   ]
+  },
+  {
+   "id": "M25",
+   "why": "a touched flag instead of a comparison",
+   "file": "features/charter/organisms/pack-chooser.ts",
+   "find": "return a.length !== b.length || a.some((id, i) => id !== b[i]);",
+   "replace": "return ((this as unknown as { seen?: Set<string> }).seen ??= this.chosen()) !== this.chosen();",
+   "spec": "features/charter/organisms/pack-chooser.spec.ts",
+   "red": [
+    "only while the choice differs"
+   ]
+  },
+  {
+   "id": "M26",
+   "why": "no branch for allowed unchanged choices",
+   "file": "features/charter/organisms/pack-chooser.ts",
+   "find": "if (this.allowUnchanged()) return this.ordered().length > 0;",
+   "replace": "",
+   "spec": "features/charter/organisms/pack-chooser.spec.ts",
+   "red": [
+    "can submit an untouched choice"
+   ]
+  },
+  {
+   "id": "M27",
+   "why": "empty choice allowed on create",
+   "file": "features/charter/organisms/pack-chooser.ts",
+   "find": "return this.ordered().length > 0;",
+   "replace": "return true;",
+   "spec": "features/charter/organisms/pack-chooser.spec.ts",
+   "red": [
+    "cannot submit an empty choice"
+   ]
+  },
+  {
+   "id": "M28",
+   "why": "no pack id guard",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "if (!packId) return null;",
+   "replace": "",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "for 'Git repository' once 'Pack id'",
+    "for 'https archive' once 'Pack id'",
+    "for 'Charter\\'s filesystem root' once 'Pack id'",
+    "upload whose pack id is \"\"",
+    "upload whose pack id is \"   \""
+   ]
+  },
+  {
+   "id": "M29",
+   "why": "pack id not trimmed",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "const packId = this.packId().trim();",
+   "replace": "const packId = this.packId();",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "for 'Git repository' once 'Pack id'",
+    "upload whose pack id is \"   \"",
+    "typed for 'Git repository'",
+    "pack id of an upload without"
+   ]
+  },
+  {
+   "id": "M30",
+   "why": "git: no URL guard",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "if (!this.url().trim() || !this.ref().trim()) return null;",
+   "replace": "if (!this.ref().trim()) return null;",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "for 'Git repository' once 'Repository URL'"
+   ]
+  },
+  {
+   "id": "M31",
+   "why": "git: no ref guard",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "if (!this.url().trim() || !this.ref().trim()) return null;",
+   "replace": "if (!this.url().trim()) return null; // ref",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "for 'Git repository' once 'Ref'"
+   ]
+  },
+  {
+   "id": "M32",
+   "why": "git: blank URL accepted",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "if (!this.url().trim() || !this.ref().trim()) return null;",
+   "replace": "if (!this.url() || !this.ref().trim()) return null;",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "for 'Git repository' once 'Repository URL'"
+   ]
+  },
+  {
+   "id": "M33",
+   "why": "git: blank ref accepted",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "if (!this.url().trim() || !this.ref().trim()) return null;",
+   "replace": "if (!this.url().trim() || !this.ref()) return null;",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "for 'Git repository' once 'Ref'"
+   ]
+  },
+  {
+   "id": "M34",
+   "why": "https: no URL guard",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "if (!this.url().trim()) return null;\n      source.url",
+   "replace": "source.url",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "for 'https archive' once 'Archive URL'"
+   ]
+  },
+  {
+   "id": "M35",
+   "why": "https: blank URL accepted",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "if (!this.url().trim()) return null;\n      source.url",
+   "replace": "if (!this.url()) return null;\n      source.url",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "for 'https archive' once 'Archive URL'"
+   ]
+  },
+  {
+   "id": "M36",
+   "why": "filesystem: no path guard",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "if (!this.path().trim()) return null;",
+   "replace": "",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "for 'Charter\\'s filesystem root' once 'Path under"
+   ]
+  },
+  {
+   "id": "M37",
+   "why": "filesystem: blank path accepted",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "if (!this.path().trim()) return null;",
+   "replace": "if (!this.path()) return null;",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "for 'Charter\\'s filesystem root' once 'Path under"
+   ]
+  },
+  {
+   "id": "M38",
+   "why": "upload offered with no file",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "return file && type ? { via: 'archive', packId, archive: file, contentType: type, fileName: file.name, dryRun } : null;",
+   "replace": "return !file || type ? { via: 'archive', packId, archive: file as File, contentType: type as string, fileName: file?.name as string, dryRun } : null;",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "upload with no file chosen"
+   ]
+  },
+  {
+   "id": "M39",
+   "why": "any file type is uploaded",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "  return null;\n}",
+   "replace": "  return 'application/gzip';\n}",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "type Charter does not take"
+   ]
+  },
+  {
+   "id": "M40",
+   "why": "zip sent as gzip",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "if (name.endsWith('.zip')) return 'application/zip';",
+   "replace": "if (name.endsWith('.zip')) return 'application/gzip';",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "type Charter does not take"
+   ]
+  },
+  {
+   "id": "M41",
+   "why": "commit always set",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "if (this.commit().trim()) source.commit = this.commit().trim();",
+   "replace": "source.commit = this.commit().trim() || undefined;",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "blank 'commit' out of the request"
+   ]
+  },
+  {
+   "id": "M42",
+   "why": "blank commit sent",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "if (this.commit().trim()) source.commit = this.commit().trim();",
+   "replace": "if (this.commit()) source.commit = this.commit().trim();",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "blank 'commit' out of the request"
+   ]
+  },
+  {
+   "id": "M43",
+   "why": "commit not trimmed",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "if (this.commit().trim()) source.commit = this.commit().trim();",
+   "replace": "if (this.commit().trim()) source.commit = this.commit();",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "typed for 'Git repository'"
+   ]
+  },
+  {
+   "id": "M44",
+   "why": "sha256 always set",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "if (this.sha256().trim()) source.sha256 = this.sha256().trim();",
+   "replace": "source.sha256 = this.sha256().trim() || undefined;",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "blank 'sha256' out of the request"
+   ]
+  },
+  {
+   "id": "M45",
+   "why": "blank sha256 sent",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "if (this.sha256().trim()) source.sha256 = this.sha256().trim();",
+   "replace": "if (this.sha256()) source.sha256 = this.sha256().trim();",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "blank 'sha256' out of the request"
+   ]
+  },
+  {
+   "id": "M46",
+   "why": "sha256 not trimmed",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "if (this.sha256().trim()) source.sha256 = this.sha256().trim();",
+   "replace": "if (this.sha256().trim()) source.sha256 = this.sha256();",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "typed for 'https archive'"
+   ]
+  },
+  {
+   "id": "M47",
+   "why": "git URL not trimmed",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "source.url = this.url().trim();\n      source.ref",
+   "replace": "source.url = this.url();\n      source.ref",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "typed for 'Git repository'"
+   ]
+  },
+  {
+   "id": "M48",
+   "why": "ref not trimmed",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "source.ref = this.ref().trim();",
+   "replace": "source.ref = this.ref();",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "typed for 'Git repository'"
+   ]
+  },
+  {
+   "id": "M49",
+   "why": "archive URL not trimmed",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "source.url = this.url().trim();\n      if (this.sha256",
+   "replace": "source.url = this.url();\n      if (this.sha256",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "typed for 'https archive'"
+   ]
+  },
+  {
+   "id": "M50",
+   "why": "path not trimmed",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "source.path = this.path().trim();",
+   "replace": "source.path = this.path();",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "typed for 'Charter\\'s filesystem root'"
+   ]
+  },
+  {
+   "id": "M51",
+   "why": "Preview registers",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "(click)=\"emit(true)\"",
+   "replace": "(click)=\"emit(false)\"",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "dry run on Preview"
+   ]
+  },
+  {
+   "id": "M52",
+   "why": "Register only previews",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "(click)=\"emit(false)\"",
+   "replace": "(click)=\"emit(true)\"",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "dry run on Preview"
+   ]
+  },
+  {
+   "id": "M53",
+   "why": "git ref carried into the https archive",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "source.url = this.url().trim();\n      if (this.sha256",
+   "replace": "source.url = this.url().trim();\n      if (this.ref()) source.ref = this.ref();\n      if (this.sha256",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "sends only what 'https archive' takes after 'Git repository'"
+   ]
+  },
+  {
+   "id": "M54",
+   "why": "outer switchMap to mergeMap",
+   "file": "features/charter/state/registration.state.ts",
+   "find": "import { EMPTY, Subject, concat, defer, from, map, of, repeat, scan, switchMap, takeWhile, tap, timer } from 'rxjs';\n\nimport { CharterPort } from '../data-access/charter-port';\nimport type { OfferingPack, PackRegistrationStatus, PackSource, RegistrationPrecondition } from '../data-access/charter.models';\nimport { ok, unavailable, type Result } from '../data-access/result';\nimport { charterResource } from './charter-view';\n\n/** What the person asks Charter to register. */\nexport type RegistrationRequest =\n  | { via: 'source'; source: PackSource; dryRun: boolean }\n  | { via: 'archive'; packId: string; archive: Blob; contentType: string; fileName: string; dryRun: boolean };\n\n/** The registration in hand: what was asked, and the latest answer about it. */\nexport interface RegistrationInHand {\n  readonly label: string;\n  readonly dryRun: boolean;\n  readonly packId: string;\n  /** The latest answer: Charter's status, its refusal of the request, or unavailability. */\n  readonly result: Result<PackRegistrationStatus> | null;\n  /** Whether the page is still following the status. */\n  readonly following: boolean;\n  /** Charter refused the request because its copy changed since the page read it (412). */\n  readonly stale?: boolean;\n  /** A word on how following stands, when it is not plain. */\n  readonly note?: string;\n}\n\n/** What Charter holds under one pack id, with the revision the page read for it. */\nexport interface HeldPack {\n  readonly pack: OfferingPack;\n  /** The stored revision, from GET /packs/{id}; null when it could not be read. */\n  readonly revision: string | null;\n}\n\nconst POLL_MS = 1000;\nconst MAX_POLLS = 600;\n/** Status reads in a row that may go unanswered before the page stops following. */\nconst MAX_MISSES = 5;\nconst TERMINAL = new Set(['succeeded', 'refused']);\n\n/** Whether an answer at acceptance ends the registration in hand. */\nexport function isTerminal(result: Result<PackRegistrationStatus>): boolean {\n  return result.kind !== 'ok' || TERMINAL.has(result.data.state);\n}\n\n/** Whether a status read ends following: a final state, a refusal, or too many unanswered reads. */\nfunction endsFollowing(result: Result<PackRegistrationStatus>, misses: number): boolean {\n  if (result.kind === 'ok') return TERMINAL.has(result.data.state);\n  if (result.kind === 'refused') return true;\n  return misses >= MAX_MISSES;\n}\n\n/**\n * The precondition a registration of this pack id names, from what the page\n * shows Charter holds: replace only at the revision read, or create only if\n * none is held. Null when the pack is held but its revision could not be read:\n * then nothing is sent.\n */\nexport function preconditionFor(packId: string, held: ReadonlyMap<string, HeldPack>): RegistrationPrecondition | null {\n  const h = held.get(packId);\n  if (!h) return { ifNoneMatch: '*' };\n  return h.revision ? { ifMatch: `\"${h.revision}\"` } : null;\n}\n\nexport function registrationLabel(request: RegistrationRequest): string {\n  const what = request.dryRun ? 'Preview' : 'Registration';\n  if (request.via === 'archive') return `${what} of ${request.packId} from ${request.fileName}`;\n  const s = request.source;\n  const where = s.kind === 'filesystem' ? s.path : s.kind === 'git' ? `${s.url} ${s.ref ?? ''}`.trim() : s.url;\n  return `${what} of ${s.packId} from ${s.kind} ${where ?? ''}`.trim();\n}\n\n/**\n * Registering packs through Charter: Open Packs' index for discovery, the\n * offering for what Charter already holds, and the one registration in hand,\n * followed from 202 to its end. Nothing is kept of earlier registrations:\n * that history is Charter's to offer.\n */\n@Injectable()\nexport class RegistrationState {\n  private readonly port = inject(CharterPort);\n  private readonly requests = new Subject<{ request: RegistrationRequest; precondition: RegistrationPrecondition }>();\n\n  readonly index = charterResource({\n    params: () => true,\n    load: () => this.port.openPacksIndex(),\n    isEmpty: (a) => a.index.packs.length === 0,\n  });\n  readonly offering = charterResource({ params: () => true, load: () => this.port.offering() });\n\n  private readonly heldIds = computed(\n    () => {\n      const v = this.offering.view();\n      return v.status === 'ready' || v.status === 'empty' ? (v.data?.packs ?? []).map((p) => p.packId) : undefined;\n    },\n    { equal: (a, b) => a === b || (!!a && !!b && a.length === b.length && a.every((id, i) => id === b[i])) },\n  );\n  /** The stored revision of each held pack: what a replacement names in If-Match. */\n  private readonly revisions = charterResource({\n    params: () => this.heldIds(),\n    load: async (ids) => {\n      const packs = await Promise.all(ids.map((id) => this.port.pack(id)));\n      return ok(new Map(ids.map((id, i) => [id, packs[i].kind === 'ok' ? packs[i].data.revision : null])));\n    },\n  });\n\n  readonly inHand = signal<RegistrationInHand | null>(null);\n  readonly busy = computed(() => this.inHand()?.following ?? false);\n  /** A registration can be sent once what Charter holds is known, and none is being followed. */\n  readonly canSubmit = computed(() => !this.busy() && this.held() !== null);\n\n  /** What Charter holds, by pack id, with the revision read; null while that is not known. */\n  readonly held = computed<ReadonlyMap<string, HeldPack> | null>(() => {\n    const offering = this.offering.view();\n    const revisions = this.revisions.view();\n    if (!(offering.status === 'ready' || offering.status === 'empty') || revisions.status !== 'ready') return null;\n    return new Map(\n      (offering.data?.packs ?? []).map((pack) => [pack.packId, { pack, revision: revisions.data?.get(pack.packId) ?? null }]),\n    );\n  });\n\n  constructor() {\n    // A stream is warranted here: one request, then the status read one at a\n    // time, a second after each answer, until it ends; a new request cancels\n    // following the previous one.\n    this.requests\n      .pipe(\n        switchMap(({ request, precondition }) => {",
+   "replace": "import { EMPTY, Subject, concat, defer, from, map, of, repeat, scan, switchMap, takeWhile, tap, timer, mergeMap } from 'rxjs';\n\nimport { CharterPort } from '../data-access/charter-port';\nimport type { OfferingPack, PackRegistrationStatus, PackSource, RegistrationPrecondition } from '../data-access/charter.models';\nimport { ok, unavailable, type Result } from '../data-access/result';\nimport { charterResource } from './charter-view';\n\n/** What the person asks Charter to register. */\nexport type RegistrationRequest =\n  | { via: 'source'; source: PackSource; dryRun: boolean }\n  | { via: 'archive'; packId: string; archive: Blob; contentType: string; fileName: string; dryRun: boolean };\n\n/** The registration in hand: what was asked, and the latest answer about it. */\nexport interface RegistrationInHand {\n  readonly label: string;\n  readonly dryRun: boolean;\n  readonly packId: string;\n  /** The latest answer: Charter's status, its refusal of the request, or unavailability. */\n  readonly result: Result<PackRegistrationStatus> | null;\n  /** Whether the page is still following the status. */\n  readonly following: boolean;\n  /** Charter refused the request because its copy changed since the page read it (412). */\n  readonly stale?: boolean;\n  /** A word on how following stands, when it is not plain. */\n  readonly note?: string;\n}\n\n/** What Charter holds under one pack id, with the revision the page read for it. */\nexport interface HeldPack {\n  readonly pack: OfferingPack;\n  /** The stored revision, from GET /packs/{id}; null when it could not be read. */\n  readonly revision: string | null;\n}\n\nconst POLL_MS = 1000;\nconst MAX_POLLS = 600;\n/** Status reads in a row that may go unanswered before the page stops following. */\nconst MAX_MISSES = 5;\nconst TERMINAL = new Set(['succeeded', 'refused']);\n\n/** Whether an answer at acceptance ends the registration in hand. */\nexport function isTerminal(result: Result<PackRegistrationStatus>): boolean {\n  return result.kind !== 'ok' || TERMINAL.has(result.data.state);\n}\n\n/** Whether a status read ends following: a final state, a refusal, or too many unanswered reads. */\nfunction endsFollowing(result: Result<PackRegistrationStatus>, misses: number): boolean {\n  if (result.kind === 'ok') return TERMINAL.has(result.data.state);\n  if (result.kind === 'refused') return true;\n  return misses >= MAX_MISSES;\n}\n\n/**\n * The precondition a registration of this pack id names, from what the page\n * shows Charter holds: replace only at the revision read, or create only if\n * none is held. Null when the pack is held but its revision could not be read:\n * then nothing is sent.\n */\nexport function preconditionFor(packId: string, held: ReadonlyMap<string, HeldPack>): RegistrationPrecondition | null {\n  const h = held.get(packId);\n  if (!h) return { ifNoneMatch: '*' };\n  return h.revision ? { ifMatch: `\"${h.revision}\"` } : null;\n}\n\nexport function registrationLabel(request: RegistrationRequest): string {\n  const what = request.dryRun ? 'Preview' : 'Registration';\n  if (request.via === 'archive') return `${what} of ${request.packId} from ${request.fileName}`;\n  const s = request.source;\n  const where = s.kind === 'filesystem' ? s.path : s.kind === 'git' ? `${s.url} ${s.ref ?? ''}`.trim() : s.url;\n  return `${what} of ${s.packId} from ${s.kind} ${where ?? ''}`.trim();\n}\n\n/**\n * Registering packs through Charter: Open Packs' index for discovery, the\n * offering for what Charter already holds, and the one registration in hand,\n * followed from 202 to its end. Nothing is kept of earlier registrations:\n * that history is Charter's to offer.\n */\n@Injectable()\nexport class RegistrationState {\n  private readonly port = inject(CharterPort);\n  private readonly requests = new Subject<{ request: RegistrationRequest; precondition: RegistrationPrecondition }>();\n\n  readonly index = charterResource({\n    params: () => true,\n    load: () => this.port.openPacksIndex(),\n    isEmpty: (a) => a.index.packs.length === 0,\n  });\n  readonly offering = charterResource({ params: () => true, load: () => this.port.offering() });\n\n  private readonly heldIds = computed(\n    () => {\n      const v = this.offering.view();\n      return v.status === 'ready' || v.status === 'empty' ? (v.data?.packs ?? []).map((p) => p.packId) : undefined;\n    },\n    { equal: (a, b) => a === b || (!!a && !!b && a.length === b.length && a.every((id, i) => id === b[i])) },\n  );\n  /** The stored revision of each held pack: what a replacement names in If-Match. */\n  private readonly revisions = charterResource({\n    params: () => this.heldIds(),\n    load: async (ids) => {\n      const packs = await Promise.all(ids.map((id) => this.port.pack(id)));\n      return ok(new Map(ids.map((id, i) => [id, packs[i].kind === 'ok' ? packs[i].data.revision : null])));\n    },\n  });\n\n  readonly inHand = signal<RegistrationInHand | null>(null);\n  readonly busy = computed(() => this.inHand()?.following ?? false);\n  /** A registration can be sent once what Charter holds is known, and none is being followed. */\n  readonly canSubmit = computed(() => !this.busy() && this.held() !== null);\n\n  /** What Charter holds, by pack id, with the revision read; null while that is not known. */\n  readonly held = computed<ReadonlyMap<string, HeldPack> | null>(() => {\n    const offering = this.offering.view();\n    const revisions = this.revisions.view();\n    if (!(offering.status === 'ready' || offering.status === 'empty') || revisions.status !== 'ready') return null;\n    return new Map(\n      (offering.data?.packs ?? []).map((pack) => [pack.packId, { pack, revision: revisions.data?.get(pack.packId) ?? null }]),\n    );\n  });\n\n  constructor() {\n    // A stream is warranted here: one request, then the status read one at a\n    // time, a second after each answer, until it ends; a new request cancels\n    // following the previous one.\n    this.requests\n      .pipe(\n        mergeMap(({ request, precondition }) => {",
+   "spec": "features/charter/state/registration-following.spec.ts",
+   "red": [
+    "earlier is not yet accepted",
+    "earlier is between status reads",
+    "earlier is in the middle of a status read"
+   ]
+  },
+  {
+   "id": "M55",
+   "why": "outer switchMap to concatMap",
+   "file": "features/charter/state/registration.state.ts",
+   "find": "import { EMPTY, Subject, concat, defer, from, map, of, repeat, scan, switchMap, takeWhile, tap, timer } from 'rxjs';\n\nimport { CharterPort } from '../data-access/charter-port';\nimport type { OfferingPack, PackRegistrationStatus, PackSource, RegistrationPrecondition } from '../data-access/charter.models';\nimport { ok, unavailable, type Result } from '../data-access/result';\nimport { charterResource } from './charter-view';\n\n/** What the person asks Charter to register. */\nexport type RegistrationRequest =\n  | { via: 'source'; source: PackSource; dryRun: boolean }\n  | { via: 'archive'; packId: string; archive: Blob; contentType: string; fileName: string; dryRun: boolean };\n\n/** The registration in hand: what was asked, and the latest answer about it. */\nexport interface RegistrationInHand {\n  readonly label: string;\n  readonly dryRun: boolean;\n  readonly packId: string;\n  /** The latest answer: Charter's status, its refusal of the request, or unavailability. */\n  readonly result: Result<PackRegistrationStatus> | null;\n  /** Whether the page is still following the status. */\n  readonly following: boolean;\n  /** Charter refused the request because its copy changed since the page read it (412). */\n  readonly stale?: boolean;\n  /** A word on how following stands, when it is not plain. */\n  readonly note?: string;\n}\n\n/** What Charter holds under one pack id, with the revision the page read for it. */\nexport interface HeldPack {\n  readonly pack: OfferingPack;\n  /** The stored revision, from GET /packs/{id}; null when it could not be read. */\n  readonly revision: string | null;\n}\n\nconst POLL_MS = 1000;\nconst MAX_POLLS = 600;\n/** Status reads in a row that may go unanswered before the page stops following. */\nconst MAX_MISSES = 5;\nconst TERMINAL = new Set(['succeeded', 'refused']);\n\n/** Whether an answer at acceptance ends the registration in hand. */\nexport function isTerminal(result: Result<PackRegistrationStatus>): boolean {\n  return result.kind !== 'ok' || TERMINAL.has(result.data.state);\n}\n\n/** Whether a status read ends following: a final state, a refusal, or too many unanswered reads. */\nfunction endsFollowing(result: Result<PackRegistrationStatus>, misses: number): boolean {\n  if (result.kind === 'ok') return TERMINAL.has(result.data.state);\n  if (result.kind === 'refused') return true;\n  return misses >= MAX_MISSES;\n}\n\n/**\n * The precondition a registration of this pack id names, from what the page\n * shows Charter holds: replace only at the revision read, or create only if\n * none is held. Null when the pack is held but its revision could not be read:\n * then nothing is sent.\n */\nexport function preconditionFor(packId: string, held: ReadonlyMap<string, HeldPack>): RegistrationPrecondition | null {\n  const h = held.get(packId);\n  if (!h) return { ifNoneMatch: '*' };\n  return h.revision ? { ifMatch: `\"${h.revision}\"` } : null;\n}\n\nexport function registrationLabel(request: RegistrationRequest): string {\n  const what = request.dryRun ? 'Preview' : 'Registration';\n  if (request.via === 'archive') return `${what} of ${request.packId} from ${request.fileName}`;\n  const s = request.source;\n  const where = s.kind === 'filesystem' ? s.path : s.kind === 'git' ? `${s.url} ${s.ref ?? ''}`.trim() : s.url;\n  return `${what} of ${s.packId} from ${s.kind} ${where ?? ''}`.trim();\n}\n\n/**\n * Registering packs through Charter: Open Packs' index for discovery, the\n * offering for what Charter already holds, and the one registration in hand,\n * followed from 202 to its end. Nothing is kept of earlier registrations:\n * that history is Charter's to offer.\n */\n@Injectable()\nexport class RegistrationState {\n  private readonly port = inject(CharterPort);\n  private readonly requests = new Subject<{ request: RegistrationRequest; precondition: RegistrationPrecondition }>();\n\n  readonly index = charterResource({\n    params: () => true,\n    load: () => this.port.openPacksIndex(),\n    isEmpty: (a) => a.index.packs.length === 0,\n  });\n  readonly offering = charterResource({ params: () => true, load: () => this.port.offering() });\n\n  private readonly heldIds = computed(\n    () => {\n      const v = this.offering.view();\n      return v.status === 'ready' || v.status === 'empty' ? (v.data?.packs ?? []).map((p) => p.packId) : undefined;\n    },\n    { equal: (a, b) => a === b || (!!a && !!b && a.length === b.length && a.every((id, i) => id === b[i])) },\n  );\n  /** The stored revision of each held pack: what a replacement names in If-Match. */\n  private readonly revisions = charterResource({\n    params: () => this.heldIds(),\n    load: async (ids) => {\n      const packs = await Promise.all(ids.map((id) => this.port.pack(id)));\n      return ok(new Map(ids.map((id, i) => [id, packs[i].kind === 'ok' ? packs[i].data.revision : null])));\n    },\n  });\n\n  readonly inHand = signal<RegistrationInHand | null>(null);\n  readonly busy = computed(() => this.inHand()?.following ?? false);\n  /** A registration can be sent once what Charter holds is known, and none is being followed. */\n  readonly canSubmit = computed(() => !this.busy() && this.held() !== null);\n\n  /** What Charter holds, by pack id, with the revision read; null while that is not known. */\n  readonly held = computed<ReadonlyMap<string, HeldPack> | null>(() => {\n    const offering = this.offering.view();\n    const revisions = this.revisions.view();\n    if (!(offering.status === 'ready' || offering.status === 'empty') || revisions.status !== 'ready') return null;\n    return new Map(\n      (offering.data?.packs ?? []).map((pack) => [pack.packId, { pack, revision: revisions.data?.get(pack.packId) ?? null }]),\n    );\n  });\n\n  constructor() {\n    // A stream is warranted here: one request, then the status read one at a\n    // time, a second after each answer, until it ends; a new request cancels\n    // following the previous one.\n    this.requests\n      .pipe(\n        switchMap(({ request, precondition }) => {",
+   "replace": "import { EMPTY, Subject, concat, defer, from, map, of, repeat, scan, switchMap, takeWhile, tap, timer, concatMap } from 'rxjs';\n\nimport { CharterPort } from '../data-access/charter-port';\nimport type { OfferingPack, PackRegistrationStatus, PackSource, RegistrationPrecondition } from '../data-access/charter.models';\nimport { ok, unavailable, type Result } from '../data-access/result';\nimport { charterResource } from './charter-view';\n\n/** What the person asks Charter to register. */\nexport type RegistrationRequest =\n  | { via: 'source'; source: PackSource; dryRun: boolean }\n  | { via: 'archive'; packId: string; archive: Blob; contentType: string; fileName: string; dryRun: boolean };\n\n/** The registration in hand: what was asked, and the latest answer about it. */\nexport interface RegistrationInHand {\n  readonly label: string;\n  readonly dryRun: boolean;\n  readonly packId: string;\n  /** The latest answer: Charter's status, its refusal of the request, or unavailability. */\n  readonly result: Result<PackRegistrationStatus> | null;\n  /** Whether the page is still following the status. */\n  readonly following: boolean;\n  /** Charter refused the request because its copy changed since the page read it (412). */\n  readonly stale?: boolean;\n  /** A word on how following stands, when it is not plain. */\n  readonly note?: string;\n}\n\n/** What Charter holds under one pack id, with the revision the page read for it. */\nexport interface HeldPack {\n  readonly pack: OfferingPack;\n  /** The stored revision, from GET /packs/{id}; null when it could not be read. */\n  readonly revision: string | null;\n}\n\nconst POLL_MS = 1000;\nconst MAX_POLLS = 600;\n/** Status reads in a row that may go unanswered before the page stops following. */\nconst MAX_MISSES = 5;\nconst TERMINAL = new Set(['succeeded', 'refused']);\n\n/** Whether an answer at acceptance ends the registration in hand. */\nexport function isTerminal(result: Result<PackRegistrationStatus>): boolean {\n  return result.kind !== 'ok' || TERMINAL.has(result.data.state);\n}\n\n/** Whether a status read ends following: a final state, a refusal, or too many unanswered reads. */\nfunction endsFollowing(result: Result<PackRegistrationStatus>, misses: number): boolean {\n  if (result.kind === 'ok') return TERMINAL.has(result.data.state);\n  if (result.kind === 'refused') return true;\n  return misses >= MAX_MISSES;\n}\n\n/**\n * The precondition a registration of this pack id names, from what the page\n * shows Charter holds: replace only at the revision read, or create only if\n * none is held. Null when the pack is held but its revision could not be read:\n * then nothing is sent.\n */\nexport function preconditionFor(packId: string, held: ReadonlyMap<string, HeldPack>): RegistrationPrecondition | null {\n  const h = held.get(packId);\n  if (!h) return { ifNoneMatch: '*' };\n  return h.revision ? { ifMatch: `\"${h.revision}\"` } : null;\n}\n\nexport function registrationLabel(request: RegistrationRequest): string {\n  const what = request.dryRun ? 'Preview' : 'Registration';\n  if (request.via === 'archive') return `${what} of ${request.packId} from ${request.fileName}`;\n  const s = request.source;\n  const where = s.kind === 'filesystem' ? s.path : s.kind === 'git' ? `${s.url} ${s.ref ?? ''}`.trim() : s.url;\n  return `${what} of ${s.packId} from ${s.kind} ${where ?? ''}`.trim();\n}\n\n/**\n * Registering packs through Charter: Open Packs' index for discovery, the\n * offering for what Charter already holds, and the one registration in hand,\n * followed from 202 to its end. Nothing is kept of earlier registrations:\n * that history is Charter's to offer.\n */\n@Injectable()\nexport class RegistrationState {\n  private readonly port = inject(CharterPort);\n  private readonly requests = new Subject<{ request: RegistrationRequest; precondition: RegistrationPrecondition }>();\n\n  readonly index = charterResource({\n    params: () => true,\n    load: () => this.port.openPacksIndex(),\n    isEmpty: (a) => a.index.packs.length === 0,\n  });\n  readonly offering = charterResource({ params: () => true, load: () => this.port.offering() });\n\n  private readonly heldIds = computed(\n    () => {\n      const v = this.offering.view();\n      return v.status === 'ready' || v.status === 'empty' ? (v.data?.packs ?? []).map((p) => p.packId) : undefined;\n    },\n    { equal: (a, b) => a === b || (!!a && !!b && a.length === b.length && a.every((id, i) => id === b[i])) },\n  );\n  /** The stored revision of each held pack: what a replacement names in If-Match. */\n  private readonly revisions = charterResource({\n    params: () => this.heldIds(),\n    load: async (ids) => {\n      const packs = await Promise.all(ids.map((id) => this.port.pack(id)));\n      return ok(new Map(ids.map((id, i) => [id, packs[i].kind === 'ok' ? packs[i].data.revision : null])));\n    },\n  });\n\n  readonly inHand = signal<RegistrationInHand | null>(null);\n  readonly busy = computed(() => this.inHand()?.following ?? false);\n  /** A registration can be sent once what Charter holds is known, and none is being followed. */\n  readonly canSubmit = computed(() => !this.busy() && this.held() !== null);\n\n  /** What Charter holds, by pack id, with the revision read; null while that is not known. */\n  readonly held = computed<ReadonlyMap<string, HeldPack> | null>(() => {\n    const offering = this.offering.view();\n    const revisions = this.revisions.view();\n    if (!(offering.status === 'ready' || offering.status === 'empty') || revisions.status !== 'ready') return null;\n    return new Map(\n      (offering.data?.packs ?? []).map((pack) => [pack.packId, { pack, revision: revisions.data?.get(pack.packId) ?? null }]),\n    );\n  });\n\n  constructor() {\n    // A stream is warranted here: one request, then the status read one at a\n    // time, a second after each answer, until it ends; a new request cancels\n    // following the previous one.\n    this.requests\n      .pipe(\n        concatMap(({ request, precondition }) => {",
+   "spec": "features/charter/state/registration-following.spec.ts",
+   "red": [
+    "earlier is not yet accepted",
+    "earlier is between status reads",
+    "earlier is in the middle of a status read"
+   ]
+  },
+  {
+   "id": "M56",
+   "why": "outer switchMap to exhaustMap",
+   "file": "features/charter/state/registration.state.ts",
+   "find": "import { EMPTY, Subject, concat, defer, from, map, of, repeat, scan, switchMap, takeWhile, tap, timer } from 'rxjs';\n\nimport { CharterPort } from '../data-access/charter-port';\nimport type { OfferingPack, PackRegistrationStatus, PackSource, RegistrationPrecondition } from '../data-access/charter.models';\nimport { ok, unavailable, type Result } from '../data-access/result';\nimport { charterResource } from './charter-view';\n\n/** What the person asks Charter to register. */\nexport type RegistrationRequest =\n  | { via: 'source'; source: PackSource; dryRun: boolean }\n  | { via: 'archive'; packId: string; archive: Blob; contentType: string; fileName: string; dryRun: boolean };\n\n/** The registration in hand: what was asked, and the latest answer about it. */\nexport interface RegistrationInHand {\n  readonly label: string;\n  readonly dryRun: boolean;\n  readonly packId: string;\n  /** The latest answer: Charter's status, its refusal of the request, or unavailability. */\n  readonly result: Result<PackRegistrationStatus> | null;\n  /** Whether the page is still following the status. */\n  readonly following: boolean;\n  /** Charter refused the request because its copy changed since the page read it (412). */\n  readonly stale?: boolean;\n  /** A word on how following stands, when it is not plain. */\n  readonly note?: string;\n}\n\n/** What Charter holds under one pack id, with the revision the page read for it. */\nexport interface HeldPack {\n  readonly pack: OfferingPack;\n  /** The stored revision, from GET /packs/{id}; null when it could not be read. */\n  readonly revision: string | null;\n}\n\nconst POLL_MS = 1000;\nconst MAX_POLLS = 600;\n/** Status reads in a row that may go unanswered before the page stops following. */\nconst MAX_MISSES = 5;\nconst TERMINAL = new Set(['succeeded', 'refused']);\n\n/** Whether an answer at acceptance ends the registration in hand. */\nexport function isTerminal(result: Result<PackRegistrationStatus>): boolean {\n  return result.kind !== 'ok' || TERMINAL.has(result.data.state);\n}\n\n/** Whether a status read ends following: a final state, a refusal, or too many unanswered reads. */\nfunction endsFollowing(result: Result<PackRegistrationStatus>, misses: number): boolean {\n  if (result.kind === 'ok') return TERMINAL.has(result.data.state);\n  if (result.kind === 'refused') return true;\n  return misses >= MAX_MISSES;\n}\n\n/**\n * The precondition a registration of this pack id names, from what the page\n * shows Charter holds: replace only at the revision read, or create only if\n * none is held. Null when the pack is held but its revision could not be read:\n * then nothing is sent.\n */\nexport function preconditionFor(packId: string, held: ReadonlyMap<string, HeldPack>): RegistrationPrecondition | null {\n  const h = held.get(packId);\n  if (!h) return { ifNoneMatch: '*' };\n  return h.revision ? { ifMatch: `\"${h.revision}\"` } : null;\n}\n\nexport function registrationLabel(request: RegistrationRequest): string {\n  const what = request.dryRun ? 'Preview' : 'Registration';\n  if (request.via === 'archive') return `${what} of ${request.packId} from ${request.fileName}`;\n  const s = request.source;\n  const where = s.kind === 'filesystem' ? s.path : s.kind === 'git' ? `${s.url} ${s.ref ?? ''}`.trim() : s.url;\n  return `${what} of ${s.packId} from ${s.kind} ${where ?? ''}`.trim();\n}\n\n/**\n * Registering packs through Charter: Open Packs' index for discovery, the\n * offering for what Charter already holds, and the one registration in hand,\n * followed from 202 to its end. Nothing is kept of earlier registrations:\n * that history is Charter's to offer.\n */\n@Injectable()\nexport class RegistrationState {\n  private readonly port = inject(CharterPort);\n  private readonly requests = new Subject<{ request: RegistrationRequest; precondition: RegistrationPrecondition }>();\n\n  readonly index = charterResource({\n    params: () => true,\n    load: () => this.port.openPacksIndex(),\n    isEmpty: (a) => a.index.packs.length === 0,\n  });\n  readonly offering = charterResource({ params: () => true, load: () => this.port.offering() });\n\n  private readonly heldIds = computed(\n    () => {\n      const v = this.offering.view();\n      return v.status === 'ready' || v.status === 'empty' ? (v.data?.packs ?? []).map((p) => p.packId) : undefined;\n    },\n    { equal: (a, b) => a === b || (!!a && !!b && a.length === b.length && a.every((id, i) => id === b[i])) },\n  );\n  /** The stored revision of each held pack: what a replacement names in If-Match. */\n  private readonly revisions = charterResource({\n    params: () => this.heldIds(),\n    load: async (ids) => {\n      const packs = await Promise.all(ids.map((id) => this.port.pack(id)));\n      return ok(new Map(ids.map((id, i) => [id, packs[i].kind === 'ok' ? packs[i].data.revision : null])));\n    },\n  });\n\n  readonly inHand = signal<RegistrationInHand | null>(null);\n  readonly busy = computed(() => this.inHand()?.following ?? false);\n  /** A registration can be sent once what Charter holds is known, and none is being followed. */\n  readonly canSubmit = computed(() => !this.busy() && this.held() !== null);\n\n  /** What Charter holds, by pack id, with the revision read; null while that is not known. */\n  readonly held = computed<ReadonlyMap<string, HeldPack> | null>(() => {\n    const offering = this.offering.view();\n    const revisions = this.revisions.view();\n    if (!(offering.status === 'ready' || offering.status === 'empty') || revisions.status !== 'ready') return null;\n    return new Map(\n      (offering.data?.packs ?? []).map((pack) => [pack.packId, { pack, revision: revisions.data?.get(pack.packId) ?? null }]),\n    );\n  });\n\n  constructor() {\n    // A stream is warranted here: one request, then the status read one at a\n    // time, a second after each answer, until it ends; a new request cancels\n    // following the previous one.\n    this.requests\n      .pipe(\n        switchMap(({ request, precondition }) => {",
+   "replace": "import { EMPTY, Subject, concat, defer, from, map, of, repeat, scan, switchMap, takeWhile, tap, timer, exhaustMap } from 'rxjs';\n\nimport { CharterPort } from '../data-access/charter-port';\nimport type { OfferingPack, PackRegistrationStatus, PackSource, RegistrationPrecondition } from '../data-access/charter.models';\nimport { ok, unavailable, type Result } from '../data-access/result';\nimport { charterResource } from './charter-view';\n\n/** What the person asks Charter to register. */\nexport type RegistrationRequest =\n  | { via: 'source'; source: PackSource; dryRun: boolean }\n  | { via: 'archive'; packId: string; archive: Blob; contentType: string; fileName: string; dryRun: boolean };\n\n/** The registration in hand: what was asked, and the latest answer about it. */\nexport interface RegistrationInHand {\n  readonly label: string;\n  readonly dryRun: boolean;\n  readonly packId: string;\n  /** The latest answer: Charter's status, its refusal of the request, or unavailability. */\n  readonly result: Result<PackRegistrationStatus> | null;\n  /** Whether the page is still following the status. */\n  readonly following: boolean;\n  /** Charter refused the request because its copy changed since the page read it (412). */\n  readonly stale?: boolean;\n  /** A word on how following stands, when it is not plain. */\n  readonly note?: string;\n}\n\n/** What Charter holds under one pack id, with the revision the page read for it. */\nexport interface HeldPack {\n  readonly pack: OfferingPack;\n  /** The stored revision, from GET /packs/{id}; null when it could not be read. */\n  readonly revision: string | null;\n}\n\nconst POLL_MS = 1000;\nconst MAX_POLLS = 600;\n/** Status reads in a row that may go unanswered before the page stops following. */\nconst MAX_MISSES = 5;\nconst TERMINAL = new Set(['succeeded', 'refused']);\n\n/** Whether an answer at acceptance ends the registration in hand. */\nexport function isTerminal(result: Result<PackRegistrationStatus>): boolean {\n  return result.kind !== 'ok' || TERMINAL.has(result.data.state);\n}\n\n/** Whether a status read ends following: a final state, a refusal, or too many unanswered reads. */\nfunction endsFollowing(result: Result<PackRegistrationStatus>, misses: number): boolean {\n  if (result.kind === 'ok') return TERMINAL.has(result.data.state);\n  if (result.kind === 'refused') return true;\n  return misses >= MAX_MISSES;\n}\n\n/**\n * The precondition a registration of this pack id names, from what the page\n * shows Charter holds: replace only at the revision read, or create only if\n * none is held. Null when the pack is held but its revision could not be read:\n * then nothing is sent.\n */\nexport function preconditionFor(packId: string, held: ReadonlyMap<string, HeldPack>): RegistrationPrecondition | null {\n  const h = held.get(packId);\n  if (!h) return { ifNoneMatch: '*' };\n  return h.revision ? { ifMatch: `\"${h.revision}\"` } : null;\n}\n\nexport function registrationLabel(request: RegistrationRequest): string {\n  const what = request.dryRun ? 'Preview' : 'Registration';\n  if (request.via === 'archive') return `${what} of ${request.packId} from ${request.fileName}`;\n  const s = request.source;\n  const where = s.kind === 'filesystem' ? s.path : s.kind === 'git' ? `${s.url} ${s.ref ?? ''}`.trim() : s.url;\n  return `${what} of ${s.packId} from ${s.kind} ${where ?? ''}`.trim();\n}\n\n/**\n * Registering packs through Charter: Open Packs' index for discovery, the\n * offering for what Charter already holds, and the one registration in hand,\n * followed from 202 to its end. Nothing is kept of earlier registrations:\n * that history is Charter's to offer.\n */\n@Injectable()\nexport class RegistrationState {\n  private readonly port = inject(CharterPort);\n  private readonly requests = new Subject<{ request: RegistrationRequest; precondition: RegistrationPrecondition }>();\n\n  readonly index = charterResource({\n    params: () => true,\n    load: () => this.port.openPacksIndex(),\n    isEmpty: (a) => a.index.packs.length === 0,\n  });\n  readonly offering = charterResource({ params: () => true, load: () => this.port.offering() });\n\n  private readonly heldIds = computed(\n    () => {\n      const v = this.offering.view();\n      return v.status === 'ready' || v.status === 'empty' ? (v.data?.packs ?? []).map((p) => p.packId) : undefined;\n    },\n    { equal: (a, b) => a === b || (!!a && !!b && a.length === b.length && a.every((id, i) => id === b[i])) },\n  );\n  /** The stored revision of each held pack: what a replacement names in If-Match. */\n  private readonly revisions = charterResource({\n    params: () => this.heldIds(),\n    load: async (ids) => {\n      const packs = await Promise.all(ids.map((id) => this.port.pack(id)));\n      return ok(new Map(ids.map((id, i) => [id, packs[i].kind === 'ok' ? packs[i].data.revision : null])));\n    },\n  });\n\n  readonly inHand = signal<RegistrationInHand | null>(null);\n  readonly busy = computed(() => this.inHand()?.following ?? false);\n  /** A registration can be sent once what Charter holds is known, and none is being followed. */\n  readonly canSubmit = computed(() => !this.busy() && this.held() !== null);\n\n  /** What Charter holds, by pack id, with the revision read; null while that is not known. */\n  readonly held = computed<ReadonlyMap<string, HeldPack> | null>(() => {\n    const offering = this.offering.view();\n    const revisions = this.revisions.view();\n    if (!(offering.status === 'ready' || offering.status === 'empty') || revisions.status !== 'ready') return null;\n    return new Map(\n      (offering.data?.packs ?? []).map((pack) => [pack.packId, { pack, revision: revisions.data?.get(pack.packId) ?? null }]),\n    );\n  });\n\n  constructor() {\n    // A stream is warranted here: one request, then the status read one at a\n    // time, a second after each answer, until it ends; a new request cancels\n    // following the previous one.\n    this.requests\n      .pipe(\n        exhaustMap(({ request, precondition }) => {",
+   "spec": "features/charter/state/registration-following.spec.ts",
+   "red": [
+    "earlier is not yet accepted",
+    "earlier is between status reads",
+    "earlier is in the middle of a status read"
+   ]
+  },
+  {
+   "id": "M57",
+   "why": "reads the first registration id ever accepted",
+   "file": "features/charter/state/registration.state.ts",
+   "find": "const id = accepted.data.registrationId;",
+   "replace": "const id = ((this as unknown as { firstId?: string }).firstId ??= accepted.data.registrationId);",
+   "spec": "features/charter/state/registration-following.spec.ts",
+   "red": [
+    "earlier is between status reads",
+    "earlier is in the middle of a status read"
+   ]
+  },
+  {
+   "id": "M58",
+   "why": "a late acceptance is still shown",
+   "file": "features/charter/state/registration.state.ts",
+   "find": "from(this.send(request, precondition)).pipe(",
+   "replace": "from(this.send(request, precondition).then((r) => { this.inHand.set({ ...base, result: r, following: true }); return r; })).pipe(",
+   "spec": "features/charter/state/registration-following.spec.ts",
+   "red": [
+    "earlier is not yet accepted"
+   ]
+  },
+  {
+   "id": "M59",
+   "why": "a late status read is still shown",
+   "file": "features/charter/state/registration.state.ts",
+   "find": "from(this.port.registration(id))",
+   "replace": "from(this.port.registration(id).then((r) => { this.inHand.set({ ...base, result: r, following: true }); return r; }))",
+   "spec": "features/charter/state/registration-following.spec.ts",
+   "red": [
+    "earlier is in the middle of a status read"
+   ]
+  },
+  {
+   "id": "M60",
+   "why": "blank id sent",
+   "file": "features/charter/state/new-activation.state.ts",
+   "find": "id === '' ? undefined : id",
+   "replace": "id",
+   "spec": "features/charter/pages/new-activation.page.spec.ts",
+   "red": [
+    "when it is empty",
+    "when it is only spaces"
+   ]
+  },
+  {
+   "id": "M61",
+   "why": "id not trimmed",
+   "file": "features/charter/state/new-activation.state.ts",
+   "find": "const id = activationId.trim();",
+   "replace": "const id = activationId;",
+   "spec": "features/charter/pages/new-activation.page.spec.ts",
+   "red": [
+    "when it is only spaces",
+    "sends a typed id trimmed"
+   ]
+  },
+  {
+   "id": "M62",
+   "why": "only the first chosen pack sent",
+   "file": "features/charter/state/new-activation.state.ts",
+   "find": "packs: packIds.map(",
+   "replace": "packs: packIds.slice(0, 1).map(",
+   "spec": "features/charter/pages/new-activation.page.spec.ts",
+   "red": [
+    "when it is empty"
+   ]
+  },
+  {
+   "id": "M63",
+   "why": "opens the typed id",
+   "file": "features/charter/pages/new-activation.page.ts",
+   "find": "['/activations', result.data.activationId]",
+   "replace": "['/activations', this.activationId().trim() || result.data.activationId]",
+   "spec": "features/charter/pages/new-activation.page.spec.ts",
+   "red": [
+    "sends a typed id trimmed"
+   ]
+  },
+  {
+   "id": "M64",
+   "why": "no navigation after a create",
+   "file": "features/charter/pages/new-activation.page.ts",
+   "find": "if (result.kind === 'ok') {\n      await this.router.navigate(['/activations', result.data.activationId]);\n    }",
+   "replace": "",
+   "spec": "features/charter/pages/new-activation.page.spec.ts",
+   "red": [
+    "when it is empty",
+    "when it is only spaces",
+    "sends a typed id trimmed"
+   ]
+  },
+  {
+   "id": "M65",
+   "why": "leaves for the activation after a failure",
+   "file": "features/charter/pages/new-activation.page.ts",
+   "find": "if (result.kind === 'ok') {\n      await this.router.navigate(['/activations', result.data.activationId]);\n    }",
+   "replace": "await this.router.navigate(['/activations', result.kind === 'ok' ? result.data.activationId : this.activationId()]);",
+   "spec": "features/charter/pages/new-activation.page.spec.ts",
+   "red": [
+    "Charter refuses the create",
+    "Charter does not answer the create"
+   ]
+  },
+  {
+   "id": "M66",
+   "why": "refusal not shown",
+   "file": "features/charter/pages/new-activation.page.ts",
+   "find": "<app-problem-view [problem]=\"r.problem\" context=\"Charter refused to create the activation\" />",
+   "replace": "",
+   "spec": "features/charter/pages/new-activation.page.spec.ts",
+   "red": [
+    "Charter refuses the create"
+   ]
+  },
+  {
+   "id": "M67",
+   "why": "no answer not shown",
+   "file": "features/charter/pages/new-activation.page.ts",
+   "find": "@else if (r.kind === 'unavailable')",
+   "replace": "@else if (r.kind === 'unavailable' && !r.reason)",
+   "spec": "features/charter/pages/new-activation.page.spec.ts",
+   "red": [
+    "Charter does not answer the create"
+   ]
+  },
+  {
+   "id": "M68",
+   "why": "delete without confirmation",
+   "file": "features/charter/pages/activation.page.ts",
+   "find": "(click)=\"confirmDelete.set(true)\">Delete",
+   "replace": "(click)=\"act({ type: 'delete' })\">Delete",
+   "spec": "features/charter/pages/activation.page.spec.ts",
+   "red": [
+    "asks for confirmation before a delete"
+   ]
+  },
+  {
+   "id": "M69",
+   "why": "cancel deletes",
+   "file": "features/charter/pages/activation.page.ts",
+   "find": "(confirmed)=\"act({ type: 'delete' })\"",
+   "replace": "(confirmed)=\"act({ type: 'delete' })\" (cancelled)=\"act({ type: 'delete' })\"",
+   "spec": "features/charter/pages/activation.page.spec.ts",
+   "red": [
+    "asks for confirmation before a delete"
+   ]
+  },
+  {
+   "id": "M70",
+   "why": "leaves before Charter answers",
+   "file": "features/charter/pages/activation.page.ts",
+   "find": "const outcome = await this.state.perform(intent);",
+   "replace": "if (intent.type === 'delete') void this.router.navigate(['/activations']);\n    const outcome = await this.state.perform(intent);",
+   "spec": "features/charter/pages/activation.page.spec.ts",
+   "red": [
+    "only once Charter has deleted"
+   ]
+  },
+  {
+   "id": "M71",
+   "why": "leaves after a failed delete",
+   "file": "features/charter/pages/activation.page.ts",
+   "find": "outcome?.kind === 'changed' && outcome.deleted",
+   "replace": "intent.type === 'delete'",
+   "spec": "features/charter/pages/activation.page.spec.ts",
+   "red": [
+    "Charter refuses the delete",
+    "Charter does not answer the delete"
+   ]
+  },
+  {
+   "id": "M72",
+   "why": "leaves after any successful write",
+   "file": "features/charter/pages/activation.page.ts",
+   "find": "outcome?.kind === 'changed' && outcome.deleted",
+   "replace": "outcome?.kind === 'changed'",
+   "spec": "features/charter/pages/activation.page.spec.ts",
+   "red": [
+    "that is not a delete"
+   ]
+  },
+  {
+   "id": "M73",
+   "why": "stays after a delete",
+   "file": "features/charter/pages/activation.page.ts",
+   "find": "outcome?.kind === 'changed' && outcome.deleted",
+   "replace": "outcome?.kind === 'changed' && !outcome.deleted",
+   "spec": "features/charter/pages/activation.page.spec.ts",
+   "red": [
+    "only once Charter has deleted"
+   ]
+  },
+  {
+   "id": "M74",
+   "why": "deletes at any revision",
+   "file": "features/charter/state/activation-editor.ts",
+   "find": "port.deleteActivation(id, etag)",
+   "replace": "port.deleteActivation(id, '*')",
+   "spec": "features/charter/pages/activation.page.spec.ts",
+   "red": [
+    "only once Charter has deleted"
+   ]
+  },
+  {
+   "id": "M75",
+   "why": "failed delete not shown",
+   "file": "features/charter/state/activation.state.ts",
+   "find": "this.outcome.set(outcome);",
+   "replace": "if (outcome.kind === 'changed') this.outcome.set(outcome);",
+   "spec": "features/charter/pages/activation.page.spec.ts",
+   "red": [
+    "Charter refuses the delete",
+    "Charter does not answer the delete"
+   ]
+  },
+  {
+   "id": "M76",
+   "why": "activation page: retry reads the list again",
+   "file": "features/charter/pages/activation.page.ts",
+   "find": "(retry)=\"state.effective.loadMore()\"",
+   "replace": "(retry)=\"state.effective.reload()\"",
+   "spec": "features/charter/pages/load-more.spec.ts",
+   "red": [
+    "on the 'activation' page keeps the rows when Charter does not answer"
+   ]
+  },
+  {
+   "id": "M77",
+   "why": "activation page: later failure not shown",
+   "file": "features/charter/pages/activation.page.ts",
+   "find": "@if (state.effective.moreView(); as more) {",
+   "replace": "@if (state.effective.moreView()?.status === 'loading' && state.effective.moreView(); as more) {",
+   "spec": "features/charter/pages/load-more.spec.ts",
+   "red": [
+    "on the 'activation' page keeps the rows when Charter refuses",
+    "on the 'activation' page keeps the rows when Charter does not answer"
+   ]
+  },
+  {
+   "id": "M78",
+   "why": "activation page: no Load more after a failure",
+   "file": "features/charter/pages/activation.page.ts",
+   "find": "@if (state.effective.hasMore()) {",
+   "replace": "@if (state.effective.hasMore() && !state.effective.moreView()) {",
+   "spec": "features/charter/pages/load-more.spec.ts",
+   "red": [
+    "on the 'activation' page keeps the rows when Charter refuses"
+   ]
+  },
+  {
+   "id": "M79",
+   "why": "pack page: retry reads the list again",
+   "file": "features/charter/pages/pack.page.ts",
+   "find": "(retry)=\"state.artifacts.loadMore()\"",
+   "replace": "(retry)=\"state.artifacts.reload()\"",
+   "spec": "features/charter/pages/load-more.spec.ts",
+   "red": [
+    "on the 'pack' page keeps the rows when Charter does not answer"
+   ]
+  },
+  {
+   "id": "M80",
+   "why": "pack page: later failure not shown",
+   "file": "features/charter/pages/pack.page.ts",
+   "find": "@if (state.artifacts.moreView(); as more) {",
+   "replace": "@if (state.artifacts.moreView()?.status === 'loading' && state.artifacts.moreView(); as more) {",
+   "spec": "features/charter/pages/load-more.spec.ts",
+   "red": [
+    "on the 'pack' page keeps the rows when Charter refuses",
+    "on the 'pack' page keeps the rows when Charter does not answer"
+   ]
+  },
+  {
+   "id": "M81",
+   "why": "pack page: no Load more after a failure",
+   "file": "features/charter/pages/pack.page.ts",
+   "find": "@if (state.artifacts.hasMore()) {",
+   "replace": "@if (state.artifacts.hasMore() && !state.artifacts.moreView()) {",
+   "spec": "features/charter/pages/load-more.spec.ts",
+   "red": [
+    "on the 'pack' page keeps the rows when Charter refuses"
+   ]
+  },
+  {
+   "id": "M82",
+   "why": "activation page: cursor not sent",
+   "file": "features/charter/state/activation.state.ts",
+   "find": "pageCursor: cursor,",
+   "replace": "",
+   "spec": "features/charter/pages/load-more.spec.ts",
+   "red": [
+    "on the 'activation' page keeps the rows when Charter refuses"
+   ]
+  },
+  {
+   "id": "M83",
+   "why": "pack page: cursor not sent",
+   "file": "features/charter/state/pack.state.ts",
+   "find": "p.kind || undefined, cursor)",
+   "replace": "p.kind || undefined)",
+   "spec": "features/charter/pages/load-more.spec.ts",
+   "red": [
+    "on the 'pack' page keeps the rows when Charter refuses"
+   ]
+  },
+  {
+   "id": "M84",
+   "why": "cursor used though hasNextPage is false",
+   "file": "features/charter/state/paged-list.ts",
+   "find": "paging?.hasNextPage ? paging.nextPageCursor : null",
+   "replace": "paging?.nextPageCursor ?? null",
+   "spec": "features/charter/state/paged-list.spec.ts",
+   "red": [
+    "appends each further page"
+   ]
+  },
+  {
+   "id": "M85",
+   "why": "stale refusal of a FIRST page passes the guard",
+   "file": "features/charter/state/paged-list.ts",
+   "find": "if (gen !== generation) return;\n      const view",
+   "replace": "if (gen !== generation && result.kind === 'ok') return;\n      const view",
+   "spec": "features/charter/state/paged-list.spec.ts",
+   "red": [
+    "first page's refusal"
+   ]
+  },
+  {
+   "id": "M86",
+   "why": "old cursor survives a filter change until the new page is in",
+   "file": "features/charter/state/paged-list.ts",
+   "find": "more.set(null);\n    cursor.set(null);",
+   "replace": "more.set(null);",
+   "spec": "features/charter/state/paged-list.spec.ts",
+   "red": [
+    "previous filter's later page when"
+   ]
+  },
+  {
+   "id": "M87",
+   "why": "a stored pack removed and put back moves to the end",
+   "file": "features/charter/organisms/pack-chooser.ts",
+   "find": "const kept = this.initial().filter((id) => chosen.has(id));",
+   "replace": "const kept = [...chosen].filter((id) => this.initial().includes(id));",
+   "spec": "features/charter/organisms/pack-chooser.spec.ts",
+   "red": [
+    "only while the choice differs"
+   ]
+  },
+  {
+   "id": "M88",
+   "why": "digest carried into other sources",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "const source: PackSource = { kind: via, packId };",
+   "replace": "const source: PackSource = { kind: via, packId };\n    if (this.sha256().trim()) source.sha256 = this.sha256().trim();",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "sends only what 'Git repository' takes after 'https archive'",
+    "filesystem root' takes after 'https archive'"
+   ]
+  },
+  {
+   "id": "M89",
+   "why": "earlier registration stays shown until the new one is accepted",
+   "file": "features/charter/state/registration.state.ts",
+   "find": "this.inHand.set({ ...base, result: null, following: true });",
+   "replace": "if (!this.busy()) this.inHand.set({ ...base, result: null, following: true });",
+   "spec": "features/charter/state/registration-following.spec.ts",
+   "red": [
+    "earlier is between status reads"
+   ]
+  },
+  {
+   "id": "M90",
+   "why": "earlier one is read on until the new one is ACCEPTED",
+   "file": "features/charter/state/registration.state.ts",
+   "find": "import { EMPTY, Subject, concat, defer, from, map, of, repeat, scan, switchMap, takeWhile, tap, timer } from 'rxjs';\n\nimport { CharterPort } from '../data-access/charter-port';\nimport type { OfferingPack, PackRegistrationStatus, PackSource, RegistrationPrecondition } from '../data-access/charter.models';\nimport { ok, unavailable, type Result } from '../data-access/result';\nimport { charterResource } from './charter-view';\n\n/** What the person asks Charter to register. */\nexport type RegistrationRequest =\n  | { via: 'source'; source: PackSource; dryRun: boolean }\n  | { via: 'archive'; packId: string; archive: Blob; contentType: string; fileName: string; dryRun: boolean };\n\n/** The registration in hand: what was asked, and the latest answer about it. */\nexport interface RegistrationInHand {\n  readonly label: string;\n  readonly dryRun: boolean;\n  readonly packId: string;\n  /** The latest answer: Charter's status, its refusal of the request, or unavailability. */\n  readonly result: Result<PackRegistrationStatus> | null;\n  /** Whether the page is still following the status. */\n  readonly following: boolean;\n  /** Charter refused the request because its copy changed since the page read it (412). */\n  readonly stale?: boolean;\n  /** A word on how following stands, when it is not plain. */\n  readonly note?: string;\n}\n\n/** What Charter holds under one pack id, with the revision the page read for it. */\nexport interface HeldPack {\n  readonly pack: OfferingPack;\n  /** The stored revision, from GET /packs/{id}; null when it could not be read. */\n  readonly revision: string | null;\n}\n\nconst POLL_MS = 1000;\nconst MAX_POLLS = 600;\n/** Status reads in a row that may go unanswered before the page stops following. */\nconst MAX_MISSES = 5;\nconst TERMINAL = new Set(['succeeded', 'refused']);\n\n/** Whether an answer at acceptance ends the registration in hand. */\nexport function isTerminal(result: Result<PackRegistrationStatus>): boolean {\n  return result.kind !== 'ok' || TERMINAL.has(result.data.state);\n}\n\n/** Whether a status read ends following: a final state, a refusal, or too many unanswered reads. */\nfunction endsFollowing(result: Result<PackRegistrationStatus>, misses: number): boolean {\n  if (result.kind === 'ok') return TERMINAL.has(result.data.state);\n  if (result.kind === 'refused') return true;\n  return misses >= MAX_MISSES;\n}\n\n/**\n * The precondition a registration of this pack id names, from what the page\n * shows Charter holds: replace only at the revision read, or create only if\n * none is held. Null when the pack is held but its revision could not be read:\n * then nothing is sent.\n */\nexport function preconditionFor(packId: string, held: ReadonlyMap<string, HeldPack>): RegistrationPrecondition | null {\n  const h = held.get(packId);\n  if (!h) return { ifNoneMatch: '*' };\n  return h.revision ? { ifMatch: `\"${h.revision}\"` } : null;\n}\n\nexport function registrationLabel(request: RegistrationRequest): string {\n  const what = request.dryRun ? 'Preview' : 'Registration';\n  if (request.via === 'archive') return `${what} of ${request.packId} from ${request.fileName}`;\n  const s = request.source;\n  const where = s.kind === 'filesystem' ? s.path : s.kind === 'git' ? `${s.url} ${s.ref ?? ''}`.trim() : s.url;\n  return `${what} of ${s.packId} from ${s.kind} ${where ?? ''}`.trim();\n}\n\n/**\n * Registering packs through Charter: Open Packs' index for discovery, the\n * offering for what Charter already holds, and the one registration in hand,\n * followed from 202 to its end. Nothing is kept of earlier registrations:\n * that history is Charter's to offer.\n */\n@Injectable()\nexport class RegistrationState {\n  private readonly port = inject(CharterPort);\n  private readonly requests = new Subject<{ request: RegistrationRequest; precondition: RegistrationPrecondition }>();\n\n  readonly index = charterResource({\n    params: () => true,\n    load: () => this.port.openPacksIndex(),\n    isEmpty: (a) => a.index.packs.length === 0,\n  });\n  readonly offering = charterResource({ params: () => true, load: () => this.port.offering() });\n\n  private readonly heldIds = computed(\n    () => {\n      const v = this.offering.view();\n      return v.status === 'ready' || v.status === 'empty' ? (v.data?.packs ?? []).map((p) => p.packId) : undefined;\n    },\n    { equal: (a, b) => a === b || (!!a && !!b && a.length === b.length && a.every((id, i) => id === b[i])) },\n  );\n  /** The stored revision of each held pack: what a replacement names in If-Match. */\n  private readonly revisions = charterResource({\n    params: () => this.heldIds(),\n    load: async (ids) => {\n      const packs = await Promise.all(ids.map((id) => this.port.pack(id)));\n      return ok(new Map(ids.map((id, i) => [id, packs[i].kind === 'ok' ? packs[i].data.revision : null])));\n    },\n  });\n\n  readonly inHand = signal<RegistrationInHand | null>(null);\n  readonly busy = computed(() => this.inHand()?.following ?? false);\n  /** A registration can be sent once what Charter holds is known, and none is being followed. */\n  readonly canSubmit = computed(() => !this.busy() && this.held() !== null);\n\n  /** What Charter holds, by pack id, with the revision read; null while that is not known. */\n  readonly held = computed<ReadonlyMap<string, HeldPack> | null>(() => {\n    const offering = this.offering.view();\n    const revisions = this.revisions.view();\n    if (!(offering.status === 'ready' || offering.status === 'empty') || revisions.status !== 'ready') return null;\n    return new Map(\n      (offering.data?.packs ?? []).map((pack) => [pack.packId, { pack, revision: revisions.data?.get(pack.packId) ?? null }]),\n    );\n  });\n\n  constructor() {\n    // A stream is warranted here: one request, then the status read one at a\n    // time, a second after each answer, until it ends; a new request cancels\n    // following the previous one.\n    this.requests\n      .pipe(\n        switchMap(({ request, precondition }) => {\n          const base = { label: registrationLabel(request), dryRun: request.dryRun, packId: packIdOf(request) };\n          return from(this.send(request, precondition)).pipe(\n            switchMap((accepted) => {\n",
+   "replace": "import { EMPTY, Subject, concat, defer, from, map, of, repeat, scan, switchMap, mergeMap, filter, takeWhile, tap, timer } from 'rxjs';\n\nimport { CharterPort } from '../data-access/charter-port';\nimport type { OfferingPack, PackRegistrationStatus, PackSource, RegistrationPrecondition } from '../data-access/charter.models';\nimport { ok, unavailable, type Result } from '../data-access/result';\nimport { charterResource } from './charter-view';\n\n/** What the person asks Charter to register. */\nexport type RegistrationRequest =\n  | { via: 'source'; source: PackSource; dryRun: boolean }\n  | { via: 'archive'; packId: string; archive: Blob; contentType: string; fileName: string; dryRun: boolean };\n\n/** The registration in hand: what was asked, and the latest answer about it. */\nexport interface RegistrationInHand {\n  readonly label: string;\n  readonly dryRun: boolean;\n  readonly packId: string;\n  /** The latest answer: Charter's status, its refusal of the request, or unavailability. */\n  readonly result: Result<PackRegistrationStatus> | null;\n  /** Whether the page is still following the status. */\n  readonly following: boolean;\n  /** Charter refused the request because its copy changed since the page read it (412). */\n  readonly stale?: boolean;\n  /** A word on how following stands, when it is not plain. */\n  readonly note?: string;\n}\n\n/** What Charter holds under one pack id, with the revision the page read for it. */\nexport interface HeldPack {\n  readonly pack: OfferingPack;\n  /** The stored revision, from GET /packs/{id}; null when it could not be read. */\n  readonly revision: string | null;\n}\n\nconst POLL_MS = 1000;\nconst MAX_POLLS = 600;\n/** Status reads in a row that may go unanswered before the page stops following. */\nconst MAX_MISSES = 5;\nconst TERMINAL = new Set(['succeeded', 'refused']);\n\n/** Whether an answer at acceptance ends the registration in hand. */\nexport function isTerminal(result: Result<PackRegistrationStatus>): boolean {\n  return result.kind !== 'ok' || TERMINAL.has(result.data.state);\n}\n\n/** Whether a status read ends following: a final state, a refusal, or too many unanswered reads. */\nfunction endsFollowing(result: Result<PackRegistrationStatus>, misses: number): boolean {\n  if (result.kind === 'ok') return TERMINAL.has(result.data.state);\n  if (result.kind === 'refused') return true;\n  return misses >= MAX_MISSES;\n}\n\n/**\n * The precondition a registration of this pack id names, from what the page\n * shows Charter holds: replace only at the revision read, or create only if\n * none is held. Null when the pack is held but its revision could not be read:\n * then nothing is sent.\n */\nexport function preconditionFor(packId: string, held: ReadonlyMap<string, HeldPack>): RegistrationPrecondition | null {\n  const h = held.get(packId);\n  if (!h) return { ifNoneMatch: '*' };\n  return h.revision ? { ifMatch: `\"${h.revision}\"` } : null;\n}\n\nexport function registrationLabel(request: RegistrationRequest): string {\n  const what = request.dryRun ? 'Preview' : 'Registration';\n  if (request.via === 'archive') return `${what} of ${request.packId} from ${request.fileName}`;\n  const s = request.source;\n  const where = s.kind === 'filesystem' ? s.path : s.kind === 'git' ? `${s.url} ${s.ref ?? ''}`.trim() : s.url;\n  return `${what} of ${s.packId} from ${s.kind} ${where ?? ''}`.trim();\n}\n\n/**\n * Registering packs through Charter: Open Packs' index for discovery, the\n * offering for what Charter already holds, and the one registration in hand,\n * followed from 202 to its end. Nothing is kept of earlier registrations:\n * that history is Charter's to offer.\n */\n@Injectable()\nexport class RegistrationState {\n  private readonly port = inject(CharterPort);\n  private readonly requests = new Subject<{ request: RegistrationRequest; precondition: RegistrationPrecondition }>();\n\n  readonly index = charterResource({\n    params: () => true,\n    load: () => this.port.openPacksIndex(),\n    isEmpty: (a) => a.index.packs.length === 0,\n  });\n  readonly offering = charterResource({ params: () => true, load: () => this.port.offering() });\n\n  private readonly heldIds = computed(\n    () => {\n      const v = this.offering.view();\n      return v.status === 'ready' || v.status === 'empty' ? (v.data?.packs ?? []).map((p) => p.packId) : undefined;\n    },\n    { equal: (a, b) => a === b || (!!a && !!b && a.length === b.length && a.every((id, i) => id === b[i])) },\n  );\n  /** The stored revision of each held pack: what a replacement names in If-Match. */\n  private readonly revisions = charterResource({\n    params: () => this.heldIds(),\n    load: async (ids) => {\n      const packs = await Promise.all(ids.map((id) => this.port.pack(id)));\n      return ok(new Map(ids.map((id, i) => [id, packs[i].kind === 'ok' ? packs[i].data.revision : null])));\n    },\n  });\n\n  private latest: object = {};\n  readonly inHand = signal<RegistrationInHand | null>(null);\n  readonly busy = computed(() => this.inHand()?.following ?? false);\n  /** A registration can be sent once what Charter holds is known, and none is being followed. */\n  readonly canSubmit = computed(() => !this.busy() && this.held() !== null);\n\n  /** What Charter holds, by pack id, with the revision read; null while that is not known. */\n  readonly held = computed<ReadonlyMap<string, HeldPack> | null>(() => {\n    const offering = this.offering.view();\n    const revisions = this.revisions.view();\n    if (!(offering.status === 'ready' || offering.status === 'empty') || revisions.status !== 'ready') return null;\n    return new Map(\n      (offering.data?.packs ?? []).map((pack) => [pack.packId, { pack, revision: revisions.data?.get(pack.packId) ?? null }]),\n    );\n  });\n\n  constructor() {\n    // A stream is warranted here: one request, then the status read one at a\n    // time, a second after each answer, until it ends; a new request cancels\n    // following the previous one.\n    this.requests\n      .pipe(\n        mergeMap(({ request, precondition }) => {\n          const base = { label: registrationLabel(request), dryRun: request.dryRun, packId: packIdOf(request) };\n          const mine = (this.latest = {});\n          return from(this.send(request, precondition)).pipe(map((accepted) => ({ base, accepted, mine })));\n        }),\n        filter(({ mine }) => mine === this.latest),\n        switchMap(({ base, accepted }) => {\n          return of(accepted).pipe(\n            switchMap((accepted) => {\n",
+   "spec": "features/charter/state/registration-following.spec.ts",
+   "red": [
+    "earlier is between status reads"
+   ]
+  },
+  {
+   "id": "M91",
+   "why": "activation page offers an idle write",
+   "file": "features/charter/pages/activation.page.ts",
+   "find": "submitLabel=\"Save packs\"",
+   "replace": "submitLabel=\"Save packs\" [allowUnchanged]=\"true\"",
+   "spec": "features/charter/pages/activation.page.spec.ts",
+   "red": [
+    "has no packs to save until"
+   ]
+  },
+  {
+   "id": "M92",
+   "why": "rows withdrawn while a later page failed",
+   "file": "features/charter/pages/activation.page.ts",
+   "find": "[items]=\"state.effective.view().data ?? []\"",
+   "replace": "[items]=\"state.effective.moreView() ? [] : (state.effective.view().data ?? [])\"",
+   "spec": "features/charter/pages/load-more.spec.ts",
+   "red": [
+    "on the 'activation' page keeps the rows when Charter refuses"
+   ]
+  },
+  {
+   "id": "M93",
+   "why": "a filter change keeps the old rows until the new ones are in",
+   "file": "features/charter/state/paged-list.ts",
+   "find": "(again && v.status !== 'loading' ?",
+   "replace": "(v.status !== 'loading' ?",
+   "spec": "features/charter/state/paged-list.spec.ts",
+   "red": [
+    "shows nothing of the previous filter"
+   ]
+  },
+  {
+   "id": "M94",
+   "why": "a stale first page is shown if it arrives before the new one",
+   "file": "features/charter/state/paged-list.ts",
+   "find": "if (gen !== generation) return;\n      const view",
+   "replace": "if (gen !== generation && first().status !== 'loading') return;\n      const view",
+   "spec": "features/charter/state/paged-list.spec.ts",
+   "red": [
+    "shows nothing of the previous filter"
+   ]
+  },
+  {
+   "id": "M95",
+   "why": "a stale later page is applied if it arrives before the new rows",
+   "file": "features/charter/state/paged-list.ts",
+   "find": "if (gen !== generation) return;\n        if",
+   "replace": "if (gen !== generation && first().status !== 'loading') return;\n        if",
+   "spec": "features/charter/state/paged-list.spec.ts",
+   "red": [
+    "shows nothing of the previous filter"
+   ]
+  },
+  {
+   "id": "M96",
+   "why": "an empty later page ends the list",
+   "file": "features/charter/state/paged-list.ts",
+   "find": "cursor.set(nextCursor(result.data));\n      });\n    },",
+   "replace": "cursor.set(result.data.items.length ? nextCursor(result.data) : null);\n      });\n    },",
+   "spec": "features/charter/state/paged-list.spec.ts",
+   "red": [
+    "asks for nothing more"
+   ]
+  },
+  {
+   "id": "M97",
+   "why": "choice does not follow a newly stored document",
+   "file": "features/charter/organisms/pack-chooser.ts",
+   "find": "linkedSignal(() => new Set(this.initial()))",
+   "replace": "linkedSignal<string[], Set<string>>({ source: () => this.initial(), computation: (i, prev) => prev?.value ?? new Set(i) })",
+   "spec": "features/charter/organisms/pack-chooser.spec.ts",
+   "red": [
+    "starts again"
+   ]
+  },
+  {
+   "id": "M98",
+   "why": "commit carried into the filesystem source",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "    const source: PackSource = { kind: via, packId };",
+   "replace": "    const source: PackSource = { kind: via, packId };\n    if (via === 'filesystem' && this.commit().trim()) source.commit = this.commit().trim();",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "filesystem root' takes after 'Git repository'"
+   ]
+  },
+  {
+   "id": "M99",
+   "why": "path carried into git and https",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "    const source: PackSource = { kind: via, packId };",
+   "replace": "    const source: PackSource = { kind: via, packId };\n    if (via !== 'filesystem' && this.path().trim()) source.path = this.path().trim();",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "sends only what 'Git repository' takes after 'Charter",
+    "sends only what 'https archive' takes after 'Charter"
+   ]
+  },
+  {
+   "id": "M100",
+   "why": "upper-case archive name refused",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "fileName.toLowerCase()",
+   "replace": "fileName",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "type Charter does not take"
+   ]
+  },
+  {
+   "id": "M101",
+   "why": "explicit text type on the id input",
+   "file": "features/charter/pages/new-activation.page.ts",
+   "find": "      <input\n",
+   "replace": "      <input type=\"text\"\n",
+   "spec": "features/charter/pages/new-activation.page.spec.ts",
+   "harmless": true
+  },
+  {
+   "id": "M102",
+   "why": "activation page: later pages lose the filter",
+   "file": "features/charter/state/activation.state.ts",
+   "find": "kind: p.kind || undefined,",
+   "replace": "kind: cursor ? undefined : p.kind || undefined,",
+   "spec": "features/charter/pages/load-more.spec.ts",
+   "red": [
+    "on the 'activation' page keeps the rows when Charter refuses"
+   ]
+  }
+ ]
+}

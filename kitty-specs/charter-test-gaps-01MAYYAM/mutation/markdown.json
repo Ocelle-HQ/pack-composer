@@ -1,0 +1,1036 @@
+{
+ "specs": [
+  "ui/markdown-content.spec.ts"
+ ],
+ "mutations": [
+  {
+   "id": "K01",
+   "why": "sanitiser removed",
+   "file": "ui/markdown-content.ts",
+   "find": "return DOMPurify.sanitize(html, SANITIZE_CONFIG);",
+   "replace": "return html;",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "removes a 'script' element together",
+    "removes a script written inside",
+    "removes the 'iframe' element",
+    "removes the 'form' element",
+    "removes the 'input' element",
+    "removes the 'button' element",
+    "removes the 'textarea' element",
+    "removes the 'video' element",
+    "removes the 'svg' element",
+    "removes a 'style' element together",
+    "'onclick' from <'p'>",
+    "'style' from <'p'>",
+    "'onmouseover' from <'a'>",
+    "'style' from <'a'>",
+    "removes an image together with its error handler",
+    "'a javascript: Markdown link'",
+    "'a mixed-case Markdown link'",
+    "'an entity-written Markdown link'",
+    "'a javascript: HTML link'",
+    "'a mixed-case HTML link'",
+    "'an entity-written HTML link'",
+    "'a data: Markdown link'",
+    "'a data: HTML link'",
+    "'a vbscript: Markdown link'",
+    "'a vbscript: HTML link'"
+   ]
+  },
+  {
+   "id": "K02",
+   "why": "nothing is rendered",
+   "file": "ui/markdown-content.ts",
+   "find": "return DOMPurify.sanitize(html, SANITIZE_CONFIG);",
+   "replace": "return '';",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "keeps a level 1 heading",
+    "keeps a level 2 heading",
+    "keeps a level 3 heading",
+    "keeps a level 4 heading",
+    "keeps a level 5 heading",
+    "keeps a level 6 heading",
+    "removes a 'script' element together",
+    "removes a script written inside",
+    "'a javascript: Markdown link'",
+    "'a mixed-case Markdown link'",
+    "'an entity-written Markdown link'",
+    "'a javascript: HTML link'",
+    "'a mixed-case HTML link'",
+    "'an entity-written HTML link'",
+    "'a data: Markdown link'",
+    "'a data: HTML link'",
+    "'a vbscript: Markdown link'",
+    "'a vbscript: HTML link'"
+   ]
+  },
+  {
+   "id": "K03",
+   "why": "script allowed",
+   "file": "ui/markdown-content.ts",
+   "find": "    'del',\n  ],",
+   "replace": "    'del',\n    'script',\n  ],",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "removes a 'script' element together",
+    "removes a script written inside"
+   ]
+  },
+  {
+   "id": "K04",
+   "why": "style allowed",
+   "file": "ui/markdown-content.ts",
+   "find": "    'del',\n  ],",
+   "replace": "    'del',\n    'style',\n  ],",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "removes a 'style' element together"
+   ]
+  },
+  {
+   "id": "K05",
+   "why": "iframe allowed",
+   "file": "ui/markdown-content.ts",
+   "find": "    'del',\n  ],",
+   "replace": "    'del',\n    'iframe',\n  ],",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "removes the 'iframe' element"
+   ]
+  },
+  {
+   "id": "K06",
+   "why": "form allowed",
+   "file": "ui/markdown-content.ts",
+   "find": "    'del',\n  ],",
+   "replace": "    'del',\n    'form',\n  ],",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "removes the 'form' element"
+   ]
+  },
+  {
+   "id": "K07",
+   "why": "input allowed",
+   "file": "ui/markdown-content.ts",
+   "find": "    'del',\n  ],",
+   "replace": "    'del',\n    'input',\n  ],",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "removes the 'input' element"
+   ]
+  },
+  {
+   "id": "K08",
+   "why": "button allowed",
+   "file": "ui/markdown-content.ts",
+   "find": "    'del',\n  ],",
+   "replace": "    'del',\n    'button',\n  ],",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "removes the 'button' element"
+   ]
+  },
+  {
+   "id": "K09",
+   "why": "textarea allowed",
+   "file": "ui/markdown-content.ts",
+   "find": "    'del',\n  ],",
+   "replace": "    'del',\n    'textarea',\n  ],",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "removes the 'textarea' element"
+   ]
+  },
+  {
+   "id": "K10",
+   "why": "video allowed",
+   "file": "ui/markdown-content.ts",
+   "find": "    'del',\n  ],",
+   "replace": "    'del',\n    'video',\n  ],",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "removes the 'video' element"
+   ]
+  },
+  {
+   "id": "K11",
+   "why": "svg allowed",
+   "file": "ui/markdown-content.ts",
+   "find": "    'del',\n  ],",
+   "replace": "    'del',\n    'svg',\n  ],",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "removes the 'svg' element"
+   ]
+  },
+  {
+   "id": "K12",
+   "why": "images and error handlers allowed",
+   "file": "ui/markdown-content.ts",
+   "find": "    'del',\n  ],\n  ALLOWED_ATTR: [",
+   "replace": "    'del',\n    'img',\n  ],\n  ALLOWED_ATTR: ['src', 'onerror', ",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "removes an image together with its error handler"
+   ]
+  },
+  {
+   "id": "K13",
+   "why": "style allowed",
+   "file": "ui/markdown-content.ts",
+   "find": "ALLOWED_ATTR: ['class', 'href', 'title', 'start', 'align'],",
+   "replace": "ALLOWED_ATTR: [\"class\", \"href\", \"title\", \"start\", \"align\", \"style\"],",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "'style' from <'p'>",
+    "'style' from <'a'>"
+   ]
+  },
+  {
+   "id": "K14",
+   "why": "hand-written filter that only drops scripts",
+   "file": "ui/markdown-content.ts",
+   "find": "return DOMPurify.sanitize(html, SANITIZE_CONFIG);",
+   "replace": "return html.replace(/<script[\\s\\S]*?<\\/script>/gi, '');",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "'onclick' from <'p'>",
+    "'style' from <'p'>",
+    "'onmouseover' from <'a'>",
+    "'style' from <'a'>",
+    "removes an image together with its error handler"
+   ]
+  },
+  {
+   "id": "K15",
+   "why": "link address disallowed",
+   "file": "ui/markdown-content.ts",
+   "find": "ALLOWED_ATTR: ['class', 'href', 'title', 'start', 'align'],",
+   "replace": "ALLOWED_ATTR: [\"class\", \"title\", \"start\", \"align\"],",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "keeps emphasis, strong text and a safe link",
+    "'a javascript: Markdown link'",
+    "'a mixed-case Markdown link'",
+    "'an entity-written Markdown link'",
+    "'a javascript: HTML link'",
+    "'a mixed-case HTML link'",
+    "'an entity-written HTML link'",
+    "'a data: Markdown link'",
+    "'a data: HTML link'",
+    "'a vbscript: Markdown link'",
+    "'a vbscript: HTML link'"
+   ]
+  },
+  {
+   "id": "K16",
+   "why": "class disallowed",
+   "file": "ui/markdown-content.ts",
+   "find": "ALLOWED_ATTR: ['class', 'href', 'title', 'start', 'align'],",
+   "replace": "ALLOWED_ATTR: [\"href\", \"title\", \"start\", \"align\"],",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "styles every kind of element it writes",
+    "keeps a fenced block and its language"
+   ]
+  },
+  {
+   "id": "K17",
+   "why": "list start disallowed",
+   "file": "ui/markdown-content.ts",
+   "find": "ALLOWED_ATTR: ['class', 'href', 'title', 'start', 'align'],",
+   "replace": "ALLOWED_ATTR: [\"class\", \"href\", \"title\", \"align\"],",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "keeps the number an ordered list starts at: 0",
+    "keeps the number an ordered list starts at: 3"
+   ]
+  },
+  {
+   "id": "K18",
+   "why": "cell alignment disallowed",
+   "file": "ui/markdown-content.ts",
+   "find": "ALLOWED_ATTR: ['class', 'href', 'title', 'start', 'align'],",
+   "replace": "ALLOWED_ATTR: [\"class\", \"href\", \"title\", \"start\"],",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "keeps the alignment of each table column"
+   ]
+  },
+  {
+   "id": "K19",
+   "why": "any link scheme allowed",
+   "file": "ui/markdown-content.ts",
+   "find": "ALLOWED_ATTR: ['class', 'href', 'title', 'start', 'align'],",
+   "replace": "ALLOWED_ATTR: [\"class\", \"href\", \"title\", \"start\", \"align\"],\n  ALLOWED_URI_REGEXP: /./,",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "'a javascript: Markdown link'",
+    "'a mixed-case Markdown link'",
+    "'an entity-written Markdown link'",
+    "'a javascript: HTML link'",
+    "'a mixed-case HTML link'",
+    "'an entity-written HTML link'",
+    "'a data: Markdown link'",
+    "'a data: HTML link'",
+    "'a vbscript: Markdown link'",
+    "'a vbscript: HTML link'"
+   ]
+  },
+  {
+   "id": "K20",
+   "why": "data links allowed",
+   "file": "ui/markdown-content.ts",
+   "find": "ALLOWED_ATTR: ['class', 'href', 'title', 'start', 'align'],",
+   "replace": "ALLOWED_ATTR: [\"class\", \"href\", \"title\", \"start\", \"align\"],\n  ALLOWED_URI_REGEXP: /^(?:https|data):/i,",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "'a data: Markdown link'",
+    "'a data: HTML link'"
+   ]
+  },
+  {
+   "id": "K21",
+   "why": "vbscript links allowed",
+   "file": "ui/markdown-content.ts",
+   "find": "ALLOWED_ATTR: ['class', 'href', 'title', 'start', 'align'],",
+   "replace": "ALLOWED_ATTR: [\"class\", \"href\", \"title\", \"start\", \"align\"],\n  ALLOWED_URI_REGEXP: /^(?:https|vbscript):/i,",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "'a vbscript: Markdown link'",
+    "'a vbscript: HTML link'"
+   ]
+  },
+  {
+   "id": "K22",
+   "why": "code span not escaped",
+   "file": "ui/markdown-content.ts",
+   "find": "${escapeHtml(text)}</code>`;\n  },\n  table",
+   "replace": "${text}</code>`;\n  },\n  table",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "creates no element from markup in 'inline code'"
+   ]
+  },
+  {
+   "id": "K23",
+   "why": "fence not escaped",
+   "file": "ui/markdown-content.ts",
+   "find": "const body = escaped ? text : escapeHtml(text);",
+   "replace": "const body = text;",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "creates no element from markup in 'a fenced block'"
+   ]
+  },
+  {
+   "id": "K24",
+   "why": "fence language not escaped",
+   "file": "ui/markdown-content.ts",
+   "find": "` language-${escapeHtml(language)}`",
+   "replace": "` language-${language}`",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "creates no element from markup in 'a fence language'"
+   ]
+  },
+  {
+   "id": "K25",
+   "why": "fence language dropped",
+   "file": "ui/markdown-content.ts",
+   "find": "` language-${escapeHtml(language)}`",
+   "replace": "''",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "keeps a fenced block and its language"
+   ]
+  },
+  {
+   "id": "K26",
+   "why": "fence content trimmed",
+   "file": "ui/markdown-content.ts",
+   "find": "const body = escaped ? text : escapeHtml(text);",
+   "replace": "const body = escapeHtml(text.trim().replace(/\\n\\s*/g, \"\\n\"));",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "keeps a fenced block and its language"
+   ]
+  },
+  {
+   "id": "K27",
+   "why": "every heading is level 1",
+   "file": "ui/markdown-content.ts",
+   "find": "const tag = Math.min(depth, 6);",
+   "replace": "const tag = 1;",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "keeps a level 2 heading",
+    "keeps a level 3 heading",
+    "keeps a level 4 heading",
+    "keeps a level 5 heading",
+    "keeps a level 6 heading"
+   ]
+  },
+  {
+   "id": "K28",
+   "why": "every heading is level 2",
+   "file": "ui/markdown-content.ts",
+   "find": "const tag = Math.min(depth, 6);",
+   "replace": "const tag = 2;",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "keeps a level 1 heading"
+   ]
+  },
+  {
+   "id": "K29",
+   "why": "paragraph text dropped",
+   "file": "ui/markdown-content.ts",
+   "find": "<p class=\"${hlmP}\">${this.parser.parseInline(tokens)}</p>\\n",
+   "replace": "<p class=\"${hlmP}\"></p>\\n",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "gives one paragraph with the text intact for 'a paragraph'",
+    "gives one paragraph with the text intact for 'text with no Markdown in it'",
+    "removes a 'script' element together",
+    "removes an image together with its error handler",
+    "puts the rendered content",
+    "creates no element from markup in 'inline code'",
+    "creates no element from markup in 'a fenced block'",
+    "creates no element from markup in 'a fence language'"
+   ]
+  },
+  {
+   "id": "K30",
+   "why": "text escaped twice",
+   "file": "ui/markdown-content.ts",
+   "find": "<p class=\"${hlmP}\">${this.parser.parseInline(tokens)}</p>\\n",
+   "replace": "<p class=\"${hlmP}\">${escapeHtml(this.parser.parseInline(tokens))}</p>\\n",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "keeps emphasis, strong text and a safe link",
+    "keeps inline code as code inside its sentence",
+    "puts the rendered content"
+   ]
+  },
+  {
+   "id": "K31",
+   "why": "quote loses its element",
+   "file": "ui/markdown-content.ts",
+   "find": "<blockquote class=\"${hlmBlockquote}\">\\n${this.parser.parse(tokens)}</blockquote>\\n",
+   "replace": "${this.parser.parse(tokens)}",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "keeps a quote as a block quote"
+   ]
+  },
+  {
+   "id": "K32",
+   "why": "inline code loses its element",
+   "file": "ui/markdown-content.ts",
+   "find": "`<code class=\"${hlmCode}\">${escapeHtml(text)}</code>`",
+   "replace": "escapeHtml(text)",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "keeps inline code as code inside its sentence"
+   ]
+  },
+  {
+   "id": "K33",
+   "why": "ordered and unordered lists swapped",
+   "file": "ui/markdown-content.ts",
+   "find": "const tag = token.ordered ? 'ol' : 'ul';",
+   "replace": "const tag = token.ordered ? 'ul' : 'ol';",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "keeps the items of 'an unordered'",
+    "keeps the items of 'an ordered'"
+   ]
+  },
+  {
+   "id": "K34",
+   "why": "list items reversed",
+   "file": "ui/markdown-content.ts",
+   "find": "const body = token.items.map(",
+   "replace": "const body = [...token.items].reverse().map(",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "keeps the items of 'an unordered'",
+    "keeps the items of 'an ordered'",
+    "puts the rendered content"
+   ]
+  },
+  {
+   "id": "K35",
+   "why": "list start never written",
+   "file": "ui/markdown-content.ts",
+   "find": "<${tag} class=\"${cls}\"${startAttr}>",
+   "replace": "<${tag} class=\"${cls}\">",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "keeps the number an ordered list starts at: 0",
+    "keeps the number an ordered list starts at: 3"
+   ]
+  },
+  {
+   "id": "K36",
+   "why": "header and data cells swapped",
+   "file": "ui/markdown-content.ts",
+   "find": "const tag = token.header ? 'th' : 'td';",
+   "replace": "const tag = token.header ? 'td' : 'th';",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "puts headers and cells of a table in order"
+   ]
+  },
+  {
+   "id": "K37",
+   "why": "body cells reversed",
+   "file": "ui/markdown-content.ts",
+   "find": "row.map((cell) =>",
+   "replace": "[...row].reverse().map((cell) =>",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "puts headers and cells of a table in order"
+   ]
+  },
+  {
+   "id": "K38",
+   "why": "every column aligned left",
+   "file": "ui/markdown-content.ts",
+   "find": "const alignAttr = token.align ? ` align=\"${token.align}\"` : '';",
+   "replace": "const alignAttr = ' align=\"left\"';",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "keeps the alignment of each table column"
+   ]
+  },
+  {
+   "id": "K39",
+   "why": "empty text gives a paragraph",
+   "file": "ui/markdown-content.ts",
+   "find": "let html: string;\n  try {",
+   "replace": "if (!raw) return '<p></p>';\n  let html: string;\n  try {",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "gives nothing for empty text"
+   ]
+  },
+  {
+   "id": "K40",
+   "why": "levels 5 and 6 get their own styling",
+   "file": "ui/markdown-content.ts",
+   "find": "HEADING_CLASSES[depth] ?? hlmH4;",
+   "replace": "HEADING_CLASSES[depth] ?? 'other';",
+   "spec": "ui/markdown-content.spec.ts",
+   "harmless": true
+  },
+  {
+   "id": "K41",
+   "why": "ordered list styled as unordered",
+   "file": "ui/markdown-content.ts",
+   "find": "const hlmOl = hlmUl.replace('list-disc', 'list-decimal');",
+   "replace": "const hlmOl = hlmUl;",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "styles an ordered list differently"
+   ]
+  },
+  {
+   "id": "K42",
+   "why": "level 1 heading unstyled",
+   "file": "ui/markdown-content.ts",
+   "find": "  1: hlmH1,\n",
+   "replace": "  1: '',\n",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "styles every kind of element it writes"
+   ]
+  },
+  {
+   "id": "K43",
+   "why": "level 2 heading unstyled",
+   "file": "ui/markdown-content.ts",
+   "find": "  2: hlmH2,\n",
+   "replace": "  2: '',\n",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "styles every kind of element it writes"
+   ]
+  },
+  {
+   "id": "K44",
+   "why": "level 3 heading unstyled",
+   "file": "ui/markdown-content.ts",
+   "find": "  3: hlmH3,\n",
+   "replace": "  3: '',\n",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "styles every kind of element it writes"
+   ]
+  },
+  {
+   "id": "K45",
+   "why": "level 4 heading unstyled",
+   "file": "ui/markdown-content.ts",
+   "find": "  4: hlmH4,\n",
+   "replace": "  4: '',\n",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "styles every kind of element it writes"
+   ]
+  },
+  {
+   "id": "K46",
+   "why": "levels 5 and 6 unstyled",
+   "file": "ui/markdown-content.ts",
+   "find": "HEADING_CLASSES[depth] ?? hlmH4;",
+   "replace": "HEADING_CLASSES[depth] ?? '';",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "styles every kind of element it writes"
+   ]
+  },
+  {
+   "id": "K47",
+   "why": "paragraph unstyled",
+   "file": "ui/markdown-content.ts",
+   "find": "<p class=\"${hlmP}\">${this.parser.parseInline(tokens)}",
+   "replace": "<p>${this.parser.parseInline(tokens)}",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "styles every kind of element it writes"
+   ]
+  },
+  {
+   "id": "K48",
+   "why": "quote unstyled",
+   "file": "ui/markdown-content.ts",
+   "find": "<blockquote class=\"${hlmBlockquote}\">",
+   "replace": "<blockquote>",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "styles every kind of element it writes"
+   ]
+  },
+  {
+   "id": "K49",
+   "why": "lists unstyled",
+   "file": "ui/markdown-content.ts",
+   "find": "const cls = token.ordered ? hlmOl : hlmUl;",
+   "replace": "const cls = '';",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "styles every kind of element it writes"
+   ]
+  },
+  {
+   "id": "K50",
+   "why": "unordered list unstyled",
+   "file": "ui/markdown-content.ts",
+   "find": "const cls = token.ordered ? hlmOl : hlmUl;",
+   "replace": "const cls = token.ordered ? hlmOl : '';",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "styles every kind of element it writes"
+   ]
+  },
+  {
+   "id": "K51",
+   "why": "ordered list unstyled",
+   "file": "ui/markdown-content.ts",
+   "find": "const cls = token.ordered ? hlmOl : hlmUl;",
+   "replace": "const cls = token.ordered ? '' : hlmUl;",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "styles every kind of element it writes"
+   ]
+  },
+  {
+   "id": "K52",
+   "why": "inline code unstyled",
+   "file": "ui/markdown-content.ts",
+   "find": "<code class=\"${hlmCode}\">",
+   "replace": "<code>",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "styles every kind of element it writes"
+   ]
+  },
+  {
+   "id": "K53",
+   "why": "fenced block unstyled",
+   "file": "ui/markdown-content.ts",
+   "find": "<pre class=\"${CODE_BLOCK_CLASS}\">",
+   "replace": "<pre>",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "styles every kind of element it writes"
+   ]
+  },
+  {
+   "id": "K54",
+   "why": "fenced code unstyled",
+   "file": "ui/markdown-content.ts",
+   "find": "<code class=\"font-mono${langClass}\">",
+   "replace": "<code class=\"${langClass}\">",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "styles every kind of element it writes"
+   ]
+  },
+  {
+   "id": "K55",
+   "why": "table unstyled",
+   "file": "ui/markdown-content.ts",
+   "find": "<table class=\"${TABLE_CLASSES.table}\">",
+   "replace": "<table>",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "styles every kind of element it writes"
+   ]
+  },
+  {
+   "id": "K56",
+   "why": "header cell unstyled",
+   "file": "ui/markdown-content.ts",
+   "find": "th: 'border-border bg-muted/40 border px-4 py-2 text-left font-semibold',",
+   "replace": "th: '',",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "styles every kind of element it writes"
+   ]
+  },
+  {
+   "id": "K57",
+   "why": "data cell unstyled",
+   "file": "ui/markdown-content.ts",
+   "find": "td: 'border-border border px-4 py-2 align-top',",
+   "replace": "td: '',",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "styles every kind of element it writes"
+   ]
+  },
+  {
+   "id": "K58",
+   "why": "component renders nothing at all",
+   "file": "ui/markdown-content.ts",
+   "find": "return typeof raw === 'string' && raw.trim() ? renderMarkdown(raw) : null;",
+   "replace": "return null;",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "puts the rendered content"
+   ]
+  },
+  {
+   "id": "K59",
+   "why": "wrapper always rendered for blank text",
+   "file": "ui/markdown-content.ts",
+   "find": "    @if (html(); as html) {\n      <div [innerHTML]=\"html\" class=\"max-w-none\"></div>\n    }\n",
+   "replace": "    <div [innerHTML]=\"html() ?? ''\" class=\"max-w-none\"></div>\n",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "renders nothing for 'empty text'",
+    "renders nothing for 'blank text'",
+    "renders nothing for 'null'",
+    "renders nothing for 'undefined'"
+   ]
+  },
+  {
+   "id": "K60",
+   "why": "absent text rendered as a word",
+   "file": "ui/markdown-content.ts",
+   "find": "return typeof raw === 'string' && raw.trim() ? renderMarkdown(raw) : null;",
+   "replace": "return renderMarkdown(String(raw));",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "renders nothing for 'null'",
+    "renders nothing for 'undefined'"
+   ]
+  },
+  {
+   "id": "K61",
+   "why": "list start 0 dropped",
+   "file": "ui/markdown-content.ts",
+   "find": "token.start !== 1 && token.start !== ''",
+   "replace": "token.start && token.start !== 1",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "keeps the number an ordered list starts at: 0"
+   ]
+  },
+  {
+   "id": "K62",
+   "why": "heading shows its Markdown source",
+   "file": "ui/markdown-content.ts",
+   "find": "${cls}\">${this.parser.parseInline(tokens)}</h${tag}>",
+   "replace": "${cls}\">${escapeHtml(tokens.map((t) => t.raw).join(''))}</h${tag}>",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "renders inline Markdown in 'a heading'"
+   ]
+  },
+  {
+   "id": "K63",
+   "why": "list item shows its Markdown source",
+   "file": "ui/markdown-content.ts",
+   "find": "token.items.map((item) => this.listitem(item))",
+   "replace": "token.items.map((item) => `<li>${escapeHtml(item.text)}</li>`)",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "renders inline Markdown in 'a list item'"
+   ]
+  },
+  {
+   "id": "K64",
+   "why": "table cells show their Markdown source",
+   "file": "ui/markdown-content.ts",
+   "find": "${this.parser.parseInline(token.tokens)}</${tag}>",
+   "replace": "${escapeHtml(token.text)}</${tag}>",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "renders inline Markdown in 'a header cell'",
+    "renders inline Markdown in 'a data cell'"
+   ]
+  },
+  {
+   "id": "K65",
+   "why": "br disallowed",
+   "file": "ui/markdown-content.ts",
+   "find": "    'br',\n",
+   "replace": "",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "keeps line breaks, rules and deleted text"
+   ]
+  },
+  {
+   "id": "K66",
+   "why": "hr disallowed",
+   "file": "ui/markdown-content.ts",
+   "find": "    'hr',\n",
+   "replace": "",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "keeps line breaks, rules and deleted text"
+   ]
+  },
+  {
+   "id": "K67",
+   "why": "del disallowed",
+   "file": "ui/markdown-content.ts",
+   "find": "    'del',\n",
+   "replace": "",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "keeps line breaks, rules and deleted text"
+   ]
+  },
+  {
+   "id": "K68",
+   "why": "ampersand not escaped",
+   "file": "ui/markdown-content.ts",
+   "find": "    .replace(/&/g, '&amp;')\n",
+   "replace": "",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "creates no element from markup in 'inline code'",
+    "creates no element from markup in 'a fenced block'"
+   ]
+  },
+  {
+   "id": "K69",
+   "why": "double quote not escaped",
+   "file": "ui/markdown-content.ts",
+   "find": "    .replace(/\"/g, '&quot;')\n",
+   "replace": "",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "adds no attribute from a fence language"
+   ]
+  },
+  {
+   "id": "K70",
+   "why": "style content leaks as text",
+   "file": "ui/markdown-content.ts",
+   "find": "ALLOWED_ATTR: ['class', 'href', 'title', 'start', 'align'],",
+   "replace": "ALLOWED_ATTR: ['class', 'href', 'title', 'start', 'align'], FORBID_CONTENTS: ['script'],",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "removes a 'style' element together"
+   ]
+  },
+  {
+   "id": "K71",
+   "why": "list of forbidden tags instead of allowed ones",
+   "file": "ui/markdown-content.ts",
+   "find": "return DOMPurify.sanitize(html, SANITIZE_CONFIG);",
+   "replace": "return DOMPurify.sanitize(html, { FORBID_TAGS: ['style', 'form', 'input', 'svg', 'img'], FORBID_ATTR: ['style'] });",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "removes the 'button' element",
+    "removes the 'textarea' element",
+    "removes the 'video' element"
+   ]
+  },
+  {
+   "id": "K72",
+   "why": "host class renamed",
+   "file": "ui/markdown-content.ts",
+   "find": "host: { class: 'block' },",
+   "replace": "host: { class: 'restyled-host' },",
+   "spec": "ui/markdown-content.spec.ts",
+   "harmless": true
+  },
+  {
+   "id": "K73",
+   "why": "wrapper class renamed",
+   "file": "ui/markdown-content.ts",
+   "find": "class=\"max-w-none\"",
+   "replace": "class=\"restyled-wrapper\"",
+   "spec": "ui/markdown-content.spec.ts",
+   "harmless": true
+  },
+  {
+   "id": "K74",
+   "why": "hlmBlockquote restyled",
+   "file": "ui/markdown-content.ts",
+   "find": "import {\n  hlmBlockquote,\n  hlmCode,\n  hlmH1,\n  hlmH2,\n  hlmH3,\n  hlmH4,\n  hlmP,\n  hlmUl,\n} from '@spartan-ng/helm/typography';\n",
+   "replace": "import {\n  hlmBlockquote as unused,\n  hlmCode,\n  hlmH1,\n  hlmH2,\n  hlmH3,\n  hlmH4,\n  hlmP,\n  hlmUl,\n} from '@spartan-ng/helm/typography';\nconst hlmBlockquote = 'restyled-hlmBlockquote';\n",
+   "spec": "ui/markdown-content.spec.ts",
+   "harmless": true
+  },
+  {
+   "id": "K75",
+   "why": "hlmCode restyled",
+   "file": "ui/markdown-content.ts",
+   "find": "import {\n  hlmBlockquote,\n  hlmCode,\n  hlmH1,\n  hlmH2,\n  hlmH3,\n  hlmH4,\n  hlmP,\n  hlmUl,\n} from '@spartan-ng/helm/typography';\n",
+   "replace": "import {\n  hlmBlockquote,\n  hlmCode as unused,\n  hlmH1,\n  hlmH2,\n  hlmH3,\n  hlmH4,\n  hlmP,\n  hlmUl,\n} from '@spartan-ng/helm/typography';\nconst hlmCode = 'restyled-hlmCode';\n",
+   "spec": "ui/markdown-content.spec.ts",
+   "harmless": true
+  },
+  {
+   "id": "K76",
+   "why": "hlmH1 restyled",
+   "file": "ui/markdown-content.ts",
+   "find": "import {\n  hlmBlockquote,\n  hlmCode,\n  hlmH1,\n  hlmH2,\n  hlmH3,\n  hlmH4,\n  hlmP,\n  hlmUl,\n} from '@spartan-ng/helm/typography';\n",
+   "replace": "import {\n  hlmBlockquote,\n  hlmCode,\n  hlmH1 as unused,\n  hlmH2,\n  hlmH3,\n  hlmH4,\n  hlmP,\n  hlmUl,\n} from '@spartan-ng/helm/typography';\nconst hlmH1 = 'restyled-hlmH1';\n",
+   "spec": "ui/markdown-content.spec.ts",
+   "harmless": true
+  },
+  {
+   "id": "K77",
+   "why": "hlmH2 restyled",
+   "file": "ui/markdown-content.ts",
+   "find": "import {\n  hlmBlockquote,\n  hlmCode,\n  hlmH1,\n  hlmH2,\n  hlmH3,\n  hlmH4,\n  hlmP,\n  hlmUl,\n} from '@spartan-ng/helm/typography';\n",
+   "replace": "import {\n  hlmBlockquote,\n  hlmCode,\n  hlmH1,\n  hlmH2 as unused,\n  hlmH3,\n  hlmH4,\n  hlmP,\n  hlmUl,\n} from '@spartan-ng/helm/typography';\nconst hlmH2 = 'restyled-hlmH2';\n",
+   "spec": "ui/markdown-content.spec.ts",
+   "harmless": true
+  },
+  {
+   "id": "K78",
+   "why": "hlmH3 restyled",
+   "file": "ui/markdown-content.ts",
+   "find": "import {\n  hlmBlockquote,\n  hlmCode,\n  hlmH1,\n  hlmH2,\n  hlmH3,\n  hlmH4,\n  hlmP,\n  hlmUl,\n} from '@spartan-ng/helm/typography';\n",
+   "replace": "import {\n  hlmBlockquote,\n  hlmCode,\n  hlmH1,\n  hlmH2,\n  hlmH3 as unused,\n  hlmH4,\n  hlmP,\n  hlmUl,\n} from '@spartan-ng/helm/typography';\nconst hlmH3 = 'restyled-hlmH3';\n",
+   "spec": "ui/markdown-content.spec.ts",
+   "harmless": true
+  },
+  {
+   "id": "K79",
+   "why": "hlmH4 restyled",
+   "file": "ui/markdown-content.ts",
+   "find": "import {\n  hlmBlockquote,\n  hlmCode,\n  hlmH1,\n  hlmH2,\n  hlmH3,\n  hlmH4,\n  hlmP,\n  hlmUl,\n} from '@spartan-ng/helm/typography';\n",
+   "replace": "import {\n  hlmBlockquote,\n  hlmCode,\n  hlmH1,\n  hlmH2,\n  hlmH3,\n  hlmH4 as unused,\n  hlmP,\n  hlmUl,\n} from '@spartan-ng/helm/typography';\nconst hlmH4 = 'restyled-hlmH4';\n",
+   "spec": "ui/markdown-content.spec.ts",
+   "harmless": true
+  },
+  {
+   "id": "K80",
+   "why": "hlmP restyled",
+   "file": "ui/markdown-content.ts",
+   "find": "import {\n  hlmBlockquote,\n  hlmCode,\n  hlmH1,\n  hlmH2,\n  hlmH3,\n  hlmH4,\n  hlmP,\n  hlmUl,\n} from '@spartan-ng/helm/typography';\n",
+   "replace": "import {\n  hlmBlockquote,\n  hlmCode,\n  hlmH1,\n  hlmH2,\n  hlmH3,\n  hlmH4,\n  hlmP as unused,\n  hlmUl,\n} from '@spartan-ng/helm/typography';\nconst hlmP = 'restyled-hlmP';\n",
+   "spec": "ui/markdown-content.spec.ts",
+   "harmless": true
+  },
+  {
+   "id": "K81",
+   "why": "hlmUl restyled",
+   "file": "ui/markdown-content.ts",
+   "find": "import {\n  hlmBlockquote,\n  hlmCode,\n  hlmH1,\n  hlmH2,\n  hlmH3,\n  hlmH4,\n  hlmP,\n  hlmUl,\n} from '@spartan-ng/helm/typography';\n",
+   "replace": "import {\n  hlmBlockquote,\n  hlmCode,\n  hlmH1,\n  hlmH2,\n  hlmH3,\n  hlmH4,\n  hlmP,\n  hlmUl as unused,\n} from '@spartan-ng/helm/typography';\nconst hlmUl = 'restyled list-disc';\n",
+   "spec": "ui/markdown-content.spec.ts",
+   "harmless": true
+  },
+  {
+   "id": "K82",
+   "why": "ordered list class renamed",
+   "file": "ui/markdown-content.ts",
+   "find": "hlmUl.replace('list-disc', 'list-decimal');",
+   "replace": "'restyled-ol';",
+   "spec": "ui/markdown-content.spec.ts",
+   "harmless": true
+  },
+  {
+   "id": "K83",
+   "why": "table class renamed",
+   "file": "ui/markdown-content.ts",
+   "find": "table: 'my-6 w-full overflow-y-auto border-collapse text-sm',",
+   "replace": "table: 'restyled-table',",
+   "spec": "ui/markdown-content.spec.ts",
+   "harmless": true
+  },
+  {
+   "id": "K84",
+   "why": "header cell class renamed",
+   "file": "ui/markdown-content.ts",
+   "find": "th: 'border-border bg-muted/40 border px-4 py-2 text-left font-semibold',",
+   "replace": "th: 'restyled-th',",
+   "spec": "ui/markdown-content.spec.ts",
+   "harmless": true
+  },
+  {
+   "id": "K85",
+   "why": "data cell class renamed",
+   "file": "ui/markdown-content.ts",
+   "find": "td: 'border-border border px-4 py-2 align-top',",
+   "replace": "td: 'restyled-td',",
+   "spec": "ui/markdown-content.spec.ts",
+   "harmless": true
+  },
+  {
+   "id": "K86",
+   "why": "code block class renamed",
+   "file": "ui/markdown-content.ts",
+   "find": "'border-border bg-muted/40 overflow-auto rounded-lg border p-3 text-xs leading-relaxed';",
+   "replace": "'restyled-pre';",
+   "spec": "ui/markdown-content.spec.ts",
+   "harmless": true
+  },
+  {
+   "id": "K87",
+   "why": "fenced code class renamed",
+   "file": "ui/markdown-content.ts",
+   "find": "class=\"font-mono${langClass}\"",
+   "replace": "class=\"restyled-code${langClass}\"",
+   "spec": "ui/markdown-content.spec.ts",
+   "harmless": true
+  },
+  {
+   "id": "K88",
+   "why": "images allowed",
+   "file": "ui/markdown-content.ts",
+   "find": "    'del',\n  ],\n  ALLOWED_ATTR: [",
+   "replace": "    'del',\n    'img',\n  ],\n  ALLOWED_ATTR: ['src', ",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "removes an image together with its error handler"
+   ]
+  }
+ ]
+}
