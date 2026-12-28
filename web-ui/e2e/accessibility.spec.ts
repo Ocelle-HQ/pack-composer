@@ -4,12 +4,12 @@ import axe, { type AxeResults } from 'axe-core';
 import { CHARTER_ROUTES } from '../src/app/features/charter/charter.routes';
 
 /** What must be on screen before a judgement: data from the section's own answer, and its controls. */
-type Ready = (scope: Page | Locator) => Locator[];
+type Ready<Scope> = (scope: Scope) => Locator[];
 
 interface TabCheck {
   /** Taken before `ready`, inside the panel. */
   first?: (panel: Locator) => Promise<void>;
-  ready: Ready;
+  ready: Ready<Locator>;
 }
 
 interface PageCheck {
@@ -18,7 +18,7 @@ interface PageCheck {
   /** Taken once, before `ready`. */
   first?: (page: Page) => Promise<void>;
   /** Page-level data, checked again with every tab. */
-  ready: Ready;
+  ready: Ready<Page>;
   /** Every tab the page has, in order. */
   tabs?: Record<string, TabCheck>;
 }
@@ -31,6 +31,11 @@ const button = (scope: Page | Locator, name: string) =>
 /** A checkbox of the pack chooser, whose name starts with the pack id and goes on with its version. */
 const packBox = (scope: Page | Locator, packId: string) =>
   scope.getByRole('checkbox', { name: new RegExp(`^${packId} `) });
+/** The Kind filter, only once it offers a kind. */
+const kindFilter = (panel: Locator) =>
+  panel
+    .getByRole('combobox', { name: 'Kind', exact: true })
+    .filter({ has: panel.page().locator('option[value="directive"]') });
 
 /** Keyed by the route's path, so a new route fails the run until it is listed. */
 const PAGES: Record<string, PageCheck> = {
@@ -51,9 +56,9 @@ const PAGES: Record<string, PageCheck> = {
   'packs/:packId': {
     url: '/packs/foundation',
     heading: 'foundation',
-    ready: (page) => [text(page, 'sha256:p')],
+    ready: (page) => [page.locator('dt:text-is("Revision") + dd', { hasText: /^sha256:/ })],
     tabs: {
-      Artefacts: { ready: (panel) => [link(panel, 'DIRECTIVE_001')] },
+      Artefacts: { ready: (panel) => [link(panel, 'DIRECTIVE_001'), kindFilter(panel)] },
       Presets: { ready: (panel) => [text(panel, 'starter')] },
       Document: { ready: (panel) => [text(panel, 'A pack.')] },
     },
@@ -80,7 +85,9 @@ const PAGES: Record<string, PageCheck> = {
     heading: 'my-project',
     ready: (page) => [text(page, 'sha256:fff')],
     tabs: {
-      Effective: { ready: (panel) => [button(panel, 'Unselect directive DIRECTIVE_001')] },
+      Effective: {
+        ready: (panel) => [button(panel, 'Unselect directive DIRECTIVE_001'), kindFilter(panel)],
+      },
       Packs: {
         first: (panel) => packBox(panel, 'python').check(),
         ready: (panel) => [
