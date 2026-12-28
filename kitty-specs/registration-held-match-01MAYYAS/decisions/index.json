@@ -1,0 +1,54 @@
+{
+  "entries": [
+    {
+      "created_at": "2026-12-28T18:25:10.071155Z",
+      "decision_id": "01MAYYCCXQ1JSYBWDTGEWYAPG7",
+      "final_answer": null,
+      "input_key": "other_pack_offer",
+      "mission_id": "01MAYYAS24BKDBTC37FG7WRK72",
+      "mission_slug": "registration-held-match-01MAYYAS",
+      "opened_by": "cli",
+      "options": [
+        "Say so, withhold register, keep preview",
+        "Say so, leave register to Charter",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "What does a row offer when Charter holds a different pack under the index name?",
+      "rationale": null,
+      "resolved_at": null,
+      "resolved_by": null,
+      "slot_key": "specify.offer.other-pack-under-name",
+      "status": "open",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-28T18:25:11.690517Z",
+      "decision_id": "01MAYYCEGAWH52NY8ZVHJGQPHQ",
+      "final_answer": null,
+      "input_key": "stale_revisions_scope",
+      "mission_id": "01MAYYAS24BKDBTC37FG7WRK72",
+      "mission_slug": "registration-held-match-01MAYYAS",
+      "opened_by": "cli",
+      "options": [
+        "Fix here in its own commit",
+        "Report separately",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Is the held revision that is not read again after a 412 or a replacement fixed in this mission?",
+      "rationale": null,
+      "resolved_at": null,
+      "resolved_by": null,
+      "slot_key": "specify.scope.stale-revisions",
+      "status": "open",
+      "step_id": null,
+      "summary_json": null
+    }
+  ],
+  "mission_id": "01MAYYAS24BKDBTC37FG7WRK72",
+  "version": 1
+}
