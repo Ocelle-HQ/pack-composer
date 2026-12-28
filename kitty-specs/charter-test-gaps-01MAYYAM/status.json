@@ -1,20 +1,20 @@
 {
-  "event_count": 23,
-  "last_event_id": "01MAZ44HR5TZ556J5AVS73C142",
-  "materialized_at": "2026-12-28T20:05:44.325350+00:00",
+  "event_count": 24,
+  "last_event_id": "01MAZ49WSFBVR1ZDDHA5T21NDD",
+  "materialized_at": "2026-12-28T20:08:39.471769+00:00",
   "mission_number": "",
   "mission_slug": "charter-test-gaps-01MAYYAM",
   "mission_type": "software-dev",
   "schema_version": 2,
   "summary": {
-    "approved": 0,
+    "approved": 1,
     "blocked": 0,
     "canceled": 0,
     "claimed": 0,
     "done": 0,
     "for_review": 0,
     "in_progress": 0,
-    "in_review": 2,
+    "in_review": 1,
     "planned": 0
   },
   "work_packages": {
@@ -25,9 +25,9 @@
       "agent_profile_version": "1.0",
       "force_count": 2,
       "implementer_of_record": "claude",
-      "lane": "in_review",
-      "last_event_id": "01MAZ449WF9WZ0S89NPZ0TTCSF",
-      "last_transition_at": "2026-12-28T20:05:36.271899+00:00",
+      "lane": "approved",
+      "last_event_id": "01MAZ49WSFBVR1ZDDHA5T21NDD",
+      "last_transition_at": "2026-12-28T20:08:39.471769+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Ready for review: seven spec files; mutation run reports 0 problems; suite and build pass",
@@ -39,9 +39,8 @@
       "provider": "__resolved_provider_absent__",
       "review": null,
       "review_result": {
-        "feedback_path": "kitty-specs/charter-test-gaps-01MAYYAM/tasks/WP01-charter-behaviour-specs/review-cycle-2.md",
-        "reference": "review-cycle://charter-test-gaps-01MAYYAM/WP01-charter-behaviour-specs/review-cycle-2.md",
-        "reviewer": "claude::reviewer-renata",
+        "reference": "auto-approval:WP01:20261228",
+        "reviewer": "Claude",
         "verdict": "approved"
       },
       "role": "reviewer",
