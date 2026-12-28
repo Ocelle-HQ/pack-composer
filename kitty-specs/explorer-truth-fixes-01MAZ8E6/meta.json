@@ -35,7 +35,7 @@
   "mission_base_sha": "0e7e90d1b9cd1fe10499e23b355f0c5bbeb60bba",
   "mission_branch": "kitty/mission-explorer-truth-fixes-01MAZ8E6",
   "mission_id": "01MAZ8E6FA0H3SG48D0XREJQS6",
-  "mission_number": null,
+  "mission_number": 1,
   "mission_slug": "explorer-truth-fixes-01MAZ8E6",
   "mission_type": "software-dev",
   "purpose_context": "Five defects make the explorer show something other than what is true: the registration form can send an archive it no longer shows, an activation called new cannot be opened, a list whose first page is empty hides that Charter has more, and activations Charter could not read or packs it refuses are called none. This mission repairs them.",
