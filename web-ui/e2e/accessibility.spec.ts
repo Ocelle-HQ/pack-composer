@@ -29,6 +29,8 @@ const link = (scope: Page | Locator, name: string) =>
   scope.getByRole('link', { name, exact: true });
 const button = (scope: Page | Locator, name: string) =>
   scope.getByRole('button', { name, exact: true });
+const textbox = (scope: Page | Locator, name: string) =>
+  scope.getByRole('textbox', { name, exact: true });
 /** A checkbox of the pack chooser, whose name starts with the pack id and goes on with its version. */
 const packBox = (scope: Page | Locator, packId: string) =>
   scope.getByRole('checkbox', { name: new RegExp(`^${packId} `) });
@@ -131,7 +133,13 @@ const PAGES: Record<string, PageCheck> = {
     tabs: {
       'From Open Packs': { ready: (panel) => [button(panel, 'Register rust')] },
       'A pack of your own': {
-        ready: (panel) => [panel.getByRole('textbox', { name: 'Pack id', exact: true })],
+        // Filled, because the submit button is disabled until the source is complete.
+        first: async (panel) => {
+          await panel.getByRole('radio', { name: 'https archive', exact: true }).check();
+          await textbox(panel, 'Pack id').fill('my-pack');
+          await textbox(panel, 'Archive URL').fill('https://example.test/my-pack.tar.gz');
+        },
+        ready: (panel) => [textbox(panel, 'Pack id'), button(panel, 'Register')],
       },
     },
   },
