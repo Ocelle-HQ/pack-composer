@@ -75,6 +75,6 @@ Nothing upstream supersedes the mission: no other branch carries tests for these
 | A pack comparison by count only would survive | accepted: WP01 T002, T007 |
 | No test shows a refused later page on a page | accepted: FR-003, `pages/load-more.spec.ts` |
 | In stage 2 of following no answer is pending; a file cannot be blank spaces | accepted: WP01 T003, T004 |
-| "Some class" misses the fallback for levels 5 and 6 and list markers | accepted: WP02 T008, compared without names |
+| "Some class" misses the fallback for levels 5 and 6 and list markers | accepted: WP02 T008, compared without names; the final tests name `list-decimal`, because the number is content |
 | Removing `trim()` for blank Markdown changes nothing | accepted: WP02 T010 names another mutation |
 | Escape tests need an allowed tag; only assertions count as red | accepted: both prompts |

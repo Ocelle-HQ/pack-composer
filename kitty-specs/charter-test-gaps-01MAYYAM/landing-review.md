@@ -1,6 +1,6 @@
 # Landing review
 
-What was reviewed and checked before the pull request, on upstream `main` at `8d72e3f`.
+What was reviewed and checked, on upstream `main` at `8d72e3f`.
 
 ## Reviews
 
@@ -9,6 +9,8 @@ What was reviewed and checked before the pull request, on upstream `main` at `8d
 3. WP02: approved with six minor findings.
 4. Final diff, correctness lens and design lens, both by reviewers new to the change: no high findings.
 5. The changes made after approval, again by a new reviewer: approved with one medium and two low findings.
+6. The open pull request, by a fresh reviewer: no major findings, and the gaps in the second table.
+7. The tests added for those gaps, again by a new reviewer: approved with one medium, four low findings and a nit.
 
 ## Findings of rounds 2 to 5
 
@@ -36,7 +38,21 @@ What was reviewed and checked before the pull request, on upstream `main` at `8d
 | Three problem codes were made up | removed; the title is checked |
 | The new page specs repeat a small set-up helper | not done: the existing specs do the same, and a shared helper would conflict with the sibling changes |
 
-The specs do not check which marker a list shows: telling the markers apart needs the styling names.
+## Findings of rounds 6 and 7
+
+| Finding | Outcome |
+|---|---|
+| A second press before Charter answers could send a second write | tested on both pages |
+| The state filter of an activation was not checked, on the first page or a further one | both reads checked |
+| Rows could vanish while a list is read again | test added |
+| Numbered steps could lose their numbers | `list-decimal` checked by name, the only styling class that is: the base styles remove list markers, and the number is content |
+| The sanitiser was not tested with `base`, `link`, `meta` and `object`, nor with the attributes `id` and `target` | added |
+| `disabled` could be ignored by the pack choice and the registration form | every field and button checked |
+| The hint for an archive of a wrong type could go, or show too early | checked before, during and after |
+| Delete could be offered before the activation is read | test added |
+| Link titles could be dropped | checked |
+| Writes could stay switched off after an answer | both pages write a second time |
+| A title promised more than the new activation page does | renamed: the page offers no second create |
 
 ## Departures from the plan
 
@@ -45,10 +61,7 @@ The specs do not check which marker a list shows: telling the markers apart need
 
 ## Proof
 
-- `mutation/charter.json` and `mutation/markdown.json` list every mutation; `mutation/result.txt` is the output of the runner: one full run, a rerun of K29 whose list entry held an outdated test title, and a rerun of the activation page after its last change. 175 mutations each turned the named tests red by an assertion, and 18 harmless changes broke nothing. All 119 new or rewritten tests are named by at least one mutation.
-- The mutations ran in private copies. The product differs from `main` in no file but the eight specs.
-- Web UI: 180 tests in 20 files pass (77 before), after a clean `npm ci`. Build passes. Host: 20 tests pass.
-- The web UI suite also passes with the two sibling changes merged in: 249 tests in 21 files.
+Being measured again on the final tests; the figures follow.
 
 ## Not verified
 
