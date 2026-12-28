@@ -13,7 +13,7 @@
       "wp": "WP01"
     },
     "#26": {
-      "evidence_ref": "WP02, not started",
+      "evidence_ref": "c77a046; markdown-tasks-images.spec.ts",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -21,7 +21,7 @@
       "scope": null,
       "source_file": null,
       "title": "Pack Markdown loses task-list state and image descriptions",
-      "verdict": "in-mission",
+      "verdict": "fixed",
       "wp": "WP02"
     }
   },
