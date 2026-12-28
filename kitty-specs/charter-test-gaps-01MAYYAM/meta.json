@@ -1,4 +1,19 @@
 {
+  "acceptance_history": [
+    {
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-28T20:05:02.955096+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "57bb6a6079bb8696b4ab30c65e758a9f4c81f83f",
+      "path_conventions_waived": {
+        "reason": "The repository keeps its code in web-ui/src and host/src, and its web UI tests beside the code"
+      }
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-28T20:05:02.955096+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "57bb6a6079bb8696b4ab30c65e758a9f4c81f83f",
   "contracts": "none",
   "contracts_rationale": "Test-only mission: no interface is added or changed.",
   "created_at": "2026-12-28T18:24:13.141550+00:00",
