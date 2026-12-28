@@ -220,6 +220,14 @@ describe('RegistrationPage', () => {
     expect(row.labels).toEqual(['Preview foundation', 'Register foundation']);
   });
 
+  it('takes identity, version and revision from one read, when the pack changed after the offering', async () => {
+    const stored = { packId: 'foundation', descriptorPackId: 'D-X', name: 'foundation', version: '5.0.0', revision: 'sha256:x', registrationState: 'registered' };
+    const row = await firstRow(holding({ foundation: 'D-F' }, { pack: ok(stored) }));
+    expect(row.text).toContain('another pack holds this id');
+    expect(row.text).toContain('5.0.0');
+    expect(row.text).toContain('held D-X');
+  });
+
   it('says when the identity could not be compared', async () => {
     const answer = await new FixtureCharterPort().openPacksIndex();
     if (answer.kind !== 'ok') throw new Error('fixture index');

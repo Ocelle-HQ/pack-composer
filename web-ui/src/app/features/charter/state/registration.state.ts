@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Subject, concat, defer, from, map, of, repeat, scan, switchMap, takeWhile, tap, timer } from 'rxjs';
 
 import { CharterPort } from '../data-access/charter-port';
-import type { IndexPack, OfferingPack, PackRegistrationStatus, PackSource, RegistrationPrecondition } from '../data-access/charter.models';
+import type { IndexPack, Pack, PackRegistrationStatus, PackSource, RegistrationPrecondition } from '../data-access/charter.models';
 import { ok, unavailable, type Result } from '../data-access/result';
 import { charterResource } from './charter-view';
 
@@ -29,7 +29,8 @@ export interface RegistrationInHand {
 
 /** What Charter holds under one pack id, with the revision the page read for it. */
 export interface HeldPack {
-  readonly pack: OfferingPack;
+  /** From GET /packs/{id}, the same read as the revision; from the offering when that read failed. */
+  readonly pack: Pick<Pack, 'packId' | 'descriptorPackId' | 'version' | 'registrationState'>;
   /** The stored revision, from GET /packs/{id}; null when it could not be read. */
   readonly revision: string | null;
 }
@@ -131,7 +132,8 @@ export class RegistrationState {
       const held = await Promise.all(
         offering.data.packs.map(async (pack): Promise<[string, HeldPack]> => {
           const stored = await this.port.pack(pack.packId);
-          return [pack.packId, { pack, revision: stored.kind === 'ok' ? stored.data.revision : null }];
+          const held: HeldPack = stored.kind === 'ok' ? { pack: stored.data, revision: stored.data.revision } : { pack, revision: null };
+          return [pack.packId, held];
         }),
       );
       return ok(new Map(held));

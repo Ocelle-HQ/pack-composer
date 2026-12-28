@@ -108,7 +108,11 @@ export class FixtureCharterPort extends CharterPort {
     return this.answer<KindTaxonomy>('kinds', [], ok(FIXTURES.kinds));
   }
   override pack(packId: string) {
-    return this.answer<Pack>('pack', [packId], ok({ packId, descriptorPackId: 'D', name: packId, version: '1', revision: 'sha256:p', registrationState: 'registered' }));
+    // Echoes the pack of the offering this port answers, read without recording a call.
+    const offering = (this.answers.offering ?? ok(FIXTURES.offering)) as Result<Offering>;
+    const listed = offering.kind === 'ok' ? offering.data.packs.find((p) => p.packId === packId) : undefined;
+    const { descriptorPackId, name, version, registrationState } = listed ?? { descriptorPackId: 'D', name: packId, version: '1', registrationState: 'registered' };
+    return this.answer<Pack>('pack', [packId], ok({ packId, descriptorPackId, name, version, revision: 'sha256:p', registrationState }));
   }
   override packDocument(packId: string) {
     return this.answer<PackDocument>('packDocument', [packId], ok({ description: 'A pack.' }));
