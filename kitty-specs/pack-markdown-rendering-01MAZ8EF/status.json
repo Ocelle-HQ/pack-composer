@@ -67,7 +67,8 @@
       "last_transition_at": "2026-12-28T22:01:42.966001+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Red first on the code after WP01: 18 of 20 new tests failed, e.g. expected [ 'ship it', ... ] to deeply equal [ 'Done: ship it', ... ]; undefined and null threw a TypeError. The other 2 are guards (no description, empty text). Now 138 web UI and 20 host tests pass, build without warnings. In a trial merge with the three open pull requests axe finds nothing on a page with tasks and images, in light and dark. The draft was written in a scratch worktree before the claim."
+        "Red first on the code after WP01: 18 of 20 new tests failed, e.g. expected [ 'ship it', ... ] to deeply equal [ 'Done: ship it', ... ]; undefined and null threw a TypeError. The other 2 are guards (no description, empty text). Now 138 web UI and 20 host tests pass, build without warnings. In a trial merge with the three open pull requests axe finds nothing on a page with tasks and images, in light and dark. The draft was written in a scratch worktree before the claim.",
+        "Approved, no blocking finding. Checked tight, loose, ordered and nested tasks; images with HTML, entities, emphasis, code, in links, references, headings and tables; none loaded. Untrusted text is escaped once; Angular's second sanitising changes nothing in 26 probes; no pack class reached the page. 9 mutations in a scratch worktree each fail the new tests on assertions or, for the missing-text guard, on the TypeError. Build without warnings, 138 web UI and 20 host tests pass. Checklist: 1-6 and 8 pass; 7: markdown-content.ts and architecture.md are shared with WP01, coordinated in the WP prompt; markdown-content.spec.ts untouched. axe not run by the reviewer. Low, not blocking: emphasis nested in emphasis in a description keeps its inner marks, as marked's own alt text does."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
