@@ -1,7 +1,7 @@
 {
   "rows": {
     "#18": {
-      "evidence_ref": "",
+      "evidence_ref": "Held match: commit a73a8ad (WP01). Retry-After: WP02, pending.",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -10,7 +10,7 @@
       "source_file": null,
       "title": "Registration display: match held packs by descriptor id; surface Retry-After",
       "verdict": "in-mission",
-      "wp": null
+      "wp": "WP01"
     }
   },
   "schema_version": 1
