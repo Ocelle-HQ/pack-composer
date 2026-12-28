@@ -76,13 +76,13 @@
     },
     {
       "criterion_id": "FR-008",
-      "description": "Verify FR-008 is satisfied",
+      "description": "Unselected tab labels reach 4.5:1 in light",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "5.44:1 in the Open Kitty theme, 7.28:1 in the neutral one; red with the repair undone",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-28T19:29:01.663231+00:00",
+      "notes": " "
     },
     {
       "criterion_id": "FR-009",
