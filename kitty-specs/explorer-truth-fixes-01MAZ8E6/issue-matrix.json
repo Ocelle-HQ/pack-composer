@@ -8,9 +8,9 @@
       "sc": null,
       "scope": null,
       "source_file": "spec.md",
-      "title": "<fill at WP-implementation time>",
-      "verdict": "unknown",
-      "wp": null
+      "title": "Registration form sends an archive it no longer shows",
+      "verdict": "in-mission",
+      "wp": "WP01"
     },
     "#27": {
       "evidence_ref": "<link or commit>",
