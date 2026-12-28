@@ -2,7 +2,7 @@
   "mission_slug": "explorer-truth-fixes-01MAZ8E6",
   "mission_number": "",
   "mission_type": "software-dev",
-  "overall_verdict": "pending",
+  "overall_verdict": "pass",
   "criteria": [
     {
       "criterion_id": "FR-001",
@@ -78,11 +78,11 @@
       "criterion_id": "FR-008",
       "description": "Refused packs are not called none",
       "proof_type": "automated_test",
-      "evidence": "",
-      "pass_fail": "pending",
-      "verified_by": "",
-      "verified_at": "",
-      "notes": ""
+      "evidence": "web-ui/src/app/features/charter/pages/refused-closures-to-build-on.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-28T21:44:53.241756+00:00",
+      "notes": "Red proof: see red-proof.md"
     }
   ],
   "negative_invariants": []
