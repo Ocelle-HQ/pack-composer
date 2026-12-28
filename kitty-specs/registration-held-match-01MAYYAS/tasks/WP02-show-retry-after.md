@@ -73,7 +73,7 @@ Adapter tests: `5`, `0`, the date above, and `-1`, `1.5`, `soon 1`, `5, 5`, abse
 
 ### T008 - Three writes (FR-007, FR-009)
 
-Pass it from `registration-status.ts` (the refused request), `write-outcome.ts` (add `retryAfter?` to the refused `WriteOutcome` in `performIntent`) and `new-activation.page.ts`. Test each through its real state or page with a refused answer that carries `5`, and in the registration test advance fake timers past the delay and assert that no second register call was made. Put the registration case in `pages/pages.spec.ts`.
+Pass it from `registration-status.ts` (the refused request), `write-outcome.ts` (add `retryAfter?` to the refused `WriteOutcome` in `performIntent`) and `new-activation.page.ts`. In `pages/pages.spec.ts` render `RegistrationPage`, `ActivationPage` and `NewActivationPage`, click the real write with a refused answer that carries `5`, and assert the exact sentence in the DOM. A `performIntent` test is additional, not a substitute. In the registration case install fake timers only after the page has rendered, advance past the delay with `advanceTimersByTimeAsync` and `detectChanges`, and assert that no second register call was made.
 
 ### T009 - Host and docs
 
@@ -83,7 +83,7 @@ In `docs/architecture.md`, under "Registration names a precondition too", add: a
 
 ## Rules
 
-- Test first. Run the new tests against the unchanged code and keep the failing output (assertion failures, not compile errors) for the handoff note; then implement.
+- Test first. Run the new tests against the unchanged code and keep the failing output (assertion failures, not compile errors) for the handoff note; then implement. First add only the declarations (`Refused.retryAfter?`, the second parameter of `refused`, `WriteOutcome.retryAfter?`, the unused `ProblemView` input) with no behaviour, and take the red output against that.
 - Tests land in the same commit as the code. Never weaken, skip or delete a test.
 - Do not move or reformat unrelated code. Another mission adds registration tests in new spec files: put yours in the existing ones named here.
 - Organisms import only types from `state/` and `data-access/`. No `any`, no `ngClass`, no explicit `OnPush`.

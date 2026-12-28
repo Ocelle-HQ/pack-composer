@@ -70,16 +70,16 @@ In `testing/fixture-charter-port.ts` give the index entries `descriptor_pack_id`
 
 ### T002 - Holdings as one read (FR-006)
 
-Replace the chained `offering` / `heldIds` / `revisions` in `RegistrationState` with one `charterResource` that reads the offering, then `port.pack(id)` for each pack, and answers the `Map<string, HeldPack>`. An offering that is refused or unavailable is passed on as it is; a pack that cannot be read has revision null. `held` is that map when the view is ready, else null. While the view is `refreshing` the map stays, but `canSubmit` is false and `submit()` sends nothing. All places that reloaded the offering reload this.
+Replace the chained `offering` / `heldIds` / `revisions` in `RegistrationState` with one `charterResource` that reads the offering, then `port.pack(id)` for each pack, and answers the `Map<string, HeldPack>`. An offering that is refused or unavailable is passed on as it is; a pack that cannot be read has revision null. `held` is that map when the view is ready, else null. While the view is `refreshing` the map stays, but `canSubmit` is false and `submit()` returns at once: `inHand` is unchanged and no further read starts. Keep the existing "could not be read" branch for a held pack whose revision is null. All places that reloaded the offering reload this.
 
 Tests in `pages/registration.spec.ts`:
 - after a 412 at the request, with `port.pack` now answering another revision, `held()` shows it and the next submit names it in `If-Match`;
 - the same after a successful replacement;
-- while the second read is pending (a promise the test holds), rows stay, `canSubmit()` is false and `submit()` makes no register call.
+- while the second read is pending (a promise the test holds), rows stay, `canSubmit()` is false, and `submit()` makes no register call, leaves `inHand` alone and starts no read.
 
 ### T003 - Stale after acceptance (FR-006a)
 
-Where a polled status ends `refused` with `problem.status === 412`, set `stale` as for a 412 at the request, so the holdings are read again. Test it with an accepted registration whose status read is refused with 412, and pin that another refusal (409) is not stale.
+Where a polled status ends `refused` with `problem.status === 412`, set `stale` as for a 412 at the request, so the holdings are read again. Test it with `registration` answering `ok({ registrationId, state: 'refused', packId, acceptedAt, problem: { title, status: 412 } })`, not a `refused(...)` Result: `stale` is true, the offering and `port.pack` are read again, and the next submit names the new revision. The same `ok` shape with `problem.status` 409 is not stale.
 
 ### T004 - The match and the rows (FR-001 to FR-004)
 
@@ -87,7 +87,7 @@ In `state/registration.state.ts` add:
 
 ```ts
 export type HeldMatch =
-  | { kind: 'same'; held: HeldPack; compared: boolean }
+  | { kind: 'same'; held: HeldPack; compared: boolean; elsewhere: readonly string[] }
   | { kind: 'other'; held: HeldPack; elsewhere: readonly string[] }
   | { kind: 'elsewhere'; elsewhere: readonly string[] }
   | { kind: 'none' };
@@ -98,14 +98,14 @@ export function matchHeld(entry: IndexPack, held: ReadonlyMap<string, HeldPack>)
 
 | Match | "Charter holds" cell | Buttons |
 |---|---|---|
-| same | version, state, revision as today; when not compared, also "matched by id only: the index names no descriptor id" | Preview, Replace |
+| same | version, state, revision as today; when not compared, also "matched by id only: the index names no descriptor id"; when also elsewhere, "also held as <ids>" | Preview, Replace |
 | other | "another pack holds this id", its version and state, "held <descriptor id>", "index <descriptor id>"; when also elsewhere, "this pack is held as <ids>" | Preview only |
 | elsewhere | "held as <ids>" | Preview, Register |
 | none | "not held" | Preview, Register |
 
 The `other` row has no register or replace button at all (not a disabled one); its text is the reason. Text carries the meaning, not colour alone.
 
-Tests (render the page with holdings and index overridden): one per match kind, plus other-and-elsewhere, asserting text and which buttons exist. On the `other` row also click Preview and assert `If-Match` with the held revision and `dryRun` true: the precondition follows the pack id (FR-005). On the `elsewhere` row click Register and assert `If-None-Match: *`.
+Tests (render the page with holdings and index overridden): one per match kind, plus other-and-elsewhere, same-and-elsewhere, and elsewhere with two ids, asserting text, which buttons exist, and that each keeps its pack-specific `aria-label`. On the `other` row also click Preview and assert `If-Match` with the held revision and `dryRun` true: the precondition follows the pack id (FR-005). On the `elsewhere` row click Register and assert `If-None-Match: *`.
 
 ### T005 - Own pack form (FR-002a)
 
@@ -113,7 +113,7 @@ In the replacement warning of `registration-form.ts` add the held descriptor id 
 
 ## Rules
 
-- Test first. Run the new tests against the unchanged code and keep the failing output (assertion failures, not compile errors) for the handoff note; then implement.
+- Test first. Run the new tests against the unchanged code and keep the failing output (assertion failures, not compile errors) for the handoff note; then implement. Write the red tests through the page and existing state members, not through `matchHeld` or `matches`, so that they compile today. The compared `same`, `none`, FR-005 and 409 cases are ratchets that pass at once; list them as such.
 - Tests land in the same commit as the code. Never weaken, skip or delete a test.
 - Do not move or reformat unrelated code. Another mission adds registration tests in new spec files: put yours in the existing ones named here.
 - Organisms import only types from `state/` and `data-access/`. No `any`, no `ngClass`, no explicit `OnPush`.
@@ -121,4 +121,4 @@ In the replacement warning of `registration-form.ts` add the held descriptor id 
 
 ## Definition of Done
 
-`cd web-ui && npm run build && npm test -- --watch=false` and `cd host && npm test` pass; the red output is quoted in the handoff note.
+`cd web-ui && npm run build && npm test -- --watch=false` and `cd host && npm test` pass; the red output is quoted in the handoff note. The orchestrator runs axe on the built page; do not claim an axe result.
