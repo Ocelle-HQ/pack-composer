@@ -7,7 +7,7 @@ import { CharterPort } from '../data-access/charter-port';
 import { ok, refused, unavailable } from '../data-access/result';
 import { archiveContentType } from '../organisms/registration-form';
 import { RegistrationState, registrationLabel } from '../state/registration.state';
-import { FixtureCharterPort } from '../testing';
+import { FIXTURES, FixtureCharterPort } from '../testing';
 import { RegistrationPage } from './registration.page';
 
 function setup(port: FixtureCharterPort) {
@@ -16,6 +16,33 @@ function setup(port: FixtureCharterPort) {
   });
   const fixture = TestBed.createComponent(RegistrationPage);
   return fixture;
+}
+
+/** A port whose offering holds packs under these ids, each with this descriptor id. */
+function holding(held: Record<string, string>, answers: ConstructorParameters<typeof FixtureCharterPort>[0] = {}) {
+  const packs = Object.entries(held).map(([packId, descriptorPackId]) => ({ ...FIXTURES.offering.packs[0], packId, descriptorPackId }));
+  return new FixtureCharterPort({ offering: ok({ packs }), ...answers });
+}
+
+/** The page's first index row (foundation, descriptor id D-F), rendered. */
+async function firstRow(port: FixtureCharterPort) {
+  const fixture = setup(port);
+  fixture.detectChanges();
+  await fixture.whenStable();
+  fixture.detectChanges();
+  const row = (fixture.nativeElement as HTMLElement).querySelector('app-index-table tbody tr')!;
+  const buttons = Array.from(row.querySelectorAll('button'));
+  const click = async (name: string) => {
+    buttons.find((b) => b.textContent?.trim() === name)!.click();
+    await fixture.whenStable();
+    return port.calls.find((c) => c.method === 'registerFromSource')?.args;
+  };
+  const page = async () => {
+    await settle();
+    fixture.detectChanges();
+    return (fixture.nativeElement as HTMLElement).textContent ?? '';
+  };
+  return { text: row.textContent ?? '', labels: buttons.map((b) => b.getAttribute('aria-label')), click, page };
 }
 
 /** Lets reads and answers that are already due arrive. */
@@ -113,6 +140,147 @@ describe('RegistrationPage', () => {
     await fixture.whenStable();
     expect(errors).toEqual([]);
     expect(port.calls.some((c) => c.method.startsWith('register'))).toBe(false);
+  });
+
+  it('shows the same pack as held, and offers to replace it', async () => {
+    const row = await firstRow(holding({ foundation: 'D-F' }));
+    expect(row.text).toContain('4.0.0');
+    expect(row.text).toContain('registered');
+    expect(row.text).toContain('sha256:p');
+    expect(row.text).not.toContain('another pack');
+    expect(row.text).not.toContain('matched by id only');
+    expect(row.text).not.toContain('held as');
+    expect(row.labels).toEqual(['Preview foundation', 'Replace held foundation']);
+  });
+
+  it('says another pack holds the id, and still offers to replace it', async () => {
+    const row = await firstRow(holding({ foundation: 'D-X' }));
+    expect(row.text).toContain('another pack holds this id');
+    expect(row.text).toContain('4.0.0');
+    expect(row.text).toContain('registered');
+    expect(row.text).toContain('sha256:p');
+    expect(row.text).toContain('held descriptor id D-X');
+    expect(row.text).toContain('index descriptor id D-F');
+    expect(row.text).not.toContain('held as');
+    expect(row.labels).toEqual(['Preview foundation', 'Replace the other pack held as foundation']);
+  });
+
+  it('lets what Charter holds wrap, so long descriptor ids do not widen the table', async () => {
+    const fixture = setup(holding({ foundation: 'D-X' }));
+    fixture.detectChanges();
+    await settle();
+    fixture.detectChanges();
+    const cell = (fixture.nativeElement as HTMLElement).querySelectorAll('app-index-table tbody tr:first-child td')[4];
+    expect(cell.textContent).toContain('another pack holds this id');
+    expect(cell.classList).toContain('whitespace-normal');
+    expect(cell.classList).not.toContain('whitespace-nowrap');
+    expect(cell.classList).toContain('min-w-56');
+  });
+
+  it('previews at the held revision of the pack id, whatever the descriptor id', async () => {
+    const row = await firstRow(holding({ foundation: 'D-X' }));
+    expect((await row.click('Preview'))?.slice(1)).toEqual([true, { ifMatch: '"sha256:p"' }]);
+  });
+
+  it('replaces at the held revision of the pack id, whatever the descriptor id', async () => {
+    const row = await firstRow(holding({ foundation: 'D-X' }));
+    expect((await row.click('Replace'))?.slice(1)).toEqual([false, { ifMatch: '"sha256:p"' }]);
+  });
+
+  it("shows Charter's refusal to replace another pack as it came", async () => {
+    const problem = {
+      title: 'Validation failed',
+      status: 422,
+      code: 'validation_failed',
+      detail: 'The pack foundation is stored with pack_id D-X; a replace keeps the pack_id, and the upload declares D-F.',
+    };
+    const answer = ok({ registrationId: 'R1', state: 'refused' as const, packId: 'foundation', acceptedAt: 't', problem }, 202);
+    const row = await firstRow(holding({ foundation: 'D-X' }, { registerFromSource: answer }));
+    await row.click('Replace');
+    expect(await row.page()).toContain(problem.detail);
+  });
+
+  it('says both when another pack holds the id and this pack is held under another', async () => {
+    const row = await firstRow(holding({ foundation: 'D-X', mine: 'D-F' }));
+    expect(row.text).toContain('another pack holds this id');
+    expect(row.text).toContain('this pack is held as mine');
+    expect(row.labels).toEqual(['Preview foundation', 'Replace the other pack held as foundation']);
+  });
+
+  it('names the other id that holds the same pack too', async () => {
+    const row = await firstRow(holding({ foundation: 'D-F', mine: 'D-F' }));
+    expect(row.text).toContain('also held as mine');
+    expect(row.labels).toEqual(['Preview foundation', 'Replace held foundation']);
+  });
+
+  it('names the id the pack is held under, and only ever creates from that row', async () => {
+    const row = await firstRow(holding({ mine: 'D-F' }));
+    expect(row.text).toContain('held as mine');
+    expect(row.text).not.toContain('not held');
+    expect(row.labels).toEqual(['Preview foundation', 'Register foundation']);
+    expect((await row.click('Register'))?.slice(1)).toEqual([false, { ifNoneMatch: '*' }]);
+  });
+
+  it('names every id the pack is held under', async () => {
+    const row = await firstRow(holding({ mine: 'D-F', yours: 'D-F' }));
+    expect(row.text).toContain('held as mine, yours');
+  });
+
+  it('says a pack Charter does not hold is not held', async () => {
+    const row = await firstRow(holding({ mine: 'D-X' }));
+    expect(row.text).toContain('not held');
+    expect(row.labels).toEqual(['Preview foundation', 'Register foundation']);
+  });
+
+  it('takes identity, version and revision from one read, when the pack changed after the offering', async () => {
+    const stored = { packId: 'foundation', descriptorPackId: 'D-X', name: 'foundation', version: '5.0.0', revision: 'sha256:x', registrationState: 'registered' };
+    const row = await firstRow(holding({ foundation: 'D-F' }, { pack: ok(stored) }));
+    expect(row.text).toContain('another pack holds this id');
+    expect(row.text).toContain('5.0.0');
+    expect(row.text).toContain('held descriptor id D-X');
+  });
+
+  it('says when the identity could not be compared', async () => {
+    const answer = await new FixtureCharterPort().openPacksIndex();
+    if (answer.kind !== 'ok') throw new Error('fixture index');
+    const packs = answer.data.index.packs.map(({ descriptor_pack_id: _, ...p }) => p);
+    const row = await firstRow(holding({ foundation: 'D-X' }, { openPacksIndex: ok({ ...answer.data, index: { ...answer.data.index, packs } }) }));
+    expect(row.text).toContain('matched by id only: a descriptor id is missing');
+    expect(row.labels).toEqual(['Preview foundation', 'Replace held foundation']);
+  });
+
+  it('says the identity could not be compared when the held pack names no descriptor id', async () => {
+    const row = await firstRow(holding({ foundation: undefined as unknown as string }));
+    expect(row.text).not.toContain('another pack');
+    expect(row.text).toContain('matched by id only: a descriptor id is missing');
+    expect(row.labels).toEqual(['Preview foundation', 'Replace held foundation']);
+  });
+
+  it('shows the held descriptor id when a pack of your own would replace one', async () => {
+    const fixture = setup(new FixtureCharterPort());
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const form = (fixture.nativeElement as HTMLElement).querySelector('app-registration-form')!;
+    const input = form.querySelector('input:not([type])') as HTMLInputElement;
+    input.value = 'foundation';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(form.textContent).toContain('descriptor id D-F');
+  });
+
+  it('says nothing of a descriptor id the held pack does not name', async () => {
+    const fixture = setup(holding({ foundation: undefined as unknown as string }));
+    fixture.detectChanges();
+    await settle();
+    fixture.detectChanges();
+    const form = (fixture.nativeElement as HTMLElement).querySelector('app-registration-form')!;
+    const input = form.querySelector('input:not([type])') as HTMLInputElement;
+    input.value = 'foundation';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(form.textContent).toContain('Registering replaces it whole');
+    expect(form.textContent).not.toContain('has descriptor id');
   });
 
   it('keeps the rows, and sends nothing, while what Charter holds is read again', async () => {

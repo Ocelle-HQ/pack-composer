@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Subject, concat, defer, from, map, of, repeat, scan, switchMap, takeWhile, tap, timer } from 'rxjs';
 
 import { CharterPort } from '../data-access/charter-port';
-import type { OfferingPack, PackRegistrationStatus, PackSource, RegistrationPrecondition } from '../data-access/charter.models';
+import type { IndexPack, Pack, PackRegistrationStatus, PackSource, RegistrationPrecondition } from '../data-access/charter.models';
 import { ok, unavailable, type Result } from '../data-access/result';
 import { charterResource } from './charter-view';
 
@@ -29,10 +29,22 @@ export interface RegistrationInHand {
 
 /** What Charter holds under one pack id, with the revision the page read for it. */
 export interface HeldPack {
-  readonly pack: OfferingPack;
+  /** From GET /packs/{id}, the same read as the revision; from the offering when that read failed. */
+  readonly pack: Pick<Pack, 'packId' | 'descriptorPackId' | 'version' | 'registrationState'>;
   /** The stored revision, from GET /packs/{id}; null when it could not be read. */
   readonly revision: string | null;
 }
+
+/**
+ * What Charter holds against one index entry. A pack is the same one when id
+ * and descriptor id agree; `elsewhere` names the other ids that hold the
+ * entry's descriptor id.
+ */
+export type HeldMatch =
+  | { kind: 'same'; held: HeldPack; compared: boolean; elsewhere: readonly string[] }
+  | { kind: 'other'; held: HeldPack; elsewhere: readonly string[] }
+  | { kind: 'elsewhere'; elsewhere: readonly string[] }
+  | { kind: 'none' };
 
 const POLL_MS = 1000;
 const MAX_POLLS = 600;
@@ -50,6 +62,20 @@ function endsFollowing(result: Result<PackRegistrationStatus>, misses: number): 
   if (result.kind === 'ok') return TERMINAL.has(result.data.state);
   if (result.kind === 'refused') return true;
   return misses >= MAX_MISSES;
+}
+
+/** Matches an index entry against the holdings; when either side lacks a descriptor id, by pack id only. */
+function matchHeld(entry: IndexPack, held: ReadonlyMap<string, HeldPack>): HeldMatch {
+  const identity = entry.descriptor_pack_id;
+  const h = held.get(entry.name);
+  const elsewhere = identity
+    ? [...held].filter(([id, other]) => id !== entry.name && other.pack.descriptorPackId === identity).map(([id]) => id)
+    : [];
+  if (!h) return elsewhere.length ? { kind: 'elsewhere', elsewhere } : { kind: 'none' };
+  const compared = !!(identity && h.pack.descriptorPackId);
+  return compared && h.pack.descriptorPackId !== identity
+    ? { kind: 'other', held: h, elsewhere }
+    : { kind: 'same', held: h, compared, elsewhere };
 }
 
 /** Whether Charter refused because its copy changed since the page read it (412): at the request, or once accepted. */
@@ -107,7 +133,8 @@ export class RegistrationState {
       const held = await Promise.all(
         offering.data.packs.map(async (pack): Promise<[string, HeldPack]> => {
           const stored = await this.port.pack(pack.packId);
-          return [pack.packId, { pack, revision: stored.kind === 'ok' ? stored.data.revision : null }];
+          const held: HeldPack = stored.kind === 'ok' ? { pack: stored.data, revision: stored.data.revision } : { pack, revision: null };
+          return [pack.packId, held];
         }),
       );
       return ok(new Map(held));
@@ -123,6 +150,13 @@ export class RegistrationState {
   readonly held = computed<ReadonlyMap<string, HeldPack> | null>(() => {
     const v = this.holdings.view();
     return v.status === 'ready' ? (v.data ?? null) : null;
+  });
+
+  /** How the holdings match each index entry, by entry name; null while either is not known. */
+  readonly matches = computed<ReadonlyMap<string, HeldMatch> | null>(() => {
+    const held = this.held();
+    const index = this.index.view().data;
+    return held && index ? new Map(index.index.packs.map((p) => [p.name, matchHeld(p, held)])) : null;
   });
 
   constructor() {

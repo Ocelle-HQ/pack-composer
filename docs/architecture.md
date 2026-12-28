@@ -55,11 +55,15 @@ Rules the code keeps:
   entity tag the page last read (`If-Match`; a create under a chosen id sends `If-None-Match: *`). After a write the
   page reads again; a `412` is reported as stale and never retried. The page offers select or unselect, exclude or
   reactivate, by what the stored document lists; it does not predict whether Charter will allow it.
-- **Registration names a precondition too.** The page reads the revision of each pack Charter holds. A registration
-  under a held id sends `If-Match` with that revision (so it replaces only what the page showed), and any other sends
-  `If-None-Match: *` (so it never replaces a pack the page did not know of). A `412` is reported as stale, also when
-  it ends an accepted registration; nothing is retried. The revisions are read again together with the offering, and
-  nothing is sent meanwhile, nor until the holdings are known.
+- **Registration names a precondition too.** The page reads the offering, then each pack it lists. A held pack's
+  descriptor id, version, state and revision come from that one read of the pack; if it fails, the offering's facts
+  are shown without a revision, and nothing is sent under that id. A registration under a held id sends `If-Match`
+  with the revision (so it replaces only what the page showed), and any other sends `If-None-Match: *` (so it never
+  replaces a pack the page did not know of). A row of the index compares the index's descriptor id with the held one
+  when both are there, and otherwise says it matched by id only; where another pack holds the id, the row says so and
+  still leaves the decision to Charter. A `412` is reported as stale, also when it ends an accepted registration; no
+  registration is retried. The revisions are read again together with the offering, and nothing is sent meanwhile,
+  nor until the holdings are known.
 - **Registration is followed, not stored.** A registration answers `202` with a status; `state/registration.state.ts`
   follows it with an RxJS stream (one request, then one status read at a time, a second after each answer, until
   `succeeded` or `refused`; a few unanswered reads in a row are tolerated; a new request cancels the old; the page says
