@@ -137,6 +137,17 @@ describe('pagedList', () => {
     expect(list.view()).toEqual({ status: 'loading' });
   });
 
+  it('keeps the rows while the list is read again', async () => {
+    const { list, answer } = setup();
+    await answer(0, rows(['a1']));
+    list.reload();
+    TestBed.tick();
+    expect(list.view()).toEqual({ status: 'ready', data: ['a1'], refreshing: true });
+
+    await answer(1, rows(['a2']));
+    expect(list.view()).toEqual({ status: 'ready', data: ['a2'], refreshing: false });
+  });
+
   it('drops a first page asked before the list was reloaded', async () => {
     const { list, answer } = setup();
     list.reload();

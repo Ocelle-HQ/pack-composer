@@ -39,13 +39,16 @@ async function create(port: FixtureCharterPort, id: string) {
   second.click();
   first.click();
   await settle();
-  const button = Array.from(el.querySelectorAll('button')).find(
-    (b) => b.textContent?.trim() === 'Create activation',
-  );
-  (button as HTMLButtonElement).click();
-  await settle();
+  const press = async () => {
+    const button = Array.from(el.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === 'Create activation',
+    );
+    (button as HTMLButtonElement).click();
+    await settle();
+  };
+  await press();
   const writes = port.calls.filter((c) => c.method === 'createActivation').map((c) => c.args);
-  return { el, writes, url: TestBed.inject(Router).url };
+  return { el, press, writes, url: TestBed.inject(Router).url };
 }
 
 const CONFIG = { schemaVersion: 2, packs: [{ packId: 'foundation' }, { packId: 'python' }] };
@@ -72,6 +75,18 @@ describe('NewActivationPage', () => {
     const { writes, url } = await create(port, '  mine  ');
     expect(writes).toStrictEqual([[CONFIG, 'mine']]);
     expect(url).toBe('/activations/as-charter-has-it');
+  });
+
+  it('sends one create, however often it is pressed before Charter answers', async () => {
+    const port = new FixtureCharterPort();
+    let sent = 0;
+    port.createActivation = () => {
+      sent++;
+      return new Promise(() => {});
+    };
+    const page = await create(port, 'mine');
+    await page.press();
+    expect(sent).toBe(1);
   });
 
   it.each([

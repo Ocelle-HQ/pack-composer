@@ -11,6 +11,12 @@ import { PackPage } from './pack.page';
 
 const PROBLEM = { title: 'Cursor expired', status: 400 };
 
+interface Asked {
+  pageCursor?: string;
+  kind?: string;
+  state?: string;
+}
+
 interface Listing {
   name: string;
   page: Type<unknown>;
@@ -20,10 +26,12 @@ interface Listing {
   /** The rows of the first page. */
   count: number;
   further: string;
+  /** What is chosen in each filter, by its label. */
+  filters: Record<string, string>;
+  /** What a further page is asked with: the cursor and every filter. */
+  asked: Asked;
   /** A port with a further page, whose later reads are answered by `later`. */
-  port: (
-    later: <T>(cursor: string, kind: string | undefined, page: T) => Result<T>,
-  ) => FixtureCharterPort;
+  port: (later: <T>(asked: Asked, page: T) => Result<T>) => FixtureCharterPort;
 }
 
 const EFFECTIVE = {
@@ -40,6 +48,8 @@ const LISTINGS: Listing[] = [
     shown: 'DIRECTIVE_001',
     count: EFFECTIVE.items.length,
     further: 'DIRECTIVE_099',
+    filters: { Kind: 'directive', State: 'active' },
+    asked: { pageCursor: 'c1', kind: 'directive', state: 'active' },
     port: (later) => {
       const port = new FixtureCharterPort();
       port.effectiveArtifacts = (_, query) => {
@@ -47,7 +57,7 @@ const LISTINGS: Listing[] = [
           return Promise.resolve(ok(query?.kind ? EFFECTIVE : FIXTURES.effective));
         const item = { ...EFFECTIVE.items[0], artifactId: 'DIRECTIVE_099' };
         const last = { ...EFFECTIVE, items: [item], pageInfo: undefined };
-        return Promise.resolve(later(query.pageCursor, query.kind, last));
+        return Promise.resolve(later(query, last));
       };
       return port;
     },
@@ -60,13 +70,18 @@ const LISTINGS: Listing[] = [
     shown: 'DIRECTIVE_001',
     count: 1,
     further: 'DIRECTIVE_099',
+    filters: { Kind: 'directive' },
+    asked: { pageCursor: 'c1', kind: 'directive' },
     port: (later) => {
       const port = new FixtureCharterPort();
       const page = { hasNextPage: true, nextPageCursor: 'c1', pageSize: 1 };
       port.packArtifacts = (_, kind, cursor) =>
         Promise.resolve(
           cursor
-            ? later(cursor, kind, { items: [{ kind: 'directive', id: 'DIRECTIVE_099' }] })
+            ? later(
+                { pageCursor: cursor, kind },
+                { items: [{ kind: 'directive', id: 'DIRECTIVE_099' }] },
+              )
             : ok({ items: [{ kind: 'directive', id: 'DIRECTIVE_001' }], page }),
         );
       return port;
@@ -76,9 +91,9 @@ const LISTINGS: Listing[] = [
 
 /** The listing with its further page asked for once, and answered by `failure`. */
 async function setup(listing: Listing, failure: Result<never>) {
-  const further: [cursor: string, kind: string | undefined][] = [];
-  const port = listing.port(<T>(cursor: string, kind: string | undefined, page: T) => {
-    further.push([cursor, kind]);
+  const further: Asked[] = [];
+  const port = listing.port(<T>(asked: Asked, page: T) => {
+    further.push(asked);
     return further.length === 1 ? failure : ok(page);
   });
   TestBed.configureTestingModule({
@@ -103,11 +118,15 @@ async function setup(listing: Listing, failure: Result<never>) {
     await settle();
   };
   const rows = () => Array.from(el.querySelectorAll(listing.rows)).map((r) => r.textContent ?? '');
-  // A chosen kind must be kept when a further page is asked for.
-  const kind = el.querySelector('select') as HTMLSelectElement;
-  kind.value = 'directive';
-  kind.dispatchEvent(new Event('change'));
-  await settle();
+  // What is chosen must be kept when a further page is asked for.
+  for (const [name, value] of Object.entries(listing.filters)) {
+    const select = Array.from(el.querySelectorAll('label'))
+      .find((l) => l.querySelector('span')?.textContent === name)
+      ?.querySelector('select') as HTMLSelectElement;
+    select.value = value;
+    select.dispatchEvent(new Event('change'));
+    await settle();
+  }
   await press('Load more');
   return { el, press, rows, further };
 }
@@ -127,10 +146,7 @@ describe.each(LISTINGS)('Further pages on the $name page', (listing) => {
       expect(page.rows()[0]).toContain(listing.shown);
 
       await page.press(retry);
-      expect(page.further).toEqual([
-        ['c1', 'directive'],
-        ['c1', 'directive'],
-      ]);
+      expect(page.further).toEqual([listing.asked, listing.asked]);
       expect(page.rows()).toHaveLength(listing.count + 1);
       expect(page.rows()[0]).toContain(listing.shown);
       expect(page.rows().at(-1)).toContain(listing.further);

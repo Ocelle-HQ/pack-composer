@@ -109,6 +109,35 @@ describe('ActivationPage', () => {
     expect(page.router.url).toBe(PAGE);
   });
 
+  it('sends one write, however often it is pressed before Charter answers', async () => {
+    const port = new FixtureCharterPort();
+    let sent = 0;
+    port.selectArtifact = () => {
+      sent++;
+      return new Promise(() => {});
+    };
+    const page = await setup(port);
+    const select = Array.from(page.el.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === 'Select',
+    );
+    // Twice at once, before the page can switch the button off.
+    select?.click();
+    select?.click();
+    await page.settle();
+    expect(sent).toBe(1);
+    expect(select?.disabled).toBe(true);
+  });
+
+  it('offers no delete while the activation is not read', async () => {
+    const page = await setup(
+      new FixtureCharterPort({ activation: unavailable('charter', 'ECONNREFUSED') }),
+    );
+    const remove = Array.from(page.el.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === 'Delete',
+    );
+    expect(remove?.disabled).toBe(true);
+  });
+
   it('saves the stored packs with the added one, and only once the choice differs', async () => {
     const page = await setup(new FixtureCharterPort());
     const packs = page.el.querySelector('app-pack-chooser');

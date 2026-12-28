@@ -98,13 +98,13 @@ describe('renderMarkdown structure and text', () => {
     expect(aligned('td')).toEqual(['left', 'right', 'center', null]);
   });
 
-  it('keeps emphasis, strong text and a safe link with its address and label', () => {
-    const root = render(`An *emphasised* and **strong** [label](${SAFE}) here.`);
+  it('keeps emphasis, strong text and a safe link with its address, title and label', () => {
+    const root = render(`An *emphasised* and **strong** [label](${SAFE} "more") here.`);
 
     expect(outline(root)).toEqual([['P', 'An emphasised and strong label here.']]);
     expect(texts(root, 'em')).toEqual(['emphasised']);
     expect(texts(root, 'strong')).toEqual(['strong']);
-    expect(texts(root, `a[href="${SAFE}"]`)).toEqual(['label']);
+    expect(texts(root, `a[href="${SAFE}"][title="more"]`)).toEqual(['label']);
   });
 
   it.each([
@@ -159,11 +159,13 @@ describe('renderMarkdown styling', () => {
     expect(unstyled).toEqual([]);
   });
 
-  it('styles an ordered list differently from an unordered one', () => {
+  it('shows the numbers of an ordered list, and none for an unordered one', () => {
     const root = render(EVERYTHING);
-    const style = (selector: string) => root.querySelector(selector)?.getAttribute('class');
 
-    expect(style('ol')).not.toBe(style('ul'));
+    // The one class checked by name: the page's base styles remove list markers, so without it the
+    // numbers, which are content, are lost.
+    expect(root.querySelector('ol')?.classList).toContain('list-decimal');
+    expect(root.querySelector('ul')?.classList).not.toContain('list-decimal');
   });
 });
 
@@ -196,6 +198,10 @@ describe('renderMarkdown safety', () => {
     { tag: 'button', unsafe: '<button></button>' },
     { tag: 'textarea', unsafe: '<textarea></textarea>' },
     { tag: 'video', unsafe: `<video src="${SAFE}"></video>` },
+    { tag: 'object', unsafe: `<object data="${SAFE}"></object>` },
+    { tag: 'base', unsafe: `<base href="${SAFE}">` },
+    { tag: 'link', unsafe: `<link rel="stylesheet" href="${SAFE}">` },
+    { tag: 'meta', unsafe: '<meta http-equiv="refresh" content="0">' },
     { tag: 'svg', unsafe: '<svg><circle r="1"></circle></svg>' },
   ])('removes the $tag element', ({ tag, unsafe }) => {
     const root = between(unsafe);
@@ -210,6 +216,8 @@ describe('renderMarkdown safety', () => {
     { element: 'p', attribute: 'style', value: 'color: red' },
     { element: 'a', attribute: 'onmouseover', value: 'alert(1)' },
     { element: 'a', attribute: 'style', value: 'color: red' },
+    { element: 'p', attribute: 'id', value: 'taken' },
+    { element: 'a', attribute: 'target', value: '_top' },
   ])(
     'removes $attribute from <$element> and keeps the element',
     ({ element, attribute, value }) => {

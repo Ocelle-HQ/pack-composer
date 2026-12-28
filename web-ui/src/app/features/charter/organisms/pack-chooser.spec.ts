@@ -39,7 +39,12 @@ async function setup(initial: string[], allowUnchanged = false) {
     fixture.componentRef.setInput('initial', ids);
     await fixture.whenStable();
   };
-  return { chosen, save, toggle, store };
+  const disable = async () => {
+    fixture.componentRef.setInput('disabled', true);
+    await fixture.whenStable();
+  };
+  const choices = () => Array.from(el.querySelectorAll('input'));
+  return { chosen, save, toggle, store, disable, choices };
 }
 
 describe('PackChooser', () => {
@@ -89,6 +94,17 @@ describe('PackChooser', () => {
     await toggle('bravo');
     save.click();
     expect(chosen).toEqual([['charlie', 'bravo']]);
+  });
+
+  it('takes no choice and saves nothing while it is disabled', async () => {
+    const { save, toggle, disable, choices } = await setup(STORED);
+    await toggle('alpha');
+    expect(save.disabled).toBe(false);
+    expect(choices().some((c) => c.matches(':disabled'))).toBe(false);
+
+    await disable();
+    expect(save.disabled).toBe(true);
+    expect(choices().every((c) => c.matches(':disabled'))).toBe(true);
   });
 
   it('can submit an untouched choice where unchanged choices are allowed', async () => {
