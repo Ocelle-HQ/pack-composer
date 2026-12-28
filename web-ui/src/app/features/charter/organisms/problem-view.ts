@@ -4,8 +4,10 @@ import type { Problem } from '../data-access/charter.models';
 
 /**
  * A refusal, rendered from Charter's problem as it came: title, status, code,
- * detail, and the violations, packs and requiring packs it names. Every word
- * is Charter's; this organism explains nothing of its own.
+ * detail, and the violations, packs and requiring packs it names. The problem's
+ * words are Charter's. The page's own are the context label, the headings, the
+ * sentence on how long Charter asked to wait, and the note that the host
+ * answered.
  */
 @Component({
   selector: 'app-problem-view',

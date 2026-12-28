@@ -47,8 +47,9 @@ Rules the code keeps:
   write, or "Read again") keeps the previous answer on screen, marked as refreshing, until the new one is in; a read
   for something else starts from loading. An answer that cannot be read (cut off, not JSON) is unavailable, not empty.
 - **Words are Charter's.** States, reasons, codes and details are shown as Charter answers them. Colour is a display
-  choice; an unknown word is neutral. A refused write shows Charter's `Retry-After` when it
-  is whole seconds or an HTTP date; the page never acts on it.
+  choice; an unknown word is neutral. A write shows Charter's `Retry-After` when Charter refuses the request itself
+  (a job refused after acceptance carries none) and the value is whole seconds or an HTTP date; the page never acts
+  on it.
 - **No composition in the frontend.** The offering is shown in Charter's order; what is in force is read per
   activation from Charter. Dependencies are labelled by the names the same offering gives them, nothing more.
 - **Writes are intentions.** `state/activation-editor.ts` holds the intent table: each intention (select, unselect,
@@ -56,12 +57,16 @@ Rules the code keeps:
   entity tag the page last read (`If-Match`; a create under a chosen id sends `If-None-Match: *`). After a write the
   page reads again; a `412` is reported as stale and never retried. The page offers select or unselect, exclude or
   reactivate, by what the stored document lists; it does not predict whether Charter will allow it.
-- **Registration names a precondition too.** The page reads the revision of each pack Charter holds. A registration
-  under a held id sends `If-Match` with that revision (so it replaces only what the page showed), and any other sends
-  `If-None-Match: *` (so it never replaces a pack the page did not know of). A row of the index compares the index's
-  descriptor id with the held one; where another pack holds the id, the row says so and still leaves the decision to
-  Charter. A `412` is reported as stale, also when it ends an accepted registration; nothing is retried. The revisions
-  are read again together with the offering, and nothing is sent meanwhile, nor until the holdings are known.
+- **Registration names a precondition too.** The page reads the offering, then each pack it lists. A held pack's
+  descriptor id, version, state and revision come from that one read of the pack; if it fails, the offering's facts
+  are shown without a revision, and nothing is sent under that id. A registration under a held id sends `If-Match`
+  with the revision (so it replaces only what the page showed), and any other sends `If-None-Match: *` (so it never
+  replaces a pack the page did not know of). A row of the index compares the index's descriptor id with the held one
+  when both are there, and otherwise says it matched by id only; where another pack holds the id, the row says so and
+  still leaves the decision to Charter. A `412` is reported as stale, also when it ends an accepted registration; no
+  registration is retried. The revisions are read again together with the offering, and nothing is sent meanwhile,
+  nor until the holdings are known. The page says when the holdings are being read, and when they cannot be, why,
+  with a button that reads them again.
 - **Registration is followed, not stored.** A registration answers `202` with a status; `state/registration.state.ts`
   follows it with an RxJS stream (one request, then one status read at a time, a second after each answer, until
   `succeeded` or `refused`; a few unanswered reads in a row are tolerated; a new request cancels the old; the page says
