@@ -20,7 +20,7 @@
   "work_packages": {
     "WP01": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": "claude::reviewer-renata",
       "agent_profile": "reviewer-renata",
       "agent_profile_version": "1.0",
       "force_count": 0,
@@ -30,7 +30,8 @@
       "last_transition_at": "2026-12-28T21:44:00.161737+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Four product commits with red proof"
+        "Four product commits with red proof",
+        "Approved with two low findings.\n\n- Each product commit alone passes its tests and the build: 84, 92, 106 and 114 web UI tests.\n- The product files of each commit were put back and the new tests kept: 6, 3, 8 and 3 tests failed with the recorded messages.\n- 15 product edits were undone or broken one at a time; each made a test fail for its own reason.\n- 15 awkward ids each open their own activation in the router; none reaches the create page.\n\nLow: the ids `.` and `..` are resolved away by a browser on a reload, as before the change; the wording of the document was softened. Low: when a further page is empty too, a screen reader hears no result; reported for a follow-up."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
