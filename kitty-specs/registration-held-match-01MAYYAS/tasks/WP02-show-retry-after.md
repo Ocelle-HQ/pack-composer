@@ -79,7 +79,7 @@ Pass it from `registration-status.ts` (the refused request), `write-outcome.ts` 
 
 Extend `host/test/host.test.mjs` to pin that `Retry-After` comes back from Charter (existing behaviour; it passes at once, say so in the note).
 
-In `docs/architecture.md`, under "Registration names a precondition too", add: a row compares the index's descriptor id with the held one; under another pack's id it offers only a preview; the revisions are read again together with the offering, and nothing is sent meanwhile; a 412 of an accepted registration counts as stale. Under "Words are Charter's" or the port rule, add that a refusal carries Charter's `Retry-After`, which is shown and never acted on. Keep the document's style and line width.
+In `docs/architecture.md`, under "Registration names a precondition too", add: a row compares the index's descriptor id with the held one; where another pack holds the id it says so and leaves the decision to Charter; the revisions are read again together with the offering, and nothing is sent meanwhile; a 412 of an accepted registration counts as stale. Under "Words are Charter's" or the port rule, add that a refusal carries Charter's `Retry-After`, which is shown and never acted on. Keep the document's style and line width.
 
 ## Rules
 

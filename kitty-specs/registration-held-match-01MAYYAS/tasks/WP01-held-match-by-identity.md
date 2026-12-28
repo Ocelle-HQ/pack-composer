@@ -99,11 +99,11 @@ export function matchHeld(entry: IndexPack, held: ReadonlyMap<string, HeldPack>)
 | Match | "Charter holds" cell | Buttons |
 |---|---|---|
 | same | version, state, revision as today; when not compared, also "matched by id only: the index names no descriptor id"; when also elsewhere, "also held as <ids>" | Preview, Replace |
-| other | "another pack holds this id", its version and state, "held <descriptor id>", "index <descriptor id>"; when also elsewhere, "this pack is held as <ids>" | Preview only |
+| other | "another pack holds this id", its version and state, "held <descriptor id>", "index <descriptor id>"; when also elsewhere, "this pack is held as <ids>" | Preview, Replace (named "Replace the other pack held as <name>") |
 | elsewhere | "held as <ids>" | Preview, Register |
 | none | "not held" | Preview, Register |
 
-The `other` row has no register or replace button at all (not a disabled one); its text is the reason. Text carries the meaning, not colour alone.
+The `other` row keeps its replace button: the page warns, Charter decides (operator decision). Text carries the meaning, not colour alone.
 
 Tests (render the page with holdings and index overridden): one per match kind, plus other-and-elsewhere, same-and-elsewhere, and elsewhere with two ids, asserting text, which buttons exist, and that each keeps its pack-specific `aria-label`. On the `other` row also click Preview and assert `If-Match` with the held revision and `dryRun` true: the precondition follows the pack id (FR-005). On the `elsewhere` row click Register and assert `If-None-Match: *`.
 
