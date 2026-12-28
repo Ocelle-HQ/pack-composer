@@ -1,0 +1,30 @@
+{
+  "entries": [
+    {
+      "created_at": "2026-12-28T18:27:40.086436Z",
+      "decision_id": "01MAYYGZDP6SJEFY0FQD2SPCW5",
+      "final_answer": null,
+      "input_key": "tab_label_colour",
+      "mission_id": "01MAYYEDGG1MHBJ24ZXEFP87SP",
+      "mission_slug": "explorer-axe-checks-01MAYYED",
+      "opened_by": "cli",
+      "options": [
+        "text-foreground/70",
+        "text-muted-foreground",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "How should unselected tab labels reach 4.5:1 in light mode?",
+      "rationale": null,
+      "resolved_at": null,
+      "resolved_by": null,
+      "slot_key": "specify.design.tab-label-colour",
+      "status": "open",
+      "step_id": null,
+      "summary_json": null
+    }
+  ],
+  "mission_id": "01MAYYEDGG1MHBJ24ZXEFP87SP",
+  "version": 1
+}
