@@ -236,6 +236,17 @@ for (const [path, check] of Object.entries(PAGES)) {
   });
 }
 
+test('no accessibility error after a write', async ({ page }) => {
+  const check = PAGES['activations/:activationId'];
+  await page.goto(check.url);
+  const panel = page.getByRole('tabpanel', { name: 'Effective', exact: true });
+  await button(panel, 'Unselect directive DIRECTIVE_001').click();
+  await expect(page.getByRole('heading', { name: /: done$/ })).toBeVisible();
+  await expectReady(page, [...check.ready(page), ...check.tabs!['Effective'].ready(panel)]);
+
+  expect(await scan(page)).toEqual([]);
+});
+
 test('the check reports low contrast and a missing name', async ({ page }) => {
   const check = PAGES['packs/:packId'];
   await page.goto(check.url);
