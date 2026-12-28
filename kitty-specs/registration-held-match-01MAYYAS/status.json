@@ -20,7 +20,7 @@
   "work_packages": {
     "WP01": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": "claude::reviewer-renata",
       "agent_profile": "reviewer-renata",
       "agent_profile_version": "1.0",
       "force_count": 0,
@@ -30,7 +30,8 @@
       "last_transition_at": "2026-12-28T18:38:20.226059+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Red first on unchanged code: 11 new tests failed on assertions (other/elsewhere/not-compared rows, own-pack descriptor id, pending re-read, new revision after 412 and after replacement, accepted 412 stale). Ratchets: same, none, FR-005 preview, accepted 409. After: build ok, web-ui 92/92, host 20/20. docs/architecture.md is left to WP02; no axe result claimed."
+        "Red first on unchanged code: 11 new tests failed on assertions (other/elsewhere/not-compared rows, own-pack descriptor id, pending re-read, new revision after 412 and after replacement, accepted 412 stale). Ratchets: same, none, FR-005 preview, accepted 409. After: build ok, web-ui 92/92, host 20/20. docs/architecture.md is left to WP02; no axe result claimed.",
+        "Review passed: 18 of 20 mutations caught, no blocking finding; the refused-offering gap is closed by its own test"
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
