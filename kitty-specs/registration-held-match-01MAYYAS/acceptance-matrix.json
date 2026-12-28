@@ -78,11 +78,11 @@
       "criterion_id": "FR-006a",
       "description": "Verify FR-006a is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "registration.spec.ts: 'treats an accepted registration refused with 412 as stale'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-28T18:48:32.694408+00:00",
+      "notes": "Automated test only"
     },
     {
       "criterion_id": "FR-007",
