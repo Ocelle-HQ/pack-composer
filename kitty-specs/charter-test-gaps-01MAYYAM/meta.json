@@ -32,6 +32,7 @@
   "purpose_context": "The landing review found Charter behaviours that no test protects, and one carried-over spec that checks styling names instead of behaviour. This mission adds the missing tests and proves each one can fail, so later changes to paging, pack choice, registration, activation and Markdown rendering cannot break these behaviours unnoticed.",
   "purpose_tldr": "Cover the Charter behaviours the landing review found untested, without changing the product.",
   "slug": "charter-test-gaps-01MAYYAM",
+  "status_phase": "1",
   "target_branch": "claude/mission-16-test-gaps",
   "topology": "single_branch",
   "topology_source": "explicit"
