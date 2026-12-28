@@ -38,11 +38,11 @@
       "criterion_id": "FR-004",
       "description": "Verify FR-004 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "markdown-tasks-images.spec.ts: 'says of each task in \u2026 whether it is done', nested, several paragraphs",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-28T22:02:27.316150+00:00",
+      "notes": "Also read from the accessibility tree in the browser"
     },
     {
       "criterion_id": "FR-005",
