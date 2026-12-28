@@ -18,11 +18,14 @@
         "web-ui/src/app/features/charter/organisms/registration-status.ts",
         "web-ui/src/app/features/charter/pages/activation.page.ts",
         "web-ui/src/app/features/charter/pages/activations.page.ts",
+        "web-ui/src/app/features/charter/pages/new-activation.page.ts",
         "web-ui/src/app/features/charter/pages/pack.page.ts",
+        "web-ui/src/app/features/charter/pages/refused-closures-to-build-on.spec.ts",
         "web-ui/src/app/features/charter/pages/registration-shown-file.spec.ts",
         "web-ui/src/app/features/charter/pages/unfinished-list.spec.ts",
         "web-ui/src/app/features/charter/pages/unreadable-activations.spec.ts",
         "web-ui/src/app/features/charter/state/activation.state.ts",
+        "web-ui/src/app/features/charter/state/new-activation.state.ts",
         "web-ui/src/app/features/charter/state/paged-list-empty.spec.ts",
         "web-ui/src/app/features/charter/state/paged-list.ts",
         "web-ui/src/app/features/charter/state/registration-refused-submit.spec.ts",
@@ -33,7 +36,7 @@
       "parallel_group": 0
     }
   ],
-  "computed_at": "2026-12-28T21:27:11.280670+00:00",
+  "computed_at": "2026-12-28T21:37:19.898676+00:00",
   "computed_from": "dependency_graph+ownership",
   "planning_artifact_wps": [],
   "planning_commit_sha": "a2bd239a419b5f703e899cf8e8c2c6cc511dbeff"
