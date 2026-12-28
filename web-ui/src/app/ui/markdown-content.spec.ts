@@ -48,10 +48,10 @@ describe('renderMarkdown structure and text', () => {
     ]);
   });
 
-  it('keeps the number an ordered list starts at', () => {
-    const root = render('3. three\n4. four');
+  it.each([0, 3])('keeps the number an ordered list starts at: %i', (start) => {
+    const root = render(`${start}. one\n${start + 1}. two`);
 
-    expect(root.querySelector('ol')?.getAttribute('start')).toBe('3');
+    expect(root.querySelector('ol')?.getAttribute('start')).toBe(`${start}`);
   });
 
   it('keeps a quote as a block quote', () => {
@@ -107,6 +107,26 @@ describe('renderMarkdown structure and text', () => {
     expect(texts(root, `a[href="${SAFE}"]`)).toEqual(['label']);
   });
 
+  it.each([
+    { place: 'a heading', markdown: '# **strong** words', holder: 'h1' },
+    { place: 'a list item', markdown: '- **strong** words', holder: 'li' },
+    { place: 'a header cell', markdown: '| **strong** words |\n| --- |\n| 1 |', holder: 'th' },
+    { place: 'a data cell', markdown: '| A |\n| --- |\n| **strong** words |', holder: 'td' },
+  ])('renders inline Markdown in $place', ({ markdown, holder }) => {
+    const root = render(markdown);
+
+    expect(texts(root, holder)).toEqual(['strong words']);
+    expect(texts(root, `${holder} strong`)).toEqual(['strong']);
+  });
+
+  it('keeps line breaks, rules and deleted text', () => {
+    const root = render('one  \ntwo\n\n---\n\n~~gone~~');
+
+    expect(all(root, 'p > br')).toHaveLength(1);
+    expect(outline(root).map(([tag]) => tag)).toEqual(['P', 'HR', 'P']);
+    expect(texts(root, 'p > del')).toEqual(['gone']);
+  });
+
   it('gives nothing for empty text', () => {
     expect(renderMarkdown('')).toBe('');
   });
@@ -157,11 +177,14 @@ describe('renderMarkdown styling', () => {
 describe('renderMarkdown safety', () => {
   const between = (unsafe: string) => render(`text before\n\n${unsafe}\n\ntext after`);
 
-  it('removes a script together with its content', () => {
-    const root = between('<script>alert(1)</script>');
+  it.each([
+    { tag: 'script', content: 'alert(1)' },
+    { tag: 'style', content: 'p { color: red; }' },
+  ])('removes a $tag element together with its content', ({ tag, content }) => {
+    const root = between(`<${tag}>${content}</${tag}>`);
 
-    expect(root.querySelector('script')).toBeNull();
-    expect(root.textContent).not.toContain('alert(1)');
+    expect(root.querySelector(tag)).toBeNull();
+    expect(root.textContent).not.toContain(content);
     expect(texts(root, 'p')).toEqual(['text before', 'text after']);
   });
 
@@ -174,10 +197,12 @@ describe('renderMarkdown safety', () => {
   });
 
   it.each([
-    { tag: 'style', unsafe: '<style>p { color: red; }</style>' },
     { tag: 'iframe', unsafe: `<iframe src="${SAFE}"></iframe>` },
     { tag: 'form', unsafe: `<form action="${SAFE}">field</form>` },
     { tag: 'input', unsafe: '<input value="typed">' },
+    { tag: 'button', unsafe: '<button></button>' },
+    { tag: 'textarea', unsafe: '<textarea></textarea>' },
+    { tag: 'video', unsafe: `<video src="${SAFE}"></video>` },
     { tag: 'svg', unsafe: '<svg><circle r="1"></circle></svg>' },
   ])('removes the $tag element', ({ tag, unsafe }) => {
     const root = between(unsafe);
@@ -231,8 +256,12 @@ describe('renderMarkdown safety', () => {
   });
 
   it.each([
-    { place: 'inline code', markdown: '`<em>raw</em>`', shown: '<em>raw</em>' },
-    { place: 'a fenced block', markdown: '```\n<em>raw</em>\n```', shown: '<em>raw</em>' },
+    { place: 'inline code', markdown: '`&lt;<em>raw</em>`', shown: '&lt;<em>raw</em>' },
+    {
+      place: 'a fenced block',
+      markdown: '```\n&lt;<em>raw</em>\n```',
+      shown: '&lt;<em>raw</em>',
+    },
     { place: 'a fence language', markdown: '```"><em>raw</em>\nbody\n```', shown: 'body' },
   ])('creates no element from markup in $place', ({ markdown, shown }) => {
     const root = between(markdown);
@@ -241,6 +270,13 @@ describe('renderMarkdown safety', () => {
     expect(texts(root, 'code')).toEqual([shown]);
     expect(root.firstElementChild?.textContent).toBe('text before');
     expect(root.lastElementChild?.textContent).toBe('text after');
+  });
+
+  it('adds no attribute from a fence language', () => {
+    const code = render('```js"title="added\nbody\n```').querySelector('code');
+
+    expect(code?.getAttributeNames()).toEqual(['class']);
+    expect(code?.textContent).toBe('body');
   });
 });
 
