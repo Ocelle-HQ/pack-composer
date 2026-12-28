@@ -66,6 +66,9 @@
       "last_event_id": "01MAZ1NKW42EF8R3GW0ENK37FJ",
       "last_transition_at": "2026-12-28T19:22:37.828624+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "3ecc4c6: YAML parses, ci.yml diff is only the new job; clean npm ci + test:a11y 24 passed in a disposable clone; --with-deps and --only-shell confirmed via --help; the CI job itself has not run"
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 29749,
