@@ -59,7 +59,7 @@
     },
     "WP02": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": "claude::reviewer-renata",
       "agent_profile": "reviewer-renata",
       "agent_profile_version": "1.0",
       "force_count": 1,
@@ -72,7 +72,8 @@
         "Ready for review",
         "Review passed: FR-011 and FR-012 cases proved, product unchanged; 19 reviewer mutations (8 red, 11 survivors outside the listed cases, reported as non-blocking), 5 implementer entries resampled with 0 problems",
         "Landing review findings folded after approval",
-        "Landing review findings folded; proof in mutation/result.txt"
+        "Landing review findings folded; proof in mutation/result.txt",
+        "Review passed: folds of 759ad66 and ae9b1e0 checked, 60 tests pass, product code unchanged. Checklist: 1 N/A, 2 PASS, 3 N/A, 4 PASS, 5 PASS, 6 PASS, 7 PASS, 8 N/A. Not blocking: T008 and research.md still say levels 5 and 6 are compared with level 4."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
