@@ -32,9 +32,9 @@
       "sc": null,
       "scope": null,
       "source_file": "spec.md",
-      "title": "<fill at WP-implementation time>",
-      "verdict": "unknown",
-      "wp": null
+      "title": "A list stops at an empty first page, even when Charter has more",
+      "verdict": "in-mission",
+      "wp": "WP01"
     }
   },
   "schema_version": 1
