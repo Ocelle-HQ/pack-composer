@@ -54,3 +54,8 @@ The specs do not check which marker a list shows: telling the markers apart need
 
 - A real browser: the tests run in jsdom.
 - A real Charter: the answers are fixtures of the port's types.
+
+## Reading the generated files
+
+- `retrospective.yaml` counts forced moves. Spec Kitty marks every move back to an earlier lane as forced; here they are packages sent back for review. No check was overridden.
+- The commit ids in the records are those of the mission branch.
