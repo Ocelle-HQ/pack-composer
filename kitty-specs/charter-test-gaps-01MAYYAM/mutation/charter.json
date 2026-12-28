@@ -1201,7 +1201,7 @@
    "replace": "[allowUnchanged]=\"true\"",
    "spec": "features/charter/pages/new-activation.page.spec.ts",
    "red": [
-    "sends one create, however often"
+    "offers no second create while"
    ]
   },
   {
@@ -1312,7 +1312,10 @@
    "replace": "[disabled]=\"!request(true)\"",
    "spec": "features/charter/organisms/registration-form.spec.ts",
    "red": [
-    "offers nothing while it is disabled"
+    "offers nothing for an upload while it is disabled",
+    "offers nothing for Git repository while it is disabled",
+    "offers nothing for https archive while it is disabled",
+    "filesystem root while it is disabled"
    ]
   },
   {
@@ -1323,7 +1326,10 @@
    "replace": "[disabled]=\"!request(false)\"",
    "spec": "features/charter/organisms/registration-form.spec.ts",
    "red": [
-    "offers nothing while it is disabled"
+    "offers nothing for an upload while it is disabled",
+    "offers nothing for Git repository while it is disabled",
+    "offers nothing for https archive while it is disabled",
+    "filesystem root while it is disabled"
    ]
   },
   {
@@ -1346,6 +1352,117 @@
    "spec": "features/charter/organisms/registration-form.spec.ts",
    "red": [
     "type Charter does not take"
+   ]
+  },
+  {
+   "id": "M120",
+   "why": "create stays switched off after an answer",
+   "file": "features/charter/state/new-activation.state.ts",
+   "find": "      this.busy.set(false);\n",
+   "replace": "",
+   "spec": "features/charter/pages/new-activation.page.spec.ts",
+   "red": [
+    "when Charter refuses the create",
+    "when Charter does not answer the create"
+   ]
+  },
+  {
+   "id": "M121",
+   "why": "writes stay switched off after an answer",
+   "file": "features/charter/state/activation.state.ts",
+   "find": "      this.busy.set(null);\n",
+   "replace": "",
+   "spec": "features/charter/pages/activation.page.spec.ts",
+   "red": [
+    "that is not a delete"
+   ]
+  },
+  {
+   "id": "M122",
+   "why": "the state filter is sent only for further pages",
+   "file": "features/charter/state/activation.state.ts",
+   "find": "state: p.state || undefined,",
+   "replace": "state: cursor ? p.state || undefined : undefined,",
+   "spec": "features/charter/pages/load-more.spec.ts",
+   "red": [
+    "on the 'activation' page keeps the rows when Charter refuses"
+   ]
+  },
+  {
+   "id": "M123",
+   "why": "wrong type said before a file is chosen",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "@if (file() && !contentType()) {",
+   "replace": "@if (!contentType()) {",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "type Charter does not take"
+   ]
+  },
+  {
+   "id": "M124",
+   "why": "disabled ignored by the choice of source",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "<fieldset class=\"flex flex-wrap gap-4 text-sm\" [disabled]=\"disabled()\">",
+   "replace": "<fieldset class=\"flex flex-wrap gap-4 text-sm\">",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "for an upload while it is disabled"
+   ]
+  },
+  {
+   "id": "M125",
+   "why": "disabled ignored by the pack id",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "(input)=\"packId.set(value($event))\" [disabled]=\"disabled()\"",
+   "replace": "(input)=\"packId.set(value($event))\"",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "for an upload while it is disabled"
+   ]
+  },
+  {
+   "id": "M126",
+   "why": "disabled ignored by the file",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "(change)=\"pick($event)\" [disabled]=\"disabled()\"",
+   "replace": "(change)=\"pick($event)\"",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "for an upload while it is disabled"
+   ]
+  },
+  {
+   "id": "M127",
+   "why": "disabled ignored by the ref",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "(input)=\"ref.set(value($event))\" [disabled]=\"disabled()\"",
+   "replace": "(input)=\"ref.set(value($event))\"",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "for Git repository while it is disabled"
+   ]
+  },
+  {
+   "id": "M128",
+   "why": "disabled ignored by the digest",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "(input)=\"sha256.set(value($event))\" [disabled]=\"disabled()\"",
+   "replace": "(input)=\"sha256.set(value($event))\"",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "for https archive while it is disabled"
+   ]
+  },
+  {
+   "id": "M129",
+   "why": "disabled ignored by the path",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "(input)=\"path.set(value($event))\" [disabled]=\"disabled()\"",
+   "replace": "(input)=\"path.set(value($event))\"",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "filesystem root while it is disabled"
    ]
   }
  ]
