@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import axe, { type AxeResults } from 'axe-core';
 
 import { CHARTER_ROUTES } from '../src/app/features/charter/charter.routes';
+import { FIXTURES } from '../src/app/features/charter/testing';
 
 /** What must be on screen before a judgement: data from the section's own answer, and its controls. */
 type Ready<Scope> = (scope: Scope) => Locator[];
@@ -43,7 +44,10 @@ const PAGES: Record<string, PageCheck> = {
     url: '/',
     heading: 'Connection',
     // One for each section: the host's answer and the service's.
-    ready: (page) => [text(page, 'http://127.0.0.1:18080'), text(page, '0.1.0-rc.10')],
+    ready: (page) => [
+      text(page, FIXTURES.host.charterUrl),
+      text(page, FIXTURES.info.serviceVersion),
+    ],
   },
   packs: {
     url: '/packs',
@@ -59,14 +63,17 @@ const PAGES: Record<string, PageCheck> = {
     ready: (page) => [page.locator('dt:text-is("Revision") + dd', { hasText: /^sha256:/ })],
     tabs: {
       Artefacts: { ready: (panel) => [link(panel, 'DIRECTIVE_001'), kindFilter(panel)] },
-      Presets: { ready: (panel) => [text(panel, 'starter')] },
+      Presets: { ready: (panel) => [text(panel, FIXTURES.presets.items[0].id)] },
       Document: { ready: (panel) => [text(panel, 'A pack.')] },
     },
   },
   'packs/:packId/:kind/:artifactId': {
     url: '/packs/foundation/directive/DIRECTIVE_001',
     heading: 'Architectural Integrity',
-    ready: (page) => [text(page, 'Keep boundaries.'), text(page, 'DIRECTIVE_099')],
+    ready: (page) => [
+      text(page, 'Keep boundaries.'),
+      text(page, FIXTURES.references.items[1].reference),
+    ],
   },
   activations: {
     url: '/activations',
@@ -83,7 +90,7 @@ const PAGES: Record<string, PageCheck> = {
   'activations/:activationId': {
     url: '/activations/my-project',
     heading: 'my-project',
-    ready: (page) => [text(page, 'sha256:fff')],
+    ready: (page) => [text(page, FIXTURES.effective.governanceFingerprint)],
     tabs: {
       Effective: {
         ready: (panel) => [button(panel, 'Unselect directive DIRECTIVE_001'), kindFilter(panel)],
@@ -96,11 +103,13 @@ const PAGES: Record<string, PageCheck> = {
           button(panel, 'Save packs'),
         ],
       },
-      Presets: { ready: (panel) => [button(panel, 'Apply starter')] },
+      Presets: {
+        ready: (panel) => [button(panel, `Apply ${FIXTURES.presets.items[0].id}`)],
+      },
       Tensions: {
         ready: (panel) => [
-          text(panel, 'Two directives pull apart'),
-          text(panel, 'One directive names a missing tactic'),
+          text(panel, FIXTURES.tensions.tensions[0]['summary'] as string),
+          text(panel, FIXTURES.tensions.findings[0]['summary'] as string),
         ],
       },
       Skipped: { ready: (panel) => [text(panel, 'x')] },
@@ -110,7 +119,10 @@ const PAGES: Record<string, PageCheck> = {
   'activations/:activationId/:kind/:artifactId': {
     url: '/activations/my-project/directive/DIRECTIVE_001',
     heading: 'Architectural Integrity',
-    ready: (page) => [text(page, 'Keep boundaries.'), text(page, 'sha256:fff')],
+    ready: (page) => [
+      text(page, 'Keep boundaries.'),
+      text(page, FIXTURES.effective.governanceFingerprint),
+    ],
   },
   register: {
     url: '/register',

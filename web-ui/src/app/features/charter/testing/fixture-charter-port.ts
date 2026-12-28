@@ -68,6 +68,24 @@ export const FIXTURES = {
       { kind: 'agent_profile', artifactId: 'generic-agent', packId: 'foundation', state: 'active', reason: 'locked', required: true, policy: 'locked' },
     ],
   } as EffectiveArtifactPage,
+  presets: {
+    items: [
+      { id: 'starter', description: 'The directives to begin with.', activatedDirectives: [{ id: 'DIRECTIVE_001', mustHave: true }, { id: 'DIRECTIVE_002', mustHave: false }] },
+    ],
+  } as PresetList,
+  references: {
+    items: [
+      { reference: 'DIRECTIVE_002', relation: 'requires', holdingPack: { packId: 'foundation' } },
+      { reference: 'DIRECTIVE_099', relation: 'suggests' },
+    ],
+  } as ReferenceList,
+  tensions: {
+    activationId: 'my-project',
+    revision: 'sha256:aaa',
+    governanceFingerprint: 'sha256:fff',
+    tensions: [{ summary: 'Two directives pull apart' }],
+    findings: [{ summary: 'One directive names a missing tactic' }],
+  } as TensionsReport,
 };
 
 type Answers = { [K in keyof CharterPort]?: CharterPort[K] extends (...args: never[]) => Promise<infer R> ? R : never };
@@ -114,7 +132,7 @@ export class FixtureCharterPort extends CharterPort {
     return this.answer<PackDocument>('packDocument', [packId], ok({ description: 'A pack.' }));
   }
   override packPresets(packId: string) {
-    return this.answer<PresetList>('packPresets', [packId], ok({ items: [] }));
+    return this.answer<PresetList>('packPresets', [packId], ok(FIXTURES.presets));
   }
   override packArtifacts(packId: string, kind?: string, pageCursor?: string) {
     return this.answer<ArtifactPage>('packArtifacts', [packId, kind, pageCursor], ok({ items: [{ kind: 'directive', id: 'DIRECTIVE_001', title: 'Architectural Integrity' }] }));
@@ -123,7 +141,7 @@ export class FixtureCharterPort extends CharterPort {
     return this.answer<ArtifactEnvelope>('packArtifact', [packId, kind, artifactId], ok({ kind, id: artifactId, packId, directive: { title: 'Architectural Integrity', intent: 'Keep boundaries.' } }));
   }
   override artifactReferences(packId: string, kind: string, artifactId: string) {
-    return this.answer<ReferenceList>('artifactReferences', [packId, kind, artifactId], ok({ items: [] }));
+    return this.answer<ReferenceList>('artifactReferences', [packId, kind, artifactId], ok(FIXTURES.references));
   }
   override activations() {
     return this.answer<ActivationList>('activations', [], ok({ items: [{ activationId: 'my-project', revision: 'sha256:aaa' }] }));
@@ -151,7 +169,7 @@ export class FixtureCharterPort extends CharterPort {
     return this.answer<ArtifactEnvelope>('effectiveBody', [activationId, kind, artifactId], ok({ kind, id: artifactId, packId: 'foundation' }));
   }
   override tensions(activationId: string) {
-    return this.answer<TensionsReport>('tensions', [activationId], ok({ activationId, revision: 'r', governanceFingerprint: 'g', tensions: [], findings: [] }));
+    return this.answer<TensionsReport>('tensions', [activationId], ok({ ...FIXTURES.tensions, activationId }));
   }
   override skipped(activationId: string) {
     return this.answer<SkippedReport>('skipped', [activationId], ok({ activationId, revision: 'r', governanceFingerprint: 'g', report: { skippedByScope: [], staleIds: ['x'] } }));
