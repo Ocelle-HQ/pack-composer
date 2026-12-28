@@ -18,7 +18,8 @@ answers:
     breaking the code would break a test.
   quality_gates: >-
     The web UI builds without budget warnings; web UI and host tests pass from a clean npm ci; every commit passes by
-    itself; axe reports nothing new on the pages touched. These are run locally and again by CI. A result that was not
+    itself; axe reports nothing new on the pages touched. All of this is run locally. CI repeats only the checks in
+    .github/workflows/ci.yml, on the head commit. A result that was not
     measured is reported as not verified.
   review_policy: >-
     The reviewer is never the implementer. Every work package gets a fresh review; the whole change then gets the landing

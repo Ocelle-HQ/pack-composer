@@ -60,7 +60,7 @@ directives:
   - id: PC-004
     title: Never write unseen, never retry
     description: >-
-      Every write names the revision the person was shown (If-Match) or that nothing was there (If-None-Match: *). Without a known precondition nothing is sent, and the page says so. A write is never sent again by itself.
+      Every write to an id names the revision the person was shown (If-Match) or that nothing was there (If-None-Match: *). A create whose id Charter mints has nothing to name and is sent without one. Where a precondition is needed but not known, nothing is sent, and the page says so. A write is never sent again by itself.
     severity: error
     references: []
   - id: PC-005
