@@ -65,7 +65,8 @@
       "model": "__resolved_model_absent__",
       "notes": [
         "Retry-After shown for the three writes, never acted on; docs updated. Red first with declarations only: 11 assertion failures (adapter 3, ProblemView 4, performIntent 1, pages 3), e.g. expected undefined to be '5'; then 111/111 web tests, build ok, host 20/20. Ratchets passing at once: 5 unreadable/absent delays, host refusal, no-delay ProblemView, host Retry-After pass-through (existing behaviour).",
-        "Review passed"
+        "Review passed",
+        "Tests and docs added after approval (9f73f06 and the squad's follow-ups); reviewed again."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
