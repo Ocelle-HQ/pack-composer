@@ -32,7 +32,8 @@
       "notes": [
         "Ready for review: seven spec files; mutation run reports 0 problems; suite and build pass",
         "Ready for review: review points addressed; mutation run reports 0 problems; suite and build pass",
-        "Review passed: all points of cycle 1 closed (M84-M92 red by assertion); product code unchanged; minor findings reported to the orchestrator"
+        "Review passed: all points of cycle 1 closed (M84-M92 red by assertion); product code unchanged; minor findings reported to the orchestrator",
+        "Landing review findings folded after approval"
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
