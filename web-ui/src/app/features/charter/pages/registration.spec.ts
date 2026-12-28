@@ -7,7 +7,7 @@ import { CharterPort } from '../data-access/charter-port';
 import { ok, refused, unavailable } from '../data-access/result';
 import { archiveContentType } from '../organisms/registration-form';
 import { RegistrationState, registrationLabel } from '../state/registration.state';
-import { FixtureCharterPort } from '../testing';
+import { FIXTURES, FixtureCharterPort } from '../testing';
 import { RegistrationPage } from './registration.page';
 
 function setup(port: FixtureCharterPort) {
@@ -17,6 +17,51 @@ function setup(port: FixtureCharterPort) {
   const fixture = TestBed.createComponent(RegistrationPage);
   return fixture;
 }
+
+/** A port whose offering holds packs under these ids, each with this descriptor id. */
+function holding(held: Record<string, string>, answers: ConstructorParameters<typeof FixtureCharterPort>[0] = {}) {
+  const packs = Object.entries(held).map(([packId, descriptorPackId]) => ({ ...FIXTURES.offering.packs[0], packId, descriptorPackId }));
+  return new FixtureCharterPort({ offering: ok({ packs }), ...answers });
+}
+
+/** The page's first index row (foundation, descriptor id D-F), rendered. */
+async function firstRow(port: FixtureCharterPort) {
+  const fixture = setup(port);
+  fixture.detectChanges();
+  await fixture.whenStable();
+  fixture.detectChanges();
+  const row = (fixture.nativeElement as HTMLElement).querySelector('app-index-table tbody tr')!;
+  const buttons = Array.from(row.querySelectorAll('button'));
+  const click = async (name: string) => {
+    buttons.find((b) => b.textContent?.trim() === name)!.click();
+    await fixture.whenStable();
+    return port.calls.find((c) => c.method === 'registerFromSource')?.args;
+  };
+  return { text: row.textContent ?? '', labels: buttons.map((b) => b.getAttribute('aria-label')), click };
+}
+
+/** Lets reads and answers that are already due arrive. */
+async function settle() {
+  for (let i = 0; i < 4; i++) {
+    TestBed.tick();
+    await new Promise((r) => setTimeout(r, 0));
+  }
+}
+
+/** The state on its own, over a port whose held packs are at `held.revision`, read once. */
+function stateAt(port: FixtureCharterPort) {
+  const held = { revision: 'sha256:p' };
+  const read = port.pack.bind(port);
+  port.pack = async (id: string) => {
+    const r = await read(id);
+    return r.kind === 'ok' ? ok({ ...r.data, revision: held.revision }) : r;
+  };
+  TestBed.configureTestingModule({ providers: [RegistrationState, { provide: CharterPort, useValue: port }] });
+  return { state: TestBed.inject(RegistrationState), held };
+}
+
+const UPLOAD = { via: 'archive', packId: 'foundation', archive: new Blob(['x']), contentType: 'application/gzip', fileName: 'f.tar.gz', dryRun: false } as const;
+const reads = (port: FixtureCharterPort, method: string) => port.calls.filter((c) => c.method === method).length;
 
 describe('RegistrationPage', () => {
   afterEach(() => TestBed.resetTestingModule());
@@ -80,6 +125,118 @@ describe('RegistrationPage', () => {
     await fixture.whenStable();
     expect(errors).toEqual([]);
     expect(port.calls.some((c) => c.method.startsWith('register'))).toBe(false);
+  });
+
+  it('shows the same pack as held, and offers to replace it', async () => {
+    const row = await firstRow(holding({ foundation: 'D-F' }));
+    expect(row.text).toContain('4.0.0');
+    expect(row.text).toContain('registered');
+    expect(row.text).toContain('sha256:p');
+    expect(row.text).not.toContain('another pack');
+    expect(row.text).not.toContain('matched by id only');
+    expect(row.text).not.toContain('held as');
+    expect(row.labels).toEqual(['Preview foundation', 'Replace held foundation']);
+  });
+
+  it('says another pack holds the id, and offers only a preview at the held revision', async () => {
+    const row = await firstRow(holding({ foundation: 'D-X' }));
+    expect(row.text).toContain('another pack holds this id');
+    expect(row.text).toContain('4.0.0');
+    expect(row.text).toContain('registered');
+    expect(row.text).toContain('held D-X');
+    expect(row.text).toContain('index D-F');
+    expect(row.text).not.toContain('held as');
+    expect(row.labels).toEqual(['Preview foundation']);
+  });
+
+  it('previews at the held revision of the pack id, whatever the descriptor id', async () => {
+    const row = await firstRow(holding({ foundation: 'D-X' }));
+    expect((await row.click('Preview'))?.slice(1)).toEqual([true, { ifMatch: '"sha256:p"' }]);
+  });
+
+  it('says both when another pack holds the id and this pack is held under another', async () => {
+    const row = await firstRow(holding({ foundation: 'D-X', mine: 'D-F' }));
+    expect(row.text).toContain('another pack holds this id');
+    expect(row.text).toContain('this pack is held as mine');
+    expect(row.labels).toEqual(['Preview foundation']);
+  });
+
+  it('names the other id that holds the same pack too', async () => {
+    const row = await firstRow(holding({ foundation: 'D-F', mine: 'D-F' }));
+    expect(row.text).toContain('also held as mine');
+    expect(row.labels).toEqual(['Preview foundation', 'Replace held foundation']);
+  });
+
+  it('names the id the pack is held under, and only ever creates from that row', async () => {
+    const row = await firstRow(holding({ mine: 'D-F' }));
+    expect(row.text).toContain('held as mine');
+    expect(row.text).not.toContain('not held');
+    expect(row.labels).toEqual(['Preview foundation', 'Register foundation']);
+    expect((await row.click('Register'))?.slice(1)).toEqual([false, { ifNoneMatch: '*' }]);
+  });
+
+  it('names every id the pack is held under', async () => {
+    const row = await firstRow(holding({ mine: 'D-F', yours: 'D-F' }));
+    expect(row.text).toContain('held as mine, yours');
+  });
+
+  it('says a pack Charter does not hold is not held', async () => {
+    const row = await firstRow(holding({ mine: 'D-X' }));
+    expect(row.text).toContain('not held');
+    expect(row.labels).toEqual(['Preview foundation', 'Register foundation']);
+  });
+
+  it('says when the identity could not be compared', async () => {
+    const answer = await new FixtureCharterPort().openPacksIndex();
+    if (answer.kind !== 'ok') throw new Error('fixture index');
+    const packs = answer.data.index.packs.map(({ descriptor_pack_id: _, ...p }) => p);
+    const row = await firstRow(holding({ foundation: 'D-X' }, { openPacksIndex: ok({ ...answer.data, index: { ...answer.data.index, packs } }) }));
+    expect(row.text).toContain('matched by id only: the index names no descriptor id');
+    expect(row.labels).toEqual(['Preview foundation', 'Replace held foundation']);
+  });
+
+  it('shows the held descriptor id when a pack of your own would replace one', async () => {
+    const fixture = setup(new FixtureCharterPort());
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const form = (fixture.nativeElement as HTMLElement).querySelector('app-registration-form')!;
+    const input = form.querySelector('input:not([type])') as HTMLInputElement;
+    input.value = 'foundation';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(form.textContent).toContain('descriptor id D-F');
+    expect(form.textContent).toContain('only with one that declares the same id');
+  });
+
+  it('keeps the rows, and sends nothing, while what Charter holds is read again', async () => {
+    const port = new FixtureCharterPort();
+    const fixture = setup(port);
+    fixture.detectChanges();
+    await settle();
+    const state = fixture.debugElement.injector.get(RegistrationState);
+    const read = port.pack.bind(port);
+    let release = () => {};
+    const gate = new Promise<void>((r) => (release = r));
+    port.pack = async (id: string) => {
+      const r = await read(id);
+      await gate;
+      return r;
+    };
+    state.reread();
+    await settle();
+    const row = (fixture.nativeElement as HTMLElement).querySelector('app-index-table tbody tr')!;
+    expect(row.textContent).toContain('sha256:p');
+    expect(state.canSubmit()).toBe(false);
+    const before = [reads(port, 'offering'), reads(port, 'pack')];
+    state.submit(UPLOAD);
+    await settle();
+    expect(state.inHand()).toBeNull();
+    expect(reads(port, 'registerFromArchive')).toBe(0);
+    expect([reads(port, 'offering'), reads(port, 'pack')]).toEqual(before);
+    release();
+    await settle();
+    expect(state.canSubmit()).toBe(true);
   });
 });
 
@@ -168,6 +325,62 @@ describe('RegistrationState', () => {
     expect(state.inHand()).toMatchObject({ following: false, result: { kind: 'unavailable' } });
     expect(port.calls.some((c) => c.method === 'registerFromArchive')).toBe(false);
   });
+
+  const replacements = [
+    ['a stale refusal', refused({ title: 'Precondition Failed', status: 412 })],
+    ['a replacement', ok({ registrationId: 'R1', state: 'succeeded', packId: 'foundation', acceptedAt: 't' })],
+  ] as const;
+  for (const [what, answer] of replacements) {
+    it(`names the new revision after ${what}`, async () => {
+      const port = new FixtureCharterPort({ registerFromArchive: answer });
+      const { state, held } = stateAt(port);
+      await settle();
+      held.revision = 'sha256:q';
+      state.submit(UPLOAD);
+      await settle();
+      expect(state.held()?.get('foundation')?.revision).toBe('sha256:q');
+      state.submit(UPLOAD);
+      await settle();
+      expect(port.calls.filter((c) => c.method === 'registerFromArchive').at(-1)?.args[4]).toEqual({ ifMatch: '"sha256:q"' });
+    });
+  }
+
+  for (const status of [412, 409]) {
+    it(`${status === 412 ? 'treats' : 'does not treat'} an accepted registration refused with ${status} as stale`, async () => {
+      vi.useFakeTimers();
+      try {
+        const port = new FixtureCharterPort({
+          registration: ok({ registrationId: 'R1', state: 'refused', packId: 'foundation', acceptedAt: 't', problem: { title: 'Refused', status } }),
+        });
+        const { state, held } = stateAt(port);
+        const pass = async (ms: number) => {
+          for (let i = 0; i < 4; i++) {
+            TestBed.tick();
+            await vi.advanceTimersByTimeAsync(i === 0 ? ms : 0);
+          }
+        };
+        await pass(0);
+        const before = [reads(port, 'offering'), reads(port, 'pack')];
+        held.revision = 'sha256:q';
+        state.submit(UPLOAD);
+        await pass(1100);
+        expect(state.inHand()?.following).toBe(false);
+        if (status === 412) {
+          expect(state.inHand()?.stale).toBe(true);
+          expect(reads(port, 'offering')).toBeGreaterThan(before[0]);
+          expect(reads(port, 'pack')).toBeGreaterThan(before[1]);
+          state.submit(UPLOAD);
+          await pass(0);
+          expect(port.calls.filter((c) => c.method === 'registerFromArchive').at(-1)?.args[4]).toEqual({ ifMatch: '"sha256:q"' });
+        } else {
+          expect(state.inHand()?.stale).toBeFalsy();
+          expect([reads(port, 'offering'), reads(port, 'pack')]).toEqual(before);
+        }
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  }
 
   it('labels and types requests from what the person gave', () => {
     expect(registrationLabel({ via: 'source', source: { kind: 'filesystem', packId: 'p', path: 'p' }, dryRun: true })).toBe('Preview of p from filesystem p');

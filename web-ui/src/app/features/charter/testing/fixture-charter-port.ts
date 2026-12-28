@@ -202,8 +202,8 @@ export class FixtureCharterPort extends CharterPort {
       source: { kind: 'url', location: 'https://example.test/registration-index-v0.4.0.json' },
       assetBaseUrl: 'https://example.test/download/v0.4.0',
       index: { schema_version: 1, tag: 'v0.4.0', packs: [
-        { name: 'foundation', asset: 'foundation-v0.4.0.tar.gz', sha256: 'a'.repeat(64), version: '4.0.0', level: 'built-in', depends_on: [] },
-        { name: 'rust', asset: 'rust-v0.4.0.tar.gz', sha256: 'b'.repeat(64), version: '2.1.0', level: 'org', depends_on: [{ name: 'foundation', range: '>=4.0,<5' }] },
+        { name: 'foundation', asset: 'foundation-v0.4.0.tar.gz', sha256: 'a'.repeat(64), descriptor_pack_id: 'D-F', version: '4.0.0', level: 'built-in', depends_on: [] },
+        { name: 'rust', asset: 'rust-v0.4.0.tar.gz', sha256: 'b'.repeat(64), descriptor_pack_id: 'D-R', version: '2.1.0', level: 'org', depends_on: [{ name: 'foundation', range: '>=4.0,<5' }] },
       ] },
     }));
   }

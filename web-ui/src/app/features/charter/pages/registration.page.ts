@@ -60,7 +60,7 @@ import { RegistrationState } from '../state';
               [packs]="answer.index.packs"
               [tag]="answer.index.tag"
               [assetBaseUrl]="answer.assetBaseUrl"
-              [held]="state.held()"
+              [matches]="state.matches()"
               [disabled]="!state.canSubmit()"
               (intent)="registerFromIndex($event, answer.assetBaseUrl)"
             />
