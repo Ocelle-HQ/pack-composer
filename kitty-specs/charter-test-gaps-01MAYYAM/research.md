@@ -71,3 +71,10 @@ Nothing upstream supersedes the mission: no other branch carries tests for these
 | Keep one name-free styling check and the fence language | accepted: FR-011 |
 | Do not depend on what the sibling mission changes in the registration state | accepted: C-002 |
 | Parallel mutation runs contaminate each other in one checkout | accepted: the packages run one after the other |
+| The mutation runner could report 0 problems falsely (lost jobs, unlisted specs, survivors filed as harmless, shared or ambiguous names) | accepted: `mutation/mutate.py` now counts each as a problem; tried on each case |
+| A pack comparison by count only would survive | accepted: WP01 T002, T007 |
+| No test shows a refused later page on a page | accepted: FR-003, `pages/load-more.spec.ts` |
+| In stage 2 of following no answer is pending; a file cannot be blank spaces | accepted: WP01 T003, T004 |
+| "Some class" misses the fallback for levels 5 and 6 and list markers | accepted: WP02 T008, compared without names |
+| Removing `trim()` for blank Markdown changes nothing | accepted: WP02 T010 names another mutation |
+| Escape tests need an allowed tag; only assertions count as red | accepted: both prompts |
