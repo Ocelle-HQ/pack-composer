@@ -68,11 +68,11 @@
       "criterion_id": "FR-006",
       "description": "Verify FR-006 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "registration.spec.ts: 'names the new revision after a stale refusal / after a replacement'; 'keeps the rows, and sends nothing, while what Charter holds is read again'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-28T18:48:29.709937+00:00",
+      "notes": "also seen against a locally built Charter with the real v0.6.0 index, for a real 412"
     },
     {
       "criterion_id": "FR-006a",
