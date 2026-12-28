@@ -368,6 +368,22 @@ describe('RegistrationState', () => {
     expect(port.calls.some((c) => c.method === 'registerFromArchive')).toBe(false);
   });
 
+  it('reads a revision it could not read again, and then replaces at it', async () => {
+    const port = new FixtureCharterPort();
+    const read = port.pack.bind(port);
+    let refusing = true;
+    port.pack = (id: string) => (refusing ? Promise.resolve(refused({ title: 'Internal error', status: 500 })) : read(id));
+    const { state } = stateAt(port);
+    await settle();
+    refusing = false;
+    state.submit(UPLOAD);
+    expect(reads(port, 'registerFromArchive')).toBe(0);
+    await settle();
+    state.submit(UPLOAD);
+    await settle();
+    expect(port.calls.find((c) => c.method === 'registerFromArchive')?.args[4]).toEqual({ ifMatch: '"sha256:p"' });
+  });
+
   const replacements = [
     ['a stale refusal', refused({ title: 'Precondition Failed', status: 412 })],
     ['a replacement', ok({ registrationId: 'R1', state: 'succeeded', packId: 'foundation', acceptedAt: 't' })],
