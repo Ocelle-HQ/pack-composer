@@ -112,16 +112,15 @@ export class RegistrationPage {
 
   constructor() {
     const injector = inject(Injector);
-    // That button goes when its read succeeds: focus moves to the heading, unless the person is elsewhere.
+    // The answer may take that button away: focus that fell to the body with it moves to the heading.
     effect(() => {
-      const { status, refreshing } = this.state.holdingsView();
+      const { refreshing } = this.state.holdingsView();
       if (!this.asked || refreshing) return;
       this.asked = false;
-      if (status !== 'ready') return;
       untracked(() =>
         afterNextRender(
           () => {
-            if (this.document.activeElement === this.document.body) this.heading().nativeElement.focus();
+            if (this.document.activeElement === this.document.body) this.heading().nativeElement.focus({ preventScroll: true });
           },
           { injector },
         ),

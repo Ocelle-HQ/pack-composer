@@ -462,10 +462,10 @@ describe('RegistrationPage, on what Charter holds', () => {
   });
 
   /** A page whose first read is refused, with "Read it again" focused and clicked; the answer is held back. */
-  async function readingAgain(answer: (typeof failures)[number][1]) {
+  async function readingAgain(answer: (typeof failures)[number][1], then: (typeof failures)[number][1] | null = null) {
     const { port, next } = scripted(answer);
     const p = await page(port);
-    next.answer = null;
+    next.answer = then;
     const release = hold(next);
     p.again()!.focus();
     p.again()!.click();
@@ -482,6 +482,30 @@ describe('RegistrationPage, on what Charter holds', () => {
       expect(p.heading()?.getAttribute('tabindex')).toBe('-1');
     });
   }
+
+  it('focuses the heading when the read fails another way and takes the button with it', async () => {
+    const { p, release } = await readingAgain(refused(problem), unavailable('charter', problem.detail, problem));
+    release();
+    await p.update();
+    expect(p.again()).toBeDefined();
+    expect(document.activeElement).toBe(p.heading());
+  });
+
+  it('keeps focus on the button when the read fails the same way', async () => {
+    const { p, release } = await readingAgain(refused(problem), refused(problem));
+    const button = p.again();
+    release();
+    await p.update();
+    expect(document.activeElement).toBe(button);
+  });
+
+  it('moves focus without scrolling the page', async () => {
+    const { p, release } = await readingAgain(refused(problem));
+    const focus = vi.spyOn(p.heading()!, 'focus');
+    release();
+    await p.update();
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
 
   it('leaves focus where the person put it while the holdings were read again', async () => {
     const { p, release } = await readingAgain(refused(problem));
@@ -506,6 +530,7 @@ describe('RegistrationPage, on what Charter holds', () => {
   it('leaves focus alone on a later re-read after its button read in vain', async () => {
     const { port, next } = scripted(refused(problem));
     const p = await page(port);
+    p.again()!.focus();
     p.again()!.click();
     await p.update();
     next.answer = null;

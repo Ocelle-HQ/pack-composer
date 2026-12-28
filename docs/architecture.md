@@ -66,8 +66,8 @@ Rules the code keeps:
   another pack holds the id, the row says so and still leaves the decision to Charter. A `412` is reported as stale,
   also when it ends an accepted registration; no registration is retried. The revisions are read again together with
   the offering, and nothing is sent meanwhile, nor until the holdings are known. The page says when the holdings are
-  being read, and when they cannot be, why, with a button that reads them again; when that succeeds, focus that would
-  be lost with the button goes to the page's heading.
+  being read, and when they cannot be, why, with a button that reads them again; if the answer takes the button away,
+  focus that would be lost with it goes to the page's heading.
 - **Registration is followed, not stored.** A registration answers `202` with a status; `state/registration.state.ts`
   follows it with an RxJS stream (one request, then one status read at a time, a second after each answer, until
   `succeeded` or `refused`; a few unanswered reads in a row are tolerated; a new request cancels the old; the page says
