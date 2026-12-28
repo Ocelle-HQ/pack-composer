@@ -31,7 +31,8 @@
       "model": "__resolved_model_absent__",
       "notes": [
         "Ready for review at eca3e30. test:a11y 24/24, three runs 25.8/25.8/26.5 s (final 25.2 s). Unit tests 77/77. Build 670.00 kB, no warnings; no fixtures in dist/web-ui. Red before repairs: label-content-name-mismatch on the status link (all pages), color-contrast on unselected tabs (light), heading-order on activation Presets and Tensions tabs (FR-008a). Seeded faults each red then undone: low contrast, unnamed theme button, extra route, extra tab.",
-        "Review found nothing blocking; four small additions requested before approval"
+        "Review found nothing blocking; four small additions requested before approval",
+        "0207aa4: a11y 24/24; unit 79/79; build no warnings, no fixture strings; red proofs: unavailable kinds failed Pack and Activation pages in both themes, h3 headings failed both new unit tests"
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
