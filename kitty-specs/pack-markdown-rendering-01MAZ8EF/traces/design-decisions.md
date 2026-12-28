@@ -1,0 +1,7 @@
+# Tracer: design-decisions
+
+One entry per finding: `YYYY-MM-DD · actor · <text>`.
+
+---
+
+2026-12-28 · claude · Classes are told apart by a random mark per call, written by the renderer and taken out after sanitising. Tried and broken: stripping class per HTML token, and a list of allowed class strings. Rejected: assigning classes by tag name, which would restyle raw HTML and lose the fence language. About 46,500 hostile inputs in a browser and jsdom brought no class through.
