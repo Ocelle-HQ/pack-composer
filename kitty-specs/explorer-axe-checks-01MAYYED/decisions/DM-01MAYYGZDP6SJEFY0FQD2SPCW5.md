@@ -4,8 +4,9 @@
 - **Origin flow:** `specify`
 - **Slot key:** `specify.design.tab-label-colour`
 - **Input key:** `tab_label_colour`
-- **Status:** `open`
+- **Status:** `resolved`
 - **Created:** `2026-12-28T18:27:40.086436+00:00`
+- **Resolved:** `2026-12-28T18:41:17.133560+00:00`
 - **Opened by:** `cli`
 - **Other answer:** `false`
 
@@ -21,7 +22,7 @@ How should unselected tab labels reach 4.5:1 in light mode?
 
 ## Final answer
 
-_(none)_
+text-foreground/70
 
 ## Rationale
 
@@ -30,3 +31,4 @@ _(none)_
 ## Change log
 
 - `2026-12-28T18:27:40.086436+00:00` - opened
+- `2026-12-28T18:41:17.133560+00:00` - resolved (final_answer="text-foreground/70")
