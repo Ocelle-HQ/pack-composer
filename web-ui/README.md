@@ -8,9 +8,7 @@ npm ci
 npm run build      # into dist/web-ui/browser, which the host serves
 npm start          # development server on http://localhost:4200/, forwarding to the host on port 4310
 npm test -- --watch=false
-# axe in a browser on every page and tab once its data is shown (not refusals, dialogs or menus),
-# light and dark, without a Charter
-npm run test:a11y
+npm run test:a11y  # axe on every page and tab, light and dark, without a Charter
 ```
 
 Run `npx playwright install chromium` before the first `npm run test:a11y`, and again after a Playwright update. Install
