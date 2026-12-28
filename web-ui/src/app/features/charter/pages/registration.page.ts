@@ -50,6 +50,7 @@ import { RegistrationState } from '../state';
       }
       @case ('refused') {
         <div class="flex flex-col items-start gap-2">
+          <h2 class="sr-only">What Charter holds</h2>
           <app-problem-view class="self-stretch" [problem]="holdings.problem!" context="Charter refused to say what it holds" />
           <button hlmBtn size="sm" variant="outline" type="button" (click)="state.reread()">Read it again</button>
         </div>

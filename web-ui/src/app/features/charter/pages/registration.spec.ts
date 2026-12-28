@@ -390,6 +390,20 @@ describe('RegistrationPage, on what Charter holds', () => {
     expect(p.text()).not.toContain('reading Charter…');
   });
 
+  it('skips no heading level before the tabs when the holdings are refused', async () => {
+    const fixture = setup(scripted(refused(problem)).port);
+    fixture.detectChanges();
+    await settle();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const tabs = el.querySelector('hlm-tabs')!;
+    const levels = Array.from(el.querySelectorAll('h1, h2, h3, h4, h5, h6'))
+      .filter((h) => h.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_FOLLOWING)
+      .map((h) => Number(h.tagName[1]));
+    expect(levels.length).toBeGreaterThan(1);
+    expect(levels.filter((level, i) => i > 0 && level > levels[i - 1] + 1)).toEqual([]);
+  });
+
   for (const [what, answer] of failures) {
     it(`shows why when the first read is ${what}, and reads again on request`, async () => {
       const { port, next } = scripted(answer);
