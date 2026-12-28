@@ -250,7 +250,7 @@ export class RegistrationState {
     this.requests.next({ request, precondition });
   }
 
-  /** Reads what Charter holds again, after a stale refusal. */
+  /** Reads what Charter holds again, at the person's request: after a stale refusal, or when it could not be read. */
   reread(): void {
     this.holdings.reload();
   }
