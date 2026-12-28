@@ -284,6 +284,20 @@ describe('RegistrationPage', () => {
     expect(form.textContent).not.toContain('Charter replaces a pack only');
   });
 
+  it('says nothing of a descriptor id the held pack does not name', async () => {
+    const fixture = setup(holding({ foundation: undefined as unknown as string }));
+    fixture.detectChanges();
+    await settle();
+    fixture.detectChanges();
+    const form = (fixture.nativeElement as HTMLElement).querySelector('app-registration-form')!;
+    const input = form.querySelector('input:not([type])') as HTMLInputElement;
+    input.value = 'foundation';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(form.textContent).toContain('Registering replaces it whole');
+    expect(form.textContent).not.toContain('has descriptor id');
+  });
+
   it('keeps the rows, and sends nothing, while what Charter holds is read again', async () => {
     const port = new FixtureCharterPort();
     const fixture = setup(port);
