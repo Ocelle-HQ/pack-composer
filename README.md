@@ -43,7 +43,8 @@ What it does today:
   hand is shown: Charter keeps any history. Registering a pack adopts it nowhere; an activation does. Removing packs
   and authoring pack files are not offered.
 - **Understand refusals and unavailability**: every refusal is Charter's problem, rendered as it came (code, detail,
-  violations by pointer, packs named). A Charter that cannot be reached is shown as unavailable, never as empty.
+  violations by pointer, packs named), with how long Charter asks to wait when it says so on a refused write. A Charter
+  that cannot be reached is shown as unavailable, never as empty.
 
 ## Prerequisites
 
