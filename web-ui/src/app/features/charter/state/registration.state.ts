@@ -64,7 +64,7 @@ function endsFollowing(result: Result<PackRegistrationStatus>, misses: number): 
 }
 
 /** Matches an index entry against the holdings; without a descriptor id, by pack id only. */
-export function matchHeld(entry: IndexPack, held: ReadonlyMap<string, HeldPack>): HeldMatch {
+function matchHeld(entry: IndexPack, held: ReadonlyMap<string, HeldPack>): HeldMatch {
   const identity = entry.descriptor_pack_id;
   const h = held.get(entry.name);
   const elsewhere = identity

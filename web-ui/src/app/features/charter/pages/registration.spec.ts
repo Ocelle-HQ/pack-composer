@@ -240,7 +240,7 @@ describe('RegistrationPage', () => {
     input.dispatchEvent(new Event('input'));
     await fixture.whenStable();
     expect(form.textContent).toContain('descriptor id D-F');
-    expect(form.textContent).toContain('only with one that declares the same id');
+    expect(form.textContent).toContain('only with one that declares the same descriptor id');
   });
 
   it('keeps the rows, and sends nothing, while what Charter holds is read again', async () => {

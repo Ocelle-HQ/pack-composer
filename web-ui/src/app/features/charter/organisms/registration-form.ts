@@ -90,7 +90,7 @@ export function archiveContentType(fileName: string): string | null {
           Charter holds <span class="font-mono">{{ h.pack.packId }} {{ h.pack.version }}</span> ({{ h.pack.registrationState }}).
           Registering replaces it whole, and only if it is still at revision
           <span class="font-mono break-all">{{ h.revision ?? 'unknown' }}</span>.
-          The held pack has descriptor id <span class="font-mono break-all">{{ h.pack.descriptorPackId }}</span>; Charter replaces a pack only with one that declares the same id.
+          The held pack has descriptor id <span class="font-mono break-all">{{ h.pack.descriptorPackId }}</span>; Charter replaces a pack only with one that declares the same descriptor id.
         </p>
       }
       <div class="flex gap-2">
