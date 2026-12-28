@@ -1,0 +1,247 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import axe, { type AxeResults } from 'axe-core';
+
+import { CHARTER_ROUTES } from '../src/app/features/charter/charter.routes';
+
+/** What must be on screen before a judgement: data from the section's own answer, and its controls. */
+type Ready = (scope: Page | Locator) => Locator[];
+
+interface TabCheck {
+  /** Taken before `ready`, inside the panel. */
+  first?: (panel: Locator) => Promise<void>;
+  ready: Ready;
+}
+
+interface PageCheck {
+  url: string;
+  heading: string;
+  /** Taken once, before `ready`. */
+  first?: (page: Page) => Promise<void>;
+  /** Page-level data, checked again with every tab. */
+  ready: Ready;
+  /** Every tab the page has, in order. */
+  tabs?: Record<string, TabCheck>;
+}
+
+const text = (scope: Page | Locator, value: string) => scope.getByText(value, { exact: true });
+const link = (scope: Page | Locator, name: string) =>
+  scope.getByRole('link', { name, exact: true });
+const button = (scope: Page | Locator, name: string) =>
+  scope.getByRole('button', { name, exact: true });
+/** A checkbox of the pack chooser, whose name starts with the pack id and goes on with its version. */
+const packBox = (scope: Page | Locator, packId: string) =>
+  scope.getByRole('checkbox', { name: new RegExp(`^${packId} `) });
+
+/** Keyed by the route's path, so a new route fails the run until it is listed. */
+const PAGES: Record<string, PageCheck> = {
+  '': {
+    url: '/',
+    heading: 'Connection',
+    // One for each section: the host's answer and the service's.
+    ready: (page) => [text(page, 'http://127.0.0.1:18080'), text(page, '0.1.0-rc.10')],
+  },
+  packs: {
+    url: '/packs',
+    heading: 'Offering',
+    ready: (page) => [
+      link(page.getByRole('table'), 'foundation'),
+      link(page.getByRole('table'), 'python'),
+    ],
+  },
+  'packs/:packId': {
+    url: '/packs/foundation',
+    heading: 'foundation',
+    ready: (page) => [text(page, 'sha256:p')],
+    tabs: {
+      Artefacts: { ready: (panel) => [link(panel, 'DIRECTIVE_001')] },
+      Presets: { ready: (panel) => [text(panel, 'starter')] },
+      Document: { ready: (panel) => [text(panel, 'A pack.')] },
+    },
+  },
+  'packs/:packId/:kind/:artifactId': {
+    url: '/packs/foundation/directive/DIRECTIVE_001',
+    heading: 'Architectural Integrity',
+    ready: (page) => [text(page, 'Keep boundaries.'), text(page, 'DIRECTIVE_099')],
+  },
+  activations: {
+    url: '/activations',
+    heading: 'Activations',
+    ready: (page) => [link(page, 'my-project')],
+  },
+  'activations/new': {
+    url: '/activations/new',
+    heading: 'New activation',
+    // The button is disabled until a pack is chosen, and axe does not judge disabled controls.
+    first: (page) => packBox(page, 'foundation').check(),
+    ready: (page) => [packBox(page, 'foundation'), button(page, 'Create activation')],
+  },
+  'activations/:activationId': {
+    url: '/activations/my-project',
+    heading: 'my-project',
+    ready: (page) => [text(page, 'sha256:fff')],
+    tabs: {
+      Effective: { ready: (panel) => [button(panel, 'Unselect directive DIRECTIVE_001')] },
+      Packs: {
+        first: (panel) => packBox(panel, 'python').check(),
+        ready: (panel) => [
+          link(panel, 'foundation'),
+          packBox(panel, 'python'),
+          button(panel, 'Save packs'),
+        ],
+      },
+      Presets: { ready: (panel) => [button(panel, 'Apply starter')] },
+      Tensions: {
+        ready: (panel) => [
+          text(panel, 'Two directives pull apart'),
+          text(panel, 'One directive names a missing tactic'),
+        ],
+      },
+      Skipped: { ready: (panel) => [text(panel, 'x')] },
+      Document: { ready: (panel) => [text(panel, 'DIRECTIVE_001')] },
+    },
+  },
+  'activations/:activationId/:kind/:artifactId': {
+    url: '/activations/my-project/directive/DIRECTIVE_001',
+    heading: 'Architectural Integrity',
+    ready: (page) => [text(page, 'Keep boundaries.'), text(page, 'sha256:fff')],
+  },
+  register: {
+    url: '/register',
+    heading: 'Register packs',
+    ready: () => [],
+    tabs: {
+      'From Open Packs': { ready: (panel) => [button(panel, 'Register rust')] },
+      'A pack of your own': {
+        ready: (panel) => [panel.getByRole('textbox', { name: 'Pack id', exact: true })],
+      },
+    },
+  },
+};
+
+/** The page is in the project's theme, shows its data with controls enabled, and no other state. */
+async function expectReady(page: Page, locators: Locator[], timeout?: number): Promise<void> {
+  const theme = test.info().project.name;
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-theme', theme, { timeout });
+  if (theme === 'dark') {
+    await expect(html).toContainClass('dark', { timeout });
+  } else {
+    await expect(html).not.toContainClass('dark', { timeout });
+  }
+
+  for (const locator of locators) {
+    await expect(locator).toBeVisible({ timeout });
+    await expect(locator).toBeEnabled({ timeout });
+  }
+
+  // One at a time, so that a failure names the state that is on screen.
+  for (const state of [
+    page.locator('app-loading-indicator'),
+    page.locator('app-empty-state'),
+    page.locator('app-problem-view'),
+    page.locator('app-error-state'),
+    page.getByText('Reading Charter again'),
+  ]) {
+    await expect(state.filter({ visible: true })).toHaveCount(0, { timeout });
+  }
+}
+
+/** Colours halfway through a transition are not the page's colours. */
+async function settle(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    // An endless animation, such as a spinner, never finishes.
+    const running = () =>
+      document
+        .getAnimations()
+        .filter(
+          (a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity,
+        );
+    // Asked again after each wait, since one animation can replace another.
+    for (let now = running(); now.length; now = running()) {
+      await Promise.allSettled(now.map((a) => a.finished));
+    }
+  });
+}
+
+/** Runs axe with its default rules; a line for each element it faults or cannot decide about. */
+async function scan(page: Page): Promise<string[]> {
+  await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
+  await settle(page);
+  // As text: a function that names the imported `axe` does not survive compilation.
+  const results = await page.evaluate<AxeResults>(`${axe.source}\n;axe.run(document)`);
+  return [...results.violations, ...results.incomplete].flatMap((rule) =>
+    rule.nodes.map((node) => {
+      const why = [...node.any, ...node.all, ...node.none].map((check) => check.message).join('; ');
+      return `${rule.id}: ${node.target.join(' ')} — ${why}`;
+    }),
+  );
+}
+
+async function selectTab(page: Page, name: string): Promise<Locator> {
+  const tab = page.getByRole('tab', { name, exact: true });
+  await tab.click();
+  await expect(tab).toHaveAttribute('aria-selected', 'true');
+  return page.getByRole('tabpanel', { name, exact: true });
+}
+
+test.beforeEach(async ({ page }) => {
+  // Fixtures answer everything; a live host behind the development proxy must not.
+  await page.route('**/api/charter/**', (route) => route.abort());
+  await page.route('**/host/**', (route) => route.abort());
+});
+
+test('every route of the explorer is checked, and nothing else', () => {
+  expect(Object.keys(PAGES).sort()).toEqual(CHARTER_ROUTES.map((route) => route.path).sort());
+});
+
+for (const [path, check] of Object.entries(PAGES)) {
+  test(`no accessibility error on /${path}`, async ({ page }) => {
+    await page.goto(check.url);
+    await expect(page).toHaveURL(check.url);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(check.heading);
+    await check.first?.(page);
+    await expectReady(page, check.ready(page));
+
+    const tabs = Object.entries(check.tabs ?? {});
+    await expect(page.getByRole('tab')).toHaveText(tabs.map(([name]) => name));
+    if (!tabs.length) {
+      expect(await scan(page)).toEqual([]);
+    }
+    for (const [name, tab] of tabs) {
+      const panel = await selectTab(page, name);
+      await tab.first?.(panel);
+      await expectReady(page, [...check.ready(page), ...tab.ready(panel)]);
+      // Soft, so that one run names the errors of every tab.
+      expect.soft(await scan(page), `${name} tab`).toEqual([]);
+    }
+  });
+}
+
+test('the check reports low contrast and a missing name', async ({ page }) => {
+  const check = PAGES['packs/:packId'];
+  await page.goto(check.url);
+  const panel = await selectTab(page, 'Presets');
+  await expectReady(page, [...check.ready(page), ...check.tabs!['Presets'].ready(panel)]);
+  await panel.evaluate((element) =>
+    element.insertAdjacentHTML(
+      'beforeend',
+      // Fixed colours, so the contrast fails in both themes.
+      '<p id="seeded-contrast" style="color: #888; background: #777">Hard to read</p>' +
+        '<button id="seeded-button" type="button"></button>',
+    ),
+  );
+
+  expect((await scan(page)).sort()).toEqual([
+    expect.stringMatching(/^button-name: #seeded-button /),
+    expect.stringMatching(/^color-contrast: #seeded-contrast /),
+  ]);
+});
+
+test('a refused page is not accepted as ready', async ({ page }) => {
+  await page.goto('/activations/my-project/directive/NOT_HELD');
+  await expect(page.locator('app-problem-view')).toBeVisible();
+  // On screen on the refused page too, so only the refusal can be what fails.
+  const breadcrumb = link(page.getByRole('navigation', { name: 'Breadcrumb' }), 'my-project');
+
+  await expect(expectReady(page, [breadcrumb], 1_000)).rejects.toThrow('app-problem-view');
+});

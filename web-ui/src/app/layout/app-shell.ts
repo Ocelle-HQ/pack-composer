@@ -31,7 +31,7 @@ const NAV_LINK =
           <a routerLink="/register" routerLinkActive="bg-muted text-foreground" [class]="navLink">Register</a>
         </nav>
 
-        <a routerLink="/" aria-label="Connection status" class="inline-flex">
+        <a routerLink="/" [attr.aria-label]="'Connection status: ' + statusLabel()" class="inline-flex">
           <app-tone-badge [label]="statusLabel()" [tone]="statusTone()" />
         </a>
         <app-theme-selector />
