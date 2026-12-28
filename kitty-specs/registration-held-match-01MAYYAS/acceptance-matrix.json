@@ -98,11 +98,11 @@
       "criterion_id": "FR-008",
       "description": "Verify FR-008 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "charter-http.adapter.spec.ts: 'keeps Retry-After ... on a refusal as ...'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-28T18:48:38.555454+00:00",
+      "notes": "Charter sends whole seconds; the date form is tested only"
     },
     {
       "criterion_id": "FR-009",
