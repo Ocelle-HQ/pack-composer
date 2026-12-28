@@ -143,10 +143,10 @@ export class RegistrationState {
       if (offering.kind !== 'ok') return offering;
       // A held pack whose closure Charter refuses is not among the packs, only a closure's root.
       const listed = new Map<string, OfferingPack | undefined>(offering.data.packs.map((p) => [p.packId, p]));
-      const closures = new Map<string, string>();
+      const closures = new Map<string, string | undefined>();
       for (const c of offering.data.refusedClosures ?? []) {
         if (!c.root) continue;
-        closures.set(c.root, c.detail || c.code || '');
+        closures.set(c.root, c.detail || c.code);
         if (!listed.has(c.root)) listed.set(c.root, undefined);
       }
       const held = await Promise.all(

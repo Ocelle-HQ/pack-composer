@@ -81,8 +81,8 @@ export interface IndexPackIntent {
                   } @else {
                     <div class="text-muted-foreground break-words">revision could not be read: {{ m.held.unreadable }}</div>
                   }
-                  @if (m.held.refusedClosure !== undefined) {
-                    <div class="break-words">Charter refuses its closure{{ m.held.refusedClosure ? ': ' + m.held.refusedClosure : '' }}</div>
+                  @if (m.held.refusedClosure) {
+                    <div class="break-words">Charter refuses its closure: {{ m.held.refusedClosure }}</div>
                   }
                   @if (m.kind === 'other') {
                     <div>held descriptor id <span class="font-mono break-all">{{ m.held.pack.descriptorPackId }}</span></div>

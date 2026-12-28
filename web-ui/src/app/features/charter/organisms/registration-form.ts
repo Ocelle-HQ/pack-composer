@@ -88,8 +88,8 @@ export function archiveContentType(fileName: string): string | null {
       @if (replacing(); as h) {
         <p class="rounded-md border border-caution-border bg-caution-surface p-2 text-sm">
           Charter holds <span class="font-mono">{{ h.pack.packId }}{{ h.pack.version ? ' ' + h.pack.version : '' }}</span>{{ h.pack.registrationState ? ' (' + h.pack.registrationState + ')' : '' }}.
-          @if (h.refusedClosure !== undefined) {
-            <span class="block break-words">Charter refuses its closure{{ h.refusedClosure ? ': ' + h.refusedClosure : '' }}</span>
+          @if (h.refusedClosure) {
+            <span class="block break-words">Charter refuses its closure: {{ h.refusedClosure }}</span>
           }
           @if (h.revision) {
             Registering replaces it whole, and only if it is still at revision
