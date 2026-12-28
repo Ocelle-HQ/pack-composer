@@ -82,6 +82,15 @@ const rendererWith = (mark: string): RendererObject => ({
   codespan({ text }: Tokens.Codespan): string {
     return `<code class="${mark}${hlmCode}">${escapeHtml(text)}</code>`;
   },
+  // The sanitiser drops check boxes and images, so both are written as text.
+  checkbox({ checked }: Tokens.Checkbox): string {
+    return checked ? 'Done: ' : 'Not done: ';
+  },
+  image({ text, tokens }: Tokens.Image): string {
+    const alt = tokens ? this.parser.parseInline(tokens, this.parser.textRenderer) : text;
+    // `alt` is not escaped yet; the renderer's own `text` does that.
+    return this.text({ type: 'text', raw: alt, text: alt });
+  },
   table(token: Tokens.Table): string {
     const headerCells = token.header.map((cell) => this.tablecell(cell)).join('');
     const bodyRows = token.rows
@@ -137,13 +146,14 @@ const SANITIZE_CONFIG = {
 };
 
 /**
- * Parses and sanitises Markdown text; never throws.
+ * Parses and sanitises Markdown text; never throws. Missing text gives ''.
  *
  * Pack text is untrusted and may hold raw HTML, so a `class` counts as the
  * renderer's own only when it starts with a random mark made for this call.
  * Every other `class` is removed, and so are the marks.
  */
-export function renderMarkdown(raw: string): string {
+export function renderMarkdown(raw: string | null | undefined): string {
+  if (!raw) return '';
   const mark = `${crypto.getRandomValues(new Uint32Array(4)).join('-')} `;
   let html: string;
   try {
