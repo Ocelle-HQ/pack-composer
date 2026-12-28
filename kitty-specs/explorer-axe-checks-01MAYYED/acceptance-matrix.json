@@ -86,13 +86,13 @@
     },
     {
       "criterion_id": "FR-009",
-      "description": "Verify FR-009 is satisfied",
+      "description": "The check is a job of its own in the existing workflow",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": ".github/workflows/ci.yml (3ecc4c6)",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-28T19:29:05.600544+00:00",
+      "notes": "Checked by reading, parsing and running its commands except the browser download. The job has not run on GitHub yet."
     },
     {
       "criterion_id": "FR-010",
