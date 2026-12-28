@@ -68,11 +68,11 @@
       "criterion_id": "FR-007",
       "description": "Verify FR-007 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "markdown-tasks-images.spec.ts: 'shows markup in a description as text', 'holds HTML in a task to the rules for all pack text'",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-28T22:02:37.525813+00:00",
+      "notes": "Red on the old code"
     },
     {
       "criterion_id": "FR-008",
