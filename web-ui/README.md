@@ -11,8 +11,9 @@ npm test -- --watch=false
 npm run test:a11y  # axe on every page in a browser, light and dark, without a Charter
 ```
 
-Run `npx playwright install chromium` once before the first `npm run test:a11y`. Install with the npm that
-`packageManager` in `package.json` pins (11.16.0); older ones ignore its list of allowed install scripts.
+Run `npx playwright install chromium` before the first `npm run test:a11y`, and again after a Playwright update. Install
+with npm 11.16.0 or newer: older versions ignore `allowScripts` in `package.json`, the list of install scripts that may
+run.
 
 ## Theme
 
