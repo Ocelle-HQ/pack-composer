@@ -44,7 +44,7 @@ web-ui/src/app/features/charter/
 
 | Holdings against entry (name N, descriptor D) | Match | Row says | Row offers |
 |---|---|---|---|
-| N holds D | `same` | version, state, revision | Preview, Replace |
+| N holds D | `same` | version, state, revision; other ids holding D, if any | Preview, Replace |
 | N holds X, D not held | `other` | another pack holds this id; both descriptor ids | Preview |
 | N holds X, M holds D | `other`, also elsewhere | the above, and "held as M" | Preview |
 | N free, M (one or more) holds D | `elsewhere` | held as M | Preview, Register (`If-None-Match: *`) |
