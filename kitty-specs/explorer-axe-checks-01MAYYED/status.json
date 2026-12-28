@@ -1,7 +1,7 @@
 {
-  "event_count": 1,
-  "last_event_id": "01MAYYX5AYWJ9WN737RTDB0MET",
-  "materialized_at": "2026-12-28T18:34:19.358886+00:00",
+  "event_count": 2,
+  "last_event_id": "01MAYYX6VXYQAM1AXC8RTYW5EJ",
+  "materialized_at": "2026-12-28T18:34:20.925305+00:00",
   "mission_number": "",
   "mission_slug": "explorer-axe-checks-01MAYYED",
   "mission_type": "software-dev",
@@ -15,7 +15,7 @@
     "for_review": 0,
     "in_progress": 0,
     "in_review": 0,
-    "planned": 1
+    "planned": 2
   },
   "work_packages": {
     "WP01": {
@@ -24,6 +24,13 @@
       "lane": "planned",
       "last_event_id": "01MAYYX5AYWJ9WN737RTDB0MET",
       "last_transition_at": "2026-12-28T18:34:19.358886+00:00"
+    },
+    "WP02": {
+      "actor": "finalize-tasks",
+      "force_count": 0,
+      "lane": "planned",
+      "last_event_id": "01MAYYX6VXYQAM1AXC8RTYW5EJ",
+      "last_transition_at": "2026-12-28T18:34:20.925305+00:00"
     }
   }
 }
