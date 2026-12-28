@@ -1,0 +1,19 @@
+{
+  "created_at": "2026-12-28T21:21:05.056395+00:00",
+  "flattened": false,
+  "friendly_name": "Pack Markdown: no classes from pack text, visible task state and image descriptions",
+  "mid8": "01MAZ8EF",
+  "mission_base_sha": "48a2f617b8f7fbe775c4d0a5199eab5e75f5490b",
+  "mission_branch": "kitty/mission-pack-markdown-rendering-01MAZ8EF",
+  "mission_id": "01MAZ8EFWH0KHHBB1FDKQ3NAFN",
+  "mission_number": null,
+  "mission_slug": "pack-markdown-rendering-01MAZ8EF",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "Pack text is shown as sanitised Markdown. Today it can use the application's own style classes, even to cover the page, and it loses which tasks are done and what an image shows. This mission keeps every class out of pack text and shows both as plain text.",
+  "purpose_tldr": "Pack text cannot restyle the page, and shows task state and image descriptions.",
+  "slug": "pack-markdown-rendering-01MAZ8EF",
+  "target_branch": "claude/mission-markdown-fixes",
+  "topology": "single_branch",
+  "topology_source": "explicit"
+}
