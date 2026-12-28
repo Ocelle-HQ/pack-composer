@@ -67,8 +67,8 @@ Rules the code keeps:
   copy. The index is discovery only; Charter says what is registered.
 - **Feature boundaries.** The Charter feature owns its port and state. Pages communicate through the URL. There is no
   global store and no event bus.
-- **Every page is checked with axe, in both themes.** A new page or tab must be added to
-  `web-ui/e2e/accessibility.spec.ts`.
+- **Every page and tab is checked with axe, in both themes,** once its data is shown; refusals, dialogs and menus are
+  not. A new page or tab must be added to `web-ui/e2e/accessibility.spec.ts`.
 
 ### Host (`host/`)
 
