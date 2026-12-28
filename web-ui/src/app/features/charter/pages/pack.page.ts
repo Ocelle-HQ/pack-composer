@@ -62,7 +62,11 @@ import { PackState } from '../state';
           refusedContext="Charter refused to list the artefacts"
           (retry)="state.artifacts.reload()"
         >
-          <app-artifact-table [packId]="packId()" [items]="state.artifacts.view().data ?? []" />
+          @if (state.artifacts.view().data?.length) {
+            <app-artifact-table [packId]="packId()" [items]="state.artifacts.view().data ?? []" />
+          } @else {
+            <p class="text-muted-foreground text-sm">Charter has listed nothing so far, and has more.</p>
+          }
           @if (state.artifacts.moreView(); as more) {
             <app-charter-view-frame class="mt-2" [view]="more" (retry)="state.artifacts.loadMore()" />
           }
