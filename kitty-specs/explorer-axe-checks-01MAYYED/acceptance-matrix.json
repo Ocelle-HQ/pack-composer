@@ -26,13 +26,13 @@
     },
     {
       "criterion_id": "FR-003",
-      "description": "Verify FR-003 is satisfied",
+      "description": "Each page and tab shows its own data and no other state before it is judged",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "web-ui/e2e/accessibility.spec.ts; 24 of 24 browser tests at 397a95b; WP01 review: 18 of 19 fixture reads answered wrongly turn it red (kinds since 0207aa4); the other, root, is not displayed",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-28T19:28:42.456498+00:00",
+      "notes": " "
     },
     {
       "criterion_id": "FR-004",
