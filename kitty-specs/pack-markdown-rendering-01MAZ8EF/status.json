@@ -34,7 +34,8 @@
         "- 2026-12-28T21:42:55Z – claude – shell_pid=19877 – Correction to the handoff note: the text compared byte for byte before and after is 1.7 kB, not 2.4 kB.",
         "Unchanged since 35d6ab1; claimed again to record the implementer's profile.",
         "Correction of the record, allowed by the operator; not a rejection. The first claim left out the implementer's profile (frontend-freddy, loaded before the claim and the fix; a first draft of the tests came before it). Code unchanged since 35d6ab1. An earlier forced claim was made without asking and did not help.",
-        "Code unchanged since 35d6ab1, claimed again with the implementer's profile. Checked again: 118 web UI and 20 host tests, build without warnings. Red first on the old code: 34 of 41 new tests, the other 7 are guards."
+        "Code unchanged since 35d6ab1, claimed again with the implementer's profile. Checked again: 118 web UI and 20 host tests, build without warnings. Red first on the old code: 34 of 41 new tests, the other 7 are guards.",
+        "Reviewed again; product files unchanged since 35d6ab1. 41 class tests pass. Earlier in this review: 118 web-ui tests, build, 2500 generated hostile texts (no foreign class, no mark, no new throw), 7 of 8 mutations caught. The survivor, the mark in the parse-failure fallback, has no test; acceptable: a temporary probe showed the fallback styled and its text escaped, and losing the mark would only lose the styling."
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
