@@ -38,11 +38,11 @@
       "criterion_id": "FR-003",
       "description": "Verify FR-003 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "registration.spec.ts: 'names the id the pack is held under, and only ever creates from that row'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-28T18:48:20.910828+00:00",
+      "notes": "also seen against a locally built Charter with the real v0.6.0 index; Charter refused the second copy with 409 registration_conflict"
     },
     {
       "criterion_id": "FR-004",
