@@ -158,6 +158,7 @@ describe('RegistrationPage', () => {
     expect(row.text).toContain('another pack holds this id');
     expect(row.text).toContain('4.0.0');
     expect(row.text).toContain('registered');
+    expect(row.text).toContain('sha256:p');
     expect(row.text).toContain('held D-X');
     expect(row.text).toContain('index D-F');
     expect(row.text).not.toContain('held as');

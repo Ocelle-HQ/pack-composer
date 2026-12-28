@@ -70,6 +70,9 @@ export interface IndexPackIntent {
                   }
                   <span class="font-mono">{{ m.held.pack.version }}</span>
                   <app-tone-badge class="ml-1" [label]="m.held.pack.registrationState" [tone]="tone(m.held.pack.registrationState)" />
+                  @if (m.held.revision) {
+                    <div class="text-muted-foreground font-mono" [title]="m.held.revision">{{ m.held.revision.slice(0, 15) }}…</div>
+                  }
                   @if (m.kind === 'other') {
                     <div>held <span class="font-mono break-all">{{ m.held.pack.descriptorPackId }}</span></div>
                     <div>index <span class="font-mono break-all">{{ p.descriptor_pack_id }}</span></div>
@@ -77,9 +80,6 @@ export interface IndexPackIntent {
                       <div>this pack is held as <span class="font-mono">{{ m.elsewhere.join(', ') }}</span></div>
                     }
                   } @else {
-                    @if (m.held.revision) {
-                      <div class="text-muted-foreground font-mono" [title]="m.held.revision">{{ m.held.revision.slice(0, 15) }}…</div>
-                    }
                     @if (!m.compared) {
                       <div>matched by id only: the index names no descriptor id</div>
                     }
