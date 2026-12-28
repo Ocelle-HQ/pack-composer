@@ -55,9 +55,9 @@
     },
     "WP02": {
       "actor": "claude",
-      "agent": "claude::reviewer-renata",
-      "agent_profile": "reviewer-renata",
-      "agent_profile_version": "1.0",
+      "agent": "claude::frontend-freddy",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
       "lane": "for_review",
@@ -67,7 +67,8 @@
       "notes": [
         "Retry-After shown for the three writes, never acted on; docs updated. Red first with declarations only: 11 assertion failures (adapter 3, ProblemView 4, performIntent 1, pages 3), e.g. expected undefined to be '5'; then 111/111 web tests, build ok, host 20/20. Ratchets passing at once: 5 unreadable/absent delays, host refusal, no-delay ProblemView, host Retry-After pass-through (existing behaviour).",
         "Review passed",
-        "Tests and docs added after approval (9f73f06 and the squad's follow-ups); reviewed again."
+        "Tests and docs added after approval (9f73f06 and the squad's follow-ups); reviewed again.",
+        "Ready for review again"
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
@@ -76,7 +77,7 @@
         "reviewer": "claude::reviewer-renata",
         "verdict": "approved"
       },
-      "role": "reviewer",
+      "role": "implementer",
       "shell_pid": 4279,
       "shell_pid_created_at": "1798483242.78",
       "subtasks": {
