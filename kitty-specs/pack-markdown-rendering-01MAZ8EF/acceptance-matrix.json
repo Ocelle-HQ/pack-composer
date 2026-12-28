@@ -2,7 +2,7 @@
   "mission_slug": "pack-markdown-rendering-01MAZ8EF",
   "mission_number": "",
   "mission_type": "software-dev",
-  "overall_verdict": "pending",
+  "overall_verdict": "pass",
   "criteria": [
     {
       "criterion_id": "FR-001",
@@ -78,11 +78,11 @@
       "criterion_id": "FR-008",
       "description": "Verify FR-008 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "markdown-tasks-images.spec.ts: 'gives nothing for undefined / null'",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-28T22:02:40.523558+00:00",
+      "notes": "Threw a TypeError before"
     }
   ],
   "negative_invariants": []
