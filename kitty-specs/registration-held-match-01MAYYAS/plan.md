@@ -63,7 +63,7 @@ A registration whose status ends `refused` with a 412 problem is stale like a 41
 
 ### IC-01 - Held match
 
-- **Purpose**: Say which pack Charter holds, and offer a replacement only for that pack.
+- **Purpose**: Say which pack Charter holds, and leave the refusal of another pack to Charter.
 - **Relevant requirements**: FR-001, FR-002, FR-002a, FR-003, FR-004, FR-005, FR-006, FR-006a
 - **Affected surfaces**: `state/registration.state.ts`, `organisms/index-table.ts`, `pages/registration.page.ts`, `testing/fixture-charter-port.ts`
 - **Sequencing/depends-on**: none

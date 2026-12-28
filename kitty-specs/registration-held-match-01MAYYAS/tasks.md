@@ -18,7 +18,7 @@
 
 ## Work Package WP01: Held match by identity (Priority: P1)
 
-**Goal**: Say which pack Charter holds, and offer a replacement only for that pack at its current revision.
+**Goal**: Say which pack Charter holds, and leave the refusal of another pack to Charter; name the current revision.
 **Independent test**: the registration page over holdings that differ in id, descriptor id, both and neither.
 **Prompt**: `tasks/WP01-held-match-by-identity.md`
 **Requirement Refs**: FR-001, FR-002, FR-002a, FR-003, FR-004, FR-005, FR-006, FR-006a

@@ -56,7 +56,7 @@ Planning branch and merge target: `claude/mission-18-registration-display`. Work
 
 ## Objective
 
-Each index row says which pack Charter really holds and offers a replacement only for that pack; the revision a replacement names is always the one last read.
+Each index row says which pack Charter really holds and leaves the refusal of another pack to Charter; the revision a replacement names is always the one last read.
 
 ## Context
 
