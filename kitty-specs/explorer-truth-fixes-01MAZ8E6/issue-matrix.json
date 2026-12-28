@@ -13,7 +13,7 @@
       "wp": "WP01"
     },
     "#27": {
-      "evidence_ref": "<link or commit>",
+      "evidence_ref": "WP01 and red-proof.md",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -21,7 +21,7 @@
       "scope": null,
       "source_file": "spec.md",
       "title": "An activation called new cannot be opened",
-      "verdict": "in-mission",
+      "verdict": "fixed",
       "wp": "WP01"
     },
     "#28": {
