@@ -65,6 +65,9 @@ Rules the code keeps:
   page refuses to send it; the page says when it stops following). Only the registration in hand is shown. The Open
   Packs index is read through the host (`/host/open-packs-index`), which reads it from the configured release, URL or
   file on every request and keeps no copy. The index is discovery only; Charter says what is registered.
+- **A fixed path never takes the place of an id Charter gives.** An id is one segment of the address, whatever it is
+  called. The page that creates an activation is at `activations/-/new`, which no id can reach; `activations/new` is the
+  activation called `new`.
 - **Feature boundaries.** The Charter feature owns its port and state. Pages communicate through the URL. There is no
   global store and no event bus.
 
