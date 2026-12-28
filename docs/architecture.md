@@ -65,6 +65,8 @@ Rules the code keeps:
   when it stops following). Only the registration in hand is shown. The Open Packs index is read through the host
   (`/host/open-packs-index`), which reads it from the configured release, URL or file on every request and keeps no
   copy. The index is discovery only; Charter says what is registered.
+- **Pack text is untrusted.** It is shown as sanitised Markdown. No `class` written in it reaches the page, so it cannot
+  use the application's styles; only the renderer's own classes do.
 - **Feature boundaries.** The Charter feature owns its port and state. Pages communicate through the URL. There is no
   global store and no event bus.
 
