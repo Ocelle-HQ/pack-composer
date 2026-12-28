@@ -2,14 +2,14 @@
 
 **Mission Branch**: `claude/mission-explorer-fixes`
 **Created**: 2026-12-28
-**Status**: Ready for planning
+**Status**: Implemented
 **Input**: Three issues of open-kitty/pack-composer: #24 "Registration form sends an archive it no longer shows", #27 "An activation called `new` cannot be opened", #28 "A list stops at an empty first page, even when Charter has more". A fourth defect, found while grounding and without an issue, was added by the operator: a list of activations that Charter could not read is called empty. The orchestrator added the same fault on "New activation", where refused pack closures were passed over. The orchestrator's brief replaces the discovery interview: it states the goals, the limits and the proof wanted.
 
 ## Intent Summary
 
 - **Actor**: a person who registers packs, opens activations and reads lists in Pack Composer.
 - **Trigger**: they switch the source of a registration back and forth, open an activation whose id is `new`, or read a list whose first page is empty while Charter has more.
-- **Outcome**: what is sent is what the form shows; an activation called `new` opens like any other; a list says it is empty only when Charter has nothing more to give.
+- **Outcome**: what is sent is what the form shows; an activation called `new` opens like any other; a list says it is empty only when Charter has nothing more to give; what Charter could not read or refuses is shown, not passed over.
 - **Rule that always holds**: nothing is written that the person did not see, and nothing is read or sent again by itself.
 
 ## User Scenarios & Testing
@@ -87,14 +87,14 @@ A person opens the list of activations. Charter stores some but could read none 
 
 | ID | Title | User Story | Priority | Status | Delivery | No-op passable? |
 |----|-------|------------|----------|--------|----------|-----------------|
-| FR-001 | A file is sent only while it is shown | As a person registering a pack, I want the chosen archive forgotten when its field goes, so that nothing is sent until I choose a file the form shows. | High | Open | [fix] #24 | no |
-| FR-002 | A refused submission stays | As a person registering a pack, I want a submission the page refuses to end the following of an earlier one, so that a late answer never replaces the refusal. | High | Open | [fix] #24 | no |
-| FR-003 | The activation `new` opens | As a person, I want an activation called `new` to open, change and be deleted like any other. | High | Open | [fix] #27 | no |
-| FR-004 | The create page has its own address | As a person, I want the create page at an address no activation id can take, with every link leading there. | High | Open | [fix] #27 | no |
-| FR-005 | An unfinished list is not called empty | As a person reading a list, I want an empty first page that names a next page to say that there is more and let me load it. | High | Open | [fix] #28 | no |
-| FR-006 | An empty list is called empty | As a person reading a list, I want it to say so when Charter gave no item and has no further page, on the first page or after the last. | High | Open | [fix, ratchet] #28 | first page: yes, paired with FR-005 |
-| FR-007 | Unreadable activations are not called none | As a person reading the list of activations, I want it to say how many Charter could not read, also when it could read none. | High | Open | [fix] added by the operator | no |
-| FR-008 | Refused packs are not called none | As a person creating an activation, I want to see the pack closures Charter refuses, as the offering shows them, also when no pack is left to build on. | High | Open | [fix] added by the orchestrator | no |
+| FR-001 | A file is sent only while it is shown | As a person registering a pack, I want the chosen archive forgotten when its field goes, so that nothing is sent until I choose a file the form shows. | High | Done | [fix] #24 | no |
+| FR-002 | A refused submission stays | As a person registering a pack, I want a submission the page refuses to end the following of an earlier one, so that a late answer never replaces the refusal. | High | Done | [fix] #24 | no |
+| FR-003 | The activation `new` opens | As a person, I want an activation called `new` to open, change and be deleted like any other. | High | Done | [fix] #27 | no |
+| FR-004 | The create page has its own address | As a person, I want the create page at an address no activation id can take, with every link leading there. | High | Done | [fix] #27 | no |
+| FR-005 | An unfinished list is not called empty | As a person reading a list, I want an empty first page that names a next page to say that there is more and let me load it. | High | Done | [fix] #28 | no |
+| FR-006 | An empty list is called empty | As a person reading a list, I want it to say so when Charter gave no item and has no further page, on the first page or after the last. | High | Done | [fix, ratchet] #28 | first page: yes, paired with FR-005 |
+| FR-007 | Unreadable activations are not called none | As a person reading the list of activations, I want it to say how many Charter could not read, also when it could read none. | High | Done | [fix] added by the operator | no |
+| FR-008 | Refused packs are not called none | As a person creating an activation, I want to see the pack closures Charter refuses, as the offering shows them, also when no pack is left to build on. | High | Done | [fix] added by the orchestrator | no |
 
 ### Non-Functional Requirements
 
@@ -122,6 +122,7 @@ A person opens the list of activations. Charter stores some but could read none 
 - **SC-001**: After switching source and back, 0 requests can be sent until a file is chosen. — [fix] · no-op passable: no
 - **SC-002**: The activation `new` and the create page each open at their own address. — [fix] · no-op passable: no
 - **SC-003**: On both pages with a paged list, an empty first page with a next page leads to its items in one press. — [fix] · no-op passable: no
+- **SC-004**: With only unreadable activations, or only refused closures, 0 pages say that there are none. — [fix] · no-op passable: no
 
 ## Assumptions
 

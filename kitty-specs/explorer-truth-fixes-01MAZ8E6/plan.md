@@ -5,7 +5,7 @@
 
 ## Summary
 
-Four small repairs in the Charter feature of the web UI, each with tests that fail first: the registration form forgets a chosen archive when its field goes; the create page moves to an address no activation id can take; a paged list is empty only when Charter has nothing more; the list of activations is empty only when Charter also reports none it could not read.
+Four small repairs in the Charter feature of the web UI, each with tests that fail first: the registration form forgets a chosen archive when its field goes; the create page moves to an address no activation id can take; a paged list is empty only when Charter has nothing more; the list of activations is empty only when Charter also reports none it could not read, and "New activation" shows the closures Charter refuses.
 
 ## Technical Context
 
@@ -25,7 +25,7 @@ Four small repairs in the Charter feature of the web UI, each with tests that fa
 - PC-004 never write unseen: the form repair closes a gap in it.
 - PC-006 layers: kept; state stays in `state/`, wording in `pages/`.
 - PC-009, PC-010: red-first tests; `docs/architecture.md` in the same commits.
-- PC-014: the orchestrator's brief leaves the look of the repairs to the mission. The address and one sentence are the only visible choices; both are in the pull request text.
+- PC-014: the orchestrator's brief leaves the look of the repairs to the mission. The address, the new meaning of `/activations/new` and one sentence are the visible choices; the pull request text names all three.
 
 No violations.
 
