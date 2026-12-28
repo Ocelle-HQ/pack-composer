@@ -14,5 +14,7 @@
   "slug": "explorer-axe-checks-01MAYYED",
   "target_branch": "claude/mission-15-axe-checks",
   "topology": "single_branch",
-  "topology_source": "explicit"
+  "topology_source": "explicit",
+  "contracts": "none",
+  "contracts_rationale": "The mission adds a check and repairs two accessibility errors; it defines no interface."
 }
