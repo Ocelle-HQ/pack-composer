@@ -4,7 +4,7 @@
 **Created**: 2026-12-28
 **Mission**: [spec.md](../spec.md)
 
-- [x] No implementation details beyond the names the drafts use
+- [x] No implementation details beyond the names the issues use
 - [x] All mandatory sections completed; no clarification markers remain
 - [x] Requirements are testable, typed (FR / NFR / C / SC), uniquely numbered and carry a status
 - [x] Non-functional requirements have measurable thresholds
