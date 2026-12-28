@@ -20,7 +20,7 @@
   "work_packages": {
     "WP01": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": null,
       "agent_profile": "reviewer-renata",
       "agent_profile_version": "1.0",
       "force_count": 2,
@@ -36,6 +36,7 @@
         "Ready for a second review"
       ],
       "provider": "__resolved_provider_absent__",
+      "review": null,
       "review_result": {
         "feedback_path": "kitty-specs/explorer-truth-fixes-01MAZ8E6/tasks/WP01-explorer-truth-fixes/review-cycle-2.md",
         "reference": "review-cycle://explorer-truth-fixes-01MAZ8E6/WP01-explorer-truth-fixes/review-cycle-2.md",
@@ -43,14 +44,14 @@
         "verdict": "changes_requested"
       },
       "role": "reviewer",
-      "shell_pid": 29107,
-      "shell_pid_created_at": "1798494317.3",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
       "subtasks": {
-        "T001": "done",
-        "T002": "done",
-        "T003": "done",
-        "T004": "done",
-        "T005": "done"
+        "T001": "planned",
+        "T002": "planned",
+        "T003": "planned",
+        "T004": "planned",
+        "T005": "planned"
       },
       "tracker_refs": [
         "#24",
