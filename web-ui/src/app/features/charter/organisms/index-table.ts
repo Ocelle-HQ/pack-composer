@@ -59,7 +59,7 @@ export interface IndexPackIntent {
               </td>
               <td hlmTd class="text-xs">
                 @if (!m) {
-                  <span class="text-muted-foreground">reading Charter…</span>
+                  <span class="text-muted-foreground">{{ reading() ? 'reading Charter…' : 'not known' }}</span>
                 } @else if (m.kind === 'none') {
                   <span class="text-muted-foreground">not held</span>
                 } @else if (m.kind === 'elsewhere') {
@@ -115,6 +115,8 @@ export class IndexTable {
   readonly assetBaseUrl = input<string | null>(null);
   /** How what Charter holds matches each pack, by name; null while it is not known. */
   readonly matches = input<ReadonlyMap<string, HeldMatch> | null>(null);
+  /** Whether what Charter holds is being read. */
+  readonly reading = input(false);
   readonly disabled = input(false);
   readonly intent = output<IndexPackIntent>();
   protected tone = toneOf;

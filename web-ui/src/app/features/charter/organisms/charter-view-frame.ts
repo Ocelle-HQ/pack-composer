@@ -29,7 +29,7 @@ import { ProblemView } from './problem-view';
       @case ('unavailable') {
         <app-error-state
           [message]="unavailableMessage(v)"
-          retryLabel="Try again"
+          [retryLabel]="retryLabel()"
           (retry)="retry.emit()"
         />
         @if (v.problem?.detail) {
@@ -50,6 +50,7 @@ export class CharterViewFrame {
   readonly loadingLabel = input('Loading');
   readonly emptyMessage = input('Charter answered, and there is nothing here.');
   readonly refusedContext = input<string | null>(null);
+  readonly retryLabel = input('Try again');
   readonly retry = output<void>();
 
   protected unavailableMessage(v: CharterView<unknown>): string {

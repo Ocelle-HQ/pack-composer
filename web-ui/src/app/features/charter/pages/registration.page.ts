@@ -1,9 +1,13 @@
 import { Component, inject } from '@angular/core';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
+
+import { LoadingIndicator } from '../../../ui';
 
 import {
   CharterViewFrame,
   IndexTable,
+  ProblemView,
   RegistrationForm,
   RegistrationStatusView,
   type IndexPackIntent,
@@ -17,7 +21,7 @@ import { RegistrationState } from '../state';
  */
 @Component({
   selector: 'app-registration-page',
-  imports: [CharterViewFrame, IndexTable, RegistrationForm, RegistrationStatusView, HlmTabsImports],
+  imports: [CharterViewFrame, IndexTable, LoadingIndicator, ProblemView, RegistrationForm, RegistrationStatusView, HlmButtonImports, HlmTabsImports],
   providers: [RegistrationState],
   host: { class: 'flex flex-col gap-4' },
   template: `
@@ -35,6 +39,25 @@ import { RegistrationState } from '../state';
         <app-registration-status [inHand]="h" (reread)="state.reread()" />
       }
     </div>
+
+    @let holdings = state.holdingsView();
+    @if (holdings.refreshing) {
+      <p class="text-muted-foreground text-sm" role="status">Reading what Charter holds again…</p>
+    }
+    @switch (holdings.status) {
+      @case ('loading') {
+        <app-loading-indicator label="Reading what Charter holds…" />
+      }
+      @case ('refused') {
+        <div class="flex flex-col items-start gap-2">
+          <app-problem-view class="self-stretch" [problem]="holdings.problem!" context="Charter refused to say what it holds" />
+          <button hlmBtn size="sm" variant="outline" type="button" (click)="state.reread()">Read it again</button>
+        </div>
+      }
+      @case ('unavailable') {
+        <app-charter-view-frame [view]="holdings" retryLabel="Read it again" (retry)="state.reread()" />
+      }
+    }
 
     <hlm-tabs tab="index" class="w-full">
       <hlm-tabs-list aria-label="Where the pack comes from" class="justify-start">
@@ -61,6 +84,7 @@ import { RegistrationState } from '../state';
               [tag]="answer.index.tag"
               [assetBaseUrl]="answer.assetBaseUrl"
               [matches]="state.matches()"
+              [reading]="holdings.status === 'loading' || !!holdings.refreshing"
               [disabled]="!state.canSubmit()"
               (intent)="registerFromIndex($event, answer.assetBaseUrl)"
             />
@@ -73,9 +97,6 @@ import { RegistrationState } from '../state';
       </div>
 
       <div hlmTabsContent="own" class="mt-4">
-        @if (state.held() === null) {
-          <p class="text-muted-foreground mb-2 text-sm" role="status">Reading what Charter holds first, so a registration never replaces a pack unseen…</p>
-        }
         <app-registration-form [disabled]="!state.canSubmit()" [held]="state.held()" (register)="state.submit($event)" />
       </div>
     </hlm-tabs>

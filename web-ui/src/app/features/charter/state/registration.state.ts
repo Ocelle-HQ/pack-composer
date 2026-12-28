@@ -141,6 +141,8 @@ export class RegistrationState {
       return ok(new Map(held));
     },
   });
+  /** How reading the holdings stands, for the page to say. */
+  readonly holdingsView = this.holdings.view;
 
   readonly inHand = signal<RegistrationInHand | null>(null);
   readonly busy = computed(() => this.inHand()?.following ?? false);

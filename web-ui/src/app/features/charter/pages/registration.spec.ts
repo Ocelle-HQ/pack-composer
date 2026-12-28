@@ -296,6 +296,110 @@ describe('RegistrationPage', () => {
   });
 });
 
+describe('RegistrationPage, on what Charter holds', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  const AGAIN = 'Reading what Charter holds again…';
+  const problem = { title: 'Pack unreadable', status: 500, code: 'pack_unreadable', detail: 'pack.yaml of foundation cannot be read' };
+  const failures = [
+    ['refused', refused(problem)],
+    ['unavailable', unavailable('charter', problem.detail, problem)],
+  ] as const;
+
+  /** A port whose offering answers what `next.answer` holds (null: the fixture's), after `next.gate`. */
+  function scripted(first: Awaited<ReturnType<CharterPort['offering']>> | null) {
+    const port = new FixtureCharterPort();
+    const read = port.offering.bind(port);
+    const next = { answer: first, gate: Promise.resolve() };
+    port.offering = async () => {
+      const answer = next.answer;
+      await next.gate;
+      return answer ?? read();
+    };
+    return { port, next };
+  }
+
+  /** Holds the next answers back until the returned function is called. */
+  function hold(next: { gate: Promise<void> }) {
+    let release = () => {};
+    next.gate = new Promise<void>((r) => (release = r));
+    return release;
+  }
+
+  async function page(port: FixtureCharterPort) {
+    const fixture = setup(port);
+    const el = fixture.nativeElement as HTMLElement;
+    const update = async () => {
+      await settle();
+      fixture.detectChanges();
+    };
+    fixture.detectChanges();
+    await update();
+    return {
+      update,
+      state: fixture.debugElement.injector.get(RegistrationState),
+      text: () => el.textContent ?? '',
+      rowButtons: () => Array.from(el.querySelectorAll<HTMLButtonElement>('app-index-table tbody button')),
+      again: () => Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.trim() === 'Read it again'),
+      statusLines: () => Array.from(el.querySelectorAll('[role="status"]')).filter((s) => s.textContent?.trim() === AGAIN).length,
+    };
+  }
+
+  it('says it is reading, only while it is', async () => {
+    const { port, next } = scripted(null);
+    const release = hold(next);
+    const p = await page(port);
+    expect(p.text()).toContain('Reading what Charter holds…');
+    expect(p.text()).toContain('reading Charter…');
+    release();
+    await p.update();
+    expect(p.text()).not.toContain('Reading what Charter holds');
+    expect(p.text()).not.toContain('reading Charter…');
+  });
+
+  for (const [what, answer] of failures) {
+    it(`shows why when the first read is ${what}, and reads again on request`, async () => {
+      const { port, next } = scripted(answer);
+      const p = await page(port);
+      expect(p.text()).toContain(problem.detail);
+      expect(p.text()).toContain('not known');
+      expect(p.text()).not.toContain('reading Charter');
+      expect(p.text()).not.toContain('Reading what Charter holds');
+      expect(p.rowButtons().every((b) => b.disabled)).toBe(true);
+      expect(p.again()).toBeDefined();
+
+      next.answer = null;
+      const release = hold(next);
+      p.again()!.click();
+      await p.update();
+      expect(p.statusLines()).toBe(1);
+      expect(p.text()).toContain('reading Charter…');
+      release();
+      await p.update();
+      expect(p.text()).not.toContain(problem.detail);
+      expect(p.statusLines()).toBe(0);
+      expect(p.rowButtons().every((b) => !b.disabled)).toBe(true);
+    });
+
+    it(`shows why when a later read is ${what}`, async () => {
+      const { port, next } = scripted(null);
+      const p = await page(port);
+      next.answer = answer;
+      const release = hold(next);
+      p.state.reread();
+      await p.update();
+      expect(p.statusLines()).toBe(1);
+      expect(p.text()).not.toContain('Reading Charter again…');
+      release();
+      await p.update();
+      expect(p.statusLines()).toBe(0);
+      expect(p.text()).toContain(problem.detail);
+      expect(p.text()).toContain('not known');
+      expect(p.again()).toBeDefined();
+    });
+  }
+});
+
 describe('RegistrationState', () => {
   afterEach(() => TestBed.resetTestingModule());
 
