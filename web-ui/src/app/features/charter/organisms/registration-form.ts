@@ -1,4 +1,4 @@
-import { Component, computed, output, signal, input } from '@angular/core';
+import { Component, computed, linkedSignal, output, signal, input } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 import type { PackSource } from '../data-access/charter.models';
@@ -120,7 +120,8 @@ export class RegistrationForm {
   protected readonly commit = signal('');
   protected readonly sha256 = signal('');
   protected readonly path = signal('');
-  protected readonly file = signal<File | null>(null);
+  /** Forgotten with a change of source: the file field is then made anew, and a browser makes it empty. */
+  protected readonly file = linkedSignal<Via, File | null>({ source: this.via, computation: () => null });
   protected readonly replacing = computed(() => this.held()?.get(this.packId().trim()) ?? null);
   protected readonly contentType = computed(() => {
     const f = this.file();
