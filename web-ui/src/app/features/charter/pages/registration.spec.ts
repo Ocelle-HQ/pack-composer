@@ -42,7 +42,8 @@ async function firstRow(port: FixtureCharterPort) {
     fixture.detectChanges();
     return (fixture.nativeElement as HTMLElement).textContent ?? '';
   };
-  return { text: row.textContent ?? '', labels: buttons.map((b) => b.getAttribute('aria-label')), click, page };
+  const cell = row.querySelectorAll('td')[4] as HTMLElement;
+  return { cell, text: row.textContent ?? '', labels: buttons.map((b) => b.getAttribute('aria-label')), click, page };
 }
 
 /** Lets reads and answers that are already due arrive. */
@@ -581,6 +582,112 @@ describe('RegistrationPage, on what Charter holds', () => {
       expect(p.again()).toBeDefined();
     });
   }
+});
+
+describe('RegistrationPage, on a pack whose closure Charter refuses', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  const why = 'python depends on a pack Charter lacks.';
+  const line = `Charter refuses its closure: ${why}`;
+  const stored = { packId: 'foundation', descriptorPackId: 'D-F', name: 'foundation', version: '4.0.0', revision: 'sha256:x', registrationState: 'registered' };
+  const unread = refused({ title: 'Internal error', status: 500 });
+
+  /** A port whose offering lists no pack, only a refused closure starting from `root`. */
+  function refusedRoot(root: string | undefined, answers: ConstructorParameters<typeof FixtureCharterPort>[0] = {}, detail: string | undefined = why) {
+    const closure = { root, code: 'dependency_unsatisfied', detail };
+    return new FixtureCharterPort({ offering: ok({ packs: [], refusedClosures: [closure] }), ...answers });
+  }
+
+  async function form(port: FixtureCharterPort) {
+    const fixture = setup(port);
+    fixture.detectChanges();
+    await settle();
+    fixture.detectChanges();
+    const el = (fixture.nativeElement as HTMLElement).querySelector('app-registration-form')!;
+    const input = el.querySelector('input:not([type])') as HTMLInputElement;
+    input.value = 'foundation';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    return el.textContent!.replace(/\s+/g, ' ');
+  }
+
+  it('shows it as held, and replaces it at its revision', async () => {
+    const row = await firstRow(refusedRoot('foundation', { pack: ok(stored) }));
+    expect(row.cell.textContent).toContain(line);
+    expect(row.cell.textContent).toContain('4.0.0');
+    expect(row.cell.textContent).toContain('registered');
+    expect(row.cell.textContent).not.toContain('not held');
+    expect(row.labels).toEqual(['Preview foundation', 'Replace held foundation']);
+    expect((await row.click('Replace'))?.slice(1)).toEqual([false, { ifMatch: '"sha256:x"' }]);
+  });
+
+  it('says so too when another pack holds the id', async () => {
+    const row = await firstRow(refusedRoot('foundation', { pack: ok({ ...stored, descriptorPackId: 'D-X' }) }));
+    expect(row.cell.textContent).toContain('another pack holds this id');
+    expect(row.cell.textContent).toContain(line);
+    expect((await row.click('Preview'))?.slice(1)).toEqual([true, { ifMatch: '"sha256:x"' }]);
+  });
+
+  it('names a refused root that holds the pack under another id', async () => {
+    const row = await firstRow(refusedRoot('mine', { pack: ok({ ...stored, packId: 'mine' }) }));
+    expect(row.cell.textContent).toContain('held as mine');
+    expect(row.cell.textContent).not.toContain('not held');
+  });
+
+  it('claims only that it is held, and sends nothing, when its pack cannot be read', async () => {
+    const port = refusedRoot('foundation', { pack: unread });
+    const row = await firstRow(port);
+    expect(row.cell.textContent).toContain('held');
+    expect(row.cell.textContent).not.toContain('not held');
+    expect(row.cell.textContent).toContain('revision could not be read: Internal error');
+    expect(row.cell.textContent).toContain(line);
+    expect(row.cell.textContent).not.toContain('4.0.0');
+    expect(row.cell.querySelector('app-tone-badge')).toBeNull();
+    expect(row.labels).toEqual(['Preview foundation', 'Replace held foundation']);
+    await row.click('Replace');
+    expect(await row.page()).toContain('Nothing was sent.');
+    expect(reads(port, 'registerFromSource')).toBe(0);
+  });
+
+  it('gives the code when the closure has no detail', async () => {
+    const row = await firstRow(refusedRoot('foundation', { pack: ok(stored) }, ''));
+    expect(row.cell.textContent).toContain('Charter refuses its closure: dependency_unsatisfied');
+  });
+
+  it('says it in the notice of a pack of your own', async () => {
+    const text = await form(refusedRoot('foundation', { pack: ok(stored) }));
+    expect(text).toContain('Charter holds foundation 4.0.0 (registered).');
+    expect(text).toContain(line);
+    expect(text).toContain('only if it is still at revision sha256:x');
+  });
+
+  it('names only the id in the notice when the pack cannot be read', async () => {
+    const text = await form(refusedRoot('foundation', { pack: unread }));
+    expect(text).toContain('Charter holds foundation.');
+    expect(text).toContain(line);
+    expect(text).toContain('so nothing would be sent');
+  });
+
+  it('reads nothing for a closure without a root', async () => {
+    const port = refusedRoot(undefined);
+    const row = await firstRow(port);
+    expect(row.cell.textContent).toContain('not held');
+    expect(reads(port, 'pack')).toBe(0);
+    expect((await row.click('Register'))?.slice(1)).toEqual([false, { ifNoneMatch: '*' }]);
+  });
+
+  it('replaces it at the new revision after a 412', async () => {
+    const port = refusedRoot('foundation', { registerFromArchive: refused({ title: 'Precondition Failed', status: 412 }) });
+    const { state, held } = stateAt(port);
+    await settle();
+    held.revision = 'sha256:q';
+    state.submit(UPLOAD);
+    await settle();
+    state.submit(UPLOAD);
+    await settle();
+    const sent = port.calls.filter((c) => c.method === 'registerFromArchive').map((c) => c.args[4]);
+    expect(sent).toEqual([{ ifMatch: '"sha256:p"' }, { ifMatch: '"sha256:q"' }]);
+  });
 });
 
 describe('RegistrationState', () => {
