@@ -67,7 +67,8 @@
       "last_transition_at": "2026-12-28T19:26:15.433560+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "3ecc4c6: YAML parses, ci.yml diff is only the new job; clean npm ci + test:a11y 24 passed in a disposable clone; --with-deps and --only-shell confirmed via --help; the CI job itself has not run"
+        "3ecc4c6: YAML parses, ci.yml diff is only the new job; clean npm ci + test:a11y 24 passed in a disposable clone; --with-deps and --only-shell confirmed via --help; the CI job itself has not run",
+        "Both README remarks applied as proposed"
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
