@@ -81,7 +81,7 @@ describe('pagedList', () => {
     list.loadMore();
     expect(asked).toHaveLength(2);
 
-    await answer(1, rows(['a2'], 'c2'));
+    await answer(1, rows([], 'c2'));
     expect(list.hasMore()).toBe(true);
     list.loadMore();
     expect(asked).toHaveLength(3);
@@ -119,6 +119,20 @@ describe('pagedList', () => {
     expect(list.moreView()).toBeNull();
     list.loadMore();
     expect(asked.at(-1)).toEqual(['b', 'b-next']);
+  });
+
+  it("shows nothing of the previous filter while the new one's first page is read", async () => {
+    const { list, answer, choose } = setup();
+    choose('b');
+    await answer(0, rows(['a1'], 'a-next'));
+    expect(list.view()).toEqual({ status: 'loading' });
+
+    await answer(1, rows(['b1'], 'b-next'));
+    list.loadMore();
+    choose('c');
+    expect(list.view()).toEqual({ status: 'loading' });
+    await answer(2, rows(['b2'], 'b-last'));
+    expect(list.view()).toEqual({ status: 'loading' });
   });
 
   it('drops a first page asked before the list was reloaded', async () => {

@@ -35,7 +35,11 @@ async function setup(initial: string[], allowUnchanged = false) {
       await fixture.whenStable();
     }
   };
-  return { chosen, save, toggle };
+  const store = async (ids: string[]) => {
+    fixture.componentRef.setInput('initial', ids);
+    await fixture.whenStable();
+  };
+  return { chosen, save, toggle, store };
 }
 
 describe('PackChooser', () => {
@@ -75,6 +79,16 @@ describe('PackChooser', () => {
       await toggle(stored);
       expect(save.disabled).toBe(true);
     }
+  });
+
+  it('starts again from the stored packs when these change', async () => {
+    const { chosen, save, toggle, store } = await setup(STORED);
+    await toggle('alpha');
+    await store(['charlie']);
+    expect(save.disabled).toBe(true);
+    await toggle('bravo');
+    save.click();
+    expect(chosen).toEqual([['charlie', 'bravo']]);
   });
 
   it('can submit an untouched choice where unchanged choices are allowed', async () => {

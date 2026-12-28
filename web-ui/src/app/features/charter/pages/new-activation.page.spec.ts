@@ -30,7 +30,9 @@ async function create(port: FixtureCharterPort, id: string) {
   };
   await settle();
   const el = fixture.nativeElement as HTMLElement;
-  const input = el.querySelector('input:not([type])') as HTMLInputElement;
+  const input = Array.from(el.querySelectorAll('label'))
+    .find((l) => l.querySelector('span')?.textContent === 'Id')
+    ?.querySelector('input') as HTMLInputElement;
   input.value = id;
   input.dispatchEvent(new Event('input'));
   const [first, second] = Array.from(el.querySelectorAll<HTMLInputElement>('input[type=checkbox]'));

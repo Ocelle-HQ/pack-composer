@@ -147,7 +147,7 @@ describe('RegistrationForm', () => {
     await form.fill({ 'Pack id': 'mine' });
     await form.pick(new File(['x'], 'pack.tar'));
     expect(form.offered()).toEqual(NOT_OFFERED);
-    await form.pick(new File(['x'], 'pack.zip'));
+    await form.pick(new File(['x'], 'PACK.ZIP'));
     expect(form.offered()).toEqual(OFFERED);
     form.register.click();
     expect(form.asked).toMatchObject([{ contentType: 'application/zip' }]);
@@ -198,15 +198,26 @@ describe('RegistrationForm', () => {
     expect(form.asked.map((r) => r.dryRun)).toEqual([true, false]);
   });
 
-  it.each([
-    { from: 'Git repository', optional: 'Commit (optional)', to: 'https archive' },
-    { from: 'https archive', optional: 'SHA-256 (optional)', to: 'Git repository' },
-    { from: 'https archive', optional: 'SHA-256 (optional)', to: "Charter's filesystem root" },
+  it.each<{ from: string; optional: Record<string, string>; to: string }>([
+    { from: 'Git repository', optional: { 'Commit (optional)': 'abc123' }, to: 'https archive' },
+    {
+      from: 'Git repository',
+      optional: { 'Commit (optional)': 'abc123' },
+      to: "Charter's filesystem root",
+    },
+    { from: "Charter's filesystem root", optional: {}, to: 'Git repository' },
+    { from: "Charter's filesystem root", optional: {}, to: 'https archive' },
+    { from: 'https archive', optional: { 'SHA-256 (optional)': 'abc123' }, to: 'Git repository' },
+    {
+      from: 'https archive',
+      optional: { 'SHA-256 (optional)': 'abc123' },
+      to: "Charter's filesystem root",
+    },
   ])('carries nothing of $from into $to', async ({ from, optional, to }) => {
     const form = await setup();
     const complete = (source: string) => COMPLETE.find((c) => c.source === source)!.values;
     await form.source(from);
-    await form.fill({ ...complete(from), [optional]: 'abc123' });
+    await form.fill({ ...complete(from), ...optional });
     await form.source(to);
     await form.fill(complete(to));
     form.register.click();

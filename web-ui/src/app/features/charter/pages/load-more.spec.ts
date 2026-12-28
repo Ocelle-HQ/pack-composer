@@ -21,7 +21,9 @@ interface Listing {
   count: number;
   further: string;
   /** A port with a further page, whose later reads are answered by `later`. */
-  port: (later: <T>(cursor: string, page: T) => Result<T>) => FixtureCharterPort;
+  port: (
+    later: <T>(cursor: string, kind: string | undefined, page: T) => Result<T>,
+  ) => FixtureCharterPort;
 }
 
 const LISTINGS: Listing[] = [
@@ -39,7 +41,7 @@ const LISTINGS: Listing[] = [
         if (!query?.pageCursor) return Promise.resolve(ok(FIXTURES.effective));
         const item = { ...FIXTURES.effective.items[0], artifactId: 'DIRECTIVE_099' };
         const last = { ...FIXTURES.effective, items: [item], pageInfo: undefined };
-        return Promise.resolve(later(query.pageCursor, last));
+        return Promise.resolve(later(query.pageCursor, query.kind, last));
       };
       return port;
     },
@@ -55,10 +57,10 @@ const LISTINGS: Listing[] = [
     port: (later) => {
       const port = new FixtureCharterPort();
       const page = { hasNextPage: true, nextPageCursor: 'c1', pageSize: 1 };
-      port.packArtifacts = (_, __, cursor) =>
+      port.packArtifacts = (_, kind, cursor) =>
         Promise.resolve(
           cursor
-            ? later(cursor, { items: [{ kind: 'directive', id: 'DIRECTIVE_099' }] })
+            ? later(cursor, kind, { items: [{ kind: 'directive', id: 'DIRECTIVE_099' }] })
             : ok({ items: [{ kind: 'directive', id: 'DIRECTIVE_001' }], page }),
         );
       return port;
@@ -68,10 +70,10 @@ const LISTINGS: Listing[] = [
 
 /** The listing with its further page asked for once, and answered by `failure`. */
 async function setup(listing: Listing, failure: Result<never>) {
-  const cursors: string[] = [];
-  const port = listing.port(<T>(cursor: string, page: T) => {
-    cursors.push(cursor);
-    return cursors.length === 1 ? failure : ok(page);
+  const further: [cursor: string, kind: string | undefined][] = [];
+  const port = listing.port(<T>(cursor: string, kind: string | undefined, page: T) => {
+    further.push([cursor, kind]);
+    return further.length === 1 ? failure : ok(page);
   });
   TestBed.configureTestingModule({
     providers: [provideRouter([]), provideSpartanHlm(), { provide: CharterPort, useValue: port }],
@@ -95,8 +97,12 @@ async function setup(listing: Listing, failure: Result<never>) {
     await settle();
   };
   const rows = () => Array.from(el.querySelectorAll(listing.rows)).map((r) => r.textContent ?? '');
+  const kind = el.querySelector('select') as HTMLSelectElement;
+  kind.value = 'directive';
+  kind.dispatchEvent(new Event('change'));
+  await settle();
   await press('Load more');
-  return { el, press, rows, cursors };
+  return { el, press, rows, further };
 }
 
 describe.each(LISTINGS)('Further pages on the $name page', (listing) => {
@@ -114,7 +120,10 @@ describe.each(LISTINGS)('Further pages on the $name page', (listing) => {
       expect(page.rows()[0]).toContain(listing.shown);
 
       await page.press(retry);
-      expect(page.cursors).toEqual(['c1', 'c1']);
+      expect(page.further).toEqual([
+        ['c1', 'directive'],
+        ['c1', 'directive'],
+      ]);
       expect(page.rows()).toHaveLength(listing.count + 1);
       expect(page.rows()[0]).toContain(listing.shown);
       expect(page.rows().at(-1)).toContain(listing.further);
