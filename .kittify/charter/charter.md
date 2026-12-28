@@ -6,7 +6,7 @@ them. "Charter" is the service Pack Composer shows. This document is always call
 ## Policy Summary
 
 - Charter decides. Show its answers in its words; do not predict, compose or judge.
-- Never write what the person did not see: every write names a precondition, and nothing is sent again by itself.
+- Never write what the person did not see: every write to an id names a precondition, and nothing is sent again by itself.
 - Unavailable is never shown as empty, and no view waits for ever without saying why.
 - The token stays in the host. Pack content is untrusted.
 - Test first, and prove that the test fails without the fix. Never skip or weaken a test or an accessibility rule.
@@ -26,7 +26,7 @@ The costliest failures, in order:
 2. Showing a state Charter did not give.
 3. Letting the token out of the host.
 
-When an answer or a precondition is missing, send nothing and say so.
+When an answer or a needed precondition is missing, send nothing and say so.
 
 ## Product rules
 
@@ -35,7 +35,7 @@ When an answer or a precondition is missing, send nothing and say so.
 | PC-001 Charter decides | No predicting, pre-checking, composing or judging. Charter's refusal is shown as it came. |
 | PC-002 Words are Charter's | Its states, reasons and codes appear as given. |
 | PC-003 Unavailable is never empty | Loading, ready, empty, refused, unavailable: every view shows which, and why. |
-| PC-004 Never write unseen, never retry | Every write names what the person was shown. |
+| PC-004 Never write unseen, never retry | Every write to an id names what the person was shown. A create whose id Charter mints has nothing to name. |
 | PC-005 The host only carries | Loopback, listed operations, nothing stored, token never leaves. |
 | PC-006 Keep the layers | `docs/architecture.md` holds the table. |
 | PC-007 Accessible for everyone | WCAG 2 AA and axe. No rule is switched off to pass. |

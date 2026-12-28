@@ -15,7 +15,7 @@ export class ActivationListState {
   readonly activations = charterResource({
     params: () => true,
     load: () => this.port.activations(),
-    isEmpty: (l) => l.items.length === 0,
+    isEmpty: (l) => l.items.length === 0 && !l.unreadable?.length,
   });
 }
 

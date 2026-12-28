@@ -1,0 +1,48 @@
+{
+  "accept_commit": "d855b9dc3318ec8598df25b36cc2fa1c219dae15",
+  "acceptance_history": [
+    {
+      "accept_commit": "8aa9a0039663302e33ea57970426a169197add56",
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-28T21:44:56.258137+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "a7b78a1063edee5a3e5d5bc1ac881595a463dbf6",
+      "path_conventions_waived": {
+        "reason": "The repository keeps its code in web-ui/src and host/src, and its web UI tests beside the code"
+      }
+    },
+    {
+      "accept_commit": "d855b9dc3318ec8598df25b36cc2fa1c219dae15",
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-28T21:48:32.725809+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "bf3692f5d88d39308340bae25570752c513d893c",
+      "path_conventions_waived": {
+        "reason": "The repository keeps its code in web-ui/src and host/src, and its web UI tests beside the code"
+      }
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-28T21:48:32.725809+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "bf3692f5d88d39308340bae25570752c513d893c",
+  "contracts": "none",
+  "contracts_rationale": "No interface to Charter or the host changes.",
+  "created_at": "2026-12-28T21:20:55.514164+00:00",
+  "flattened": false,
+  "friendly_name": "Explorer truth fixes",
+  "mid8": "01MAZ8E6",
+  "mission_base_sha": "0e7e90d1b9cd1fe10499e23b355f0c5bbeb60bba",
+  "mission_branch": "kitty/mission-explorer-truth-fixes-01MAZ8E6",
+  "mission_id": "01MAZ8E6FA0H3SG48D0XREJQS6",
+  "mission_number": 1,
+  "mission_slug": "explorer-truth-fixes-01MAZ8E6",
+  "mission_type": "software-dev",
+  "purpose_context": "Five defects make the explorer show something other than what is true: the registration form can send an archive it no longer shows, an activation called new cannot be opened, a list whose first page is empty hides that Charter has more, and activations Charter could not read or packs it refuses are called none. This mission repairs them.",
+  "purpose_tldr": "The explorer sends what it shows, opens every activation and never calls an unfinished list empty.",
+  "slug": "explorer-truth-fixes-01MAZ8E6",
+  "status_phase": "1",
+  "target_branch": "claude/mission-explorer-fixes",
+  "topology": "single_branch",
+  "topology_source": "explicit"
+}
