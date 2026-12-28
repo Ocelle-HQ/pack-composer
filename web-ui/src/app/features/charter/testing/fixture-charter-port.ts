@@ -178,7 +178,15 @@ export class FixtureCharterPort extends CharterPort {
   private change(method: keyof CharterPort, args: unknown[], change: string, kind = 'directive', artifactId = 'DIRECTIVE_001') {
     return this.answer<ActivationChange>(method, args, ok({ revision: 'sha256:bbb', applied: [{ kind, artifactId, change }], cleared: [], skipped: {}, warnings: [] }));
   }
+  /** Charter creates under a chosen id only when it stores none there. */
   override createActivation(config: ActivationConfig, activationId?: string) {
+    if (activationId === FIXTURES.activation.activationId) {
+      return this.answer<Activation>(
+        'createActivation',
+        [config, activationId],
+        refused({ title: 'Precondition Failed', status: 412, detail: 'An activation is already stored under this id.' }),
+      );
+    }
     return this.answer<Activation>('createActivation', [config, activationId], ok({ activationId: activationId ?? '01MINTED', revision: 'sha256:new', config }, 201));
   }
   override replaceActivation(activationId: string, config: ActivationConfig, ifMatch: string) {
@@ -193,7 +201,22 @@ export class FixtureCharterPort extends CharterPort {
   override unselectArtifact(activationId: string, kind: string, artifactId: string, ifMatch: string) {
     return this.change('unselectArtifact', [activationId, kind, artifactId, ifMatch], 'removed', kind, artifactId);
   }
+  /** Charter refuses to exclude what a pack requires and locks. */
   override excludeArtifact(activationId: string, kind: string, artifactId: string, ifMatch: string) {
+    const item = FIXTURES.effective.items.find((i) => i.kind === kind && i.artifactId === artifactId);
+    if (item?.required && item.policy === 'locked') {
+      return this.answer<ActivationChange>(
+        'excludeArtifact',
+        [activationId, kind, artifactId, ifMatch],
+        refused({
+          title: 'Conflict',
+          status: 409,
+          code: 'artifact_locked',
+          detail: `${kind} ${artifactId} is required and locked.`,
+          requiredBy: [{ packId: item.packId }],
+        }),
+      );
+    }
     return this.change('excludeArtifact', [activationId, kind, artifactId, ifMatch], 'deactivated', kind, artifactId);
   }
   override reactivateArtifact(activationId: string, kind: string, artifactId: string, ifMatch: string) {

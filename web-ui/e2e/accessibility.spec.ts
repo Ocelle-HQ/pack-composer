@@ -139,8 +139,8 @@ const PAGES: Record<string, PageCheck> = {
   },
 };
 
-/** The page is in the project's theme, shows its data with controls enabled, and no other state. */
-async function expectReady(page: Page, locators: Locator[], timeout?: number): Promise<void> {
+/** The page is in the theme of the project that runs the check. */
+async function expectTheme(page: Page, timeout?: number): Promise<void> {
   const theme = test.info().project.name;
   const html = page.locator('html');
   await expect(html).toHaveAttribute('data-theme', theme, { timeout });
@@ -149,6 +149,11 @@ async function expectReady(page: Page, locators: Locator[], timeout?: number): P
   } else {
     await expect(html).not.toContainClass('dark', { timeout });
   }
+}
+
+/** The page is in the project's theme, shows its data with controls enabled, and no other state. */
+async function expectReady(page: Page, locators: Locator[], timeout?: number): Promise<void> {
+  await expectTheme(page, timeout);
 
   for (const locator of locators) {
     await expect(locator).toBeVisible({ timeout });
@@ -182,6 +187,16 @@ async function settle(page: Page): Promise<void> {
       await Promise.allSettled(now.map((a) => a.finished));
     }
   });
+}
+
+/** A refusal is on screen, with these, in the project's theme. */
+async function expectRefusal(page: Page, locators: Locator[]): Promise<void> {
+  await expectTheme(page);
+  await expect(page.locator('app-problem-view')).toBeVisible();
+  for (const locator of locators) {
+    await expect(locator).toBeVisible();
+  }
+  await expect(page.locator('app-loading-indicator').filter({ visible: true })).toHaveCount(0);
 }
 
 /** Runs axe with its default rules; a line for each element it faults or cannot decide about. */
@@ -261,6 +276,37 @@ test('no accessibility error in the filled form for a pack of your own', async (
   await textbox(panel, 'Pack id').fill('my-pack');
   await textbox(panel, 'Archive URL').fill('https://example.test/my-pack.tar.gz');
   await expectReady(page, [button(panel, 'Register')]);
+
+  expect(await scan(page)).toEqual([]);
+});
+
+test('no accessibility error with a refused write on an activation', async ({ page }) => {
+  const check = PAGES['activations/:activationId'];
+  await page.goto(check.url);
+  const panel = page.getByRole('tabpanel', { name: 'Effective', exact: true });
+  await button(panel, 'Exclude agent_profile generic-agent').click();
+  await expectRefusal(page, [
+    ...check.ready(page),
+    ...check.tabs!['Effective'].ready(panel),
+    text(page, 'Required or locked by'),
+  ]);
+
+  expect(await scan(page)).toEqual([]);
+});
+
+test('no accessibility error with a refused create of an activation', async ({ page }) => {
+  await page.goto(PAGES['activations/new'].url);
+  await page.getByRole('textbox', { name: /^Id/ }).fill(FIXTURES.activation.activationId);
+  await packBox(page, 'foundation').check();
+  await button(page, 'Create activation').click();
+  await expectRefusal(page, [button(page, 'Create activation')]);
+
+  expect(await scan(page)).toEqual([]);
+});
+
+test('no accessibility error on a refused page', async ({ page }) => {
+  await page.goto('/activations/my-project/directive/NOT_HELD');
+  await expectRefusal(page, [link(page.getByRole('navigation', { name: 'Breadcrumb' }), 'my-project')]);
 
   expect(await scan(page)).toEqual([]);
 });
