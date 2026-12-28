@@ -6,13 +6,13 @@
   "criteria": [
     {
       "criterion_id": "FR-001",
-      "description": "Verify FR-001 is satisfied",
+      "description": "All nine pages, every tab and folded detail pass axe's default rules",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "web-ui/e2e/accessibility.spec.ts; 24 of 24 browser tests at 397a95b",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-28T19:28:33.896787+00:00",
+      "notes": " "
     },
     {
       "criterion_id": "FR-002",
