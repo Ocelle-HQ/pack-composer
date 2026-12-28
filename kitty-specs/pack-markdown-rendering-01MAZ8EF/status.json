@@ -20,7 +20,7 @@
   "work_packages": {
     "WP01": {
       "actor": "claude",
-      "agent": "claude::reviewer-renata",
+      "agent": "claude::frontend-freddy",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
@@ -31,7 +31,8 @@
       "model": "__resolved_model_absent__",
       "notes": [
         "Red first on the unchanged code: 34 of 41 new tests failed, e.g. expected [ [ 'p', 'fixed inset-0' ] ] to deeply equal []; the other 7 are guards. Now 118 web UI and 20 host tests pass, build without warnings. The full HTML of an ordinary text (2.4 kB, every element) is byte-identical before and after.",
-        "- 2026-12-28T21:42:55Z – claude – shell_pid=19877 – Correction to the handoff note: the text compared byte for byte before and after is 1.7 kB, not 2.4 kB."
+        "- 2026-12-28T21:42:55Z – claude – shell_pid=19877 – Correction to the handoff note: the text compared byte for byte before and after is 1.7 kB, not 2.4 kB.",
+        "Unchanged since 35d6ab1; claimed again to record the implementer's profile."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": null,
