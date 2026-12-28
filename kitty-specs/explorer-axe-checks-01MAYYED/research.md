@@ -86,5 +86,7 @@ Two independent lenses, correctness and design; no blocking defect.
   scan a page: the route list and the refused page, in each theme.
 - With them: 28 of 28 browser tests, 79 unit tests, 20 host tests; production build 670.00 kB, no warning, no fixture
   strings.
-- The pull request branch holds the same product files in three commits, each checked alone from a clean install.
+- The pull request branch has the same tree as the mission branch: three product commits, each checked alone from a
+  clean install, then the Spec Kitty project files, then this record.
+- Trial merge with the branch for #18: no conflict in the product files; its unit tests and all browser tests pass.
 - Not verified: the CI job on GitHub.
