@@ -12,6 +12,18 @@
       "verdict": "in-mission",
       "wp": null
     },
+    "#26": {
+      "evidence_ref": "",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Pack Markdown loses task-list state and image descriptions",
+      "verdict": "in-mission",
+      "wp": null
+    },
     "#draft-B": {
       "evidence_ref": "",
       "fr": null,
