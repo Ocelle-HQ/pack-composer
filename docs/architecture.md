@@ -61,10 +61,10 @@ Rules the code keeps:
   holdings are read again; nothing is retried. Until the holdings are known, the page sends no registration.
 - **Registration is followed, not stored.** A registration answers `202` with a status; `state/registration.state.ts`
   follows it with an RxJS stream (one request, then one status read at a time, a second after each answer, until
-  `succeeded` or `refused`; a few unanswered reads in a row are tolerated; a new request cancels the old; the page says
-  when it stops following). Only the registration in hand is shown. The Open Packs index is read through the host
-  (`/host/open-packs-index`), which reads it from the configured release, URL or file on every request and keeps no
-  copy. The index is discovery only; Charter says what is registered.
+  `succeeded` or `refused`; a few unanswered reads in a row are tolerated; a new request cancels the old, also when the
+  page refuses to send it; the page says when it stops following). Only the registration in hand is shown. The Open
+  Packs index is read through the host (`/host/open-packs-index`), which reads it from the configured release, URL or
+  file on every request and keeps no copy. The index is discovery only; Charter says what is registered.
 - **Feature boundaries.** The Charter feature owns its port and state. Pages communicate through the URL. There is no
   global store and no event bus.
 

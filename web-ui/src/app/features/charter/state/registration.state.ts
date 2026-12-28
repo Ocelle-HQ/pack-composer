@@ -81,7 +81,8 @@ export function registrationLabel(request: RegistrationRequest): string {
 @Injectable()
 export class RegistrationState {
   private readonly port = inject(CharterPort);
-  private readonly requests = new Subject<{ request: RegistrationRequest; precondition: RegistrationPrecondition }>();
+  /** What to send and follow; null when there is nothing to follow. */
+  private readonly requests = new Subject<{ request: RegistrationRequest; precondition: RegistrationPrecondition } | null>();
 
   readonly index = charterResource({
     params: () => true,
@@ -127,7 +128,9 @@ export class RegistrationState {
     // following the previous one.
     this.requests
       .pipe(
-        switchMap(({ request, precondition }) => {
+        switchMap((next) => {
+          if (!next) return EMPTY;
+          const { request, precondition } = next;
           const base = { label: registrationLabel(request), dryRun: request.dryRun, packId: packIdOf(request) };
           return from(this.send(request, precondition)).pipe(
             switchMap((accepted) => {
@@ -189,6 +192,7 @@ export class RegistrationState {
     const held = this.held();
     const precondition = held ? preconditionFor(base.packId, held) : null;
     if (precondition === null) {
+      this.requests.next(null);
       this.inHand.set({
         ...base,
         following: false,
