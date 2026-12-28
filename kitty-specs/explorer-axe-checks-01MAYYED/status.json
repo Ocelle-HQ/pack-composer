@@ -68,7 +68,8 @@
       "model": "__resolved_model_absent__",
       "notes": [
         "3ecc4c6: YAML parses, ci.yml diff is only the new job; clean npm ci + test:a11y 24 passed in a disposable clone; --with-deps and --only-shell confirmed via --help; the CI job itself has not run",
-        "Both README remarks applied as proposed"
+        "Both README remarks applied as proposed",
+        "Review passed: a95a348 applies both README remarks from cycle 1 and changes nothing else. The CI job was checked in cycle 1: only the job added, permissions and token scope unchanged, 24 of 24 checks pass from a clean install. The job itself has not run in CI. Anti-pattern checklist: 4-7 PASS, 1-3 and 8 N/A."
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
