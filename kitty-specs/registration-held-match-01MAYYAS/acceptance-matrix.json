@@ -88,11 +88,11 @@
       "criterion_id": "FR-007",
       "description": "Verify FR-007 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "pages.spec.ts: 'A refused write that names a delay', three writes",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-28T18:48:35.618580+00:00",
+      "notes": "Seen for a registration against a locally built Charter: a real 503 with Retry-After 5"
     },
     {
       "criterion_id": "FR-008",
