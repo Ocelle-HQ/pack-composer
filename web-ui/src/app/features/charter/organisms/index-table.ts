@@ -16,8 +16,8 @@ export interface IndexPackIntent {
  * them: each after the packs it depends on. Beside each, what Charter holds
  * under that id and of that identity, if anything. Registering asks Charter to
  * fetch the archive the index names, checked against its digest; a held pack
- * is replaced only at the revision shown, and never where another pack holds
- * the id.
+ * is replaced only at the revision shown. Where another pack holds the id, the
+ * row says so and Charter decides.
  */
 @Component({
   selector: 'app-index-table',
@@ -99,9 +99,8 @@ export interface IndexPackIntent {
               </td>
               <td hlmTd class="whitespace-nowrap text-right">
                 <button type="button" [class]="actionClass" [disabled]="disabled() || !assetBaseUrl()" [attr.aria-label]="'Preview ' + p.name" (click)="intent.emit({ pack: p, dryRun: true })">Preview</button>
-                @if (m?.kind !== 'other') {
-                  <button type="button" [class]="actionClass" [disabled]="disabled() || !assetBaseUrl()" [attr.aria-label]="(m?.kind === 'same' ? 'Replace held ' : 'Register ') + p.name" (click)="intent.emit({ pack: p, dryRun: false })">{{ m?.kind === 'same' ? 'Replace' : 'Register' }}</button>
-                }
+                @let replaces = m?.kind === 'same' || m?.kind === 'other';
+                <button type="button" [class]="actionClass" [disabled]="disabled() || !assetBaseUrl()" [attr.aria-label]="writeLabel(p.name, m?.kind)" (click)="intent.emit({ pack: p, dryRun: false })">{{ replaces ? 'Replace' : 'Register' }}</button>
               </td>
             </tr>
           }
@@ -121,4 +120,11 @@ export class IndexTable {
   protected tone = toneOf;
   protected readonly actionClass =
     'border-border hover:bg-muted focus-visible:ring-ring ml-1 rounded-md border px-2 py-0.5 text-xs outline-none focus-visible:ring-2 disabled:opacity-50';
+
+  /** The accessible name of a row's write button: what it replaces, or that it registers. */
+  protected writeLabel(name: string, kind: HeldMatch['kind'] | undefined): string {
+    if (kind === 'same') return `Replace held ${name}`;
+    if (kind === 'other') return `Replace the other pack held as ${name}`;
+    return `Register ${name}`;
+  }
 }

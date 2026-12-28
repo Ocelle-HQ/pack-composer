@@ -58,9 +58,9 @@ Rules the code keeps:
 - **Registration names a precondition too.** The page reads the revision of each pack Charter holds. A registration
   under a held id sends `If-Match` with that revision (so it replaces only what the page showed), and any other sends
   `If-None-Match: *` (so it never replaces a pack the page did not know of). A row of the index compares the index's
-  descriptor id with the held one; under another pack's id it offers only a preview. A `412` is reported as stale,
-  also when it ends an accepted registration; nothing is retried. The revisions are read again together with the
-  offering, and nothing is sent meanwhile, nor until the holdings are known.
+  descriptor id with the held one; where another pack holds the id, the row says so and still leaves the decision to
+  Charter. A `412` is reported as stale, also when it ends an accepted registration; nothing is retried. The revisions
+  are read again together with the offering, and nothing is sent meanwhile, nor until the holdings are known.
 - **Registration is followed, not stored.** A registration answers `202` with a status; `state/registration.state.ts`
   follows it with an RxJS stream (one request, then one status read at a time, a second after each answer, until
   `succeeded` or `refused`; a few unanswered reads in a row are tolerated; a new request cancels the old; the page says

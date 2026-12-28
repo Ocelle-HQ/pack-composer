@@ -37,7 +37,12 @@ async function firstRow(port: FixtureCharterPort) {
     await fixture.whenStable();
     return port.calls.find((c) => c.method === 'registerFromSource')?.args;
   };
-  return { text: row.textContent ?? '', labels: buttons.map((b) => b.getAttribute('aria-label')), click };
+  const page = async () => {
+    await settle();
+    fixture.detectChanges();
+    return (fixture.nativeElement as HTMLElement).textContent ?? '';
+  };
+  return { text: row.textContent ?? '', labels: buttons.map((b) => b.getAttribute('aria-label')), click, page };
 }
 
 /** Lets reads and answers that are already due arrive. */
@@ -148,7 +153,7 @@ describe('RegistrationPage', () => {
     expect(row.labels).toEqual(['Preview foundation', 'Replace held foundation']);
   });
 
-  it('says another pack holds the id, and offers only a preview at the held revision', async () => {
+  it('says another pack holds the id, and still offers to replace it', async () => {
     const row = await firstRow(holding({ foundation: 'D-X' }));
     expect(row.text).toContain('another pack holds this id');
     expect(row.text).toContain('4.0.0');
@@ -156,7 +161,7 @@ describe('RegistrationPage', () => {
     expect(row.text).toContain('held D-X');
     expect(row.text).toContain('index D-F');
     expect(row.text).not.toContain('held as');
-    expect(row.labels).toEqual(['Preview foundation']);
+    expect(row.labels).toEqual(['Preview foundation', 'Replace the other pack held as foundation']);
   });
 
   it('previews at the held revision of the pack id, whatever the descriptor id', async () => {
@@ -164,11 +169,29 @@ describe('RegistrationPage', () => {
     expect((await row.click('Preview'))?.slice(1)).toEqual([true, { ifMatch: '"sha256:p"' }]);
   });
 
+  it('replaces at the held revision of the pack id, whatever the descriptor id', async () => {
+    const row = await firstRow(holding({ foundation: 'D-X' }));
+    expect((await row.click('Replace'))?.slice(1)).toEqual([false, { ifMatch: '"sha256:p"' }]);
+  });
+
+  it("shows Charter's refusal to replace another pack as it came", async () => {
+    const problem = {
+      title: 'Validation failed',
+      status: 422,
+      code: 'validation_failed',
+      detail: 'The pack foundation is stored with pack_id D-X; a replace keeps the pack_id, and the upload declares D-F.',
+    };
+    const answer = ok({ registrationId: 'R1', state: 'refused' as const, packId: 'foundation', acceptedAt: 't', problem }, 202);
+    const row = await firstRow(holding({ foundation: 'D-X' }, { registerFromSource: answer }));
+    await row.click('Replace');
+    expect(await row.page()).toContain(problem.detail);
+  });
+
   it('says both when another pack holds the id and this pack is held under another', async () => {
     const row = await firstRow(holding({ foundation: 'D-X', mine: 'D-F' }));
     expect(row.text).toContain('another pack holds this id');
     expect(row.text).toContain('this pack is held as mine');
-    expect(row.labels).toEqual(['Preview foundation']);
+    expect(row.labels).toEqual(['Preview foundation', 'Replace the other pack held as foundation']);
   });
 
   it('names the other id that holds the same pack too', async () => {
