@@ -27,7 +27,7 @@ Reported to the orchestrator.
 2. When a new read of the summary drops the chosen state, the filter shows "every state" while the old one is still asked for.
 3. A pack the stored document names but the offering lacks has no checkbox, yet is kept when packs are saved.
 4. By reading only: the host answers 404 when a page whose id contains a dot is loaded directly.
-5. "New activation" says "Charter holds no packs to build on yet." when Charter answers no pack but reports refused closures. The offering page handles the same answer rightly. No other list was found that calls something empty that is not.
+5. "New activation" says "Charter holds no packs to build on yet." when Charter answers no pack but reports refused closures. The offering page handles the same answer rightly. The orchestrator added this one (FR-008). No other list was found that calls something empty that is not.
 6. "Load more" loses the focus when it goes, while the next page is read.
 
 ## Not known

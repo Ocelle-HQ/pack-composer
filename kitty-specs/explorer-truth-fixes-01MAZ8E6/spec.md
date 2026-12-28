@@ -3,7 +3,7 @@
 **Mission Branch**: `claude/mission-explorer-fixes`
 **Created**: 2026-12-28
 **Status**: Ready for planning
-**Input**: Three issues of open-kitty/pack-composer: #24 "Registration form sends an archive it no longer shows", #27 "An activation called `new` cannot be opened", #28 "A list stops at an empty first page, even when Charter has more". A fourth defect, found while grounding and without an issue, was added by the operator: a list of activations that Charter could not read is called empty. The orchestrator's brief replaces the discovery interview: it states the goals, the limits and the proof wanted.
+**Input**: Three issues of open-kitty/pack-composer: #24 "Registration form sends an archive it no longer shows", #27 "An activation called `new` cannot be opened", #28 "A list stops at an empty first page, even when Charter has more". A fourth defect, found while grounding and without an issue, was added by the operator: a list of activations that Charter could not read is called empty. The orchestrator added the same fault on "New activation", where refused pack closures were passed over. The orchestrator's brief replaces the discovery interview: it states the goals, the limits and the proof wanted.
 
 ## Intent Summary
 
@@ -69,6 +69,7 @@ A person opens the list of activations. Charter stores some but could read none 
 
 1. **Given** no readable and two unreadable activations, **When** the list is shown, **Then** it says Charter could not read two, does not say that there are none, and shows no table without rows.
 2. **Given** neither, **When** the list is shown, **Then** it says that Charter stores no activation yet, as today.
+3. **Given** an offering with no pack but a refused closure, **When** "New activation" is shown, **Then** it shows the refusal, does not say that there are no packs, and shows no choice without rows.
 
 ### Edge Cases
 
@@ -93,6 +94,7 @@ A person opens the list of activations. Charter stores some but could read none 
 | FR-005 | An unfinished list is not called empty | As a person reading a list, I want an empty first page that names a next page to say that there is more and let me load it. | High | Open | [fix] #28 | no |
 | FR-006 | An empty list is called empty | As a person reading a list, I want it to say so when Charter gave no item and has no further page, on the first page or after the last. | High | Open | [fix, ratchet] #28 | first page: yes, paired with FR-005 |
 | FR-007 | Unreadable activations are not called none | As a person reading the list of activations, I want it to say how many Charter could not read, also when it could read none. | High | Open | [fix] added by the operator | no |
+| FR-008 | Refused packs are not called none | As a person creating an activation, I want to see the pack closures Charter refuses, as the offering shows them, also when no pack is left to build on. | High | Open | [fix] added by the orchestrator | no |
 
 ### Non-Functional Requirements
 
@@ -109,7 +111,7 @@ A person opens the list of activations. Charter stores some but could read none 
 |----|-------|------------|----------|----------|--------|
 | C-001 | Out of bounds | `ui/markdown-content.ts` is not touched: another mission changes it. | Scope | High | Open |
 | C-002 | New test files | Tests go into new spec files whose names the open branches do not use. | Compatibility | High | Open |
-| C-003 | One commit per issue | The pull request branch holds one product commit for each issue and one for FR-007, each green by itself. | Process | High | Open |
+| C-003 | One commit per issue | The pull request branch holds one product commit for each issue and one for FR-007 and FR-008, each green by itself. | Process | High | Open |
 | C-004 | Documentation follows | `docs/architecture.md` changes in the commit that changes the behaviour it describes. | Documentation | High | Open |
 | C-005 | No new dependency | None is added. | Technical | High | Open |
 
@@ -127,7 +129,7 @@ A person opens the list of activations. Charter stores some but could read none 
 - Accepted: once a refused submission ends following, the page does not say how the earlier registration ended. Charter still finishes it, as when a new request replaces an old one.
 - The address of the create page, the new meaning of `/activations/new` and the sentence for an unfinished list are visible choices. The orchestrator's brief leaves the look of the repairs to this mission; the pull request text names all three.
 - The open axe change lists the create page by its path. Whichever of the two branches is merged second makes the one edit; the pull request text spells it out.
-- Out of scope: "New activation" says that Charter holds no packs to build on when it answers no pack but reports refused closures (reported); the host answers 404 when the page of an id with a dot is loaded directly, and "Load more" loses the focus when it goes, as it does today.
+- Out of scope: the host answers 404 when the page of an id with a dot is loaded directly, and "Load more" loses the focus when it goes, as it does today.
 - An activation id fills exactly one segment of the address; a slash in it is escaped.
 - A redirect from the old create address is not possible: that address belongs to the activation `new`.
 - FR-002 cannot be reached from the page today, because the form is disabled while a registration is followed. It is a guarantee of the feature state and is tested there.

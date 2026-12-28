@@ -10,6 +10,7 @@ requirement_refs:
 - FR-005
 - FR-006
 - FR-007
+- FR-008
 planning_base_branch: claude/mission-explorer-fixes
 merge_target_branch: claude/mission-explorer-fixes
 branch_strategy: Planning artifacts for this mission were generated on claude/mission-explorer-fixes. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into claude/mission-explorer-fixes unless the human explicitly redirects the landing branch.
@@ -31,6 +32,7 @@ create_intent:
 - web-ui/src/app/features/charter/pages/registration-shown-file.spec.ts
 - web-ui/src/app/features/charter/pages/unfinished-list.spec.ts
 - web-ui/src/app/features/charter/pages/unreadable-activations.spec.ts
+- web-ui/src/app/features/charter/pages/refused-closures-to-build-on.spec.ts
 - web-ui/src/app/features/charter/state/registration-refused-submit.spec.ts
 - web-ui/src/app/features/charter/state/paged-list-empty.spec.ts
 execution_mode: code_change
@@ -42,11 +44,14 @@ owned_files:
 - web-ui/src/app/features/charter/organisms/registration-status.ts
 - web-ui/src/app/features/charter/pages/activation.page.ts
 - web-ui/src/app/features/charter/pages/activations.page.ts
+- web-ui/src/app/features/charter/pages/new-activation.page.ts
 - web-ui/src/app/features/charter/pages/pack.page.ts
+- web-ui/src/app/features/charter/pages/refused-closures-to-build-on.spec.ts
 - web-ui/src/app/features/charter/pages/registration-shown-file.spec.ts
 - web-ui/src/app/features/charter/pages/unfinished-list.spec.ts
 - web-ui/src/app/features/charter/pages/unreadable-activations.spec.ts
 - web-ui/src/app/features/charter/state/activation.state.ts
+- web-ui/src/app/features/charter/state/new-activation.state.ts
 - web-ui/src/app/features/charter/state/paged-list.ts
 - web-ui/src/app/features/charter/state/paged-list-empty.spec.ts
 - web-ui/src/app/features/charter/state/registration.state.ts
@@ -98,11 +103,12 @@ Work in the workspace that `spec-kitty agent action implement WP01` names. Plann
 - Tests on both pages, by one table of cases: the page does not say it is empty, says there is more, and one press of "Load more" shows the item; an empty page without a next one says it is empty and offers nothing.
 - `docs/architecture.md`: a bullet on lists that Charter pages, directly before "Every view has five states".
 
-### T004 - FR-007
+### T004 - FR-007 and FR-008
 
 - `activation.state.ts`: the list of activations is empty only when it has neither items nor unreadable ones. `activations.page.ts`: the table shows only when there are rows. The sentence about unreadable ones stays as it is.
 - Tests on the page: two unreadable and no item says that two could not be read, does not say that there are none and shows no table; with one readable as well, both the row and the sentence show; none of either says that there is none.
-- `docs/architecture.md`: extend the bullet of T003, so that a list Charter could not read in part is not empty either.
+- `new-activation.state.ts` and `new-activation.page.ts` do as the offering page: refused closures keep the answer from being empty and show above the choice of packs, which shows only when there are packs. Tests: no pack and a refused closure; packs and a refused closure; neither. Leave the registration files alone.
+- `docs/architecture.md`: extend the bullet of T003, so that an answer with unreadable activations or refused closures is not empty either.
 
 ### T005 - Proof
 

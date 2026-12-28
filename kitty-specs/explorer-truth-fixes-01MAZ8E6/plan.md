@@ -17,7 +17,7 @@ Four small repairs in the Charter feature of the web UI, each with tests that fa
 **Project Type**: web
 **Performance Goals**: no further read is made without the person asking
 **Constraints**: small edits that merge with the three open branches; tests in new files
-**Scale/Scope**: 9 product files, 1 document, 6 new spec files
+**Scale/Scope**: 11 product files, 1 document, 7 new spec files
 
 ## Charter Check
 
@@ -39,6 +39,7 @@ No violations.
 | #28 state | Whether a list is empty is computed from all items so far and whether the last answer says there is a next page, after the first and after each later page | Reading on by itself: never without the person asking |
 | #28 pages | With no item yet, both pages say that Charter has listed nothing so far and has more, in place of a table without rows | An empty table above "Load more" |
 | FR-007 | The list is empty only without unreadable activations; the table shows only with rows | A new wording: the page's own sentence already says it |
+| FR-008 | "New activation" does as the offering page: not empty with refused closures, and shows them; the choice shows only with packs | Pointing to the offering page: one more step for the same answer |
 
 ## Project Structure
 
@@ -67,7 +68,10 @@ web-ui/src/app/features/charter/
 ├── pages/registration-shown-file.spec.ts           # new
 ├── pages/unfinished-list.spec.ts                   # new
 ├── pages/unreadable-activations.spec.ts            # new
+├── pages/new-activation.page.ts                    # FR-008
+├── pages/refused-closures-to-build-on.spec.ts      # new
 ├── state/activation.state.ts                       # FR-007
+├── state/new-activation.state.ts                   # FR-008
 ├── state/registration.state.ts                     # #24
 ├── state/registration-refused-submit.spec.ts       # new
 ├── state/paged-list.ts                             # #28
@@ -97,7 +101,7 @@ web-ui/src/app/features/charter/
 ### IC-03 — Empty means nothing more
 
 - **Purpose**: say a list is empty only when Charter has no more.
-- **Relevant requirements**: FR-005, FR-006, FR-007
-- **Affected surfaces**: `state/paged-list.ts`, `state/activation.state.ts`, `pages/activations.page.ts`, `pages/pack.page.ts`, `pages/activation.page.ts`, `docs/architecture.md`
+- **Relevant requirements**: FR-005, FR-006, FR-007, FR-008
+- **Affected surfaces**: `state/paged-list.ts`, `state/activation.state.ts`, `pages/activations.page.ts`, `state/new-activation.state.ts`, `pages/new-activation.page.ts`, `pages/pack.page.ts`, `pages/activation.page.ts`, `docs/architecture.md`
 - **Sequencing/depends-on**: none
 - **Risks**: the cursor is cleared while a list is read again; emptiness must come from the answer, or the list flickers.
