@@ -254,6 +254,24 @@ describe('RegistrationPage', () => {
     expect(await row.page()).toContain('it is not known how the registration stands');
   });
 
+  it('reads what Charter holds once more from the "Read it again" of a stale refusal', async () => {
+    const port = holding({ foundation: 'D-F' }, { registerFromSource: refused({ title: 'Precondition Failed', status: 412 }) });
+    const fixture = setup(port);
+    const el = fixture.nativeElement as HTMLElement;
+    const update = async () => {
+      await settle();
+      fixture.detectChanges();
+    };
+    fixture.detectChanges();
+    await update();
+    el.querySelector<HTMLButtonElement>('[aria-label="Replace held foundation"]')!.click();
+    await update();
+    const before = reads(port, 'offering');
+    el.querySelector<HTMLButtonElement>('app-registration-status button')!.click();
+    await update();
+    expect(reads(port, 'offering')).toBe(before + 1);
+  });
+
   it('says when the identity could not be compared', async () => {
     const answer = await new FixtureCharterPort().openPacksIndex();
     if (answer.kind !== 'ok') throw new Error('fixture index');
