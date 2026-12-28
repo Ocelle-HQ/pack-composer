@@ -28,7 +28,9 @@ import { ActivationListState } from '../state';
       (retry)="state.activations.reload()"
     >
       @if (state.activations.view().data; as list) {
-        <app-activation-table [items]="list.items" />
+        @if (list.items.length) {
+          <app-activation-table [items]="list.items" />
+        }
         @if (list.unreadable?.length) {
           <p class="text-destructive mt-2 text-sm">Charter could not read {{ list.unreadable?.length }} stored activation(s).</p>
         }

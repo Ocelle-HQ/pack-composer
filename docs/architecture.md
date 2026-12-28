@@ -46,6 +46,8 @@ Rules the code keeps:
 - **A list Charter pages is empty only when Charter has no more.** While no page held an item but the last answer names
   a next one, the page says that Charter has listed nothing so far and has more. Each further page is read only when
   the person asks for it.
+- **What Charter could not read or refuses is not nothing.** The list of activations says how many could not be read,
+  and the offering and "New activation" show the pack closures Charter refuses, also when there is nothing else.
 - **Every view has five states**: loading, ready, empty, refused, unavailable. Reading the same thing again (after a
   write, or "Read again") keeps the previous answer on screen, marked as refreshing, until the new one is in; a read
   for something else starts from loading. An answer that cannot be read (cut off, not JSON) is unavailable, not empty.
