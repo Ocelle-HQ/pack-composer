@@ -167,28 +167,42 @@ describe('A refused write that names a delay', () => {
     }
   });
 
-  it('is said for an activation change', async () => {
+  it('is said for an activation change, and nothing is sent again', async () => {
     const port = new FixtureCharterPort({ selectArtifact: busy });
     const fixture = await mount(ActivationPage, port, { activationId: 'my-project' });
     const el = fixture.nativeElement as HTMLElement;
     const row = Array.from(el.querySelectorAll('app-effective-table tbody tr')).find((r) => r.textContent?.includes('generic-agent'))!;
-    buttonIn(row, 'Select').click();
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(el.querySelector('app-write-outcome app-problem-view')?.textContent).toContain(sentence);
-    expect(writes(port, 'selectArtifact')).toBe(1);
+    vi.useFakeTimers();
+    try {
+      buttonIn(row, 'Select').click();
+      await vi.advanceTimersByTimeAsync(0);
+      fixture.detectChanges();
+      expect(el.querySelector('app-write-outcome app-problem-view')?.textContent).toContain(sentence);
+      await vi.advanceTimersByTimeAsync(6000);
+      fixture.detectChanges();
+      expect(writes(port, 'selectArtifact')).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
-  it('is said for a new activation', async () => {
+  it('is said for a new activation, and nothing is sent again', async () => {
     const port = new FixtureCharterPort({ createActivation: busy });
     const fixture = await mount(NewActivationPage, port);
     const el = fixture.nativeElement as HTMLElement;
     (el.querySelector('app-pack-chooser input[type="checkbox"]') as HTMLInputElement).click();
     fixture.detectChanges();
-    buttonIn(el, 'Create activation').click();
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(el.querySelector('app-problem-view')?.textContent).toContain(sentence);
-    expect(writes(port, 'createActivation')).toBe(1);
+    vi.useFakeTimers();
+    try {
+      buttonIn(el, 'Create activation').click();
+      await vi.advanceTimersByTimeAsync(0);
+      fixture.detectChanges();
+      expect(el.querySelector('app-problem-view')?.textContent).toContain(sentence);
+      await vi.advanceTimersByTimeAsync(6000);
+      fixture.detectChanges();
+      expect(writes(port, 'createActivation')).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

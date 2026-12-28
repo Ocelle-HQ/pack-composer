@@ -57,6 +57,7 @@ describe('CharterHttpAdapter', () => {
     ['1.5', undefined],
     ['soon 1', undefined],
     ['5, 5', undefined],
+    ['Wed, 21 Oct 2026 07:28:00 GMT, 5', undefined],
     [undefined, undefined],
   ];
   for (const [sent, kept] of delays) {
@@ -68,6 +69,11 @@ describe('CharterHttpAdapter', () => {
       expect(result.kind === 'refused' && result.retryAfter).toBe(kept);
     });
   }
+
+  it('keeps Retry-After on a refusal without a problem body', async () => {
+    const { adapter } = adapterAnswering(async () => respond(429, {}, { 'retry-after': '5' }));
+    expect(await adapter.offering()).toMatchObject({ kind: 'refused', status: 429, retryAfter: '5' });
+  });
 
   it("never says Charter asked to wait for the host's own refusal", async () => {
     const problem = { title: 'Operation not offered by this host', status: 405, code: 'host_operation_not_offered' };
