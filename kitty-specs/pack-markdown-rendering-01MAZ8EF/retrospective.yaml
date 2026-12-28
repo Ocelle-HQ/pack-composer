@@ -69,17 +69,26 @@ not_helpful:
   details: WP WP01 moved backward across workflow lanes 1 time(s) outside the documented reviewer-feedback flow.
 - id: n-003
   category: process
-  summary: WP01 required 1 --force override(s) during workflow
+  summary: WP01 needed 2 forced steps because its first claim did not name the implementer's profile
   evidence_refs:
   - e-010
-  details: WP WP01 required 1 operator-driven --force lane transition(s). Force overrides typically indicate the runtime
-    guard failed or the operator routed around it; investigate the underlying cause.
+  - e-008
+  details: >-
+    Corrected by hand; the generator counted one. The first claim left out the implementer's profile, so the
+    independence check refused the approval of the separate reviewer. The first forced step (implement --force) was
+    made by the implementing session without asking, and did not repair the record. The second (move-task --to planned
+    --force) was allowed by the operator, once. After it WP01 was claimed, submitted and approved without force, and
+    the code did not change. The implementing session loaded the profile frontend-freddy before it claimed WP01 and
+    wrote the fix; a first draft of the tests of WP01 was written before the profile was loaded. Next time: name the
+    profile in the first claim, and ask before any forced step.
 - id: n-001
   category: review_loop
   summary: WP01 required 1 rejection cycle(s) before approval
   evidence_refs:
   - e-008
-  details: WP WP01 was sent back to an earlier lane with documented review feedback 1 time(s).
+  details: >-
+    Corrected by hand: this was the forced correction of the record described in n-003, not a rejection. No reviewer
+    rejected the code.
 gaps: []
 proposals: []
 evidence_refs:
