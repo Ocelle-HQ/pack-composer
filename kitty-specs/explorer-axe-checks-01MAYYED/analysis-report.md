@@ -4,7 +4,7 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: explorer-axe-checks-01MAYYED
 mission_id: 01MAYYEDGG1MHBJ24ZXEFP87SP
-generated_at: '2026-12-28T19:49:20.287546+00:00'
+generated_at: '2026-12-28T20:00:37.809798+00:00'
 analyzer_agent: claude
 input_artifacts:
   spec.md:
@@ -12,19 +12,19 @@ input_artifacts:
     sha256: 7614ede76d31212617200a3dd091310870d03ca789abd8de8f66324ad5c0e072
   plan.md:
     path: kitty-specs/explorer-axe-checks-01MAYYED/plan.md
-    sha256: 1e22e531e7b26ea7a3a5623415d977d732c6ce7efae74dc9b3f97edf75918ec4
+    sha256: 392fb3c62d2866439edc9e018d48f1088ef5ecc4cb4752a503094e88e53d789f
   tasks.md:
     path: kitty-specs/explorer-axe-checks-01MAYYED/tasks.md
     sha256: 0ef1f2f7ffbac4f0bd9d3b3ce0ba952584f16993ab24e20e81fe7361c03d3e19
   charter:
     path: .kittify/charter/charter.yaml
-    sha256: 1465e26d92d70fe30b66826cb512b4d6b74a01df871c14a66915dd9c5fb48174
+    sha256: fd1c663076e117a03110ea7de47638d97c3c42a7e4cc2fb7d45ab87a528211cd
 verdict: ready
 issue_counts:
+  low: 0
   critical: 0
   medium: 0
   high: 0
-  low: 0
   info: 0
 findings: []
 ---
