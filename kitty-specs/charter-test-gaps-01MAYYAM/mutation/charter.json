@@ -1192,6 +1192,161 @@
    "red": [
     "saves the stored packs with the added one"
    ]
+  },
+  {
+   "id": "M106",
+   "why": "create stays pressable while one is unanswered",
+   "file": "features/charter/pages/new-activation.page.ts",
+   "find": "[allowUnchanged]=\"true\"\n        [disabled]=\"state.busy()\"",
+   "replace": "[allowUnchanged]=\"true\"",
+   "spec": "features/charter/pages/new-activation.page.spec.ts",
+   "red": [
+    "sends one create, however often"
+   ]
+  },
+  {
+   "id": "M107",
+   "why": "a second write is sent while one is unanswered",
+   "file": "features/charter/state/activation.state.ts",
+   "find": " || this.busy() !== null) return null;",
+   "replace": ") return null;",
+   "spec": "features/charter/pages/activation.page.spec.ts",
+   "red": [
+    "sends one write, however often"
+   ]
+  },
+  {
+   "id": "M108",
+   "why": "writes stay offered while one is unanswered",
+   "file": "features/charter/state/activation.state.ts",
+   "find": "this.etag() !== null && this.busy() === null",
+   "replace": "this.etag() !== null",
+   "spec": "features/charter/pages/activation.page.spec.ts",
+   "red": [
+    "sends one write, however often"
+   ]
+  },
+  {
+   "id": "M109",
+   "why": "delete offered without a read activation",
+   "file": "features/charter/pages/activation.page.ts",
+   "find": "[disabled]=\"!state.canWrite()\" (click)=\"confirmDelete.set(true)\"",
+   "replace": "[disabled]=\"state.busy() !== null\" (click)=\"confirmDelete.set(true)\"",
+   "spec": "features/charter/pages/activation.page.spec.ts",
+   "red": [
+    "offers no delete while"
+   ]
+  },
+  {
+   "id": "M110",
+   "why": "activation page: later pages lose the state filter",
+   "file": "features/charter/state/activation.state.ts",
+   "find": "state: p.state || undefined,",
+   "replace": "state: cursor ? undefined : p.state || undefined,",
+   "spec": "features/charter/pages/load-more.spec.ts",
+   "red": [
+    "on the 'activation' page keeps the rows when Charter refuses",
+    "on the 'activation' page keeps the rows when Charter does not answer"
+   ]
+  },
+  {
+   "id": "M111",
+   "why": "rows vanish while the list is read again",
+   "file": "features/charter/state/paged-list.ts",
+   "find": "(again && v.status !== 'loading' ? { ...v, refreshing: true } : { status: 'loading' })",
+   "replace": "({ status: 'loading' })",
+   "spec": "features/charter/state/paged-list.spec.ts",
+   "red": [
+    "keeps the rows while the list is read again"
+   ]
+  },
+  {
+   "id": "M112",
+   "why": "nothing says that the list is read again",
+   "file": "features/charter/state/paged-list.ts",
+   "find": "{ ...v, refreshing: true }",
+   "replace": "v",
+   "spec": "features/charter/state/paged-list.spec.ts",
+   "red": [
+    "keeps the rows while the list is read again"
+   ]
+  },
+  {
+   "id": "M113",
+   "why": "refreshing never ends",
+   "file": "features/charter/state/paged-list.ts",
+   "find": "refreshing: false }",
+   "replace": "refreshing: true }",
+   "spec": "features/charter/state/paged-list.spec.ts",
+   "red": [
+    "keeps the rows while the list is read again"
+   ]
+  },
+  {
+   "id": "M114",
+   "why": "disabled ignored by the save button",
+   "file": "features/charter/organisms/pack-chooser.ts",
+   "find": "[disabled]=\"disabled() || !changed()\"",
+   "replace": "[disabled]=\"!changed()\"",
+   "spec": "features/charter/organisms/pack-chooser.spec.ts",
+   "red": [
+    "takes no choice and saves nothing"
+   ]
+  },
+  {
+   "id": "M115",
+   "why": "disabled ignored by the choices",
+   "file": "features/charter/organisms/pack-chooser.ts",
+   "find": "<fieldset class=\"flex flex-col gap-1\" [disabled]=\"disabled()\">",
+   "replace": "<fieldset class=\"flex flex-col gap-1\">",
+   "spec": "features/charter/organisms/pack-chooser.spec.ts",
+   "red": [
+    "takes no choice and saves nothing"
+   ]
+  },
+  {
+   "id": "M116",
+   "why": "disabled ignored by Preview",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "[disabled]=\"disabled() || !request(true)\"",
+   "replace": "[disabled]=\"!request(true)\"",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "offers nothing while it is disabled"
+   ]
+  },
+  {
+   "id": "M117",
+   "why": "disabled ignored by Register",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "[disabled]=\"disabled() || !request(false)\"",
+   "replace": "[disabled]=\"!request(false)\"",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "offers nothing while it is disabled"
+   ]
+  },
+  {
+   "id": "M118",
+   "why": "no word on an archive Charter does not take",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "@if (file() && !contentType()) {",
+   "replace": "@if (false) {",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "type Charter does not take"
+   ]
+  },
+  {
+   "id": "M119",
+   "why": "every archive said to be of a wrong type",
+   "file": "features/charter/organisms/registration-form.ts",
+   "find": "@if (file() && !contentType()) {",
+   "replace": "@if (file()) {",
+   "spec": "features/charter/organisms/registration-form.spec.ts",
+   "red": [
+    "type Charter does not take"
+   ]
   }
  ]
 }

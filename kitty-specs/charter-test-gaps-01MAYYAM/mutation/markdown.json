@@ -536,7 +536,7 @@
    "replace": "const hlmOl = hlmUl;",
    "spec": "ui/markdown-content.spec.ts",
    "red": [
-    "styles an ordered list differently"
+    "shows the numbers of an ordered list"
    ]
   },
   {
@@ -969,12 +969,14 @@
   },
   {
    "id": "K82",
-   "why": "ordered list class renamed",
+   "why": "ordered list loses its numbers by another name",
    "file": "ui/markdown-content.ts",
    "find": "hlmUl.replace('list-disc', 'list-decimal');",
    "replace": "'restyled-ol';",
    "spec": "ui/markdown-content.spec.ts",
-   "harmless": true
+   "red": [
+    "shows the numbers of an ordered list"
+   ]
   },
   {
    "id": "K83",
@@ -1030,6 +1032,127 @@
    "spec": "ui/markdown-content.spec.ts",
    "red": [
     "removes an image together with its error handler"
+   ]
+  },
+  {
+   "id": "K89",
+   "why": "ordered list shows no numbers",
+   "file": "ui/markdown-content.ts",
+   "find": "'list-decimal')",
+   "replace": "'list-none')",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "shows the numbers of an ordered list"
+   ]
+  },
+  {
+   "id": "K90",
+   "why": "markers swapped",
+   "file": "ui/markdown-content.ts",
+   "find": "const cls = token.ordered ? hlmOl : hlmUl;",
+   "replace": "const cls = token.ordered ? hlmUl : hlmOl;",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "shows the numbers of an ordered list"
+   ]
+  },
+  {
+   "id": "K91",
+   "why": "both lists numbered",
+   "file": "ui/markdown-content.ts",
+   "find": "const cls = token.ordered ? hlmOl : hlmUl;",
+   "replace": "const cls = hlmOl;",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "shows the numbers of an ordered list"
+   ]
+  },
+  {
+   "id": "K92",
+   "why": "object allowed",
+   "file": "ui/markdown-content.ts",
+   "find": "    'del',\n  ],",
+   "replace": "    'del',\n    'object',\n  ],",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "removes the 'object' element"
+   ]
+  },
+  {
+   "id": "K93",
+   "why": "base allowed",
+   "file": "ui/markdown-content.ts",
+   "find": "    'del',\n  ],",
+   "replace": "    'del',\n    'base',\n  ],",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "removes the 'base' element"
+   ]
+  },
+  {
+   "id": "K94",
+   "why": "link allowed",
+   "file": "ui/markdown-content.ts",
+   "find": "    'del',\n  ],",
+   "replace": "    'del',\n    'link',\n  ],",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "removes the 'link' element"
+   ]
+  },
+  {
+   "id": "K95",
+   "why": "meta allowed",
+   "file": "ui/markdown-content.ts",
+   "find": "    'del',\n  ],",
+   "replace": "    'del',\n    'meta',\n  ],",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "removes the 'meta' element"
+   ]
+  },
+  {
+   "id": "K96",
+   "why": "id allowed",
+   "file": "ui/markdown-content.ts",
+   "find": "'title', 'start', 'align'],",
+   "replace": "'title', 'start', 'align', 'id'],",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "'id' from <'p'>"
+   ]
+  },
+  {
+   "id": "K97",
+   "why": "target allowed",
+   "file": "ui/markdown-content.ts",
+   "find": "'title', 'start', 'align'],",
+   "replace": "'title', 'start', 'align', 'target'],",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "'target' from <'a'>"
+   ]
+  },
+  {
+   "id": "K98",
+   "why": "link titles dropped",
+   "file": "ui/markdown-content.ts",
+   "find": "'title', 'start', 'align'],",
+   "replace": "'start', 'align'],",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "a safe link"
+   ]
+  },
+  {
+   "id": "K99",
+   "why": "a list of forbidden tags and attributes instead of allowed ones",
+   "file": "ui/markdown-content.ts",
+   "find": "return DOMPurify.sanitize(html, SANITIZE_CONFIG);",
+   "replace": "return DOMPurify.sanitize(html, { FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'video', 'svg', 'img'], FORBID_ATTR: ['style'] });",
+   "spec": "ui/markdown-content.spec.ts",
+   "red": [
+    "'id' from <'p'>"
    ]
   }
  ]
