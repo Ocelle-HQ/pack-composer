@@ -89,7 +89,7 @@ import { toneOf } from './tones';
       }
 
       @if (h.result?.kind === 'refused') {
-        <app-problem-view [problem]="refusal()!" context="Charter refused the request" />
+        <app-problem-view [problem]="refusal()!.problem" [retryAfter]="refusal()!.retryAfter" context="Charter refused the request" />
       }
       @if (h.result?.kind === 'unavailable') {
         <p class="text-destructive text-sm" role="alert">
@@ -110,6 +110,6 @@ export class RegistrationStatusView {
   });
   protected readonly refusal = computed(() => {
     const r = this.inHand().result;
-    return r?.kind === 'refused' ? r.problem : null;
+    return r?.kind === 'refused' ? r : null;
   });
 }
