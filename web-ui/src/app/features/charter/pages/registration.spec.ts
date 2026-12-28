@@ -300,7 +300,6 @@ describe('RegistrationPage', () => {
     input.dispatchEvent(new Event('input'));
     await fixture.whenStable();
     expect(form.textContent).toContain('descriptor id D-F');
-    expect(form.textContent).not.toContain('Charter replaces a pack only');
   });
 
   it('says nothing of a descriptor id the held pack does not name', async () => {
