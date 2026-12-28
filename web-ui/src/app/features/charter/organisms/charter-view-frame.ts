@@ -32,8 +32,8 @@ import { ProblemView } from './problem-view';
           [retryLabel]="retryLabel()"
           (retry)="retry.emit()"
         />
-        @if (v.problem?.detail) {
-          <p class="text-muted-foreground mt-2 text-center text-xs">{{ v.problem?.detail }}</p>
+        @if (unavailableDetail(v); as detail) {
+          <p class="text-muted-foreground mt-2 text-center text-xs">{{ detail }}</p>
         }
       }
       @default {
@@ -52,6 +52,12 @@ export class CharterViewFrame {
   readonly refusedContext = input<string | null>(null);
   readonly retryLabel = input('Try again');
   readonly retry = output<void>();
+
+  /** The problem's detail, else Charter's reason; nothing that the message already says. */
+  protected unavailableDetail(v: CharterView<unknown>): string | undefined {
+    const detail = v.problem?.detail ?? (v.source === 'charter' ? v.reason : undefined);
+    return detail === this.unavailableMessage(v) ? undefined : detail;
+  }
 
   protected unavailableMessage(v: CharterView<unknown>): string {
     switch (v.source) {

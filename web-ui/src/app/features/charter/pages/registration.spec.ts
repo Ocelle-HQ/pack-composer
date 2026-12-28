@@ -378,6 +378,17 @@ describe('RegistrationPage, on what Charter holds', () => {
     };
   }
 
+  it('shows the reason when Charter is unavailable and names no detail', async () => {
+    const p = await page(scripted(unavailable('charter', 'Charter answered 500 without a problem body.')).port);
+    expect(p.text()).toContain('Charter answered 500 without a problem body.');
+  });
+
+  it("shows a host failure's detail once", async () => {
+    const detail = 'The host has no token for Charter.';
+    const p = await page(scripted(unavailable('host', detail, { title: 'Token missing', status: 503, detail })).port);
+    expect(p.text().split(detail).length - 1).toBe(1);
+  });
+
   it('says it is reading, only while it is', async () => {
     const { port, next } = scripted(null);
     const release = hold(next);
