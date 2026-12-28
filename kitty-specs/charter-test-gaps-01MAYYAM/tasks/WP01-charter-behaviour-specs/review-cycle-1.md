@@ -10,7 +10,7 @@ wp_id: WP01
 
 # WP01 review feedback
 
-Changes requested: four behaviours the requirements name can be broken with every test still green. Each was run as a mutation (list: `/tmp/claude-0/s/881031732839/scratchpad/rev.json`). The fixes below were tried in a private copy: green unmutated, and red by an assertion under the mutation.
+Changes requested: four behaviours the requirements name can be broken with every test still green. Each was run as a mutation. The fixes below were tried in a private copy: green unmutated, and red by an assertion under the mutation.
 
 1. **FR-008, `state/registration-following.spec.ts`, after `submit('b')`** (R12, R13). Green when the earlier registration stays shown until the new one is accepted, and when it is still read until then. The test accepts B at once and never looks in between. After `expect(sent)...` add:
    ```ts
