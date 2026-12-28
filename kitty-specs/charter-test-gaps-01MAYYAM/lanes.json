@@ -14,7 +14,7 @@
       "write_scope": [
         "web-ui/src/app/features/charter/organisms/pack-chooser.spec.ts",
         "web-ui/src/app/features/charter/organisms/registration-form.spec.ts",
-        "web-ui/src/app/features/charter/pages/activation-delete.spec.ts",
+        "web-ui/src/app/features/charter/pages/activation.page.spec.ts",
         "web-ui/src/app/features/charter/pages/load-more.spec.ts",
         "web-ui/src/app/features/charter/pages/new-activation.page.spec.ts",
         "web-ui/src/app/features/charter/state/paged-list.spec.ts",

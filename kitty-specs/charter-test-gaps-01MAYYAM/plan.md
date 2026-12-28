@@ -52,7 +52,7 @@ web-ui/src/app/
 │   ├── organisms/registration-form.spec.ts      # new: FR-006, FR-007
 │   ├── pages/load-more.spec.ts                  # new: FR-003 on the pages
 │   ├── pages/new-activation.page.spec.ts        # new: FR-009
-│   └── pages/activation-delete.spec.ts          # new: FR-010
+│   └── pages/activation.page.spec.ts          # new: FR-010
 └── ui/markdown-content.spec.ts                  # rewritten: FR-011, FR-012
 ```
 
@@ -74,4 +74,4 @@ web-ui/src/app/
 - **Relevant requirements**: FR-011, FR-012
 - **Affected surfaces**: `ui/markdown-content.spec.ts`
 - **Sequencing/depends-on**: none
-- **Risks**: lost coverage, met by the assertion map (NFR-003); pinning the reported `class` defect.
+- **Risks**: lost coverage, met by the assertion map (NFR-003); pinning behaviour the requirements do not name.

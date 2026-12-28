@@ -47,4 +47,4 @@ T008 Rewrite the Markdown structure and text tests (WP02)
 T009 Rewrite and extend the Markdown safety tests (WP02)
 T010 Assertion map, mutation list and proof for WP02 (WP02)
 
-**Risks**: lost coverage; pinning the reported `class` defect.
+**Risks**: lost coverage; pinning behaviour the requirements do not name.

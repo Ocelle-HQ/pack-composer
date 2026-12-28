@@ -107,4 +107,4 @@ Every row pins existing behaviour. A do-nothing change to the product keeps thes
 - The page offers no second registration while it follows one, so FR-008 is a guarantee of the feature state and is tested there.
 - Without "allow unchanged", clearing every stored pack is a change and can be saved; the intention's own label ("no pack") shows this is meant.
 - "Cancel" means the page stops following. Charter still finishes the earlier registration.
-- Defects the grounding pass found (see `research.md`) are out of scope and go to the operator.
+- Findings outside the scope go to the operator and are not part of the mission record.

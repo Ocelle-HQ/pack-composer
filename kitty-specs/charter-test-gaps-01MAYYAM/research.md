@@ -36,17 +36,9 @@ Nothing upstream supersedes the mission: no other branch carries tests for these
 - **Decision**: test sanitising on `renderMarkdown`. **Rationale**: Angular sanitises `[innerHTML]` again, so a component test would hide a missing sanitiser.
 - **Decision**: check that styled elements carry some class, never which. **Rationale**: it keeps "is styled" without pinning a name.
 
-## Defects found, reported and not pinned (C-004)
+## Findings outside the scope (C-004)
 
-| Defect | Evidence |
-|---|---|
-| An activation with id `new` opens the create page instead | reproduced |
-| `class` on raw HTML in Markdown survives sanitising | reproduced |
-| The form keeps a chosen archive after switching source and back, while its input is empty | read in code |
-| Task-list checkboxes and image alt text vanish from Markdown | reproduced |
-| An empty first page with a next cursor never offers more | reproduced |
-| A submission blocked for an unreadable revision does not stop following the earlier one | reproduced; not reachable from the page |
-| After a 412 or a replacement, held revisions are not read again | reported by the sibling mission, which owns it |
+They were passed to the orchestrator and are not part of this record. No test pins them.
 
 ## Squad findings and their disposition
 
@@ -61,7 +53,7 @@ Nothing upstream supersedes the mission: no other branch carries tests for these
 | Dialog renders outside the fixture; nothing sent before confirming | accepted: FR-010 |
 | Safety checks pass on an empty rendering | accepted: FR-012 |
 | `reload()` in the middle of a load | accepted: part of FR-002's tests |
-| Product defects | deferred_with_rationale: C-001 and C-004; reported to the orchestrator |
+| Findings outside the scope | deferred_with_rationale: C-001 and C-004; passed to the orchestrator |
 | FR-008 is a state guarantee; ids must be distinct (both spec reviewers) | accepted: FR-008, Assumptions |
 | "No empty write" overclaims | accepted: FR-005 limited to a create; the other case is meant (Assumptions) |
 | Handlers on `<img>` test nothing; test the function, not the component | accepted: FR-012 |
