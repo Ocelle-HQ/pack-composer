@@ -129,4 +129,5 @@ A contributor runs one documented command, without a running Charter.
 - The states other than ready (loading, empty, refused, unavailable), open dialogs and menus, and the results of writes.
 - Keyboard and screen reader walkthroughs, which axe cannot judge.
 - The neutral fallback theme, which is not shipped as the default.
-- Rules axe leaves off by default (such as target size), and the Register form's three sources that are not chosen first.
+- Rules axe leaves off by default (such as target size), the Register form's three sources that
+  are not chosen first, and its buttons, which need a complete form.

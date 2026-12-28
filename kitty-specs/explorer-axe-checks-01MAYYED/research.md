@@ -1,0 +1,56 @@
+# Research
+
+## Decisions
+
+| Decision | Rationale | Alternatives |
+|---|---|---|
+| Inject `axe-core` directly | `@axe-core/playwright` has an open peer range on `playwright-core`; installing it added a second, newer copy (1.66.1) | The wrapper |
+| Start the real app with `mergeApplicationConfig` | One provider list; the later provider wins | Copying `app.config.ts` (drifts); `fileReplacements` (implicit); network mocks (a second fixture set); a runtime switch (fixtures in production) |
+| `ng serve` on its own port, never reused | Handles deep links; a clash fails instead of checking another application | A static server of our own |
+| Page list compared with `CHARTER_ROUTES` | The routes are the authority; a new page fails the check until listed | A count |
+| Undecided results fail | No page has any today; a silent gap would be a false pass | Report only |
+| No unit-runner setting | The runner searches below `src/` only (`findTests` in the builder). `e2e/` is outside it. An `exclude` would do nothing. Proven with `ng test --list-tests` | `exclude: ["e2e/**"]` |
+
+## Dependency checks
+
+| Control | `@playwright/test` 1.63.0 (brings `playwright`, `playwright-core`; same version) | `axe-core` 4.14.1 |
+|---|---|---|
+| Registry | registry.npmjs.org, integrity in the lockfile | same |
+| Published | 2026-09-04 | 2026-11-16 |
+| Install scripts | none | none |
+| Known advisories | none (`npm audit`) | none (`npm audit`) |
+| Licence | Apache-2.0 | MPL-2.0; development only, not shipped |
+
+## Squad after the spec (two lenses: reviewer, architect)
+
+| Finding | Disposition |
+|---|---|
+| Presets, references and tensions are empty with the default fixtures | accepted: filled through overrides; spec assumption corrected |
+| A heading or route parameter could pass as ready content | accepted: FR-003 |
+| Disabled controls are skipped by axe's contrast rule | accepted: FR-003, enabled controls are part of ready |
+| Seeded errors on a blank page prove only the scanner | accepted: FR-004, same steps, a tab not open at first, both themes, plus a refused page |
+| `agent_profile/generic-agent` has no body | accepted: the directive route, with its body text |
+| Theme could be the one asked for, not applied | accepted: FR-002; class and `data-theme` confirmed |
+| Page list and tabs could fall behind; a wrong address redirects to Connection | accepted: FR-006; each page's own data and final address confirmed |
+| Default rules leave out target size; closed details and unchosen forms are not judged | changed: details are opened; the rest is stated as out of scope |
+| `exclude` in the unit runner does nothing | accepted: FR-011 is a ratchet |
+| A second provider list would drift | accepted: `mergeApplicationConfig` |
+| A fixture build would land where the host serves from | accepted: own `outputPath` |
+| Nothing guards C-002 in CI | deferred_with_rationale: proven once on the output in this mission. A text search in CI would go stale silently when the fixtures change; an import in `main.ts` is visible in review |
+| Browser checks are not type-checked | accepted: `tsconfig.e2e.json` |
+| The development proxy could reach a live host | accepted: the check blocks those addresses |
+| A page added outside `CHARTER_ROUTES` escapes the guard | deferred_with_rationale: the shell has one child, the Charter feature; a second feature would bring its own list |
+
+## Squad after the tasks (two lenses: reviewer, implementer)
+
+| Finding | Disposition |
+|---|---|
+| A page without listed tabs never fails when tabs are added | accepted: WP01 expects none there, and proves it |
+| The refused-page control could pass because a locator is missing | accepted: a locator present on the refused page, and the error must name the refusal |
+| Pack and Activation need page-level data as well as tabs | accepted |
+| "Create activation" and "Save packs" are disabled until a pack is chosen, so axe skips them | accepted: a pack is ticked. Register's form buttons: out of scope in the spec, their styles are judged elsewhere |
+| Text in closed panels makes locators ambiguous | accepted: look in the selected panel, exact text, no `.first()` |
+| The `effectiveBody` override would never show for a directive | accepted: removed |
+| The tab colour is undecided | accepted: resolved before WP01 starts |
+| Waiting for every animation hangs on an endless one, and one can replace another | accepted: finite ones only, asked again |
+| Provider override, own output path, type-check project, string evaluation and address blocking | tried in a disposable copy; all work |
