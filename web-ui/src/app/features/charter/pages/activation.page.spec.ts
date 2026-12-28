@@ -109,7 +109,7 @@ describe('ActivationPage', () => {
     expect(page.router.url).toBe(PAGE);
   });
 
-  it('has no packs to save until the choice differs from the stored one', async () => {
+  it('saves the stored packs with the added one, and only once the choice differs', async () => {
     const page = await setup(new FixtureCharterPort());
     const packs = page.el.querySelector('app-pack-chooser');
     const save = Array.from(packs?.querySelectorAll('button') ?? []).find(
@@ -117,8 +117,20 @@ describe('ActivationPage', () => {
     );
     expect(save?.disabled).toBe(true);
 
-    packs?.querySelector('input')?.click();
+    const python = Array.from(packs?.querySelectorAll('label') ?? []).find(
+      (l) => l.querySelector('span')?.textContent === 'python',
+    );
+    python?.querySelector('input')?.click();
     await page.settle();
-    expect(save?.disabled).toBe(false);
+    await page.press('Save packs');
+
+    expect(page.writes('replaceActivation')).toEqual([
+      [
+        'my-project',
+        expect.objectContaining({ packs: [{ packId: 'foundation' }, { packId: 'python' }] }),
+        '"sha256:etag"',
+      ],
+    ]);
+    expect(page.router.url).toBe(PAGE);
   });
 });
