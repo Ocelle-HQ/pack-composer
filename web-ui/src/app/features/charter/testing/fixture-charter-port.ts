@@ -86,6 +86,18 @@ export const FIXTURES = {
     tensions: [{ summary: 'Two directives pull apart' }],
     findings: [{ summary: 'One directive names a missing tactic' }],
   } as TensionsReport,
+  missionType: {
+    title: 'Software development',
+    steps: [
+      { id: 'specify', title: 'Specify the change', transitions: [{ event: 'specified', to: 'plan', guards: ['spec_committed'] }] },
+      { id: 'plan', title: 'Plan the work' },
+      { id: 'retrospect', onDemand: true },
+    ],
+    lifecycle: {
+      states: ['planned', 'in_review', 'done'],
+      transitions: [{ from: 'planned', to: 'in_review', event: 'submitted' }],
+    },
+  },
 };
 
 type Answers = { [K in keyof CharterPort]?: CharterPort[K] extends (...args: never[]) => Promise<infer R> ? R : never };
@@ -138,7 +150,11 @@ export class FixtureCharterPort extends CharterPort {
     return this.answer<ArtifactPage>('packArtifacts', [packId, kind, pageCursor], ok({ items: [{ kind: 'directive', id: 'DIRECTIVE_001', title: 'Architectural Integrity' }] }));
   }
   override packArtifact(packId: string, kind: string, artifactId: string) {
-    return this.answer<ArtifactEnvelope>('packArtifact', [packId, kind, artifactId], ok({ kind, id: artifactId, packId, directive: { title: 'Architectural Integrity', intent: 'Keep boundaries.' } }));
+    const body =
+      kind === 'mission_type'
+        ? { missionType: FIXTURES.missionType }
+        : { directive: { title: 'Architectural Integrity', intent: 'Keep boundaries.' } };
+    return this.answer<ArtifactEnvelope>('packArtifact', [packId, kind, artifactId], ok({ kind, id: artifactId, packId, ...body }));
   }
   override artifactReferences(packId: string, kind: string, artifactId: string) {
     return this.answer<ReferenceList>('artifactReferences', [packId, kind, artifactId], ok(FIXTURES.references));
@@ -232,10 +248,19 @@ export class FixtureCharterPort extends CharterPort {
   override registerFromArchive(packId: string, archive: Blob, contentType: string, dryRun: boolean, precondition: RegistrationPrecondition) {
     return this.answer<PackRegistrationStatus>('registerFromArchive', [packId, archive, contentType, dryRun, precondition], ok({ registrationId: 'R1', state: 'pending', packId, acceptedAt: 't' }, 202));
   }
+  /** Reports the pack last asked for as registered. */
   override registration(registrationId: string) {
+    const asked = [...this.calls].reverse().find((c) => c.method.startsWith('registerFrom'));
+    const source = asked?.args[0] as PackSource | string | undefined;
+    const packId = (typeof source === 'string' ? source : source?.packId) ?? 'foundation';
+    const { descriptorPackId, version } = packId === 'rust' ? { descriptorPackId: 'D-R', version: '2.1.0' } : { descriptorPackId: 'D-F', version: '4.0.0' };
     return this.answer<PackRegistrationStatus>('registration', [registrationId], ok({
-      registrationId, state: 'succeeded', packId: 'foundation', acceptedAt: 't', finishedAt: 't2',
-      result: { packId: 'foundation', descriptorPackId: 'D-F', name: 'foundation', version: '4.0.0', revision: 'sha256:r', registrationState: 'registered', outcome: 'created' },
+      registrationId, state: 'succeeded', packId, acceptedAt: 't', finishedAt: 't2',
+      result: {
+        packId, descriptorPackId, name: packId, version, revision: 'sha256:r', registrationState: 'registered', outcome: 'created',
+        notices: { newlyRequired: ['directive DIRECTIVE_001'] },
+        diagnostics: [{ severity: 'warning', detail: 'One tactic names no directive.' }],
+      },
     }));
   }
   override openPacksIndex() {

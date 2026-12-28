@@ -311,6 +311,35 @@ test('no accessibility error on a refused page', async ({ page }) => {
   expect(await scan(page)).toEqual([]);
 });
 
+test('no accessibility error in the result of a finished registration', async ({ page }) => {
+  await page.goto(PAGES['register'].url);
+  const register = button(page, 'Register rust');
+  await register.click();
+  await expectReady(page, [
+    text(page, 'succeeded'),
+    page.getByRole('heading', { name: 'What this changes for force', exact: true }),
+    text(page, 'Diagnostics (1)'),
+    link(page, 'Browse rust'),
+    register,
+  ]);
+
+  expect(await scan(page)).toEqual([]);
+});
+
+test("no accessibility error in a mission type's steps and lifecycle", async ({ page }) => {
+  await page.goto('/packs/foundation/mission_type/software-dev');
+  await expectReady(page, [
+    page.getByRole('heading', { level: 1, name: 'Software development', exact: true }),
+    text(page, 'specify'),
+    text(page, '· 1 guard(s)'),
+    page.getByRole('heading', { name: 'Lifecycle', exact: true }),
+    text(page, 'done'),
+    text(page, FIXTURES.references.items[1].reference),
+  ]);
+
+  expect(await scan(page)).toEqual([]);
+});
+
 test('the check reports low contrast and a missing name', async ({ page }) => {
   const check = PAGES['packs/:packId'];
   await page.goto(check.url);
