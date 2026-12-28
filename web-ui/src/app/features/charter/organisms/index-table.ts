@@ -68,12 +68,21 @@ export interface IndexPackIntent {
                   @if (m.kind === 'other') {
                     <div class="font-medium">another pack holds this id</div>
                   }
-                  <span class="font-mono">{{ m.held.pack.version }}</span>
-                  <app-tone-badge class="ml-1" [label]="m.held.pack.registrationState" [tone]="tone(m.held.pack.registrationState)" />
+                  @if (m.held.pack.version) {
+                    <span class="font-mono">{{ m.held.pack.version }}</span>
+                  } @else {
+                    <span>held</span>
+                  }
+                  @if (m.held.pack.registrationState; as state) {
+                    <app-tone-badge class="ml-1" [label]="state" [tone]="tone(state)" />
+                  }
                   @if (m.held.revision) {
                     <div class="text-muted-foreground font-mono" [title]="m.held.revision">{{ m.held.revision.slice(0, 15) }}…</div>
                   } @else {
                     <div class="text-muted-foreground break-words">revision could not be read: {{ m.held.unreadable }}</div>
+                  }
+                  @if (m.held.refusedClosure) {
+                    <div class="break-words">Charter refuses its closure: {{ m.held.refusedClosure }}</div>
                   }
                   @if (m.kind === 'other') {
                     <div>held descriptor id <span class="font-mono break-all">{{ m.held.pack.descriptorPackId }}</span></div>

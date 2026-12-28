@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Subject, concat, defer, from, map, of, repeat, scan, switchMap, takeWhile, tap, timer } from 'rxjs';
 
 import { CharterPort } from '../data-access/charter-port';
-import type { IndexPack, Pack, PackRegistrationStatus, PackSource, RegistrationPrecondition } from '../data-access/charter.models';
+import type { IndexPack, OfferingPack, Pack, PackRegistrationStatus, PackSource, RegistrationPrecondition } from '../data-access/charter.models';
 import { ok, unavailable, type Result } from '../data-access/result';
 import { charterResource } from './charter-view';
 
@@ -31,12 +31,18 @@ export interface RegistrationInHand {
 
 /** What Charter holds under one pack id, with the revision the page read for it. */
 export interface HeldPack {
-  /** From GET /packs/{id}, the same read as the revision; from the offering when that read failed. */
-  readonly pack: Pick<Pack, 'packId' | 'descriptorPackId' | 'version' | 'registrationState'>;
+  /**
+   * From GET /packs/{id}, the same read as the revision; from the offering when
+   * that read failed. A pack the offering names only as the root of a refused
+   * closure then has its id alone.
+   */
+  readonly pack: Pick<Pack, 'packId'> & Partial<Pick<Pack, 'descriptorPackId' | 'version' | 'registrationState'>>;
   /** The stored revision, from GET /packs/{id}; null when it could not be read. */
   readonly revision: string | null;
   /** Why the revision could not be read: Charter's detail or title, or why it did not answer. */
   readonly unreadable?: string;
+  /** Set when Charter refuses the closure that starts from this pack: its detail, else its code. */
+  readonly refusedClosure?: string;
 }
 
 /**
@@ -125,8 +131,9 @@ export class RegistrationState {
     isEmpty: (a) => a.index.packs.length === 0,
   });
   /**
-   * What Charter holds: the offering, then each pack's stored revision, which a
-   * replacement names in If-Match. One read, so that reading the offering again
+   * What Charter holds: the offering, then the stored revision of each pack it
+   * lists and of each refused closure's root, which a replacement names in
+   * If-Match. One read, so that reading the offering again
    * reads the revisions again, even when the ids are the same.
    */
   private readonly holdings = charterResource({
@@ -134,14 +141,28 @@ export class RegistrationState {
     load: async () => {
       const offering = await this.port.offering();
       if (offering.kind !== 'ok') return offering;
+      // A held pack whose closure Charter refuses is not among the packs, only a closure's root.
+      const listed = new Map<string, OfferingPack | undefined>(offering.data.packs.map((p) => [p.packId, p]));
+      const closures = new Map<string, string | undefined>();
+      for (const c of offering.data.refusedClosures ?? []) {
+        if (!c.root) continue;
+        closures.set(c.root, c.detail || c.code);
+        if (!listed.has(c.root)) listed.set(c.root, undefined);
+      }
       const held = await Promise.all(
-        offering.data.packs.map(async (pack): Promise<[string, HeldPack]> => {
-          const stored = await this.port.pack(pack.packId);
+        [...listed].map(async ([packId, offered]): Promise<[string, HeldPack]> => {
+          const stored = await this.port.pack(packId);
+          const refusedClosure = closures.get(packId);
           const held: HeldPack =
             stored.kind === 'ok'
-              ? { pack: stored.data, revision: stored.data.revision }
-              : { pack, revision: null, unreadable: stored.kind === 'refused' ? stored.problem.detail || stored.problem.title : stored.reason };
-          return [pack.packId, held];
+              ? { pack: stored.data, revision: stored.data.revision, refusedClosure }
+              : {
+                  pack: offered ?? { packId },
+                  revision: null,
+                  unreadable: stored.kind === 'refused' ? stored.problem.detail || stored.problem.title : stored.reason,
+                  refusedClosure,
+                };
+          return [packId, held];
         }),
       );
       return ok(new Map(held));
