@@ -39,7 +39,7 @@
 | Nothing guards C-002 in CI | deferred_with_rationale: proven once on the output in this mission. A text search in CI would go stale silently when the fixtures change; an import in `main.ts` is visible in review |
 | Browser checks are not type-checked | accepted: `tsconfig.e2e.json` |
 | The development proxy could reach a live host | accepted: the check blocks those addresses |
-| A page added outside `CHARTER_ROUTES` escapes the guard | deferred_with_rationale: the shell has one child, the Charter feature; a second feature would bring its own list |
+| A page added outside `CHARTER_ROUTES` escapes the guard | accepted at the landing review: `app.routes.spec.ts` asserts what the top level holds |
 
 ## Squad after the tasks (two lenses: reviewer, implementer)
 
@@ -76,17 +76,35 @@ Two independent lenses, correctness and design; no blocking defect.
 | Docs claim more than is checked; `allowScripts` wording | Folded |
 | The check's limits were then written in three places | Folded: only in `docs/architecture.md` |
 | Commit subjects differ from older history | Kept: conventional subjects, as the mission process asks |
-| A refusal has no heading level that fits everywhere (`ProblemView`: `h3` after the page's `h1`; a refused page has no `h1`) | Deferred: `ProblemView` is shared by six places at different levels, so its interface and every caller would change |
-| Theme menu content lies outside landmarks; the delete dialog needs a look by a person | Deferred: overlay behaviour of the component library, not a page or tab |
+| A refusal has no heading level that fits everywhere (`ProblemView`: `h3` after the page's `h1`; a refused page has no `h1`) | Folded in the second pass, below |
+| Theme menu content lies outside landmarks; the delete dialog needs a look by a person | Looked at in the second pass, below: no real fault, not checked |
+
+## Second landing pass
+
+A fresh review of the pull request said to land it; the operator asked for its remaining findings to be fixed.
+
+| Finding | Outcome |
+|---|---|
+| The result of a registration and the layout of a mission type are never checked | Folded: both have a check and fixture answers |
+| Refusals skip a heading level; a refused detail page has no `h1` | Folded. One fixed level (`h2`, labels `h3`) instead of an input: under a section's own `h2` a refusal is its sibling, which skips nothing, and no caller changes |
+| A page outside `CHARTER_ROUTES` goes unnoticed | Folded: a unit test |
+| Open theme menu: axe `region` | Not a fault. A best-practice rule, not WCAG: the menu opens at the end of the document, outside the landmarks. In the browser, focus moves into it, arrow keys move, Escape closes it and returns focus to its button |
+| Open delete dialog: axe `aria-hidden-focus` undecided | Not a fault. axe asks a person to confirm that nothing behind the dialog takes focus. Tab and Shift+Tab stayed on Cancel and Delete, and Cancel returns focus to the button that opened it |
+| Its own review: the source forms and the replace notice were not checked, and the docs did not say so | Folded: five checks |
+
+The delete dialog does not close on Escape. That is the default of the component library's alert dialog (`disableClose`),
+older than this change and left as it is.
+
+Not verified: whether a running Charter words these refusals, notices and diagnostics as the fixtures do.
 
 ### Evidence
 
-- With the repairs undone on the final product files: 24 of 28 browser tests fail, in both themes (status link name,
-  tab contrast in light, heading order on three elements; two unit tests fail as well). The four that pass do not
-  scan a page: the route list and the refused page, in each theme.
-- With them: 28 of 28 browser tests, 79 unit tests, 20 host tests; production build 670.00 kB, no warning, no fixture
-  strings.
-- The pull request branch has the same tree as the mission branch: three product commits, each checked alone from a
-  clean install, then the Spec Kitty project files, then this record.
-- Trial merge with the branch for #18: no conflict in the product files; its unit tests and all browser tests pass.
+- With all repairs undone on the final product files: 42 of 46 browser tests and 11 of 92 unit tests fail. The four
+  browser tests that pass do not scan a page: the route list and the refused page, in each theme.
+- Every new check was red first, or shown red with a nameless button put into what it covers.
+- With the repairs: 46 of 46 browser tests, 92 unit tests, 20 host tests; production build 670.00 kB, no warning.
+- The pull request branch has the same tree as the mission branch: three product commits, then the Spec Kitty project
+  files, then this record.
+- Trial merges with the branches for #18 and #16: no conflict in the product files, all tests pass. Their Spec Kitty
+  project files conflict until they take the same final wording.
 - Not verified: the CI job on GitHub.

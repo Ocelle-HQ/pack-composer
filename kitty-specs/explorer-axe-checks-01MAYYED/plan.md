@@ -42,15 +42,14 @@ adapter's place, "for tests and for work without a running Charter").
 
 The approved project charter (PC-001 to PC-015) came at the end. The finished change was checked against it: no conflict.
 The rules it touches most are PC-006 (layers), PC-007 (accessibility, no rule switched off), PC-009 (tests shown to
-fail) and PC-014 (the operator chose the tab colour). The heading gaps in refusals are older than this change and are
-listed as follow-ups.
+fail) and PC-014 (the operator chose the tab colour).
 
 ## Structure Decision
 
 | File | Change |
 |---|---|
 | `web-ui/src/main.fixture.ts` | New. `mergeApplicationConfig(appConfig, …)` provides `CharterPort` as a `FixtureCharterPort`. No second provider list. |
-| `web-ui/src/app/features/charter/testing/fixture-charter-port.ts` | Presets, references and tensions are answered with content. |
+| `web-ui/src/app/features/charter/testing/fixture-charter-port.ts` | Presets, references, tensions, a mission type and a finished registration are answered with content; excluding a locked artefact and creating under a held id are refused. |
 | `web-ui/angular.json` | New `fixture` build configuration (`browser`, own `outputPath` so it can never land where the host serves from) and serve configuration. |
 | `web-ui/playwright.config.ts` | New. Two projects by colour scheme; own port; an existing server is never reused; no retries. |
 | `web-ui/e2e/accessibility.spec.ts` | New. Page list, readiness, scan, controls. |
@@ -60,6 +59,9 @@ listed as follow-ups.
 | `web-ui/src/app/layout/app-shell.ts` | The status link's name includes the status. |
 | `web-ui/libs/ui/tabs/src/lib/hlm-tabs-trigger.ts` | One colour class, as the operator decided. |
 | `preset-apply.ts`, `governance-reports.ts`, `write-outcome.ts` in `organisms/` | Four headings from level three to two; `governance-reports.spec.ts` guards two of them. |
+| `organisms/problem-view.ts` | A refusal's heading is at level two and its labels at level three, wherever it is shown. |
+| `pack.page.ts`, `artifact.page.ts`, `effective-artifact.page.ts` in `pages/` | A visually hidden level-one heading while the content is not there; `detail-headings.spec.ts` guards it. |
+| `web-ui/src/app/app.routes.spec.ts` | New. The top level holds only the shell and the redirect. |
 | `.github/workflows/ci.yml` | New job. |
 | `README.md`, `web-ui/README.md`, `docs/architecture.md` | The command, and what may import `testing/`. |
 
