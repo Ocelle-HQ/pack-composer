@@ -764,3 +764,49 @@ ok   K29 paragraph text dropped
        * renderMarkdown safety creates no element from markup in 'a fence language': AssertionError: expected '' to be 'text before' // Object.is equality
        * MarkdownContent puts the rendered content on the page: AssertionError: expected [ '' ] to deeply equal [ Array(1) ]
 1 mutations, 0 harmless changes, 119 tests, 0 problems
+
+The activation page's mutations again, after its last test changed (M103 to M105 are new):
+
+ok   unmutated features/charter/state/paged-list.spec.ts: 10 tests
+ok   unmutated features/charter/state/registration-following.spec.ts: 3 tests
+ok   unmutated features/charter/organisms/pack-chooser.spec.ts: 7 tests
+ok   unmutated features/charter/organisms/registration-form.spec.ts: 24 tests
+ok   unmutated features/charter/pages/new-activation.page.spec.ts: 5 tests
+ok   unmutated features/charter/pages/activation.page.spec.ts: 6 tests
+ok   unmutated features/charter/pages/load-more.spec.ts: 4 tests
+ok   unmutated ui/markdown-content.spec.ts: 60 tests
+ok   M68 delete without confirmation
+       * ActivationPage asks for confirmation before a delete, and cancelling sends nothing: AssertionError: expected null not to be null
+       - ActivationPage opens the list of activations only once Charter has deleted: AssertionError: expected undefined to be defined
+       - ActivationPage stays and says so when Charter refuses the delete: AssertionError: expected undefined to be defined
+       - ActivationPage stays and says so when Charter does not answer the delete: AssertionError: expected undefined to be defined
+ok   M69 cancel deletes
+       * ActivationPage asks for confirmation before a delete, and cancelling sends nothing: AssertionError: expected [ [ 'my-project', '"sha256:etag"' ] ] to deeply equal []
+ok   M70 leaves before Charter answers
+       * ActivationPage opens the list of activations only once Charter has deleted: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
+       - ActivationPage stays and says so when Charter refuses the delete: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
+       - ActivationPage stays and says so when Charter does not answer the delete: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
+ok   M71 leaves after a failed delete
+       * ActivationPage stays and says so when Charter refuses the delete: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
+       * ActivationPage stays and says so when Charter does not answer the delete: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
+ok   M72 leaves after any successful write
+       * ActivationPage stays on the page after a successful write that is not a delete: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
+       - ActivationPage saves the stored packs with the added one, and only once the choice differs: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
+ok   M73 stays after a delete
+       * ActivationPage opens the list of activations only once Charter has deleted: AssertionError: expected '/activations/my-project' to be '/activations' // Object.is equality
+       - ActivationPage stays on the page after a successful write that is not a delete: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
+       - ActivationPage saves the stored packs with the added one, and only once the choice differs: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
+ok   M74 deletes at any revision
+       * ActivationPage opens the list of activations only once Charter has deleted: AssertionError: expected [ [ 'my-project', '*' ] ] to deeply equal [ [ 'my-project', '"sha256:etag"' ] ]
+ok   M75 failed delete not shown
+       * ActivationPage stays and says so when Charter refuses the delete: AssertionError: expected 'Activationsmy-projectmy-projectRevisi…' to contain 'Precondition Failed'
+       * ActivationPage stays and says so when Charter does not answer the delete: AssertionError: expected 'Activationsmy-projectmy-projectRevisi…' to contain 'Charter could not be reached'
+ok   M91 activation page offers an idle write
+       * ActivationPage saves the stored packs with the added one, and only once the choice differs: AssertionError: expected false to be true // Object.is equality
+ok   M103 activation page never saves the packs
+       * ActivationPage saves the stored packs with the added one, and only once the choice differs: AssertionError: expected [] to deeply equal [ [ 'my-project', …(2) ] ]
+ok   M104 activation page does not give the choice its stored packs
+       * ActivationPage saves the stored packs with the added one, and only once the choice differs: AssertionError: expected [ [ 'my-project', …(2) ] ] to deeply equal [ [ 'my-project', …(2) ] ]
+ok   M105 leaves after saving packs
+       * ActivationPage saves the stored packs with the added one, and only once the choice differs: AssertionError: expected '/activations' to be '/activations/my-project' // Object.is equality
+12 mutations, 0 harmless changes, 119 tests, 0 problems

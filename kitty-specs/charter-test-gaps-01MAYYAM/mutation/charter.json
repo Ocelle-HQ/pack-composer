@@ -1037,7 +1037,7 @@
    "replace": "submitLabel=\"Save packs\" [allowUnchanged]=\"true\"",
    "spec": "features/charter/pages/activation.page.spec.ts",
    "red": [
-    "has no packs to save until"
+    "saves the stored packs with the added one"
    ]
   },
   {
@@ -1158,6 +1158,39 @@
    "spec": "features/charter/pages/load-more.spec.ts",
    "red": [
     "on the 'activation' page keeps the rows when Charter refuses"
+   ]
+  },
+  {
+   "id": "M103",
+   "why": "activation page never saves the packs",
+   "file": "features/charter/pages/activation.page.ts",
+   "find": "(choose)=\"act({ type: 'setPacks', packIds: $event })\"",
+   "replace": "",
+   "spec": "features/charter/pages/activation.page.spec.ts",
+   "red": [
+    "saves the stored packs with the added one"
+   ]
+  },
+  {
+   "id": "M104",
+   "why": "activation page does not give the choice its stored packs",
+   "file": "features/charter/pages/activation.page.ts",
+   "find": "[initial]=\"state.rootPackIds()\"",
+   "replace": "",
+   "spec": "features/charter/pages/activation.page.spec.ts",
+   "red": [
+    "saves the stored packs with the added one"
+   ]
+  },
+  {
+   "id": "M105",
+   "why": "leaves after saving packs",
+   "file": "features/charter/pages/activation.page.ts",
+   "find": "outcome?.kind === 'changed' && outcome.deleted",
+   "replace": "outcome?.kind === 'changed' && (outcome.deleted || intent.type === 'setPacks')",
+   "spec": "features/charter/pages/activation.page.spec.ts",
+   "red": [
+    "saves the stored packs with the added one"
    ]
   }
  ]

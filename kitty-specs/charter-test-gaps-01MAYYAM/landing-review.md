@@ -8,8 +8,9 @@ What was reviewed and checked before the pull request, on upstream `main` at `8d
 2. WP01, second round, by another reviewer: approved with seven minor findings.
 3. WP02: approved with six minor findings.
 4. Final diff, correctness lens and design lens, both by reviewers new to the change: no high findings.
+5. The changes made after approval, again by a new reviewer: approved with one medium and two low findings.
 
-## Findings of rounds 2 to 4
+## Findings of rounds 2 to 5
 
 | Finding | Outcome |
 |---|---|
@@ -26,6 +27,8 @@ What was reviewed and checked before the pull request, on upstream `main` at `8d
 | Levels 5 and 6 looking like level 4 pinned a styling choice | test removed; they must still be styled |
 | A title said the form carries nothing over, but the pack id and URL fields are shared | title now says what is sent |
 | The test of a write that is not a delete held a second check | split into two tests |
+| That split lost the only check that the activation page saves its packs | the test now saves, and checks the stored and the added pack in the request |
+| Planning texts no longer match the tests in three places | listed under "Departures from the plan" |
 | Four fixture values gave no reason | commented |
 | One fact stood in two tables of the form spec | one table |
 | An image could be let through unnoticed | image checked to be gone |
@@ -35,9 +38,14 @@ What was reviewed and checked before the pull request, on upstream `main` at `8d
 
 The specs do not check which marker a list shows: telling the markers apart needs the styling names.
 
+## Departures from the plan
+
+- `tasks/WP02-markdown-behaviour-and-safety.md` and `research.md` ask that levels 5 and 6 look like level 4. The tests ask only that they are styled.
+- `tasks/WP01-charter-behaviour-specs.md` asks for Charter's code on the pages with further rows. The tests check the problem's title.
+
 ## Proof
 
-- `mutation/charter.json` and `mutation/markdown.json` list every mutation; `mutation/result.txt` is the output of the runner. 172 mutations each turned the named tests red by an assertion, and 18 harmless changes broke nothing. All 119 new or rewritten tests are named by at least one mutation.
+- `mutation/charter.json` and `mutation/markdown.json` list every mutation; `mutation/result.txt` is the output of the runner: one full run, a rerun of K29 whose list entry held an outdated test title, and a rerun of the activation page after its last change. 175 mutations each turned the named tests red by an assertion, and 18 harmless changes broke nothing. All 119 new or rewritten tests are named by at least one mutation.
 - The mutations ran in private copies. The product differs from `main` in no file but the eight specs.
 - Web UI: 180 tests in 20 files pass (77 before), after a clean `npm ci`. Build passes. Host: 20 tests pass.
 - The web UI suite also passes with the two sibling changes merged in: 249 tests in 21 files.
