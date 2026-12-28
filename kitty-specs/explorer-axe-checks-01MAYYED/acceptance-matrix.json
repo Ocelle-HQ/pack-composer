@@ -16,13 +16,13 @@
     },
     {
       "criterion_id": "FR-002",
-      "description": "Verify FR-002 is satisfied",
+      "description": "Each page is checked in light and dark, after the applied theme is confirmed",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "web-ui/e2e/accessibility.spec.ts; 24 of 24 browser tests at 397a95b",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-28T19:28:38.324558+00:00",
+      "notes": " "
     },
     {
       "criterion_id": "FR-003",
