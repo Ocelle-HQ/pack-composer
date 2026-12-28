@@ -108,6 +108,16 @@ describe('RegistrationPage', () => {
     expect(port.calls.find((c) => c.method === 'registerFromSource')?.args[2]).toEqual({ ifMatch: '"sha256:p"' });
   });
 
+  it('says nothing of what Charter holds, and sends nothing, when the offering is refused', async () => {
+    const fixture = setup(new FixtureCharterPort({ offering: refused({ title: 'Pack unreadable', status: 500, code: 'pack_unreadable' }) }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const table = (fixture.nativeElement as HTMLElement).querySelector('app-index-table') as HTMLElement;
+    expect(table.textContent).not.toContain('not held');
+    expect(Array.from(table.querySelectorAll('button')).every((b) => b.disabled)).toBe(true);
+  });
+
   it('a native submit event reaching the form sends nothing and throws nothing', async () => {
     const port = new FixtureCharterPort();
     const errors: unknown[] = [];
