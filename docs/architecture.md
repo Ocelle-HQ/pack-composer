@@ -47,7 +47,9 @@ Rules the code keeps:
   write, or "Read again") keeps the previous answer on screen, marked as refreshing, until the new one is in; a read
   for something else starts from loading. An answer that cannot be read (cut off, not JSON) is unavailable, not empty.
 - **Pack text is untrusted.** It is shown as sanitised Markdown. No `class` written in it reaches the page, so it cannot
-  use the application's styles; only the renderer's own classes do.
+  use the application's styles; only the renderer's own classes do. No image is loaded: a Markdown image's
+  description stands in its place as text, and an image written as raw HTML is dropped. A task says "Done:" or
+  "Not done:" before its text.
 - **Words are Charter's.** States, reasons, codes and details are shown as Charter answers them. Colour is a display
   choice; an unknown word is neutral.
 - **No composition in the frontend.** The offering is shown in Charter's order; what is in force is read per
