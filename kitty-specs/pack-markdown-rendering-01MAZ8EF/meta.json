@@ -25,7 +25,7 @@
   "mission_base_sha": "48a2f617b8f7fbe775c4d0a5199eab5e75f5490b",
   "mission_branch": "kitty/mission-pack-markdown-rendering-01MAZ8EF",
   "mission_id": "01MAZ8EFWH0KHHBB1FDKQ3NAFN",
-  "mission_number": null,
+  "mission_number": 1,
   "mission_slug": "pack-markdown-rendering-01MAZ8EF",
   "mission_type": "software-dev",
   "pr_bound": true,
