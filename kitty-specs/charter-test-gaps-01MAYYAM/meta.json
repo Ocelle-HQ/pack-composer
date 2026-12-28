@@ -1,0 +1,51 @@
+{
+  "accept_commit": "4188a8680a5fef9a4dcc981da89835f1f4ca135c",
+  "acceptance_history": [
+    {
+      "accept_commit": "6f71c3dff9072a23343e15fcedf368d946129c3c",
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-28T20:05:02.955096+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "57bb6a6079bb8696b4ab30c65e758a9f4c81f83f",
+      "path_conventions_waived": {
+        "reason": "The repository keeps its code in web-ui/src and host/src, and its web UI tests beside the code"
+      }
+    },
+    {
+      "accept_commit": "4188a8680a5fef9a4dcc981da89835f1f4ca135c",
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-28T20:13:06.127300+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "36af3f9d603d791dc1f7236e5b1f13faacededdc",
+      "path_conventions_waived": {
+        "reason": "The repository keeps its code in web-ui/src and host/src, and its web UI tests beside the code"
+      }
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-28T20:13:06.127300+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "36af3f9d603d791dc1f7236e5b1f13faacededdc",
+  "baseline_merge_commit": "5b24e8a6d8660c10c238e70bc07910e5fe613036",
+  "contracts": "none",
+  "contracts_rationale": "Test-only mission: no interface is added or changed.",
+  "created_at": "2026-12-28T18:24:13.141550+00:00",
+  "flattened": false,
+  "friendly_name": "Charter test gaps",
+  "merged_at": "2026-12-28T20:13:20.966530+00:00",
+  "merged_commit": "36537e0f80739cdd1823cb22354cc058ecc7b372",
+  "mid8": "01MAYYAM",
+  "mission_base_sha": "5b24e8a6d8660c10c238e70bc07910e5fe613036",
+  "mission_id": "01MAYYAMBC2JKVMF2RBSMCH2K1",
+  "mission_number": 1,
+  "mission_slug": "charter-test-gaps-01MAYYAM",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "The landing review found Charter behaviours that no test protects, and one carried-over spec that checks styling names instead of behaviour. This mission adds the missing tests and proves each one can fail, so later changes to paging, pack choice, registration, activation and Markdown rendering cannot break these behaviours unnoticed.",
+  "purpose_tldr": "Cover the Charter behaviours the landing review found untested, without changing the product.",
+  "slug": "charter-test-gaps-01MAYYAM",
+  "status_phase": "1",
+  "target_branch": "claude/mission-16-test-gaps",
+  "topology": "single_branch",
+  "topology_source": "explicit"
+}
