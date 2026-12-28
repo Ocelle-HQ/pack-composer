@@ -20,7 +20,7 @@
   "work_packages": {
     "WP01": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": "claude::reviewer-renata",
       "agent_profile": "reviewer-renata",
       "agent_profile_version": "1.0",
       "force_count": 2,
@@ -34,7 +34,8 @@
         "Ready for review: review points addressed; mutation run reports 0 problems; suite and build pass",
         "Review passed: all points of cycle 1 closed (M84-M92 red by assertion); product code unchanged; minor findings reported to the orchestrator",
         "Landing review findings folded after approval",
-        "Landing review findings folded; proof in mutation/result.txt"
+        "Landing review findings folded; proof in mutation/result.txt",
+        "Review passed: folds of d3f1d10 and ae9b1e0 checked, 180 tests pass, product code unchanged. Checklist: 1 N/A, 2 PASS, 3 N/A, 4 PASS, 5 PASS, 6 PASS, 7 PASS, 8 N/A. Not blocking: ae9b1e0 dropped the only test that Save packs on the activation page sends replaceActivation; unwiring it now breaks no test."
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
