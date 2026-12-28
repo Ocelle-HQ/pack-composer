@@ -1,7 +1,7 @@
 {
   "rows": {
     "#15": {
-      "evidence_ref": "WP01: web-ui/e2e/accessibility.spec.ts, commits eca3e30 and 0207aa4; WP02 adds the CI job",
+      "evidence_ref": "WP01: eca3e30 and 0207aa4; WP02: 3ecc4c6",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -10,7 +10,7 @@
       "source_file": null,
       "title": "Automated accessibility checks (axe) for the explorer",
       "verdict": "in-mission",
-      "wp": "WP01"
+      "wp": "WP02"
     }
   },
   "schema_version": 1
