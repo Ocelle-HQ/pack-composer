@@ -12,7 +12,7 @@ import {
   RegistrationStatusView,
   type IndexPackIntent,
 } from '../organisms';
-import { RegistrationState } from '../state';
+import { RegistrationState, type RegistrationRequest } from '../state';
 
 /**
  * Register packs with Charter: from Open Packs' published index, or a pack of
@@ -98,7 +98,7 @@ import { RegistrationState } from '../state';
       </div>
 
       <div hlmTabsContent="own" class="mt-4">
-        <app-registration-form [disabled]="!state.canSubmit()" [held]="state.held()" (register)="state.submit($event)" />
+        <app-registration-form [disabled]="!state.canSubmit()" [held]="state.held()" (register)="register($event)" />
       </div>
     </hlm-tabs>
   `,
@@ -106,12 +106,13 @@ import { RegistrationState } from '../state';
 export class RegistrationPage {
   protected readonly state = inject(RegistrationState);
   private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+  private readonly status = viewChild(RegistrationStatusView);
   /** Whether the holdings are being read because the person pressed "Read it again". */
   private asked = false;
 
   constructor() {
-    const injector = inject(Injector);
     // The answer may take that button away: focus that fell to the body with it moves to the heading.
     effect(() => {
       const { refreshing } = this.state.holdingsView();
@@ -122,7 +123,7 @@ export class RegistrationPage {
           () => {
             if (this.document.activeElement === this.document.body) this.heading().nativeElement.focus({ preventScroll: true });
           },
-          { injector },
+          { injector: this.injector },
         ),
       );
     });
@@ -133,9 +134,27 @@ export class RegistrationPage {
     this.state.reread();
   }
 
+  /**
+   * Sends a registration. That disables the button pressed, and the browser
+   * drops its focus: it moves to the registration's heading, unless the person
+   * is elsewhere. Only a keyboard user is scrolled there.
+   */
+  protected register(request: RegistrationRequest): void {
+    const keyboard = !!this.document.activeElement?.matches(':focus-visible');
+    this.state.submit(request);
+    afterNextRender(
+      () => {
+        const active = this.document.activeElement;
+        // Some browsers clear a disabled button's focus only at the next frame.
+        if (active === this.document.body || active?.matches(':disabled')) this.status()?.focusHeading({ preventScroll: !keyboard });
+      },
+      { injector: this.injector },
+    );
+  }
+
   protected registerFromIndex(intent: IndexPackIntent, assetBaseUrl: string | null): void {
     if (!assetBaseUrl) return;
-    this.state.submit({
+    this.register({
       via: 'source',
       dryRun: intent.dryRun,
       source: {

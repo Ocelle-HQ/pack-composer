@@ -755,6 +755,86 @@ describe('RegistrationPage, on a pack of your own', () => {
   });
 });
 
+describe('RegistrationPage, on focus after sending a registration', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    TestBed.resetTestingModule();
+  });
+
+  const heading = (el: HTMLElement) => el.querySelector('app-registration-status h2');
+
+  /** A port whose registrations stay unanswered, so the page keeps its buttons disabled. */
+  function unanswered(port = new FixtureCharterPort()) {
+    port.registerFromSource = () => new Promise(() => {});
+    port.registerFromArchive = () => new Promise(() => {});
+    return port;
+  }
+
+  async function row(port: FixtureCharterPort) {
+    const p = await ownForm(port);
+    const button = (name: string) => p.el.querySelector<HTMLButtonElement>(`[aria-label="${name}"]`)!;
+    return { ...p, rowButton: button };
+  }
+
+  for (const name of ['Replace held foundation', 'Preview foundation', 'Register rust']) {
+    it(`focuses the status heading after "${name}" in a row`, async () => {
+      const p = await row(unanswered());
+      p.rowButton(name).focus();
+      p.rowButton(name).click();
+      await p.update();
+      expect(document.activeElement).toBe(heading(p.el));
+      expect(heading(p.el)?.getAttribute('tabindex')).toBe('-1');
+      expect(heading(p.el)?.classList).not.toContain('outline-none');
+    });
+  }
+
+  for (const name of ['Replace held pack', 'Preview (dry run)']) {
+    it(`focuses the status heading after "${name}" in the own-pack form`, async () => {
+      const p = await ownForm(unanswered());
+      p.button(name).focus();
+      p.button(name).click();
+      await p.update();
+      expect(document.activeElement).toBe(heading(p.el));
+    });
+  }
+
+  it('focuses the status heading when nothing was sent', async () => {
+    const port = new FixtureCharterPort({ pack: refused({ title: 'Internal error', status: 500 }) });
+    const p = await row(port);
+    port.offering = () => new Promise(() => {});
+    p.rowButton('Replace held foundation').focus();
+    p.rowButton('Replace held foundation').click();
+    await p.update();
+    expect(p.el.textContent).toContain('Nothing was sent.');
+    expect(document.activeElement).toBe(heading(p.el));
+  });
+
+  it('leaves focus where the person has put it', async () => {
+    const p = await row(unanswered());
+    const tab = p.el.querySelector<HTMLButtonElement>('hlm-tabs button')!;
+    p.rowButton('Replace held foundation').focus();
+    p.rowButton('Replace held foundation').click();
+    tab.focus();
+    await p.update();
+    expect(document.activeElement).toBe(tab);
+  });
+
+  for (const keyboard of [true, false]) {
+    it(`${keyboard ? 'scrolls to' : 'does not scroll to'} the heading for a ${keyboard ? 'keyboard' : 'pointer'} user`, async () => {
+      const p = await row(unanswered());
+      const button = p.rowButton('Replace held foundation');
+      const matches = button.matches.bind(button);
+      vi.spyOn(button, 'matches').mockImplementation((s: string) => (s === ':focus-visible' ? keyboard : matches(s)));
+      const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+      button.focus();
+      button.click();
+      await p.update();
+      const at = focus.mock.contexts.indexOf(heading(p.el) as HTMLElement);
+      expect(focus.mock.calls[at]).toEqual([{ preventScroll: !keyboard }]);
+    });
+  }
+});
+
 describe('RegistrationState', () => {
   afterEach(() => TestBed.resetTestingModule());
 
