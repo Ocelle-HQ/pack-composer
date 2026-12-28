@@ -90,7 +90,7 @@ A fresh review of the pull request said to land it; the operator asked for its r
 | A page outside `CHARTER_ROUTES` goes unnoticed | Folded: a unit test |
 | Open theme menu: axe `region` | Not a fault. A best-practice rule, not WCAG: the menu opens at the end of the document, outside the landmarks. In the browser, focus moves into it, arrow keys move, Escape closes it and returns focus to its button |
 | Open delete dialog: axe `aria-hidden-focus` undecided | Not a fault. axe asks a person to confirm that nothing behind the dialog takes focus. Tab and Shift+Tab stayed on Cancel and Delete, and Cancel returns focus to the button that opened it |
-| Its own review: the source forms and the replace notice were not checked, and the docs did not say so | Folded: five checks |
+| Its own review: the source forms and the replace notice were not checked, and the docs did not say so | Folded: four checks |
 
 The delete dialog does not close on Escape. That is the default of the component library's alert dialog (`disableClose`),
 older than this change and left as it is.
