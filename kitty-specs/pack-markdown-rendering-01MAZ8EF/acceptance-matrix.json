@@ -8,11 +8,11 @@
       "criterion_id": "FR-001",
       "description": "Verify FR-001 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "markdown-classes.spec.ts: 'drops the class of a link in \u2026 and changes nothing else', 'drops the class from \u2026'",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-28T22:02:17.542260+00:00",
+      "notes": "Red on the old code"
     },
     {
       "criterion_id": "FR-002",
