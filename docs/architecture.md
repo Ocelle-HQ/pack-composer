@@ -46,6 +46,9 @@ Rules the code keeps:
 - **Every view has five states**: loading, ready, empty, refused, unavailable. Reading the same thing again (after a
   write, or "Read again") keeps the previous answer on screen, marked as refreshing, until the new one is in; a read
   for something else starts from loading. An answer that cannot be read (cut off, not JSON) is unavailable, not empty.
+- **Pack text is untrusted.** It is shown as sanitised Markdown. No `class` written in it reaches the page, so it cannot
+  use the application's styles; only the renderer's own classes do. No image is loaded: its description stands in its
+  place as text. A task says "Done:" or "Not done:" before its text.
 - **Words are Charter's.** States, reasons, codes and details are shown as Charter answers them. Colour is a display
   choice; an unknown word is neutral.
 - **No composition in the frontend.** The offering is shown in Charter's order; what is in force is read per
@@ -65,9 +68,6 @@ Rules the code keeps:
   when it stops following). Only the registration in hand is shown. The Open Packs index is read through the host
   (`/host/open-packs-index`), which reads it from the configured release, URL or file on every request and keeps no
   copy. The index is discovery only; Charter says what is registered.
-- **Pack text is untrusted.** It is shown as sanitised Markdown. No `class` written in it reaches the page, so it cannot
-  use the application's styles; only the renderer's own classes do. No image is loaded: its description stands in its
-  place as text. A task says "Done:" or "Not done:" before its text.
 - **Feature boundaries.** The Charter feature owns its port and state. Pages communicate through the URL. There is no
   global store and no event bus.
 
