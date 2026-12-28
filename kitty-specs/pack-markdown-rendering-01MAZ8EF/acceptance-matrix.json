@@ -58,11 +58,11 @@
       "criterion_id": "FR-006",
       "description": "Verify FR-006 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "markdown-tasks-images.spec.ts: no img, src or srcset",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-28T22:02:34.519962+00:00",
+      "notes": "In the browser no request for either image was made"
     },
     {
       "criterion_id": "FR-007",
