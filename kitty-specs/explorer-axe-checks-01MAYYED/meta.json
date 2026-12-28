@@ -31,6 +31,7 @@
   "purpose_context": "The web UI must pass all axe checks, but nothing runs them. This mission adds a browser check over the explorer's pages against fixture data, fixes what it finds, and runs it in CI so a regression turns the build red.",
   "purpose_tldr": "Every explorer page is checked for accessibility errors, in light and dark, on every change.",
   "slug": "explorer-axe-checks-01MAYYED",
+  "status_phase": "1",
   "target_branch": "claude/mission-15-axe-checks",
   "topology": "single_branch",
   "topology_source": "explicit"
