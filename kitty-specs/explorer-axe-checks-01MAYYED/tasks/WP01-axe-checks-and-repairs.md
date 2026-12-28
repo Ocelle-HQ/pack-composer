@@ -21,6 +21,7 @@ requirement_refs:
 - C-004
 - C-005
 - C-007
+- FR-008a
 planning_base_branch: claude/mission-15-axe-checks
 merge_target_branch: claude/mission-15-axe-checks
 branch_strategy: Planning artifacts for this mission were generated on claude/mission-15-axe-checks. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into claude/mission-15-axe-checks unless the human explicitly redirects the landing branch.
