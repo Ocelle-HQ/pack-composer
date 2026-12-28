@@ -133,13 +133,7 @@ const PAGES: Record<string, PageCheck> = {
     tabs: {
       'From Open Packs': { ready: (panel) => [button(panel, 'Register rust')] },
       'A pack of your own': {
-        // Filled, because the submit button is disabled until the source is complete.
-        first: async (panel) => {
-          await panel.getByRole('radio', { name: 'https archive', exact: true }).check();
-          await textbox(panel, 'Pack id').fill('my-pack');
-          await textbox(panel, 'Archive URL').fill('https://example.test/my-pack.tar.gz');
-        },
-        ready: (panel) => [textbox(panel, 'Pack id'), button(panel, 'Register')],
+        ready: (panel) => [textbox(panel, 'Pack id')],
       },
     },
   },
@@ -255,6 +249,18 @@ test('no accessibility error after a write', async ({ page }) => {
   await button(panel, 'Unselect directive DIRECTIVE_001').click();
   await expect(page.getByRole('heading', { name: /: done$/ })).toBeVisible();
   await expectReady(page, [...check.ready(page), ...check.tabs!['Effective'].ready(panel)]);
+
+  expect(await scan(page)).toEqual([]);
+});
+
+// Its buttons are disabled until a source is complete, and axe does not judge disabled controls.
+test('no accessibility error in the filled form for a pack of your own', async ({ page }) => {
+  await page.goto(PAGES['register'].url);
+  const panel = await selectTab(page, 'A pack of your own');
+  await panel.getByRole('radio', { name: 'https archive', exact: true }).check();
+  await textbox(panel, 'Pack id').fill('my-pack');
+  await textbox(panel, 'Archive URL').fill('https://example.test/my-pack.tar.gz');
+  await expectReady(page, [button(panel, 'Register')]);
 
   expect(await scan(page)).toEqual([]);
 });
