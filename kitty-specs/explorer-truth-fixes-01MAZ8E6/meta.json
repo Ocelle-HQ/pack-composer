@@ -1,0 +1,18 @@
+{
+  "created_at": "2026-12-28T21:20:55.514164+00:00",
+  "flattened": false,
+  "friendly_name": "Explorer truth fixes",
+  "mid8": "01MAZ8E6",
+  "mission_base_sha": "0e7e90d1b9cd1fe10499e23b355f0c5bbeb60bba",
+  "mission_branch": "kitty/mission-explorer-truth-fixes-01MAZ8E6",
+  "mission_id": "01MAZ8E6FA0H3SG48D0XREJQS6",
+  "mission_number": null,
+  "mission_slug": "explorer-truth-fixes-01MAZ8E6",
+  "mission_type": "software-dev",
+  "purpose_context": "Three defects make the explorer show something other than what is true: the registration form can send an archive it no longer shows, an activation called new cannot be opened, and a list whose first page is empty hides that Charter has more. This mission repairs them.",
+  "purpose_tldr": "The explorer sends what it shows, opens every activation and never calls an unfinished list empty.",
+  "slug": "explorer-truth-fixes-01MAZ8E6",
+  "target_branch": "claude/mission-explorer-fixes",
+  "topology": "single_branch",
+  "topology_source": "explicit"
+}
