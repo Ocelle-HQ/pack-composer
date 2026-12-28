@@ -81,7 +81,7 @@ export interface IndexPackIntent {
                     }
                   } @else {
                     @if (!m.compared) {
-                      <div>matched by id only: the index names no descriptor id</div>
+                      <div>matched by id only: a descriptor id is missing</div>
                     }
                     @if (m.elsewhere.length) {
                       <div>also held as <span class="font-mono">{{ m.elsewhere.join(', ') }}</span></div>

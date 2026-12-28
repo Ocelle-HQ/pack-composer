@@ -259,7 +259,14 @@ describe('RegistrationPage', () => {
     if (answer.kind !== 'ok') throw new Error('fixture index');
     const packs = answer.data.index.packs.map(({ descriptor_pack_id: _, ...p }) => p);
     const row = await firstRow(holding({ foundation: 'D-X' }, { openPacksIndex: ok({ ...answer.data, index: { ...answer.data.index, packs } }) }));
-    expect(row.text).toContain('matched by id only: the index names no descriptor id');
+    expect(row.text).toContain('matched by id only: a descriptor id is missing');
+    expect(row.labels).toEqual(['Preview foundation', 'Replace held foundation']);
+  });
+
+  it('says the identity could not be compared when the held pack names no descriptor id', async () => {
+    const row = await firstRow(holding({ foundation: undefined as unknown as string }));
+    expect(row.text).not.toContain('another pack');
+    expect(row.text).toContain('matched by id only: a descriptor id is missing');
     expect(row.labels).toEqual(['Preview foundation', 'Replace held foundation']);
   });
 

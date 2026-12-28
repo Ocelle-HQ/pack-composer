@@ -66,7 +66,7 @@ function endsFollowing(result: Result<PackRegistrationStatus>, misses: number): 
   return misses >= MAX_MISSES;
 }
 
-/** Matches an index entry against the holdings; without a descriptor id, by pack id only. */
+/** Matches an index entry against the holdings; when either side lacks a descriptor id, by pack id only. */
 function matchHeld(entry: IndexPack, held: ReadonlyMap<string, HeldPack>): HeldMatch {
   const identity = entry.descriptor_pack_id;
   const h = held.get(entry.name);
@@ -74,9 +74,10 @@ function matchHeld(entry: IndexPack, held: ReadonlyMap<string, HeldPack>): HeldM
     ? [...held].filter(([id, other]) => id !== entry.name && other.pack.descriptorPackId === identity).map(([id]) => id)
     : [];
   if (!h) return elsewhere.length ? { kind: 'elsewhere', elsewhere } : { kind: 'none' };
-  return identity && h.pack.descriptorPackId !== identity
+  const compared = !!(identity && h.pack.descriptorPackId);
+  return compared && h.pack.descriptorPackId !== identity
     ? { kind: 'other', held: h, elsewhere }
-    : { kind: 'same', held: h, compared: !!identity, elsewhere };
+    : { kind: 'same', held: h, compared, elsewhere };
 }
 
 /** Whether Charter refused because its copy changed since the page read it (412): at the request, or once accepted. */
