@@ -82,7 +82,7 @@ Every row pins existing behaviour. A do-nothing change to the product keeps thes
 | NFR-001 | Every test can fail | 100% of new or rewritten tests have a recorded mutation of the product code that turned them red on the assertion they are about, followed by a restore that is shown to leave the product unchanged. | Quality | High | Open |
 | NFR-002 | No waiting | 0 tests wait on real time longer than a zero-delay turn of the event loop; polling is driven by simulated time. | Performance | High | Open |
 | NFR-003 | Nothing lost | 100% of the assertions removed from the Markdown spec are mapped to a replacement or to a stated reason. | Quality | High | Open |
-| NFR-004 | Existing suites pass | All 63 web UI tests outside the Markdown spec, and all 20 host tests, still pass unedited. | Reliability | High | Open |
+| NFR-004 | Existing suites pass | All 61 web UI tests outside the Markdown spec, and all 20 host tests, still pass unedited. | Reliability | High | Open |
 
 ### Constraints
 
