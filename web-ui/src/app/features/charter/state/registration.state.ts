@@ -241,7 +241,7 @@ export class RegistrationState {
         ...base,
         following: false,
         unsent: true,
-        result: unavailable('charter', 'What Charter holds under this id could not be read, so a registration could replace it unseen. Nothing was sent.'),
+        result: unavailable('charter', 'What Charter holds under this id could not be read, so a registration could replace it unseen. Nothing was sent. Check what the page shows now, then try again.'),
       });
       this.holdings.reload();
       return;

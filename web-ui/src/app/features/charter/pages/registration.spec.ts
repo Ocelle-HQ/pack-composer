@@ -244,7 +244,7 @@ describe('RegistrationPage', () => {
     const row = await firstRow(holding({ foundation: 'D-F' }, { pack: refused({ title: 'Internal error', status: 500 }) }));
     await row.click('Replace');
     const page = await row.page();
-    expect(page).toContain('could not be read, so a registration could replace it unseen. Nothing was sent.');
+    expect(page).toContain('could not be read, so a registration could replace it unseen. Nothing was sent. Check what the page shows now, then try again.');
     expect(page).not.toContain('Charter could not be reached');
   });
 
