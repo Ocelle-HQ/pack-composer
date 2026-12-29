@@ -56,11 +56,6 @@ export function registeredPacks(run: RegistrationRun): RegisteredPack[] {
   });
 }
 
-/** Why asking for a pack whose id another pack holds comes to nothing. */
-export function takenId(name: string): string {
-  return `Another pack holds the id ${name} and was not replaced. Asking again gives the same refusal while it does. To register this one, first remove the other pack through Charter; the README says how, under "Registering packs".`;
-}
-
 function itOrThem(names: readonly string[]): string {
   return names.length === 1 ? 'it' : 'them';
 }
@@ -72,11 +67,6 @@ export function counted(n: number): string {
 /** The packs the list was opened for. */
 export function wantedNames(list: RegistrationList): string[] {
   return list.entries.filter((e) => e.wanted).map((e) => e.name ?? e.key);
-}
-
-/** Whether another pack holds the id this one would be registered under. */
-export function isTaken(entry: ListEntry): boolean {
-  return entry.action.kind === 'create' && entry.match.kind === 'other';
 }
 
 /** The other ids under which Charter holds a pack that is to be registered new; it refuses a descriptor id under a second one. */
@@ -256,12 +246,10 @@ function nextStep(list: RegistrationList, run: RegistrationRun): NextStep {
   const goOn = 'To go on, look at what is still missing and agree again.';
   const pack = packInHand(run);
   const problem = problemOf(pack);
-  const { key, name, precondition } = pack.agreed;
+  const { name, precondition } = pack.agreed;
   if (run.end !== 'refused' || !problem) return { says: goOn, mayHelp: true };
 
   if (problem.status === 412) {
-    const entry = list.entries.find((e) => e.key === key);
-    if (entry && isTaken(entry)) return { says: takenId(name), mayHelp: false };
     const what = 'ifMatch' in precondition ? `${name} was changed or removed in Charter` : `A pack was registered as ${name}`;
     return { says: `${what} after the list was made, and was not replaced. ${goOn}`, mayHelp: true };
   }

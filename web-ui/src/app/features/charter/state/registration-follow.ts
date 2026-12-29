@@ -27,8 +27,6 @@ export interface RegistrationInHand {
   readonly accepted?: boolean;
   /** Charter refused the registration because its copy changed since the page read it (412). */
   readonly stale?: boolean;
-  /** The page knew that another pack holds the id when it asked to create this one. */
-  readonly taken?: boolean;
   /** A pack of the person's own, sent from its form. */
   readonly own?: boolean;
   /** Nothing was sent to Charter; the result's reason says why. */

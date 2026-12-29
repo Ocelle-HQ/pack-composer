@@ -46,7 +46,7 @@ export interface OwnPackToSend {
 }
 
 /** What the page knows of a single registration and Charter does not say. */
-interface SentAs extends Pick<RegistrationInHand, 'taken' | 'own'> {
+interface SentAs extends Pick<RegistrationInHand, 'own'> {
   /** The entry of the index it was asked from, see `keyOf`; an index may give one name to two. */
   readonly key?: string;
 }
@@ -291,8 +291,8 @@ export class RegistrationState {
     // A stream is warranted here: a new request cancels following the previous one.
     this.requests
       .pipe(
-        switchMap(({ request, precondition, taken, own, key }) =>
-          followRegistration(this.port, request, precondition).pipe(map((inHand) => ({ inHand: { ...inHand, taken, own }, precondition, key }))),
+        switchMap(({ request, precondition, own, key }) =>
+          followRegistration(this.port, request, precondition).pipe(map((inHand) => ({ inHand: { ...inHand, own }, precondition, key }))),
         ),
         takeUntilDestroyed(inject(DestroyRef)),
       )
@@ -385,8 +385,9 @@ export class RegistrationState {
 
   /**
    * Asks Charter for the wanted pack of the open list alone, as the list would
-   * have, also where another pack of it keeps the list from being agreed to. Not from a list for a pack of the person's own: that pack's refusal
-   * is the registration in hand, and this one would take its place.
+   * have, also while another pack keeps the list from being agreed to. Not from
+   * a list for a pack of the person's own: that pack's refusal is the
+   * registration in hand, and this one would take its place.
    */
   askAlone(): void {
     const list = this.list();

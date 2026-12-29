@@ -2,7 +2,7 @@ import { Component, computed, input } from '@angular/core';
 
 import { ToneBadge } from '../../../ui';
 import type { EntryHoldings, ListEntry, RunPack } from '../state/registration.state';
-import { isTaken, problemOf, resultOf } from './registration-list-words';
+import { problemOf, resultOf } from './registration-list-words';
 import { toneOf } from './tones';
 
 /**
@@ -77,8 +77,8 @@ export class EntryHoldingsView {
   protected readonly known = computed(() => {
     const sent = this.sent();
     if (this.now() || !sent) return true;
-    // A changed pack is not what the list shows any more; one whose id was taken still is.
-    const changed = sent.state === 'refused' && problemOf(sent)?.status === 412 && !isTaken(this.entry());
+    // A changed pack is not what the list shows any more.
+    const changed = sent.state === 'refused' && problemOf(sent)?.status === 412;
     return sent.state !== 'noAnswer' && !changed;
   });
   /** All that is said of a pack the run registered. */

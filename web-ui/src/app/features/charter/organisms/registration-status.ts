@@ -6,7 +6,7 @@ import { LoadingIndicator, StructuredValue, ToneBadge, isBlank } from '../../../
 import type { PackRegistrationResult } from '../data-access/charter.models';
 import type { RegistrationInHand } from '../state/registration.state';
 import { ProblemView } from './problem-view';
-import { FORCE_NOTICES, NOTHING_IN_FORCE, forceSentence, takenId } from './registration-list-words';
+import { FORCE_NOTICES, NOTHING_IN_FORCE, forceSentence } from './registration-list-words';
 import { toneOf } from './tones';
 
 /**
@@ -39,9 +39,7 @@ import { toneOf } from './tones';
       @if (h.note && h.end !== 'noAnswer') {
         <p class="text-muted-foreground text-sm">{{ h.note }}</p>
       }
-      @if (h.stale && h.taken) {
-        <p class="rounded-md border border-caution-border bg-caution-surface p-3 text-sm" role="alert">{{ takenId(h.packId) }}</p>
-      } @else if (h.stale) {
+      @if (h.stale) {
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-caution-border bg-caution-surface p-3 text-sm" role="alert">
           <span>What Charter holds under this id changed since this page read it. Nothing was registered. Read what Charter holds, then decide.</span>
           <button hlmBtn size="sm" type="button" (click)="reread.emit()">Read it again</button>
@@ -121,7 +119,6 @@ export class RegistrationStatusView {
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
   protected tone = toneOf;
   protected blank = isBlank;
-  protected takenId = takenId;
   protected readonly noticesTitle = FORCE_NOTICES;
   protected readonly status = computed(() => {
     const r = this.inHand().result;
