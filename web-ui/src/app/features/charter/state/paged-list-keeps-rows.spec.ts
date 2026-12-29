@@ -277,6 +277,23 @@ describe('pagedList, read again after more than one page', () => {
     expect(list.hasMore()).toBe(true);
   });
 
+  it('counts the pages of each choice for itself', async () => {
+    const { list, asked, answer, show, choose, reload } = setup();
+    await show(5, 2);
+    choose('b');
+    await answer(rows(['b1', 'b2'], 'b-1'));
+    list.loadMore();
+    await answer(rows(['b3', 'b4'], 'b-2'));
+    asked.length = 0;
+
+    // Charter answers fewer rows than asked for: two pages were asked for before, so it is asked twice.
+    reload();
+    await answer(rows(['b1'], 'b-1'));
+    await answer(rows(['b2'], 'b-2'));
+    expect(asked).toHaveLength(2);
+    expect(list.view()).toMatchObject({ data: ['b1', 'b2'], refreshing: false });
+  });
+
   it('starts with the first page for another choice, also when the person comes back', async () => {
     const { list, asked, answer, show, choose, reload } = setup();
     await show(3, 2);
