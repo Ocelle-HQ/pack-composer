@@ -1,7 +1,7 @@
 {
   "rows": {
     "#36": {
-      "evidence_ref": "WP01",
+      "evidence_ref": "WP01 and red-proof.md",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -9,7 +9,7 @@
       "scope": null,
       "source_file": "spec.md",
       "title": "An activation's list links items Charter has no page for",
-      "verdict": "in-mission",
+      "verdict": "fixed",
       "wp": "WP01"
     }
   },
