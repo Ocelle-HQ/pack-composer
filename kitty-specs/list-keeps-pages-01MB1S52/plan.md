@@ -58,7 +58,9 @@ The most rows this choice has shown so far, not those of the last answer; and as
 
 ### Decision: what is shown meanwhile
 
-The old rows stay, marked as being read again. New rows are collected beside them and take their place together. When a later part fails, those collected take their place, with the reason and the button below, as for any later page. If that part was unavailable, the button asks for it, in Charter's own page size. If it was refused, the button reads the whole list again: a cursor is refused for good once somebody else changed the activation.
+The old rows stay, marked as being read again. New rows are collected beside them and take their place together. When a later part fails, those collected take their place, with the reason and the button below, as for any later page. If that part was unavailable, the button asks for it, in Charter's own page size. If it was refused, the button reads the whole list again: a cursor is refused for good once somebody else changed the activation. The same holds when that part was unavailable first and is refused then. Meanwhile the reason and the button stay, and then the focus goes to the first row that was not there before, as for any later page.
+
+Not covered: an ordinary "Load more" that is refused, in a list that was not read again (open-kitty/pack-composer#74).
 
 When the first part fails, the section shows why, as before.
 

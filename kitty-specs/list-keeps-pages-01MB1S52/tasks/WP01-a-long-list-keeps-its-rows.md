@@ -65,8 +65,8 @@ Work in the workspace that `spec-kitty agent action implement WP01` names. Plann
 ### T002 - The list, FR-001 to FR-004
 
 - `paged-list.ts` as in the plan, with its lines in `docs/architecture.md`.
-- `paged-list-keeps-rows.spec.ts`. Red: as many rows at once; 200 at most and old rows until the last is in; a shorter answer than asked for; a later part unavailable, and refused; a failed first part; read again meanwhile; two re-reads in a row. Guards: a list that became shorter; "Load more" pressed before and during; another choice.
-- `changed-row-stays.spec.ts`, on the pages, against a stand-in that refuses old cursors as Charter does. Red: a change, two changes, a change during a re-read, "Read again", a filter, a part that fails, a pack. Guard: another filter starts with one page.
+- `paged-list-keeps-rows.spec.ts`. Red: as many rows at once; 200 at most and old rows until the last is in; a shorter answer than asked for; a later part unavailable, and refused; a failed first part; a part that is unavailable first and refused then; read again meanwhile; two re-reads in a row. Guards: a list that became shorter; "Load more" pressed before and during; another choice.
+- `changed-row-stays.spec.ts`, on the pages, against a stand-in that refuses old cursors as Charter does. Red: a change, two changes, a change during a re-read, "Read again", a filter, a part that fails, the focus when a refused part is asked for, a pack. Guard: another filter starts with one page.
 - `later-page.spec.ts`, "keeps the focus below the list when that is read anew meanwhile": only the answers that the re-read now waits for are added. No assertion goes.
 
 ### T003 - Proof

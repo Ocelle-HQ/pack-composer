@@ -41,3 +41,14 @@ Two fresh reviewers, one for behaviour, one for architecture, the contract and t
 | The Charter Check named PC-004, which is about writes | PC-007 and PC-001 instead |
 | A re-read of several parts goes on after the page is left | accepted: at most the parts of one list, read only |
 | When merged with `claude/explorer-fixes`, its rule "each further page is read only when the person asks for it" needs a word | noted for the merge |
+
+## Review of the tasks
+
+A fresh reviewer, with a prototype of the change. The design is sound; changes requested, all made.
+
+| Finding | Outcome |
+|---|---|
+| After a refusal half-way, the press took the button and the reason away, and the focus ended after the list | both stay, and the focus goes to the first new row; a test on the page |
+| A part that is unavailable first and refused then still had a button that led nowhere | it reads the whole list again too; a test |
+| No test noticed when another choice kept the count of rows | tested |
+| The comment on the largest page was not true | corrected |
