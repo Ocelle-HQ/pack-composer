@@ -116,9 +116,15 @@ A person reads something again with "Read again" or a button in a section; the p
   once the activation or one of its packs has changed. The page sees only a `400` without a code, which can have other
   reasons, and never goes by the detail. So it says that Charter does not continue the list from here, on an
   activation also that a change may be the reason, and the button reads the list from its first page: the rows shown
-  and one page more. Once they are in, the rest of an activation's page is read again as well. If Charter cannot be
-  reached for that, "Try again" goes on with it, and another choice ends it. After every other failure the button asks
-  for the same page again. Nothing is asked for without a press.
+  and one page more. Once they are in, the rest of the page of the activation or pack is read again as well. If Charter
+  cannot be reached for that, "Try again" goes on with it, and another choice ends it. After every other failure the
+  button asks for the same page again. Nothing is asked for without a press.
+- **The list of a pack holds one revision.** Charter goes on with this list after a change, so the page looks itself
+  before it adds a later page. The fingerprint that comes with each page covers all packs: the same one means that
+  nothing changed. After another one, or without one, the page reads the pack, and its revision decides. When that is
+  another one, or the revision of the first page is not known, no row is added. The page says that the pack may have
+  changed, and the list starts over as above. When the pack cannot be read, the reason is shown and the button asks for
+  the same page again. When the facts do not show the revision of the first page, the pack is read once more at once.
 - **A refusal is not the end.** A refused section can be read again from where it stands, as an unavailable one can.
 - **Presets need the packs.** They are read for the packs of an activation. When those could not be read, the presets
   show why, and reading them again starts with the packs.
