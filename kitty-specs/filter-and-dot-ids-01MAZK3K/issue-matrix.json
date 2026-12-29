@@ -20,9 +20,9 @@
       "sc": null,
       "scope": null,
       "source_file": "spec.md",
-      "title": "<fill at WP-implementation time>",
-      "verdict": "unknown",
-      "wp": null
+      "title": "Pages for ids with a dot give a 404 when loaded or reloaded",
+      "verdict": "in-mission",
+      "wp": "WP01"
     }
   },
   "schema_version": 1
