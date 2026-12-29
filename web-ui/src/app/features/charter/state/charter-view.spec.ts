@@ -102,7 +102,8 @@ describe('charterResource', () => {
       res.reload();
       await settle();
       expect(reads, `asked ${steps} steps after the answer`).toHaveLength(before + 1);
-      expect(res.view().refreshing ?? res.view().status === 'loading', `shown ${steps} steps after the answer`).toBe(true);
+      const { status, refreshing } = res.view();
+      expect(status === 'loading' || refreshing, `shown ${steps} steps after the answer`).toBe(true);
     }
   });
 
@@ -182,6 +183,20 @@ describe('charterResource', () => {
     reads[0].answer('late');
     await settle();
     expect(reads).toHaveLength(1);
+  });
+
+  it('does not send the read that waited once nothing is chosen any more', async () => {
+    const choice = signal<string | undefined>('a');
+    const res = read(() => choice());
+    await settle();
+    res.reload();
+    await settle();
+    choice.set(undefined);
+    await settle();
+    reads[0].answer('late');
+    await settle();
+    expect(reads).toHaveLength(1);
+    expect(res.view()).toEqual({ status: 'loading' });
   });
 
   it('sends nothing while nothing is chosen, and reads a choice once', async () => {

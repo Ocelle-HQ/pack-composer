@@ -15,7 +15,8 @@ import { ActivationPage } from './activation.page';
  */
 class SlowCharter extends FixtureCharterPort {
   slow = false;
-  private selected = ['DIRECTIVE_001'];
+  private readonly selected: Record<string, string[]> = { directive: ['DIRECTIVE_001'] };
+  private revision = 1;
   private waiting: (() => void)[] = [];
 
   answerWaiting(): void {
@@ -27,18 +28,16 @@ class SlowCharter extends FixtureCharterPort {
     return new Promise((resolve) => this.waiting.push(() => resolve(answer)));
   }
 
-  private get tag(): string {
-    return `"revision-${this.selected.length}"`;
-  }
-
   override activation(activationId: string): Promise<Result<Activation>> {
     void super.activation(activationId);
-    const config = { ...FIXTURES.activation.config, selected: { directive: [...this.selected] } };
-    return this.later(Promise.resolve(ok({ ...FIXTURES.activation, config }, 200, this.tag)));
+    const config = { ...FIXTURES.activation.config, selected: structuredClone(this.selected) };
+    return this.later(Promise.resolve(ok({ ...FIXTURES.activation, config }, 200, `"revision-${this.revision}"`)));
   }
 
   override selectArtifact(...args: Parameters<FixtureCharterPort['selectArtifact']>) {
-    this.selected.push(args[2]);
+    const [, kind, artifactId] = args;
+    (this.selected[kind] ??= []).push(artifactId);
+    this.revision++;
     return super.selectArtifact(...args);
   }
 
@@ -87,12 +86,14 @@ describe('A change while the page is reading', () => {
     port.answerWaiting();
     await settle();
 
+    // Offered only for what the page shows as selected.
+    expect(row().textContent).toContain('Unselect');
     press('Exclude', row());
     await settle();
     expect(port.calls.find((c) => c.method === 'excludeArtifact')?.args.at(-1)).toBe('"revision-2"');
   });
 
-  it('reads what Charter holds after a registration has ended, also when it was being read', async () => {
+  it('reads the offering again after a registration has ended, also when it was being read', async () => {
     vi.useFakeTimers();
     const port = new SlowCharter();
     provide(port);

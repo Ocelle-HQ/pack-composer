@@ -72,8 +72,9 @@ export function charterResource<P, T>(options: {
     loader: async ({ params: request, abortSignal }) => {
       const p = request.params as P;
       if (latest?.params === p) await latest.answer.catch(() => undefined);
-      // Overtaken while it waited: a later request reads in its place.
-      if (abortSignal.aborted) return undefined;
+      // Overtaken while it waited: a later request reads in its place, or nothing
+      // is chosen any more, for which Angular does not abort.
+      if (abortSignal.aborted || untracked(params) !== p) return undefined;
       const answer = options.load(p);
       latest = { params: p, answer };
       return answer;
