@@ -29,6 +29,11 @@ function reading(view: CharterView<unknown> | null): boolean {
   return view?.status === 'loading' || !!view?.refreshing;
 }
 
+/** Charter answers a cursor of another state of the list with a `400` without a code. */
+function isCursorRefused(view: CharterView<unknown> | null): boolean {
+  return view?.status === 'refused' && view.problem?.status === 400 && !view.problem.code;
+}
+
 function nextCursor(page: { page?: PageInfo; pageInfo?: PageInfo }): string | null {
   const paging = pagingOf(page);
   return paging?.hasNextPage ? paging.nextPageCursor : null;
@@ -47,7 +52,7 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
   let generation = 0;
   let current: P | undefined;
   let lastPageStart: number | null = null;
-  /** The most rows shown for these params, and how many pages were asked for to see them. */
+  /** The most rows shown for these params after "Load more", and how many pages were asked for to see them. */
   let wanted = 0;
   let pages = 1;
   /** Whether the list was read again only in part. */
@@ -66,7 +71,7 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
     let result: Result<R>;
     do {
       const missing = wanted - items.length;
-      const size = pages > 1 && missing > 0 ? Math.min(missing, MAX_PAGE_SIZE) : undefined;
+      const size = missing > 0 ? Math.min(missing, MAX_PAGE_SIZE) : undefined;
       result = await options.load(params, next ?? undefined, size);
       if (gen !== generation) return;
       asked++;
@@ -88,7 +93,6 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
     }
     if (items.length > shownBefore) lastPageStart = shownBefore;
     cursor.set(next);
-    wanted = Math.max(wanted, items.length);
   };
 
   /** Reads the list from its first page on. `forTheRest`: the button below the rows asked, so what stands there stays. */
@@ -127,8 +131,8 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
     loadMore: () => {
       const c = cursor();
       if (c === null || current === undefined || reading(more())) return;
-      // A cursor can be refused for good, as when somebody else changed the activation: then only the first page leads on.
-      if (inPart && more()?.status === 'refused') return start(current, true, true);
+      // Once somebody else changed the activation, the cursor is refused for good: then only the first page leads on.
+      if (inPart && isCursorRefused(more())) return start(current, true, true);
       const gen = generation;
       // After a failure the reason stays, marked as refreshing, until the answer is in.
       more.update((v) => (v ? { ...v, refreshing: true } : { status: 'loading' }));
