@@ -28,10 +28,10 @@
       "criterion_id": "FR-003",
       "description": "Facts that were there give way to a reason, never to nothing",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "web-ui/src/app/features/charter/pages/activation-facts.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T22:23:59.188456+00:00",
       "notes": "Red proof or break: see red-proof.md"
     },
     {
