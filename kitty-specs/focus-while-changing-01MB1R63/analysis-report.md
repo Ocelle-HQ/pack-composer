@@ -4,15 +4,15 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: focus-while-changing-01MB1R63
 mission_id: 01MB1R638VS9714Q0NKZGXES92
-generated_at: '2026-12-29T21:24:54.679184+00:00'
+generated_at: '2026-12-29T21:36:04.428501+00:00'
 analyzer_agent: claude
 input_artifacts:
   spec.md:
     path: kitty-specs/focus-while-changing-01MB1R63/spec.md
-    sha256: 29ba4f21e8371cf9c5d0c8909dffed1ec29ce406b9fced8d68b12d6ececd37d5
+    sha256: 51fcb0b8f4e4ebd126d583a6df4a3c014682acd2e7794e6b02ea7a8f281c5471
   plan.md:
     path: kitty-specs/focus-while-changing-01MB1R63/plan.md
-    sha256: 2d804998657f3faf4a1444537a88c77709297847848d6dbb421d95b423b801d1
+    sha256: 96112048726ab8783d3823c071ad03d1d6b75d0468f695be18f01aec5dfdcb32
   tasks.md:
     path: kitty-specs/focus-while-changing-01MB1R63/tasks.md
     sha256: 5bc4e91903b07669139550b2b238ba481ed3b803b6662f188807542fe198f625
@@ -28,6 +28,7 @@ issue_counts:
   critical:
 findings: []
 ---
+
 
 
 
