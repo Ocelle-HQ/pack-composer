@@ -1,0 +1,54 @@
+import { TestBed } from '@angular/core/testing';
+
+import type { CharterView } from '../state/charter-view';
+import { CharterViewFrame } from './charter-view-frame';
+
+const NOTE = 'Reading Charter again…';
+
+describe('CharterViewFrame, reading again', () => {
+  const states: CharterView<unknown>[] = [
+    { status: 'ready', data: {} },
+    { status: 'empty' },
+    { status: 'refused', problem: { title: 'Forbidden', status: 403 } },
+    { status: 'unavailable', source: 'charter', reason: 'down' },
+  ];
+
+  function show(view: CharterView<unknown>) {
+    const fixture = TestBed.createComponent(CharterViewFrame);
+    const el = fixture.nativeElement as HTMLElement;
+    const change = (next: CharterView<unknown>) => {
+      fixture.componentRef.setInput('view', next);
+      fixture.detectChanges();
+    };
+    change(view);
+    return { el, change, notes: () => (el.textContent ?? '').split(NOTE).length - 1 };
+  }
+
+  afterEach(() => TestBed.resetTestingModule());
+
+  for (const state of states) {
+    it(`says so beside what it shows when that is ${state.status}`, () => {
+      const frame = show(state);
+      const before = frame.el.textContent?.trim();
+      expect(frame.notes()).toBe(0);
+      frame.change({ ...state, refreshing: true });
+      expect(frame.notes()).toBe(1);
+      expect(frame.el.textContent?.replace(NOTE, '').trim()).toBe(before);
+      frame.change({ ...state });
+      expect(frame.notes()).toBe(0);
+    });
+  }
+
+  it('keeps the focus on "Try again" when the answer is an error again', () => {
+    const down: CharterView<unknown> = { status: 'unavailable', source: 'charter', reason: 'down' };
+    const frame = show(down);
+    document.body.append(frame.el);
+    const button = frame.el.querySelector('button')!;
+    button.focus();
+    frame.change({ ...down, refreshing: true });
+    expect(document.activeElement).toBe(button);
+    frame.change({ status: 'unavailable', source: 'network', reason: 'gone' });
+    expect(document.activeElement).toBe(button);
+    frame.el.remove();
+  });
+});
