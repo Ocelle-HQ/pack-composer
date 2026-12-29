@@ -22,6 +22,19 @@
 | Neighbour | A node with a relation to or from the chosen node. |
 | Pack dependency | An entry of a pack's `dependsOn` in the offering. |
 
+## Rulings this follows
+
+From Wayfinder, [the logical architecture](https://github.com/open-kitty/wayfinder/blob/main/docs/architecture/logical-architecture.md#administering-charter-through-an-interface) and [the open decisions](https://github.com/open-kitty/wayfinder/blob/main/docs/plans/open-decisions.md#questions-left-by-operation-front-door-ii), dispositions of 24 December 2026.
+
+| Status | Ruling | What it means here |
+|---|---|---|
+| Decided (Q-6) | "Present the information Charter actually provides. Do not reproduce composition or resolution logic in the frontend." | The view shows the graph Charter answers. It works out neither what is in force nor which version wins, and builds no pack graph from many reads. |
+| Decided (Q-10) | "Angular initially, Atomic Design, feature-local signals and RxJS where useful. Defer shared packaging and federation decisions until justified by actual consumers." | The page keeps its state to itself, and nothing is packaged for reuse. |
+| Decided (Q-4) | "Ordinary unsaved frontend state suffices." | The chosen node is in the address; nothing is saved. |
+| Candidate, not decided | Where Charter does not yet answer something, the interface says so rather than computing it. | The view says that relations to things not in force are left out, and offers no graph for a pack that no activation holds. |
+
+The recommended direction needs no new ruling and no new read in Charter.
+
 ## What was measured
 
 On Charter `service-v0.1.0-rc.10` with the 19 packs of Open Packs v0.4.0 registered by archive upload. Details in [research.md](research.md).
@@ -65,10 +78,12 @@ A person opens the relations from the activation or from an artefact's page, and
 **Acceptance Scenarios**:
 
 1. **Given** the page of an artefact in force under an activation, of any kind Charter links from the graph, **When** "Relations" is followed, **Then** the view opens with that artefact chosen. A glossary, whose kind has another name in the graph, works too.
-2. **Given** the page of an activation, **When** "Relations" is followed, **Then** the view opens with a list of every node by kind, which can be narrowed by typing part of an id.
+2. **Given** the page of an activation, **When** "Relations" is followed, **Then** the view opens with a list of the nodes by kind, a kind of more than 15 cut to 12 with a control that shows the rest, and it can be narrowed by typing part of an id.
 3. **Given** a chosen node that Charter links to an artefact, **When** "Open artefact" is followed, **Then** its page under the activation opens. For a step, the page of its mission type opens.
 4. **Given** a chosen node that Charter links to nothing (an anti-pattern or a step enhancement), **When** the view is ready, **Then** no link is offered, and the view says that Charter offers no page for it.
 5. **Given** the page of an artefact that the graph does not list, such as an inactive one, **When** "Relations" is followed, **Then** the view says so in those words and leads back to the artefact and to the list.
+6. **Given** the list, **When** part of an id is typed, **Then** a line says how many of all nodes match, or that no id contains the text, and a screen reader hears it.
+7. **Given** a narrowed list from which a node was chosen, **When** Back is used, **Then** the typed text and the opened kinds are as they were.
 
 ### User Story 3 - See how packs build on each other (Priority: P2)
 
@@ -94,8 +109,8 @@ A person who uses a keyboard, a screen reader, high zoom or a narrow window gets
 
 **Acceptance Scenarios**:
 
-1. **Given** any of the views, **When** it is read by a screen reader, **Then** direction, relation word, neighbour and kind are read as text, in a sensible order; lines are never the only place a fact is found.
-2. **Given** any view, **When** a neighbour is chosen by whatever means, **Then** focus lands on the heading that names it. **When** Back is used, **Then** focus lands on the heading of the node returned to.
+1. **Given** any of the views, **When** it is read by a screen reader, **Then** direction, relation word, neighbour and kind are read as text, in a sensible order; lines are never the only place a fact is found. The heading of each group says the direction by itself, so that no two groups of a page have the same name.
+2. **Given** any view, **When** a neighbour or a pack is chosen by whatever means, **Then** focus lands on the heading that names it, and the heading is in view. **When** Back is used, also from another page, **Then** focus lands on the heading of the node or pack returned to.
 3. **Given** colours that cannot be told apart, **When** the picture is read, **Then** nothing is lost: kind, relation and direction are also words, shape or place.
 
 ### Edge Cases
@@ -108,7 +123,7 @@ A person who uses a keyboard, a screen reader, high zoom or a narrow window gets
 - A relation from a node to itself: shown in both directions.
 - A dependency the offering has no pack for: named as the list names it today, without a line. Charter should not answer this; the view must not fail on it.
 - An unknown kind or relation word: shown as Charter gives it, with the neutral shape.
-- The activation changed since the graph was read: the page shows the revision and the governance fingerprint it read. If the later answer about one artefact carries other values for either, the page says that the two answers are of different moments and offers "Read again", which keeps the chosen node. Steps and mission types carry neither value in Charter's answer, so for them nothing is compared and nothing is claimed.
+- The activation changed since the graph was read: the page shows the revision and the governance fingerprint it read. If the later answer about one artefact carries other values for either, the page says that the two answers are of different moments and offers "Read again", which keeps the chosen node. Steps and mission types carry neither value in Charter's answer, so for them nothing is compared and nothing is claimed. For a mission type Charter also answers no state and no reason; the view leaves these lines out and does not fill them in.
 - An id with a dot: the address of the view loads and reloads.
 
 ## Requirements
@@ -124,7 +139,7 @@ A person who uses a keyboard, a screen reader, high zoom or a narrow window gets
 | FR-005 | Tensions explained | As that person, I want a tension's condition, reason and reconciling artefacts where I meet it. | Medium | Open | [build] | no |
 | FR-006 | Replaced versions named | As that person, I want to see which other packs' versions a version in force replaced, as far as Charter records it. | Medium | Open | [build] | no |
 | FR-007 | Packs and their dependencies | As a person choosing packs, I want a picture of which pack builds on which, with both directions named for the pack I choose. | Medium | Open | [build] | no |
-| FR-008 | Five states | As any user, I want loading, ready, empty, refused and unavailable told apart, and a node that is not in force told apart from all of them. | High | Open | [build] | no |
+| FR-008 | Five states | As any user, I want loading, ready, empty, refused and unavailable told apart, and told apart from these: a node the graph does not list, a filter that finds nothing, and two answers of different moments. | High | Open | [build] | no |
 | FR-009 | Everything in words | As a keyboard or screen reader user, I want every fact of the picture as text and every action by keyboard. | High | Open | [build] | no |
 | FR-010 | Long groups stay readable | As any user, I want a group of more than 15 neighbours cut to 12 at first, with the full number and a way to show all. | Medium | Open | [build] | no |
 
@@ -132,10 +147,10 @@ A person who uses a keyboard, a screen reader, high zoom or a narrow window gets
 
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
-| NFR-001 | Few requests | Opening the view asks Charter for the graph once. Choosing another node asks for the graph 0 more times, and for at most 2 reads about that node. The picture of the packs asks for nothing the offering page does not already ask. | Performance | High | Open |
+| NFR-001 | Few requests | Opening the view asks Charter for the graph once. Choosing another node asks for the graph 0 more times, and for at most 2 reads about that node. Titles of directives, if the operator wants them, are read once: 1 request at 175 nodes, 2 at 762. The picture of the packs asks for nothing the offering page does not already ask. | Performance | High | Open |
 | NFR-002 | Fast at full size | With the recorded graph of 762 nodes and 1801 relations, the relations of a newly chosen node are drawn within 200 ms of the choice, in the project's Chromium on a machine like the CI runner. The prototype took 13 to 32 ms. | Performance | Medium | Open |
-| NFR-003 | Accessible | axe reports 0 violations on each new view and state, in light and dark. axe does not judge lines and shapes: a separate check computes their contrast from the theme's colours in both modes, at least 3:1. Lines that are toned down because another pack is chosen are exempt; the same fact is in words beside them. | Accessibility | High | Open |
-| NFR-004 | Narrow and zoomed | At 320 CSS pixels wide the content of the relations view needs no sideways scrolling, with the longest id of Open Packs. The page's header is wider than that already today and is not part of this mission. The picture of the packs may scroll inside its own frame; the same facts are in the list. | Accessibility | High | Open |
+| NFR-003 | Accessible | axe reports 0 violations on each new view and state, in light and dark. axe does not judge lines and shapes: a separate check computes their contrast from the theme's colours in both modes, at least 3:1. Lines that are toned down because another pack is chosen are exempt; the chosen pack's facts are in words above the picture. Every link and button of the new views is at least 24 by 24 CSS pixels. No focused element is hidden behind the page's fixed header. | Accessibility | High | Open |
+| NFR-004 | Narrow and zoomed | At 320 CSS pixels wide the content of the relations view needs no sideways scrolling, with the longest id of Open Packs. The page's header is wider than that already today and is not part of this mission. The picture of the packs may scroll inside its own frame; what the chosen pack depends on and what needs it is in words outside that frame. | Accessibility | High | Open |
 | NFR-005 | No heavier start | The page a person loads first grows by at most 2 kB. The new view loads only when opened. | Performance | Medium | Open |
 
 ### Constraints
@@ -147,7 +162,7 @@ A person who uses a keyboard, a screen reader, high zoom or a narrow window gets
 | C-003 | No store | Nothing Charter answers is kept beyond the page that shows it. | Technical | High | Open |
 | C-004 | New dependency only by the operator | A graph library is used only if the operator chooses it. This specification can be met without one. | Business | High | Open |
 | C-005 | The registration page is another mission's | Issue 8 designs how a pack is registered with the packs it needs. This mission does not touch that page. | Process | High | Open |
-| C-006 | Fits the open work | The change builds on the product as it is once the open branches are merged. | Compatibility | High | Open |
+| C-006 | Fits the open work | The view is designed for the product as it is once the open branches are merged. It is built on upstream `main`, mostly in new files, and is shown to merge with every open branch. | Compatibility | High | Open |
 
 ## Success Criteria
 
@@ -161,21 +176,21 @@ A person who uses a keyboard, a screen reader, high zoom or a narrow window gets
 
 ## What this deliberately does not do
 
-- **No drawing of a whole activation at once.** At 51 nodes a third of the names already overlap; at 165, which one cascade reaches, nine in ten do. The list by kind gives the overview instead.
+- **No drawing of a whole activation at once.** Up to about 40 nodes a map can be read. At 51 nodes a third of the names overlap; at 165, which one cascade reaches, nine in ten do. The list by kind gives the overview instead.
 - **No relations inside a pack that no activation holds.** Charter has no such read. Asking for each artefact would take 167 requests for `foundation` alone, and would still miss everything that mission steps point at. The artefact page in a pack keeps showing what one artefact refers to.
 - **No count of relations between packs**, no "impact", no path between two artefacts: each would be worked out here and not by Charter.
 - **No editing.** Selecting and excluding stay on the activation's page.
-- **No titles beside the neighbours, unless the operator chooses them.** Charter's graph gives ids only. The chosen node's title is shown. Titles for all can be read from the activation's artefact list: 4 more requests and 720 kB for 175 nodes, 15 requests and 2 MB for the largest activation.
+- **No titles beside every neighbour.** Charter's graph gives ids only. The chosen node's title is shown. Most ids say what the title says; the numbered directives do not. The recommendation is to show the titles of directives, which the activation's artefact list answers in 1 or 2 requests, and to leave out the others (4 requests and 719 kB at 175 nodes, 15 and 2 MB at 762). The operator decides.
 - **No incoming relations from things not in force.** Charter has no read for them.
 
 Later, if Charter offers it: titles and the holding pack on each node, and a graph read for one pack.
 
 ## Assumptions
 
-- The pages of the open branches are merged first, among them the browser accessibility checks, which every new page joins.
+- The open branches may be merged before or after this one. The browser accessibility checks are among them; whichever comes second adds the new page to them.
 - A person starts from something they saw. If the operator wants an overview first, the whole-activation direction in `design/` is the alternative.
 - Charter's order is kept within each group.
 
 ## Where this meets issue 8
 
-Both show pack dependencies. The offering names a dependency by `descriptorPackId`; the page turns it into the pack's id with the same offering. That one small translation is shared. This mission shows the packs Charter holds. Issue 8 shows, for packs about to be registered, what they need and what is missing.
+Both show pack dependencies, from different sources. This mission shows the packs Charter holds, from the offering. Issue 8 shows packs that Charter does not hold yet, from the published index, on the registration page. Neither uses code of the other, and neither changes the other's page. Both change the sentence on composition in `docs/architecture.md`; whichever is merged second joins the two texts.

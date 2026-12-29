@@ -20,6 +20,8 @@ Yes. The product, with all open branches merged, shows one thing about relations
 
 The host needs no change: it already forwards every read.
 
+For a mission type, `GET /activations/{id}/artifacts/mission_type/{id}` answers the definition: no `artifactId`, `state`, `reason`, `revision` or `governanceFingerprint`. The product's page for it expects them today, shows an empty state and "Required: no", and links to `/packs/foundation/mission_type/undefined`. That is a fault of the existing page, outside this issue; it matters here because the link of every step leads there.
+
 `glossary_context` in the graph is `glossary` in the address of its page, so the way to a page is taken from Charter's link, not made from the URN.
 
 ## Sizes
@@ -81,7 +83,9 @@ Yes. The activation's artefact list answers them, with the same `revision` and `
 | 175 nodes | 4 requests, 719 kB, 1.0 s; bodies for 159 of 162 artefacts | 1 request, 62 kB |
 | 762 nodes | 15 requests, 1960 kB, 3.4 s; bodies for 389 of 715 | 4 requests, 217 kB |
 
-Measured one request after another. Profiles, mission types and anti-patterns come without a body. An early estimate of 16 requests for the smaller case was wrong. Left out of the first step because of the weight for one line of text each; it is the operator's choice.
+Titles of directives alone (`kind=directive` added): 1 request, 85 kB, 24 titles at 175 nodes; 2 requests, 214 kB, 63 titles at 762. These are the ones worth having: `DIRECTIVE_034` says nothing, while `red-first-bug-reproduction` says the same as its title.
+
+Measured one request after another. Profiles, mission types and anti-patterns come without a body. An early estimate of 16 requests for the smaller case was wrong. Titles for every node are not recommended because of the weight for one line of text each; titles of directives are. It is the operator's choice.
 
 ## When does a drawing stop being readable?
 

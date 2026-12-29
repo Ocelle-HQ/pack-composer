@@ -36,7 +36,7 @@ A new page, `/activations/{id}/relations`, reads Charter's graph of an activatio
 | PC-007 Accessible for everyone | Links, lists and headings carry every fact; the SVG is `aria-hidden`. New pages and states join the axe run. No rule is switched off. |
 | PC-008 Pack content is untrusted | Ids, `when` and `reason` are text by interpolation, never HTML and never part of an SVG string. |
 | PC-009 Prove the test | Each behaviour's test is shown red first. |
-| PC-010 Documentation moves with behaviour | `docs/architecture.md` says today that dependencies are "labelled by the names the same offering gives them, nothing more". The commit that adds the packs picture changes that sentence. The commit that adds the page changes the page's other mentions. |
+| PC-010 Documentation moves with behaviour | Same commit as the change: in `docs/architecture.md` the sentence that dependencies are "labelled by the names the same offering gives them, nothing more", the list of organisms, and what axe checks; in `README.md` the offering and the activations; the comment above `offering-table.ts`. With the filter and dotted ids branch merged, also its sentence that a new page whose address holds an id needs its shape in the host: only if the last part can hold a dot. |
 | PC-011 Public repository | Fixtures hold Open Packs names only. |
 | PC-014 The operator decides | The choices are listed in the hand-over; no library is added. |
 | PC-015 Small, boring and clear | Two layout functions of our own, no library. |
@@ -56,34 +56,40 @@ No violation to justify.
 
 The artefact's page does not know the URN: `glossary` there is `glossary_context` in the graph. So it passes its own kind and id, and the relations page finds the node whose `effective-artifact` link ends in exactly `/artifacts/{kind}/{artifactId}`. "Exactly" matters: the link of a step starts with that of its mission type. Links are compared after decoding each part.
 
-If both are given, `node` counts. The filter's text is not kept in the address. The route has three parts and the artefact page four, so neither can hide the other, and no activation id leads to it. The address ends in `relations`, which has no dot, so the host gives the page also for an activation id with a dot; one host test holds that.
+If both are given, `node` counts. The filter's text is kept in the address as `find`, replacing the current entry, so that Back brings it back without a step for each letter. Links are built from the route's own parts or from the graph's link, never from fields of the artefact's answer, because a mission type's answer lacks them. The route has three parts and the artefact page four, so neither can hide the other, and no activation id leads to it. The address ends in `relations`, which has no dot, so the host gives the page also for an activation id with a dot; one host test holds that.
 
 ### Reading
 
 - `CharterPort.effectiveGraph(activationId)` → `GET /activations/{id}/graph`. One method, in the port, the HTTP adapter and the fixture port.
 - `RelationsState` holds the graph as a `charterResource` keyed by the activation id alone, so choosing a node does not read it again.
-- For a chosen node with an artefact page, the existing `EffectiveArtifactState` reads the artefact and its body (2 requests) for title, state, reason and pack. Steps, anti-patterns and step enhancements cause no request. If these reads fail, the relations stay, and the card says in the frame's own words what could not be read.
-- If the artefact's answer carries another `revision` or `governanceFingerprint` than the graph, the page says so and offers "Read again". It decides nothing from it.
+- For a chosen node with an artefact page, the existing `EffectiveArtifactState` reads the artefact and its body (2 requests) for title, state, reason and pack. `select` learns to take "nothing", so that the answer about a directive does not stay when a step is chosen. Steps, anti-patterns and step enhancements cause no request. Fields an answer lacks, as for a mission type, are left out of the card. If these reads fail, the relations stay, and the card says in the frame's own words what could not be read.
+- If the artefact's answer carries another `revision` or `governanceFingerprint` than the graph, the page says so and offers "Read again". It compares only values that both answers have, and only while neither is being read again. It decides nothing from it.
+- "Read again" is one action of `RelationsState`: it reads the graph, the artefact and its body again, so the notice about different moments cannot be caused by the button itself.
+- If the operator wants titles of directives: one more read, `kind=directive` with bodies, after the graph and page by page. Titles appear when they arrive; if the read fails, the ids stand alone.
 - "Read again" keeps the old answer on screen while reading, as everywhere.
 
 ### Showing one node
 
 - `relationsOf(graph, urn)` is a pure function: groups by direction and relation in the order Charter first names them, neighbours in Charter's order, tensions apart, replaced versions from `layerOverrides`. A relation from a node to itself is in both directions.
 - Reading order is: heading, the chosen node, tensions, what points at it, what it points at. On a wide window the grid places the middle card between the two lists; the order in the document stays.
-- Each side is a section with a heading and its number; each group has its relation word as heading and a list of links. A link's name is the id and the kind.
+- Each side is a section with a heading that names the node: "What points at DIRECTIVE_034", "What DIRECTIVE_034 points at". Each group's heading is a small sentence with Charter's word unchanged: "`requires` DIRECTIVE_034" on the left, "DIRECTIVE_034 `requires`" on the right. Its list is tied to it. A tension's heading is "`tension` with DIRECTIVE_025". A link's name is the id and the kind.
 - Above 15 neighbours a group shows 12 and a button "Show all 48", which says to a screen reader which group it opens. The focus goes to the first row that was hidden, because the button goes away.
 - Kind is shown by an icon **and** the word. `suggests` is drawn dashed, and the word stands at the group.
+- Lines are drawn only in the two gaps between the columns, never over text. The first prototype laid one drawing over everything: axe could then not judge the contrast of the text below, and the project's axe test counts "cannot decide" as a fault. With the lines in the gaps axe has nothing left undecided.
 - Lines are measured from the laid-out boxes after rendering and again on resize, and only on wide windows. Without them nothing is lost.
-- When a node is chosen, or Back is used, focus goes to the page's heading, "Relations of …", and the page scrolls to the top only if the heading is out of view. On first load focus is left alone.
-- The document's title names the node, so that the browser's history can be read.
+- Focus goes to the page's heading, "Relations of …", after every navigation inside the application: choosing a neighbour, Back between nodes, and Back from an artefact's page, which builds the page anew. Only the first load of the document leaves focus alone. The heading is a new element for each node, so that a screen reader announces it even when the old heading had the focus.
+- The application's header is fixed and 57 pixels high. The page gets a scroll offset of that height, so that neither the heading nor a link reached backwards with Tab is hidden behind it.
+- The document's title names the node, also after a navigation that changes only the query, which resets the title otherwise.
+- The list to start from has rows of at least 24 pixels, cuts a kind above 15 to 12, and has a line with the number of matches, or "No id in this activation contains …", announced politely.
 
 ### Showing the packs
 
 - `packColumns(packs)` is a pure function: a pack's column is one more than the highest column of the packs it depends on. If the answer ever held a circle or an unknown dependency, such a line is left out of the placing, and the dependency is named in words as the list does. The function always ends.
 - Boxes are links in document order by column. Lines run through the gaps between boxes, so that no line passes behind another pack.
-- The chosen pack's lines are strong, all others are toned down, and "Depends on" and "Needed by" are lists below, with ranges. A box also says "it needs this" or "needs it".
+- The chosen pack's panel stands above the picture, with "Depends on" and "Needed by" as lists with ranges. Choosing a pack, and Back, puts the focus on the panel's heading; picture and panel are then in view together. In the picture the chosen pack's lines are strong and the other lines toned down; the boxes keep their contrast. A box also says "needed" or "needs it" after its version.
+- The sentence that packs stand "in the order it lists them" is shown with the list only.
 - "List" and "Picture" are links with the current one marked; the list stays the default and is unchanged.
-- The translation from `descriptorPackId` to `packId` moves out of `offering-table.ts` into one small function both use. This is the only place shared with the mission of issue 8.
+- The translation from `descriptorPackId` to `packId` moves out of `offering-table.ts` into one small function both use. The mission of issue 8 reads the published index and uses nothing of this.
 
 ### The states
 
@@ -117,11 +123,12 @@ There is no `contracts/` folder: the contract is Charter's, and this mission cha
 web-ui/src/app/features/charter/
 ├── charter.routes.ts                       # + activations/:activationId/relations, loaded on demand
 ├── data-access/
-│   ├── charter.models.ts                   # + EffectiveGraph, GraphNode, GraphEdge, LayerOverride
+│   ├── graph.models.ts                     # new: EffectiveGraph, GraphNode, GraphEdge, LayerOverride
 │   ├── charter-port.ts                     # + effectiveGraph()
 │   └── charter-http.adapter.ts             # + effectiveGraph()
 ├── state/
-│   ├── relations.state.ts                  # new: the graph, the chosen node, relationsOf()
+│   ├── relations.state.ts                  # new: the graph, the chosen node, relationsOf(), one "read again"
+│   ├── activation.state.ts                 # EffectiveArtifactState.select() also takes nothing
 │   └── offering.state.ts                   # unchanged
 ├── organisms/
 │   ├── kind-icon.ts                        # new
@@ -135,9 +142,12 @@ web-ui/src/app/features/charter/
 │   ├── activation.page.ts                  # + link "Relations"
 │   ├── effective-artifact.page.ts          # + link "Relations"
 │   └── offering.page.ts                    # + List / Picture
-└── testing/fixture-charter-port.ts         # + a graph
-web-ui/e2e/accessibility.spec.ts            # + the new page and states
-host/test/                                  # + one test: dotted activation id with /relations
+└── testing/
+    ├── fixture-graphs.ts                   # new: small graphs by activation id, and the artefacts they link to
+    ├── recorded/                           # new: Charter's graphs of 21, 175 and 762 nodes, the offering of 19 packs
+    └── fixture-charter-port.ts             # + effectiveGraph(), answers chosen by activation id
+web-ui/e2e/relations.spec.ts                # new, once the browser checks are there (see below)
+host/test/relations-address.test.mjs        # new: dotted activation id with /relations
 docs/architecture.md, README.md
 ```
 
@@ -151,8 +161,16 @@ docs/architecture.md, README.md
 | Hand-made answers: two replaced versions, `tension` with and without reconciling artefact, two relations on one pair, a relation to itself, unknown kind and word, no nodes | unit and component | FR-005, FR-006, SC-005 |
 | Matching a node by the artefact's address: glossary, a step beside its mission type, an id with `%2F`, a dot and a colon | unit | FR-004, SC-002 |
 | Reads counted on the fixture port: 1 graph; 8 choices add 0 graphs and at most 16 reads | component | NFR-001 |
-| Focus after choosing, after Back, after "Show all"; none on first load | component and browser | FR-002, FR-009 |
-| `packColumns()` on the recorded offering: 41 dependencies, every pack right of all it needs; a circle and an unknown dependency end | unit | FR-007, SC-004 |
+| Focus after choosing, after Back between nodes, after Back from an artefact's page, after "Show all", and in the picture; none on the first load; backwards with Tab nothing is hidden by the header | component and browser | FR-002, FR-007, FR-009, NFR-003 |
+| The list by kind, its cut, the filter, its line of matches, "no id contains", and all of it after Back | component | FR-003 |
+| Loading, empty, refused, unavailable and "not listed": the words and the ways out of each | component | FR-008 |
+| Two moments: other revision, other fingerprint, a value missing, while reading again, and after "Read again" | component | FR-008 |
+| A real answer about a mission type: no empty state line, no comparison, no `undefined` in a link; a failed read of the artefact leaves the relations | component | FR-001, FR-004, FR-008 |
+| "Charter offers no page", the link to the pack's page, the document's title after a change of the query alone | component | FR-002, FR-004 |
+| No two group headings of a page have the same name; each list has a name | component | FR-009, SC-003 |
+| Every link and button of the new views is at least 24 by 24 pixels | browser | NFR-003 |
+| `packColumns()` on the recorded offering: 41 dependencies, every pack right of all it needs; a circle and an unknown dependency end | unit | FR-007 |
+| For each of the 19 packs both lists in words, with ranges, equal to the offering; no request beyond the offering's | component | FR-007, SC-004, NFR-001 |
 | axe, light and dark: start list, one node, tension, long group opened, not listed, refused, picture, picture with a chosen pack | browser | NFR-003 |
 | Lines at least 3:1 against the page, computed from the theme in both modes | browser | NFR-003 |
 | No sideways scrolling of the content at 320 pixels with the longest id | browser | NFR-004 |
@@ -160,7 +178,34 @@ docs/architecture.md, README.md
 | Stories 1 to 3 by keyboard alone, once by hand; once with a screen reader | by hand, noted in the landing pass | SC-003 |
 | Size of the first load before and after | build output | NFR-005 |
 
+The browser tests run the application with the fixture port, whose answers depend on the activation id: one small graph, one with a tension and a long group, one refusal, and the recorded one of 762 nodes, which is loaded only when that id is opened. Every node a test chooses has an artefact answer.
+
 The recorded graphs are Charter's answers for Open Packs, which is MIT. The one of 762 nodes is 305 kB; it is stored without whitespace and links are kept, because the way to a page depends on them.
+
+## Building beside the open branches
+
+The operator has said that the build follows in this mission once a direction is chosen. It starts from upstream `main`, not from the open branches.
+
+- **New files first.** New types, state, organisms, page, fixtures and every test are new files. These shared files get small additions: `charter.routes.ts`, `charter-port.ts`, `charter-http.adapter.ts`, `fixture-charter-port.ts`, the `index.ts` files, `offering-table.ts`, the three pages, `docs/architecture.md`, `README.md`.
+- **Where open branches change the same files:** `charter.routes.ts`, `activation.page.ts` and `docs/architecture.md` (explorer fixes, filter and dotted ids), `effective-artifact.page.ts` and the fixture port (axe checks), the adapter and the fixture port (registration display), `README.md` (axe checks, registration display, https allow list).
+- **Proof that it merges.** A throwaway branch merges `main`, every open branch and this one; there the unit, host and browser tests run. Conflicts and how they were joined are written into the landing notes. Issue 8's branch joins this proof once it has code.
+- **The pull request branch** `claude/5-graph-view` is made at the end from the latest upstream `main` and pushed once.
+
+### The entry for the browser accessibility checks
+
+`web-ui/e2e/accessibility.spec.ts` (pull request 22) fails when a route is not in its list. The route this mission adds needs this entry in `PAGES`:
+
+```ts
+'activations/:activationId/relations': {
+  url: '/activations/my-project/relations',
+  heading: 'Relations',
+  ready: (page) => [link(page, 'DIRECTIVE_001'), textbox(page, 'Find by id')],
+},
+```
+
+Upstream `main` has no browser tests at all; pull request 22 brings them. So the pull request of this mission should be opened after 22 is merged. It then carries the entry and `relations.spec.ts`. Until then both are written and run in the throwaway merge, and their results are in the landing notes. If the operator wants this mission merged first, the browser proofs of NFR-002 to NFR-004 exist only there, and whoever brings 22 up to date adds both files.
+
+One fault waits in that merge already: 22 lists `activations/new`, and the explorer fixes (pull request 29) moved that route to `activations/-/new`. Whichever of the two is merged second has to join them. The offering's entry stays as it is, because the list stays the default. One node, a tension, an opened group, "not listed", a refusal and the picture are checked in the new `relations.spec.ts`, which uses the same rule: no violation and nothing undecided.
 
 ## If the operator chooses otherwise
 
@@ -168,7 +213,9 @@ The recorded graphs are Charter's answers for Open Packs, which is MIT. The one 
 |---|---|
 | A without C | IC-04 falls away, and FR-007, US3 and SC-004 with it. The sentence in `docs/architecture.md` stays. |
 | "Needed by" as a column, no picture | IC-04 shrinks to one column in `offering-table.ts` and its test. |
-| Titles beside every neighbour | One more state: the activation's artefact list with bodies, read page by page after the graph, shown as it arrives. NFR-001 changes (4 more requests at 175 nodes, 15 at 762). About 80 lines. |
+| Titles of directives (recommended) | One read after the graph (1 request at 175 nodes, 2 at 762), about 60 lines, part of IC-02. |
+| Titles beside every neighbour | The same code without `kind`: 4 requests at 175 nodes, 15 at 762. |
+| Ids only | Nothing to build. |
 | B, the whole map | A new specification round: a layout library (`@dagrejs/dagre` or d3-force) is a runtime dependency; zoom, movement by keyboard and a text version are most of the work. |
 
 ## Implementation Concern Map
@@ -179,32 +226,32 @@ The recorded graphs are Charter's answers for Open Packs, which is MIT. The one 
 - **Relevant requirements**: FR-001, FR-008, NFR-001
 - **Affected surfaces**: `data-access/`, `state/relations.state.ts`, `testing/`, `host/test/`
 - **Sequencing/depends-on**: none
-- **Risks**: the fixture port is also touched by open branches; start after they are merged.
+- **Risks**: open branches also change the port's adapter, the models and the fixture port. The types and the recorded graph go into new files; the shared ones get one method each.
 
-### IC-02 — One node and its relations
+### IC-02 — The relations page
 
-- **Purpose**: the page of one node, its lists, tensions, replaced versions and lines, in words first.
-- **Relevant requirements**: FR-001, FR-002, FR-005, FR-006, FR-008, FR-009, FR-010, NFR-002 to NFR-005
-- **Affected surfaces**: `organisms/node-relations.ts`, `organisms/kind-icon.ts`, `pages/relations.page.ts`, `charter.routes.ts`, `e2e/`, `docs/architecture.md`
+- **Purpose**: the list to start from, one node with its lists, tensions, replaced versions and lines, and finding the node an address names. The route is complete when it ships.
+- **Relevant requirements**: FR-001 to FR-006, FR-008 to FR-010, NFR-001 to NFR-005
+- **Affected surfaces**: `organisms/node-list.ts`, `organisms/node-relations.ts`, `organisms/kind-icon.ts`, `pages/relations.page.ts`, `state/relations.state.ts`, `state/activation.state.ts`, `charter.routes.ts`, `e2e/`, `docs/architecture.md`
 - **Sequencing/depends-on**: IC-01
 - **Risks**: focus on Back; measuring lines before fonts are ready.
 
-### IC-03 — Ways in and out
+### IC-03 — Ways in
 
-- **Purpose**: the list to start from, and the links between activation, artefact and relations.
-- **Relevant requirements**: FR-003, FR-004
-- **Affected surfaces**: `organisms/node-list.ts`, `pages/activation.page.ts`, `pages/effective-artifact.page.ts`
+- **Purpose**: the link "Relations" on the activation's page and on the artefact's page, built from the route.
+- **Relevant requirements**: FR-004
+- **Affected surfaces**: `pages/activation.page.ts`, `pages/effective-artifact.page.ts`, `README.md`
 - **Sequencing/depends-on**: IC-02
-- **Risks**: both pages are changed by open branches.
+- **Risks**: both pages are changed by open branches. Each gets one link and nothing else. The existing page of a mission type shows an `undefined` link today; that is reported, and not mended here unless the operator says so.
 
 ### IC-04 — The packs and their dependencies
 
 - **Purpose**: the offering as a picture, with both directions named.
-- **Relevant requirements**: FR-007, FR-009
+- **Relevant requirements**: FR-007, FR-009, NFR-001, NFR-003
 - **Affected surfaces**: `organisms/pack-picture.ts`, `organisms/pack-names.ts`, `organisms/offering-table.ts`, `pages/offering.page.ts`, `e2e/`, `docs/architecture.md`, `README.md`
-- **Sequencing/depends-on**: none; independent of IC-01 to IC-03
-- **Risks**: issue 8 may want `pack-names.ts` too: whichever lands first brings it. Above about 40 packs the picture grows tall; the list remains.
+- **Sequencing/depends-on**: none in behaviour. It shares `docs/architecture.md`, `organisms/index.ts`, the fixture port and the browser tests with the others, so it is not built at the same moment
+- **Risks**: issue 8 changes the same paragraph of `docs/architecture.md`. Above about 40 packs the picture grows tall; the list remains.
 
 ## Rough size
 
-The prototype took about 350 lines for A and C, without focus handling, replaced versions, comparison of moments or tests. For the product: about 700 lines of code, 700 to 900 lines of tests, the recorded graphs, and some 40 lines of documentation, in about four work packages. IC-04 is roughly a third of it.
+The prototype took about 350 lines for A and C, without focus handling, replaced versions, comparison of moments or tests. For the product: about 800 lines of code, 1000 to 1200 lines of tests, the recorded graphs, and some 40 lines of documentation, in about four work packages. IC-04 is roughly a third of it.
