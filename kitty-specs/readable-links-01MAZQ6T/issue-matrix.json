@@ -1,0 +1,17 @@
+{
+  "rows": {
+    "#36": {
+      "evidence_ref": "WP01 and red-proof.md",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": "spec.md",
+      "title": "An activation's list links items Charter has no page for",
+      "verdict": "fixed",
+      "wp": "WP01"
+    }
+  },
+  "schema_version": 1
+}
