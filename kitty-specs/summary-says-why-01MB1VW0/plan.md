@@ -81,7 +81,7 @@ Not changed. It loses its choices with the counts. That it then shows "every sta
 | `state/charter-view.ts` | `failedAlike(a, b)` |
 | `state/activation.state.ts` | `facts`, the view for the top, and the counts from it |
 | `pages/activation.page.ts` | frame and heading in the header |
-| `docs/architecture.md` | two sentences under "Reading again" |
+| `docs/architecture.md` | one point under "Reading again" |
 
 ## Project Structure
 

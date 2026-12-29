@@ -63,4 +63,4 @@ A fresh reviewer, who changed the prototype line by line and looked which change
 | Not tested: who could not answer, the reason of the host, what the refusal names | tested |
 | The words that point to the Document section stand a moment too long after an outage | accepted, written in the plan |
 
-Then 15 changes were made to the prototype, one at a time. Each is noticed by a test.
+Then 15 changes were made, one at a time, to the prototype, which became the finished code. Each is noticed by a test.

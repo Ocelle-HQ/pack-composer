@@ -23,12 +23,16 @@ Nothing else of the old code was touched.
 The last one is about the new rule that a failure waits for the activation. The old code did not show facts of another
 activation either.
 
-Three pass on the old code as well. They guard what must stay as it is, among them that the page does not move by a note
-while the facts are there and are read again.
+Three pass on the old code as well. They guard what must stay as it is, and each fails when its part of the change is
+broken:
+
+- the page does not move by a note while the facts are there and are read again (broken by passing `refreshing` on);
+- no old reason when the facts are answered last after an outage (broken by not waiting for them);
+- no note at the top when only the Document section is read again (broken by always setting `refreshing`).
 
 ## Each part of the change but one is held by a test
 
-15 changes were made to the finished code, one at a time. Each made at least one of these tests fail: among them no
+17 changes were made to the finished code, one at a time. Each made at least one of these tests fail: among them no
 waiting for the activation, no comparing of the reasons, comparing the address of the read as well, "Try again" that
 reads everything again, no line that points to the Document section, the counts taken from the summary again.
 
