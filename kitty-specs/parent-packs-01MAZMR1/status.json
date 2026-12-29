@@ -120,8 +120,8 @@
     "WP04": {
       "actor": "claude",
       "agent": "claude",
-      "agent_profile": "frontend-freddy",
-      "agent_profile_version": "1.0",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
       "lane": "for_review",
@@ -129,7 +129,8 @@
       "last_transition_at": "2026-12-29T03:51:18.930987+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "387 web tests pass, build without warnings; axe 62 of 62 in a scratch copy with the axe branch, list and run scenes in both themes; keyboard walk done; index table 1248 px in 1248 px. Outside the owned files: registration.state.ts and its new spec, index-table.ts, registration-list-words.ts (new), organisms.spec.ts, registration-fixtures.ts."
+        "387 web tests pass, build without warnings; axe 62 of 62 in a scratch copy with the axe branch, list and run scenes in both themes; keyboard walk done; index table 1248 px in 1248 px. Outside the owned files: registration.state.ts and its new spec, index-table.ts, registration-list-words.ts (new), organisms.spec.ts, registration-fixtures.ts.",
+        "All findings of review 1 fixed in six commits; 443 web tests pass; axe 66 of 66 in the scratch copy; 192 real double clicks sent nothing."
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
