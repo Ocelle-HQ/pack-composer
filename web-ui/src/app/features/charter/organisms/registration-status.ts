@@ -43,7 +43,7 @@ import { toneOf } from './tones';
         <p class="rounded-md border border-caution-border bg-caution-surface p-3 text-sm" role="alert">{{ takenId(h.packId) }}</p>
       } @else if (h.stale) {
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-caution-border bg-caution-surface p-3 text-sm" role="alert">
-          <span>Charter's copy of this pack changed since this page read it. Nothing was registered. Read what Charter holds, then decide.</span>
+          <span>What Charter holds under this id changed since this page read it. Nothing was registered. Read what Charter holds, then decide.</span>
           <button hlmBtn size="sm" type="button" (click)="reread.emit()">Read it again</button>
         </div>
       }

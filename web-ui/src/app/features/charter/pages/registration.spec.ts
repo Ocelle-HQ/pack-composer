@@ -255,6 +255,17 @@ describe('RegistrationPage', () => {
     expect(await row.page()).toContain('Charter has not said how this ended. The pack may be registered all the same: check what Charter holds before trying again.');
   });
 
+  // Refused so: a replacement of a pack that was changed or removed, and a new pack where one was registered.
+  for (const [held, press] of [[{ foundation: 'D-F' }, 'Replace'], [{}, 'Register']] as const) {
+    it(`says of a stale refusal of "${press}" that what is held under the id changed`, async () => {
+      const row = await firstRow(holding(held, { registerFromSource: refused({ title: 'Precondition Failed', status: 412 }) }));
+      await row.click(press);
+      const says = await row.page();
+      expect(says).toContain('What Charter holds under this id changed since this page read it. Nothing was registered.');
+      expect(says).not.toContain("Charter's copy of this pack");
+    });
+  }
+
   it('reads what Charter holds once more from the "Read it again" of a stale refusal', async () => {
     const port = holding({ foundation: 'D-F' }, { registerFromSource: refused({ title: 'Precondition Failed', status: 412 }) });
     const fixture = setup(port);
