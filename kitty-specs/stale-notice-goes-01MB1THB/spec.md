@@ -89,7 +89,7 @@ The page says that a change is done, or was refused for another reason, or that 
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
 | NFR-001 | Red first | 100% of the tests for FR-001 and FR-002 fail on the unfixed code on the assertion they are about. Tests that pass there are guards, each proved by a break. | Quality | High | Open |
-| NFR-002 | Existing suites pass | All web UI tests of the base (284) and all host tests still pass unedited. | Reliability | High | Open |
+| NFR-002 | Existing suites pass | All web UI tests of the base and all host tests still pass unedited. | Reliability | High | Open |
 | NFR-003 | No more requests | 0 more requests to Charter than before. | Performance | High | Open |
 | NFR-004 | Works with the open changes | Merged with the open branches, 0 tests fail that do not fail without this branch, and each conflict is resolved by keeping both sides. | Compatibility | High | Open |
 

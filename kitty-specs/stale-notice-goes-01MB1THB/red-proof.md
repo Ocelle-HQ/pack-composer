@@ -39,6 +39,6 @@ The first review found the first row missing: the test for coming back read noth
 
 ## With the fix
 
-307 web UI tests (284 before, none of them edited) and 20 host tests.
+311 web UI tests (288 of the base, none of them edited) and 20 host tests.
 
 The production build gives no warning.
