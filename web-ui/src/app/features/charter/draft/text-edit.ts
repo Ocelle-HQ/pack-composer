@@ -19,7 +19,12 @@ export function withEdit(text: string, edited: string): string {
 
   const [from, to] = placesIn(text, start, shown.length - end);
   const typed = edited.slice(start, edited.length - end).replaceAll('\n', usualLineEnd(text));
-  return text.slice(0, from) + typed + text.slice(to);
+  return joined(joined(text.slice(0, from), typed), text.slice(to));
+}
+
+/** Two texts after each other, whose line ends at the seam stay two. */
+function joined(before: string, after: string): string {
+  return before.endsWith('\r') && after.startsWith('\n') ? `${before}\r${after}` : before + after;
 }
 
 /** Where two places of the shown text are in the text itself, whose line ends may take two characters. */

@@ -3,6 +3,8 @@ import { concat, readTar, writeTar, type ArchiveProblem, type PackFile, type Pac
 /** Charter's own limit, packed and unpacked, taken over as a safety limit for this browser. */
 export const MAX_BYTES = 32 * 1024 * 1024;
 
+const AT_ONCE = 16 * 1024;
+
 /** A pack's files as an archive holds them, with paths from the pack's own folder. */
 export interface PackArchive {
   readonly files: PackFiles;
@@ -10,6 +12,8 @@ export interface PackArchive {
   readonly topFolder: string;
   /** Folders without a file. A saved archive does not have them, so the page names them. */
   readonly emptyFolders: readonly string[];
+  /** What macOS put beside the pack's folder. It is no part of the pack, so it is named and not saved. */
+  readonly beside: readonly string[];
 }
 
 export type OpenedArchive =
@@ -31,7 +35,7 @@ export async function readArchive(file: Pick<Blob, 'size' | 'arrayBuffer'>): Pro
   const read = readTar(tar);
   if (!read.ok) return read;
   if (!read.files.size) return refuse('There is no file in it.');
-  return { ok: true, archive: fromTop(read.files, read.folders) };
+  return { ok: true, archive: fromTop(read.files, read.emptyFolders) };
 }
 
 /** The same files as a `.tar.gz`, in the folder they came in. */
@@ -52,9 +56,8 @@ async function through(
   limit: number,
 ): Promise<Uint8Array<ArrayBuffer> | 'too large' | 'damaged'> {
   const writer = stream.writable.getWriter();
-  // Both fail together with the reader below, which is where it is seen.
-  writer.write(bytes as Uint8Array<ArrayBuffer>).catch(() => undefined);
-  writer.close().catch(() => undefined);
+  // Fails together with the reader below, which is where it is seen.
+  feed(writer, bytes).catch(() => undefined);
   const reader = stream.readable.getReader();
   const parts: Uint8Array[] = [];
   let size = 0;
@@ -74,17 +77,25 @@ async function through(
   }
 }
 
+/** Bit by bit: a browser unpacks all it is given at once, and a small archive can unpack to many gigabytes. */
+async function feed(writer: WritableStreamDefaultWriter<BufferSource>, bytes: Uint8Array): Promise<void> {
+  for (let at = 0; at < bytes.length; at += AT_ONCE) {
+    await writer.write(bytes.subarray(at, at + AT_ONCE) as Uint8Array<ArrayBuffer>);
+  }
+  await writer.close();
+}
+
 function fromTop(files: PackFiles, folders: readonly string[]): PackArchive {
   // macOS puts a "._" file beside the pack's folder. It does not speak for where the pack starts.
   const tops = new Set([...files.keys()].filter((path) => !path.startsWith('._')).map((path) => (path.includes('/') ? path.split('/')[0] : '')));
   const topFolder = tops.size === 1 ? [...tops][0] : '';
-  const inside = (path: string) => (topFolder && path.startsWith(`${topFolder}/`) ? path.slice(topFolder.length + 1) : path);
-  const paths = [...files.keys()];
-  const empty = folders.filter((folder) => !paths.some((path) => path.startsWith(`${folder}/`)));
+  if (!topFolder) return { files, topFolder, emptyFolders: folders, beside: [] };
+  const inPack = (path: string) => path.startsWith(`${topFolder}/`);
+  const inside = (path: string) => path.slice(topFolder.length + 1);
   return {
-    files: new Map<string, PackFile>([...files].map(([path, file]) => [inside(path), file])),
+    files: new Map<string, PackFile>([...files].filter(([path]) => inPack(path)).map(([path, file]) => [inside(path), file])),
     topFolder,
-    // Of nested empty folders, the innermost says it all.
-    emptyFolders: empty.filter((folder) => !empty.some((other) => other.startsWith(`${folder}/`))).map(inside),
+    emptyFolders: folders.map((path) => (inPack(path) ? inside(path) : path)),
+    beside: [...files.keys()].filter((path) => !inPack(path)),
   };
 }

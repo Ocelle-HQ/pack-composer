@@ -125,6 +125,39 @@ describe('DraftState', () => {
     expect(state.refused()).toBeNull();
   });
 
+  it('does not replace a draft that was changed or discarded while the archive was read', async () => {
+    await state.open(await archive());
+    let opening = state.open(await archive('other.tar.gz'));
+    editNames('Names', 'Good names');
+    expect(await opening).toBe(false);
+    expect(state.draft()!.from).toBe('team-rules-v1.0.0.tar.gz');
+    expect(state.unsaved()).toBe(1);
+    expect(state.refused()!.problems[0].reason).toContain('nothing was replaced');
+    opening = state.open(await archive('other.tar.gz'));
+    state.discard();
+    expect(await opening).toBe(false);
+    expect(state.draft()).toBeNull();
+  });
+
+  it('does one thing at a time', async () => {
+    const handed = downloads();
+    const [first, second] = [await archive(), await archive('second.tar.gz')];
+    const opening = state.open(first);
+    expect(await state.open(second)).toBe(false);
+    expect(await opening).toBe(true);
+    expect(state.refused()).toBeNull();
+    expect(state.draft()!.from).toBe('team-rules-v1.0.0.tar.gz');
+    await Promise.all([state.handOver(), state.handOver()]);
+    expect(handed).toHaveLength(1);
+  });
+
+  it('shows a very large text by its size only, and never takes away one that grows', async () => {
+    await state.open(await archive('a.tar.gz', { 'README.md': 'x'.repeat(1024 * 1024 + 1) }));
+    expect(state.file('README.md')).toMatchObject({ text: null, tooLarge: true });
+    state.edit('pack.yaml', 'x'.repeat(1024 * 1024 + 1));
+    expect(state.file('pack.yaml')!.text).toHaveLength(1024 * 1024 + 1);
+  });
+
   it('says so when the browser cannot read the file any more', async () => {
     const gone = new File(['x'], 'gone.tar.gz');
     gone.arrayBuffer = () => Promise.reject(new DOMException('gone', 'NotFoundError'));

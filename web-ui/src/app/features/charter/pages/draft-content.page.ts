@@ -1,4 +1,4 @@
-import { Component, ElementRef, afterRenderEffect, computed, inject, input, untracked, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterRenderEffect, computed, inject, input, untracked, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { DraftBar } from '../organisms/draft-bar';
@@ -39,6 +39,15 @@ import { DISCARD } from './drafts.page';
           }
         </p>
       }
+      @if (draft.beside.length) {
+        <p class="border-caution-border bg-caution-surface rounded-md border p-3 text-sm">
+          macOS put this beside the pack's folder. It is no part of the pack and not in a saved file:
+          <span class="font-mono break-all">{{ draft.beside.slice(0, 10).join(', ') }}</span>
+          @if (draft.beside.length > 10) {
+            and {{ draft.beside.length - 10 }} more
+          }
+        </p>
+      }
       <div class="grid gap-5 md:grid-cols-[17rem_minmax(0,1fr)]">
         <app-draft-file-list
           class="md:max-h-[80vh] md:overflow-y-auto"
@@ -63,7 +72,7 @@ import { DISCARD } from './drafts.page';
               @if (f.text !== null) {
                 <app-draft-text-field [path]="path" [text]="f.text" [readOnly]="f.isManifest" (edited)="state.edit(path, $event)" />
               } @else {
-                <p class="text-sm">This file is not text. It has {{ f.size.toLocaleString('en') }} bytes and stays as it is.</p>
+                <p class="text-sm">This file is {{ f.tooLarge ? 'too large to change here' : 'not text' }}. It has {{ f.size.toLocaleString('en') }} bytes and stays as it is.</p>
               }
             }
           </section>
@@ -101,7 +110,7 @@ export class DraftContentPage {
   private stay = false;
 
   constructor() {
-    this.state.forgetNews();
+    inject(DestroyRef).onDestroy(() => this.state.forgetNews());
     afterRenderEffect(() => {
       this.file();
       untracked(() => {

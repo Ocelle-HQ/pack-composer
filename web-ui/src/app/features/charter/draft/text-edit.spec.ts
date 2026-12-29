@@ -32,6 +32,18 @@ describe('withEdit', () => {
     expect(edit(without, (s) => s.replace('a\n', 'a\nb\n'))).toBe(text);
   });
 
+  it('keeps two line ends two when what was between them goes', () => {
+    expect(edit('a\rX\nb\n', (s) => s.replace('X', ''))).toBe('a\r\r\nb\n');
+  });
+
+  it('always gives a text that is shown as it was edited', () => {
+    // Every text of up to four of these, edited to every other of up to three.
+    const all = (length: number): string[] => (length ? all(length - 1).flatMap((t) => (t.length === length - 1 ? [t, ...['a', '\r', '\n'].map((c) => t + c)] : [t])) : ['']);
+    const wrong = all(4).flatMap((text) => all(3).map((t) => [text, asShown(t)]).filter(([from, to]) => asShown(withEdit(from, to)) !== to));
+    expect(all(4)).toHaveLength(121);
+    expect(wrong).toEqual([]);
+  });
+
   it('changes repeated text where it was changed', () => {
     expect(edit('aa\r\naa\r\n', (s) => s + 'aa\n')).toBe('aa\r\naa\r\naa\r\n');
     expect(edit('aaa', () => 'aa')).toBe('aa');

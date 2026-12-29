@@ -23,11 +23,18 @@ export interface RefusedArchive {
   readonly problems: readonly ArchiveProblem[];
 }
 
+/** The person agreed to lose the draft as it was, not what they did since. */
+const CHANGED_MEANWHILE: ArchiveProblem = {
+  entry: null,
+  reason: 'The draft here was changed or discarded while this archive was read, so nothing was replaced. Choose it again.',
+};
+
 /** One file of the draft, as a page shows it. */
 export interface OpenFile {
   readonly path: string;
-  /** Null when the file is not text. */
+  /** Null when the file is not text, or too large. */
   readonly text: string | null;
+  readonly tooLarge: boolean;
   readonly size: number;
   readonly changed: boolean;
   readonly isManifest: boolean;
@@ -43,6 +50,9 @@ export interface ListedGroup {
   readonly name: string;
   readonly files: readonly ListedFile[];
 }
+
+/** Above this a text field takes seconds to show a text. The largest text in Open Packs has an eighth of it. */
+const MAX_TEXT = 1024 * 1024;
 
 /**
  * The draft of this browser tab. The route of the drafts area provides it, so
@@ -98,13 +108,15 @@ export class DraftState {
   /** Opens an archive as the draft. The draft that is open stays if the archive is refused. */
   async open(file: File): Promise<boolean> {
     if (this.busy()) return false;
+    const before = this.held();
     this.busy.set('opening');
     this.refused.set(null);
     this.news.set('Opening…');
     try {
       const opened = await readArchive(file);
-      if (!opened.ok) {
-        this.refused.set({ name: file.name, problems: opened.problems });
+      const problems = opened.ok ? (this.held() === before ? [] : [CHANGED_MEANWHILE]) : opened.problems;
+      if (!opened.ok || problems.length) {
+        this.refused.set({ name: file.name, problems });
         this.news.set(`${file.name} was not opened.`);
         return false;
       }
@@ -121,7 +133,9 @@ export class DraftState {
     const files = this.held()?.files ?? [];
     const file = path ? files.find((f) => f.path === path) : (files.find((f) => f.path === 'pack.yaml') ?? files[0]);
     if (!file) return null;
-    return { path: file.path, text: textOf(file), size: file.now.length, changed: isChanged(file), isManifest: file.path === MANIFEST };
+    // By what was opened, so that no text goes away while it is typed.
+    const tooLarge = file.opened.length > MAX_TEXT;
+    return { path: file.path, text: tooLarge ? null : textOf(file), tooLarge, size: file.now.length, changed: isChanged(file), isManifest: file.path === MANIFEST };
   }
 
   edit(path: string, text: string): void {

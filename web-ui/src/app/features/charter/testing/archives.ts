@@ -6,6 +6,8 @@ export interface RawEntry {
   text?: string;
   mode?: number;
   prefix?: string;
+  /** What says which tar format it is. */
+  magic?: string;
   /** Said in the header in place of the real size. */
   size?: string;
   /** Written in place of the right checksum. */
@@ -13,7 +15,7 @@ export interface RawEntry {
 }
 
 /** One tar entry, written as told, right or wrong. */
-export function rawEntry({ name, type = '0', text = '', mode = 0o644, prefix = '', size, checksum }: RawEntry): Uint8Array {
+export function rawEntry({ name, type = '0', text = '', mode = 0o644, prefix = '', magic = 'ustar\0' + '00', size, checksum }: RawEntry): Uint8Array {
   const body = new TextEncoder().encode(text);
   const bytes = new Uint8Array(512 + Math.ceil(body.length / 512) * 512);
   const put = (value: string, at: number) => bytes.set(new TextEncoder().encode(value), at);
@@ -22,7 +24,7 @@ export function rawEntry({ name, type = '0', text = '', mode = 0o644, prefix = '
   put(size ?? body.length.toString(8).padStart(11, '0'), 124);
   put('        ', 148);
   put(type, 156);
-  put('ustar\0' + '00', 257);
+  put(magic, 257);
   put(prefix, 345);
   const sum = bytes.subarray(0, 512).reduce((a, b) => a + b, 0);
   put(checksum ?? sum.toString(8).padStart(6, '0') + '\0 ', 148);

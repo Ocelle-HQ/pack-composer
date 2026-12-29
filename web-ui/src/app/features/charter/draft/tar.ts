@@ -19,11 +19,13 @@ export interface ArchiveProblem {
 }
 
 export type TarContents =
-  | { readonly ok: true; readonly files: PackFiles; readonly folders: readonly string[] }
+  | { readonly ok: true; readonly files: PackFiles; readonly emptyFolders: readonly string[] }
   | { readonly ok: false; readonly problems: readonly ArchiveProblem[] };
 
 /** Charter's own limit, taken over as a safety limit for this browser. */
 export const MAX_ENTRIES = 10_000;
+/** Charter's own limit too. Without one, a few bytes could name a path that takes minutes to check. */
+export const MAX_PATH = 4096;
 
 const BLOCK = 512;
 const USTAR = 'ustar\0';
@@ -59,8 +61,8 @@ function readEntries(tar: Uint8Array): TarContents {
   const folders = new Set<string>();
   const seen = new Map<string, string>();
   const problems: ArchiveProblem[] = [];
-  let forAll: Record<string, string> = {};
-  let forNext: Record<string, string> = {};
+  let forAll: ExtraHeader = {};
+  let forNext: ExtraHeader = {};
   let longName: string | null = null;
   let entries = 0;
   let at = 0;
@@ -70,14 +72,15 @@ function readEntries(tar: Uint8Array): TarContents {
     const header = tar.subarray(at, at + BLOCK);
     if (header.every((b) => b === 0)) break;
     at += BLOCK;
-    if (++entries > MAX_ENTRIES) throw new Unreadable(null, `It holds more than ${MAX_ENTRIES.toLocaleString('en')} entries.`);
-    if (!checksumFits(header)) throw new Unreadable(null, `Entry ${entries} is damaged: its checksum is wrong.`);
+    if (!checksumFits(header)) throw new Unreadable(null, `Entry ${entries + 1} is damaged: its checksum is wrong.`);
 
     const type = String.fromCharCode(header[156]);
     const isExtra = type === 'L' || type === 'K' || type === 'x' || type === 'g';
-    const pax = isExtra ? {} : { ...forAll, ...forNext };
-    const name = isExtra ? textAt(header, 0, 100) : (pax['path'] ?? longName ?? nameOf(header));
-    const size = 'size' in pax ? wholeNumber(pax['size'], 10) : wholeNumber(textAt(header, 124, 12).trim() || '0', 8);
+    const pax: ExtraHeader = isExtra ? {} : { ...forAll, ...forNext };
+    const name = isExtra ? textAt(header, 0, 100) : (pax.path ?? longName ?? nameOf(header));
+    if (!isExtra && ++entries > MAX_ENTRIES) throw new Unreadable(null, `It holds more than ${MAX_ENTRIES.toLocaleString('en')} entries.`);
+    if (name.length > MAX_PATH) throw new Unreadable(`${name.slice(0, 60)}…`, `Its path is longer than ${MAX_PATH.toLocaleString('en')} characters.`);
+    const size = pax.size !== undefined ? wholeNumber(pax.size, 10) : wholeNumber(textAt(header, 124, 12).trim() || '0', 8);
     if (size === null) throw new Unreadable(name, 'Its size cannot be read.');
     if (at + size > tar.length) throw new Unreadable(name, 'The archive ends inside it. It may be cut off.');
     const bytes = tar.subarray(at, at + size);
@@ -98,9 +101,11 @@ function readEntries(tar: Uint8Array): TarContents {
     const reason =
       !isFile && !isFolder
         ? (OTHER_TYPES[type] ?? 'It is neither a file nor a folder.')
-        : Object.keys(pax).some((key) => key.startsWith('GNU.sparse'))
+        : pax.sparse
           ? 'It is stored with holes, which this page does not read.'
-          : problemWithPath(path);
+          : isFolder && size > 0
+            ? 'It is a folder with contents of its own.'
+            : problemWithPath(path);
     if (reason) {
       problems.push({ entry: name, reason });
       continue;
@@ -119,13 +124,35 @@ function readEntries(tar: Uint8Array): TarContents {
   }
 
   if (tar.subarray(at).some((b) => b !== 0)) throw new Unreadable(null, 'There is more in it after its end.');
-  for (const path of new Set([...files.keys(), ...folders])) {
-    for (const parent of parentsOf(path)) {
-      if (files.has(parent)) problems.push({ entry: path, reason: `${parent} is a file, so nothing can be inside it.` });
-    }
-    if (files.has(path) && folders.has(path)) problems.push({ entry: path, reason: 'It is a file and a folder.' });
+  problems.push(...insideFiles(files, folders));
+  return problems.length ? { ok: false, problems } : { ok: true, files, emptyFolders: emptyOnes(files, folders) };
+}
+
+/** Folders, and files in folders, where the archive has a file. Case does not tell two paths apart: on many disks it cannot. */
+function insideFiles(files: PackFiles, folders: ReadonlySet<string>): ArchiveProblem[] {
+  const problems: ArchiveProblem[] = [];
+  const all = [...[...files.keys()].map((path) => ({ path, isFile: true })), ...[...folders].map((path) => ({ path, isFile: false }))]
+    .map((entry) => ({ ...entry, key: placeOf(entry.path.toLowerCase()) }))
+    .sort((a, b) => byCodePoint(a.key, b.key) || Number(b.isFile) - Number(a.isFile));
+  let file: (typeof all)[number] | null = null;
+  for (const entry of all) {
+    if (file && entry.key === file.key) problems.push({ entry: entry.path, reason: 'It is a file and a folder.' });
+    else if (file && entry.key.startsWith(`${file.key}\0`)) problems.push({ entry: entry.path, reason: `${file.path} is a file, so nothing can be inside it.` });
+    else file = entry.isFile ? entry : null;
   }
-  return problems.length ? { ok: false, problems } : { ok: true, files, folders: [...folders] };
+  return problems;
+}
+
+/** Folders with nothing in them, not even another folder. */
+function emptyOnes(files: PackFiles, folders: ReadonlySet<string>): string[] {
+  if (!folders.size) return [];
+  const all = [...files.keys(), ...folders].map((path) => ({ path, key: placeOf(path) })).sort((a, b) => byCodePoint(a.key, b.key));
+  return all.filter(({ path, key }, i) => folders.has(path) && !all[i + 1]?.key.startsWith(`${key}\0`)).map(({ path }) => path);
+}
+
+/** Sorted by this, all that is in a folder comes right after it, so that one look ahead is enough. */
+function placeOf(path: string): string {
+  return path.replaceAll('/', '\0');
 }
 
 /** The archive's bytes: the same files always give the same bytes. */
@@ -160,15 +187,10 @@ export function byCodePoint(a: string, b: string): number {
 
 function problemWithPath(path: string): string | null {
   if (path.startsWith('/')) return 'Its path does not start in the pack.';
-  if (path.split('/').includes('..')) return 'Its path leads out of the pack.';
+  if (/(^|\/)\.\.(\/|$)/.test(path)) return 'Its path leads out of the pack.';
   if (/[^A-Za-z0-9._/-]/.test(path)) return 'Its name has a character other than letters without accents, digits, ".", "_" and "-".';
-  if (path.split('/').some((part) => part === '' || part === '.')) return 'Its path cannot be read.';
+  if (/(^|\/)\.?(\/|$)/.test(path)) return 'Its path cannot be read.';
   return null;
-}
-
-function parentsOf(path: string): string[] {
-  const parts = path.split('/');
-  return parts.slice(1).map((_, i) => parts.slice(0, i + 1).join('/'));
 }
 
 function nameOf(header: Uint8Array): string {
@@ -178,8 +200,15 @@ function nameOf(header: Uint8Array): string {
   return prefix ? `${prefix}/${name}` : name;
 }
 
-function paxRecords(bytes: Uint8Array): Record<string, string> {
-  const records: Record<string, string> = {};
+/** What is used of an extra header. The rest is dropped, so that a large one costs nothing for each entry. */
+interface ExtraHeader {
+  path?: string;
+  size?: string;
+  sparse?: true;
+}
+
+function paxRecords(bytes: Uint8Array): ExtraHeader {
+  const records: ExtraHeader = {};
   let at = 0;
   while (at < bytes.length) {
     const space = bytes.indexOf(0x20, at);
@@ -189,7 +218,9 @@ function paxRecords(bytes: Uint8Array): Record<string, string> {
     if (!length || at + length > bytes.length || !record.endsWith('\n') || equals < 1) {
       throw new Unreadable(null, 'An extra header in it cannot be read.');
     }
-    records[record.slice(0, equals)] = record.slice(equals + 1, -1);
+    const key = record.slice(0, equals);
+    if (key === 'path' || key === 'size') records[key] = record.slice(equals + 1, -1);
+    else if (key.startsWith('GNU.sparse')) records.sparse = true;
     at += length;
   }
   return records;
@@ -238,7 +269,7 @@ function checksum(header: Uint8Array): number {
 }
 
 function wholeNumber(text: string, base: 8 | 10): number | null {
-  return (base === 8 ? /^[0-7]+$/ : /^[0-9]+$/).test(text) ? parseInt(text, base) : null;
+  return (base === 8 ? /^[0-7]{1,20}$/ : /^[0-9]{1,20}$/).test(text) ? parseInt(text, base) : null;
 }
 
 function padding(size: number): Uint8Array {
@@ -250,7 +281,8 @@ function textAt(bytes: Uint8Array, at: number, length: number): string {
 }
 
 function decode(bytes: Uint8Array): string {
-  return new TextDecoder().decode(bytes);
+  // A byte order mark in a name stays, and is refused with it.
+  return new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes);
 }
 
 function encode(text: string): Uint8Array {

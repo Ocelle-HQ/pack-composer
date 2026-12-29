@@ -232,6 +232,28 @@ describe('the drafts area', () => {
     expect(document.activeElement).toBe(el().querySelector('h1'));
   });
 
+  it('leaves the person where they went while an archive was read, and says later that it was refused', async () => {
+    await harness.navigateByUrl('/drafts');
+    let give!: (bytes: ArrayBuffer) => void;
+    const slow = (name: string) => Object.assign(new File(['x'], name), { arrayBuffer: () => new Promise<ArrayBuffer>((r) => (give = r)) });
+    choose(slow('good.tar.gz'));
+    await harness.navigateByUrl('/elsewhere');
+    give((await teamRules()).buffer);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(TestBed.inject(Router).url).toBe('/elsewhere');
+    await harness.navigateByUrl('/drafts');
+    expect(text()).toContain('Draft of good.tar.gz');
+
+    choose(slow('bad.tar.gz'));
+    await until(() => button('Discard and open'));
+    button('Discard and open').click();
+    await harness.navigateByUrl('/elsewhere');
+    give(new ArrayBuffer(3));
+    await new Promise((r) => setTimeout(r, 50));
+    await harness.navigateByUrl('/drafts');
+    expect(text()).toContain('bad.tar.gz was not opened');
+  });
+
   it('asks before another archive takes the place of the draft', async () => {
     await open();
     type((t) => t.replace('1.0.0', '1.1.0'));
@@ -265,10 +287,11 @@ describe('the drafts area', () => {
 
   it('says when an archive has no pack.yaml at its top, and which folders are not kept', async () => {
     await harness.navigateByUrl('/drafts');
-    choose(new File([await gzipped(rawTar({ name: 'a/b/pack.yaml', text: 'x' }, { name: 'a/none/', type: '5' }))], 'deep.tar.gz'));
+    choose(new File([await gzipped(rawTar({ name: 'a/b/pack.yaml', text: 'x' }, { name: 'a/none/', type: '5' }, { name: '._a' }))], 'deep.tar.gz'));
     await until(() => field());
     expect(text()).toContain('There is no pack.yaml at the top of this archive');
     expect(text()).toContain('folders without one are not in a saved file: none');
     expect(text()).not.toContain('more');
+    expect(text()).toContain('no part of the pack and not in a saved file: ._a');
   });
 });

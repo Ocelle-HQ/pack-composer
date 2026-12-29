@@ -45,6 +45,17 @@ describe('a draft', () => {
     expect(changedFiles(change(changed, NAMES, 'Good names', 'Names'))).toEqual([]);
   });
 
+  it('is as it was opened when a line is typed back whose end was another than usual', async () => {
+    const d = await draft();
+    const without = change(d, NAMES, 'title:   Names\n', '');
+    expect(changedFiles(change(without, NAMES, 'scope', 'title:   Names\nscope'))).toEqual([]);
+  });
+
+  it('keeps a byte order mark, which no text field shows apart', async () => {
+    const d = await draft({ 'README.md': '\uFEFF# Rules\n' });
+    expect(fileOf(change(d, 'README.md', 'Rules', 'Other'), 'README.md').now).toEqual(new TextEncoder().encode('\uFEFF# Other\n'));
+  });
+
   it('leaves out the manifest once something changed, and only then', async () => {
     const d = await draft();
     expect(leavesOutManifest(d)).toBe(false);

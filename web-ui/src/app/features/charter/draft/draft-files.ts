@@ -2,7 +2,7 @@ import type { PackArchive } from './archive';
 import { byCodePoint, type PackFiles } from './tar';
 import { asShown, withEdit } from './text-edit';
 
-/** Lists the checksums of a pack's files. It is wrong as soon as one of them changes. */
+/** Lists the checksums of a pack's files. It is wrong as soon as one of the files it lists changes. */
 export const MANIFEST = 'pack-manifest.yaml';
 
 export interface DraftFile {
@@ -26,6 +26,7 @@ export interface Draft {
   readonly from: string;
   readonly topFolder: string;
   readonly emptyFolders: readonly string[];
+  readonly beside: readonly string[];
   readonly files: readonly DraftFile[];
   readonly handedOver: HandedOver | null;
 }
@@ -40,6 +41,7 @@ export function draftOf(from: string, archive: PackArchive): Draft {
     from,
     topFolder: archive.topFolder,
     emptyFolders: archive.emptyFolders,
+    beside: archive.beside,
     files: [...archive.files]
       .map(([path, { bytes, executable }]) => ({ path, opened: bytes, now: bytes, executable }))
       .sort((a, b) => byCodePoint(a.path, b.path)),
@@ -94,8 +96,9 @@ export function withText(draft: Draft, path: string, edited: string): Draft {
     files: draft.files.map((file) => {
       const text = file.path === path && path !== MANIFEST ? decodeText(file.now) : null;
       if (text === null) return file;
-      const now = new TextEncoder().encode(withEdit(text, edited));
-      return { ...file, now: sameBytes(now, file.opened) ? file.opened : now };
+      // Typed back, it is the file that was opened, whatever became of its line ends in between.
+      if (edited === asShown(decodeText(file.opened)!)) return { ...file, now: file.opened };
+      return { ...file, now: new TextEncoder().encode(withEdit(text, edited)) };
     }),
   };
 }
@@ -130,7 +133,9 @@ export function groupsOf(files: readonly DraftFile[]): readonly FileGroup[] {
   const groups = new Map<string, DraftFile[]>();
   for (const file of files) {
     const name = groupOf(file.path);
-    groups.set(name, [...(groups.get(name) ?? []), file]);
+    const group = groups.get(name);
+    if (group) group.push(file);
+    else groups.set(name, [file]);
   }
   const rank = (name: string) => ({ [PACK]: 0, [RELATIONS]: 2, [OTHER]: 3 })[name] ?? 1;
   return [...groups].map(([name, inIt]) => ({ name, files: inIt })).sort((a, b) => rank(a.name) - rank(b.name) || byCodePoint(a.name, b.name));

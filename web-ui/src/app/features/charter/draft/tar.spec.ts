@@ -1,5 +1,5 @@
 import { joined, rawEntry, rawTar, type RawEntry } from '../testing/archives';
-import { MAX_ENTRIES, readTar, writeTar, type PackFiles } from './tar';
+import { MAX_ENTRIES, MAX_PATH, readTar, writeTar, type PackFiles } from './tar';
 
 const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
 const file = (content: string, executable = false) => ({ bytes: new TextEncoder().encode(content), executable });
@@ -23,7 +23,7 @@ describe('readTar', () => {
       ['p/a.yaml', 'a: 1\n', false],
       ['p/run.py', 'x', true],
     ]);
-    expect(read.folders).toEqual(['p']);
+    expect(read.emptyFolders).toEqual([]);
   });
 
   it.each([
@@ -39,6 +39,10 @@ describe('readTar', () => {
     ['a space', { name: 'p/a b' }, 'character'],
     ['an accent', { name: 'p/é' }, 'character'],
     ['a path with an empty part', { name: 'p//x' }, 'cannot be read'],
+    ['a path with a dot for a part', { name: 'p/./x' }, 'cannot be read'],
+    ['a byte order mark', { name: '\uFEFFpack.yaml' }, 'character'],
+    ['a folder with contents', { name: 'p/x/', type: '5', text: 'lost' }, 'folder with contents'],
+    ['a file named as a folder', { name: 'p/x/', text: 'lost' }, 'folder with contents'],
   ])('refuses %s and names it', (_, entry, reason) => {
     const found = refusals({ name: 'p/fine' }, entry);
     expect(found).toEqual([{ entry: entry.name, reason: expect.stringContaining(reason) }]);
@@ -53,7 +57,36 @@ describe('readTar', () => {
     const problem = { entry: 'p/a/b', reason: 'p/a is a file, so nothing can be inside it.' };
     expect(refusals({ name: 'p/a' }, { name: 'p/a/b' })).toEqual([problem]);
     expect(refusals({ name: 'p/a/b' }, { name: 'p/a' })).toEqual([problem]);
+    expect(refusals({ name: 'p/A' }, { name: 'p/a-b' }, { name: 'p/a/b/c' })).toEqual([{ entry: 'p/a/b/c', reason: 'p/A is a file, so nothing can be inside it.' }]);
     expect(refusals({ name: 'p/a/', type: '5' }, { name: 'p/a' })).toEqual([{ entry: 'p/a', reason: 'It is a file and a folder.' }]);
+  });
+
+  it('refuses a path that is too long at once, and says only how it starts', () => {
+    const deep = `${'a/'.repeat(MAX_PATH / 2)}b`;
+    expect(refusals({ name: 'x', type: 'L', text: deep }, { name: 'p/a' })).toEqual([
+      { entry: `${deep.slice(0, 60)}…`, reason: 'Its path is longer than 4,096 characters.' },
+    ]);
+    expect(refusals({ name: 'x', type: 'L', text: deep.slice(2) }, { name: 'p/a' })).toEqual([]);
+  });
+
+  it('does not take longer for each entry the deeper its path is or the larger a header for all', () => {
+    const took = (tar: Uint8Array) => {
+      const since = performance.now();
+      expect(readTar(tar).ok).toBe(true);
+      return performance.now() - since;
+    };
+    const deep = Array.from({ length: 300 }, (_, i) => [{ name: 'x', type: 'L', text: `p/${i}/${'a/'.repeat(2000)}b` }, { name: 'x' }]).flat();
+    const records = Array.from({ length: 20_000 }, (_, i) => `13 k${10_000 + i}=ab\n`).join('');
+    const many = Array.from({ length: 300 }, (_, i) => ({ name: `p/${i}` }));
+    // A quarter of a second and hardly any time; with all parents listed, or all records copied for each entry, 10 and 3.5 seconds.
+    expect(took(rawTar(...deep))).toBeLessThan(4000);
+    expect(took(rawTar({ name: 'x', type: 'g', text: records }, ...many))).toBeLessThan(1500);
+  }, 30_000);
+
+  it('names the folders with nothing in them', () => {
+    const folder = (name: string) => ({ name, type: '5' });
+    const read = readTar(rawTar(folder('./'), folder('p/'), folder('p/full/'), folder('p/full-not/'), folder('p/a/'), folder('p/a/b/'), { name: 'p/full/x' }));
+    expect(read.ok && read.emptyFolders).toEqual(['p/a/b', 'p/full-not']);
   });
 
   it('names every entry it refuses, not only the first', () => {
@@ -62,12 +95,15 @@ describe('readTar', () => {
 
   it('takes as many entries as the limit and refuses one more', () => {
     const one = rawEntry({ name: 'p/', type: '5' });
+    // What only describes the next entry does not count.
+    const extra = rawEntry({ name: 'x', type: 'L' });
     const many = (count: number) => {
       const tar = new Uint8Array((count + 2) * 512);
       for (let i = 0; i < count; i++) tar.set(one, i * 512);
       return tar;
     };
     expect(readTar(many(MAX_ENTRIES)).ok).toBe(true);
+    expect(readTar(joined(extra, rawEntry({ name: 'p/', type: '5' }), many(MAX_ENTRIES - 1))).ok).toBe(true);
     expect(readTar(many(MAX_ENTRIES + 1))).toEqual({ ok: false, problems: [{ entry: null, reason: 'It holds more than 10,000 entries.' }] });
   });
 
@@ -82,6 +118,10 @@ describe('readTar', () => {
 
   it('refuses a wrong checksum, a size that is no number, and anything after the end', () => {
     expect(refusals({ name: 'p/a', checksum: '000001\0 ' })[0].reason).toContain('checksum');
+    const flipped = rawTar({ name: 'p/a' });
+    flipped[2] ^= 1;
+    const read = readTar(flipped);
+    expect(read.ok ? [] : read.problems[0].reason).toBe('Entry 1 is damaged: its checksum is wrong.');
     expect(refusals({ name: 'p/a', size: '12z' })[0]).toEqual({ entry: 'p/a', reason: 'Its size cannot be read.' });
     const more = readTar(joined(rawTar({ name: 'p/a' }), rawTar({ name: 'p/b' })));
     expect(more.ok ? [] : more.problems[0].reason).toContain('after its end');
@@ -100,6 +140,23 @@ describe('readTar', () => {
     expect(paths(forOne)).toEqual(['p/b', 'p/c']);
     const comment = rawTar({ name: 'x', type: 'g', text: '15 comment=abc\n' }, { name: 'p/a' }, { name: 'p/c' });
     expect(paths(comment)).toEqual(['p/a', 'p/c']);
+    const pathForAll = rawTar({ name: 'x', type: 'g', text: '12 path=p/b\n' }, { name: 'p/a' });
+    expect(paths(pathForAll)).toEqual(['p/b']);
+    const longName = rawTar({ name: 'x', type: 'L', text: 'p/b\0' }, { name: 'p/a' }, { name: 'p/c' });
+    expect(paths(longName)).toEqual(['p/b', 'p/c']);
+    const longLink = rawTar({ name: 'x', type: 'K', text: 'p/b\0' }, { name: 'p/a' });
+    expect(paths(longLink)).toEqual(['p/a']);
+  });
+
+  it('takes the size an extra header gives, and refuses a file stored with holes', () => {
+    const read = readTar(rawTar({ name: 'x', type: 'x', text: '10 size=3\n' }, { name: 'p/a', text: 'abc', size: '00000000000' }));
+    expect(read.ok && text(read.files.get('p/a')!.bytes)).toBe('abc');
+    expect(refusals({ name: 'x', type: 'x', text: '22 GNU.sparse.major=1\n' }, { name: 'p/a' })[0].reason).toContain('holes');
+  });
+
+  it('reads the second part of a path only where the format has one', () => {
+    expect(paths(rawTar({ name: 'a', prefix: 'p/b' }))).toEqual(['p/b/a']);
+    expect(paths(rawTar({ name: 'p/a', prefix: '12345', magic: 'ustar  \0' }))).toEqual(['p/a']);
   });
 });
 
@@ -111,6 +168,7 @@ describe('writeTar', () => {
     ['a.py', file('x'.repeat(512), true)],
     [long, file('long')],
     [tooLongForUstar, file('longer')],
+    ...[99, 100, 101].map((length) => [`tactics/${'d'.repeat(length - 8)}`, file(String(length))] as const),
     ['empty', file('')],
   ]);
 
@@ -119,6 +177,13 @@ describe('writeTar', () => {
     if (!read.ok) throw new Error(JSON.stringify(read.problems));
     const plain = (all: PackFiles) => [...all].map(([path, f]) => [path, text(f.bytes), f.executable]).sort();
     expect(plain(read.files)).toEqual(plain(files));
+  });
+
+  it('writes no time of day, and ends as tar asks', () => {
+    const tar = writeTar(new Map([['a', file('b')]]));
+    expect(tar.length).toBe(4 * 512);
+    expect(text(tar.subarray(136, 147))).toBe('00000000000');
+    expect(tar.subarray(1024).every((b) => b === 0)).toBe(true);
   });
 
   it('gives the same bytes for the same files, in whatever order they come', () => {

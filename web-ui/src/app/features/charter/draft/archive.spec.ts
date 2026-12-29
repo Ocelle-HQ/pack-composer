@@ -38,10 +38,12 @@ describe('readArchive', () => {
     expect([...archive.files.keys()]).toEqual(['pack.yaml', 'tactics/a.yaml']);
   });
 
-  it('finds the pack beside the file macOS adds, and keeps that file', async () => {
-    const archive = await opened(await gzipped(rawTar({ name: '._p', text: 'x' }, { name: 'p/pack.yaml' })));
+  it('finds the pack beside the file macOS adds, and names that file', async () => {
+    const archive = await opened(await gzipped(rawTar({ name: '._p', text: 'x' }, { name: 'p/pack.yaml' }, { name: 'p/._p', text: 'y' })));
     expect(archive.topFolder).toBe('p');
-    expect([...archive.files.keys()]).toEqual(['._p', 'pack.yaml']);
+    expect([...archive.files.keys()]).toEqual(['pack.yaml', '._p']);
+    expect(text(archive.files.get('._p')!.bytes)).toBe('y');
+    expect(archive.beside).toEqual(['._p']);
   });
 
   it('names a folder without a file', async () => {
@@ -66,10 +68,16 @@ describe('readArchive', () => {
   });
 
   it('stops unpacking at the limit, whatever the packed size says', async () => {
-    const bomb = await gzipped(new Uint8Array(MAX_BYTES + 1));
-    expect(bomb.length).toBeLessThan(100_000);
+    expect(await reasonFor(await gzipped(new Uint8Array(MAX_BYTES + 1)))).toBe('It holds more than 32 MiB when unpacked.');
+    // Of a larger one only the beginning is unpacked: all at once would fill the memory before anything can be counted.
+    const bomb = await gzipped(new Uint8Array(6 * MAX_BYTES));
+    const given = vi.spyOn(WritableStreamDefaultWriter.prototype, 'write');
     expect(await reasonFor(bomb)).toBe('It holds more than 32 MiB when unpacked.');
-  });
+    const taken = given.mock.calls.reduce((sum, [part]) => sum + (part as Uint8Array).length, 0);
+    given.mockRestore();
+    expect(taken).toBeGreaterThan(0);
+    expect(taken).toBeLessThan(bomb.length / 2);
+  }, 30_000);
 
   it('does not read a file that is too large', async () => {
     const arrayBuffer = vi.fn();

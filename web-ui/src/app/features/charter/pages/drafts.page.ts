@@ -1,4 +1,4 @@
-import { Component, ElementRef, afterNextRender, computed, inject, Injector, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, Injector, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
@@ -106,6 +106,7 @@ export class DraftsPage {
   private readonly refusal = viewChild<ElementRef<HTMLElement>>('refusal');
 
   protected readonly named = NAMED;
+  private left = false;
   /** An archive that waits for the person to give up the open draft. */
   protected readonly next = signal<File | null>(null);
   protected readonly loss = computed(() => {
@@ -114,7 +115,11 @@ export class DraftsPage {
   });
 
   constructor() {
-    this.state.forgetNews();
+    // On leaving, not on coming: an archive refused while the person was elsewhere is still to be said.
+    inject(DestroyRef).onDestroy(() => {
+      this.left = true;
+      this.state.forgetNews();
+    });
     if (this.router.currentNavigation()?.extras.info === DISCARD) this.discard();
   }
 
@@ -128,7 +133,10 @@ export class DraftsPage {
   }
 
   protected async open(file: File): Promise<void> {
-    if (await this.state.open(file)) await this.router.navigate(['/drafts/content']);
+    const opened = await this.state.open(file);
+    // Someone who went to another page meanwhile stays there.
+    if (this.left) return;
+    if (opened) await this.router.navigate(['/drafts/content']);
     else this.focusSoon(() => this.refusal());
   }
 
