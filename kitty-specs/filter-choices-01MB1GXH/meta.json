@@ -29,6 +29,7 @@
   "purpose_context": "On an activation's page the State filter offers three counts that Charter refuses to filter by. On the pages of a pack and of an activation the Kind filter looks as if there were no kinds when Charter could not list them. This mission repairs both.",
   "purpose_tldr": "The State filter offers only what Charter can answer, and the Kind filters say when the kinds cannot be read.",
   "slug": "filter-choices-01MB1GXH",
+  "status_phase": "1",
   "target_branch": "claude/mission-filter-choices",
   "topology": "single_branch",
   "topology_source": "explicit"
