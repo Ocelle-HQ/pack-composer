@@ -30,7 +30,8 @@
       "last_transition_at": "2026-12-29T20:28:29.634898+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Ready for review"
+        "Ready for review",
+        "Finding 1 of review 1 repaired, with a check that was red before"
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
