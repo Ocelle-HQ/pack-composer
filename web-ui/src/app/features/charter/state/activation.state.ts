@@ -69,11 +69,12 @@ export class ActivationState {
   /**
    * What the top of the page shows of the summary. When both could not be read
    * for the same reason, this is `ready` without data: the document section
-   * gives the reason, and the top points there. Which of the two it is, is
-   * known once the activation is answered too. Until then facts that are there
-   * stay, marked once their own read has failed, so that no reason comes only
-   * to go again. Otherwise `ready` is not marked as refreshing: the note would
-   * move the whole page.
+   * gives the reason, and the top points there. Whether it does is known only
+   * once both are answered. Until then the top keeps what is still true: facts,
+   * marked as refreshing once their own read has failed; its own reason, or the
+   * new one; the pointer, while both still fail alike. Otherwise it is loading,
+   * so that no reason comes only to go again. Facts whose own read has not
+   * failed are not marked: the note would move the whole page.
    */
   readonly facts: Signal<CharterView<EffectiveArtifactPage>> = linkedSignal<
     { id: string | undefined; summary: CharterView<EffectiveArtifactPage>; activation: CharterView<unknown> },

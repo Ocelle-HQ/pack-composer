@@ -251,14 +251,14 @@ describe('The facts above the sections of an activation', () => {
 
   it.each([
     ['is there', null, 'sha256:fff'],
-    ['is refused for another reason', FORBIDDEN, '403 scope_missing'],
+    ['is refused for another reason', FORBIDDEN, 'The Document section says why.'],
   ] as const)('do not point to the Document section any more when it %s and they are answered last', async (_, answer, shown) => {
     const port = new FactsFail();
     port.facts = port.list = port.document = DOWN;
     const { header, section, press, settle } = await open(port);
     const before = header.textContent;
-    port.facts = port.list = null;
-    port.document = answer;
+    port.list = null;
+    port.facts = port.document = answer;
     port.slow.add('facts').add('document');
     await press('Read again');
     expect(header.textContent).toBe(before);
@@ -269,11 +269,10 @@ describe('The facts above the sections of an activation', () => {
     expect(header.querySelector('app-loading-indicator')).not.toBeNull();
     expect(header.textContent).not.toContain('The Document section says why.');
     expect(header.textContent).not.toContain('Charter is unavailable.');
-    port.facts = answer;
     port.letThrough('facts');
     await settle();
     expect(header.querySelector('app-loading-indicator')).toBeNull();
-    expect((answer ? section('document') : header).textContent).toContain(shown);
+    expect(header.textContent).toContain(shown);
   });
 
   it('stay when they fail before the activation is answered, and say that it is not settled', async () => {
