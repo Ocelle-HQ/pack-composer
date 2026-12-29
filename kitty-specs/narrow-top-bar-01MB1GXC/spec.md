@@ -82,28 +82,28 @@ A person on a wide screen, with text at the normal size, sees the bar and the ta
 
 | ID | Title | User Story | Priority | Status | Delivery | No-op passable? |
 |----|-------|------------|----------|--------|----------|-----------------|
-| FR-001 | The bar fits | As a person on a phone, I want everything in the bar inside the window from 320 px up, with every connection status, so that no page scrolls sideways because of it. | High | Open | [build] | no |
-| FR-002 | Enlarged text fits | As a person who enlarges text to 200%, I want FR-001 to hold as well, so that I can read and use the bar. | High | Open | [build] | no |
-| FR-003 | A tall bar moves away | As a person with a small window, I want a bar that may have more than one row to scroll with the page, so that it covers nothing. | High | Open | [build] | no |
-| FR-004 | Same order and mark | As a keyboard or screen reader user, I want the order, the names and the mark of the current page unchanged, and the order on screen to be the same, so that I find my way as before. | High | Open | [ratchet] | yes; paired with FR-001 on the same page and width |
-| FR-005 | Same on a wide screen | As a person on a wide screen, I want one row, the same height and a fixed bar from 768 px at the normal text size, and tabs that look the same, so that nothing changes for me. | High | Open | [ratchet] | yes; paired with FR-003 and FR-007 on the same fixture |
-| FR-006 | Focus is not covered | As a keyboard user, I want what has the focus, or is jumped to, below the bar where the bar stays, so that I see where I am. | High | Open | [build] | no |
-| FR-007 | Tabs fit | As a person on a phone, I want every tab inside the window from 320 px up, also with text at 200%, so that I reach each part of a page. | High | Open | [build] | no |
+| FR-001 | The bar fits | As a person on a phone, I want everything in the bar inside the window from 320 px up, with every connection status, so that no page scrolls sideways because of it. | High | Done | [build] | no |
+| FR-002 | Enlarged text fits | As a person who enlarges text to 200%, I want FR-001 to hold as well, so that I can read and use the bar. | High | Done | [build] | no |
+| FR-003 | A tall bar moves away | As a person with a small window, I want a bar that may have more than one row to scroll with the page, so that it covers nothing. | High | Done | [build] | no |
+| FR-004 | Same order and mark | As a keyboard or screen reader user, I want the order, the names and the mark of the current page unchanged, and the order on screen to be the same, so that I find my way as before. | High | Done | [ratchet] | yes; paired with FR-001 on the same page and width |
+| FR-005 | Same on a wide screen | As a person on a wide screen, I want one row, the same height and a fixed bar from 768 px at the normal text size, and tabs that look the same, so that nothing changes for me. | High | Done | [ratchet] | yes; paired with FR-003 and FR-007 on the same fixture |
+| FR-006 | Focus is not covered | As a keyboard user, I want what has the focus, or is jumped to, below the bar where the bar stays, so that I see where I am. | High | Done | [build] | no |
+| FR-007 | Tabs fit | As a person on a phone, I want every tab inside the window from 320 px up, also with text at 200%, so that I reach each part of a page. | High | Done | [build] | no |
 
 ### Non-Functional Requirements
 
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
-| NFR-001 | Accessible | 0 new axe violations on the pages, at 320 and 1280 px, in light and dark. | Accessibility | High | Open |
-| NFR-002 | No regressions | 100% of the existing web UI and host tests pass, none skipped, weakened or edited; no budget warning. | Quality | High | Open |
+| NFR-001 | Accessible | 0 new axe violations on the pages, at 320 and 1280 px, in light and dark. | Accessibility | High | Done |
+| NFR-002 | No regressions | 100% of the existing web UI and host tests pass, none skipped, weakened or edited; no budget warning. | Quality | High | Done |
 
 ### Constraints
 
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
-| C-001 | Wrapping, no menu | The bar wraps. The tabs wrap in their shared component; `activation.page.ts` is not touched, because open work changes it. No menu that opens, no new component, no new dependency. | Scope | High | Open |
-| C-002 | Merges with open work | No conflict with any open pull request. 22 and 39 change the line of the status link and the line of the tab itself. | Technical | High | Open |
-| C-003 | Browser check waits for 22 | The unit runner cannot measure a layout. The browser check is kept as a patch in this folder and is added once the browser checks of pull request 22 are in. Red and green are proven in a trial merge. | Quality | High | Open |
+| C-001 | Wrapping, no menu | The bar wraps. The tabs wrap in their shared component; `activation.page.ts` is not touched, because open work changes it. No menu that opens, no new component, no new dependency. | Scope | High | Done |
+| C-002 | Merges with open work | No conflict with any open pull request. 22 and 39 change the line of the status link and the line of the tab itself. | Technical | High | Done |
+| C-003 | Browser check waits for 22 | The unit runner cannot measure a layout. The browser check is kept as a patch in this folder and is added once the browser checks of pull request 22 are in. Red and green are proven in a trial merge. | Quality | High | Done |
 
 ## Success Criteria *(mandatory)*
 
