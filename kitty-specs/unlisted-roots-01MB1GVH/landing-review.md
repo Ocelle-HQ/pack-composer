@@ -10,7 +10,7 @@ The last check before the clean branch is offered for a pull request. The clean 
 | `4dcb77c` | #47 | 111 pass | 20 pass | passes |
 | `848a9bf` | #52 | 116 pass | 20 pass | passes |
 
-Before them there are 87 web UI tests, 77 of them from `main`. The findings of the reviews are folded into the commit they belong to. See `red-proof.md` for the tests that failed first.
+The last one was also installed with `npm ci` in a fresh clone, tested and built there. Before them there are 87 web UI tests, 77 of them from `main`. The findings of the reviews are folded into the commit they belong to. See `red-proof.md` for the tests that failed first.
 
 ## With the open changes (NFR-003)
 
@@ -29,19 +29,19 @@ Merged on `main` at `8d72e3f` and tested as one tree, without and with this bran
 | `claude/readable-links` | `d8ed2f3` |
 | `claude/5-graph-view` | `8560f95` |
 | `claude/8-parent-packs` | `dede24f` |
-| `claude/mission-refused-roots` | `dc2c6fe` |
+| `claude/refused-roots` | `211542f` |
 | `claude/mission-filter-choices` | `1acf524` |
 | `claude/mission-narrow-top-bar` | `565cb75` |
 | `claude/mission-delete-unreadable` | `a57ac5a` |
 | `claude/mission-reread-after-change` | `7e5aea4` |
 
-- Some of these conflict with each other, mostly in the documentation. That was resolved by hand once, and the same tree was tested without and with this branch. This branch itself merges with 0 conflicts.
+- Some of these conflict with each other, mostly in the documentation. That was resolved by hand once, and the same tree was tested without and with this branch. This branch itself merges with 0 conflicts, and the production build passes on the tree with it.
 - `claude/no-false-replace` conflicts with an open branch in a file this mission does not touch, and is not in that tree. This branch merges with it alone without a conflict.
 
 | Checked | Without | With |
 |---|---|---|
-| web UI tests | 1139 pass | 1168 pass |
-| host tests | | 39 pass |
+| web UI tests | 1141 pass | 1170 pass |
+| host tests | 39 pass | 39 pass |
 | browser checks | 92 pass, 7 fail, 19 skipped | the same, and the same 7 |
 
 Six of the 7 come from two open branches: one moves the address of the page that creates an activation, the other still checks the old one. The seventh is a check of the graph view that does not fit the top bar that wraps; its repair travels with that branch.
