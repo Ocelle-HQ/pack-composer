@@ -304,6 +304,45 @@ describe('RegistrationPage', () => {
     });
   }
 
+  describe('with one name twice in the index, sends for each row what that row says', () => {
+    const entry = (id: string) => ({ name: 'twin', asset: `${id}.tar.gz`, sha256: id.repeat(32), descriptor_pack_id: id, version: '1.0.0', depends_on: [] });
+    const openPacksIndex = ok({ source: { kind: 'url', location: 'l' }, assetBaseUrl: 'https://example.test', index: { schema_version: 1, tag: 'v1', packs: [entry('D1'), entry('D2')] } });
+    const SAME = 'Replace held twin';
+    const OTHER = 'Replace the other pack held as twin';
+    const AT = { ifMatch: '"sha256:p"' };
+    const NEW = { ifNoneMatch: '*' };
+    const cases: [string, Record<string, string>, [string, string, object][]][] = [
+      ['the first is held', { twin: 'D1' }, [['4.0.0', SAME, AT], ['another pack holds this id', OTHER, AT]]],
+      ['the second is held', { twin: 'D2' }, [['another pack holds this id', OTHER, AT], ['4.0.0', SAME, AT]]],
+      ['the first is held under another id', { mine: 'D1' }, [['held as mine', 'Register twin', NEW], ['not held', 'Register twin', NEW]]],
+      ['a third pack holds the name', { twin: 'D3' }, [['another pack holds this id', OTHER, AT], ['another pack holds this id', OTHER, AT]]],
+    ];
+    for (const [when, held, rows] of cases) {
+      for (const [i, [holds, label, precondition]] of rows.entries()) {
+        it(`row ${i + 1}, when ${when}`, async () => {
+          // Refused at once, so that the next press may follow.
+          const port = holding(held, { openPacksIndex, registerFromSource: refused({ title: 'No', status: 422 }) });
+          const fixture = setup(port);
+          fixture.detectChanges();
+          await settle();
+          fixture.detectChanges();
+          const row = (fixture.nativeElement as HTMLElement).querySelectorAll('app-index-table tbody tr')[i];
+          expect(row.querySelectorAll('td')[4].textContent).toContain(holds);
+          const [preview, write] = Array.from(row.querySelectorAll('button'));
+          expect(write.getAttribute('aria-label')).toBe(label);
+          for (const [button, dryRun] of [[preview, true], [write, false]] as const) {
+            port.calls.length = 0;
+            button.click();
+            await settle();
+            const [source, dry, sent] = port.calls.find((c) => c.method === 'registerFromSource')!.args;
+            expect([(source as { sha256: string }).sha256, dry, sent]).toEqual([entry(`D${i + 1}`).sha256, dryRun, precondition]);
+            fixture.detectChanges();
+          }
+        });
+      }
+    }
+  });
+
   it('says when the identity could not be compared', async () => {
     const answer = await new FixtureCharterPort().openPacksIndex();
     if (answer.kind !== 'ok') throw new Error('fixture index');

@@ -21,7 +21,8 @@ export { registrationLabel, type RegistrationInHand, type RegistrationRequest } 
  * The precondition a registration of this pack id names, from what the page
  * shows Charter holds: replace only at the revision read, or create only if
  * none is held. Null when the pack is held but its revision could not be read:
- * then nothing is sent.
+ * then nothing is sent. `matchHeld` looks up the same id, so a row of the index
+ * says what is sent from it, also where another pack holds the id.
  */
 export function preconditionFor(packId: string, held: ReadonlyMap<string, HeldPack>): RegistrationPrecondition | null {
   const h = held.get(packId);
@@ -198,11 +199,11 @@ export class RegistrationState {
     return v.status === 'ready' ? (v.data ?? null) : null;
   });
 
-  /** How the holdings match each index entry, by entry name; null while either is not known. */
-  readonly matches = computed<ReadonlyMap<string, HeldMatch> | null>(() => {
+  /** How the holdings match each index entry; by the entry itself, since an odd index may give one name to two. Null while either is not known. */
+  readonly matches = computed<ReadonlyMap<IndexPack, HeldMatch> | null>(() => {
     const held = this.held();
     const index = this.index.view().data;
-    return held && index ? new Map(index.index.packs.map((p) => [p.name, matchHeld(p, held)])) : null;
+    return held && index ? new Map(index.index.packs.map((p) => [p, matchHeld(p, held)])) : null;
   });
 
   /** The list of each index entry, were it opened now; null while the index or what is held is not known. */

@@ -48,8 +48,8 @@ export interface OpenListIntent {
           </tr>
         </thead>
         <tbody hlmTBody>
-          @for (p of packs(); track p.name; let i = $index) {
-            @let m = matches()?.get(p.name);
+          @for (p of packs(); track $index; let i = $index) {
+            @let m = matches()?.get(p);
             <tr hlmTr>
               <td hlmTd class="text-muted-foreground font-mono text-xs">{{ i + 1 }}</td>
               <td hlmTd>
@@ -142,8 +142,8 @@ export class IndexTable {
   readonly packs = input.required<IndexPack[]>();
   readonly tag = input('');
   readonly assetBaseUrl = input<string | null>(null);
-  /** How what Charter holds matches each pack, by name; null while it is not known. */
-  readonly matches = input<ReadonlyMap<string, HeldMatch> | null>(null);
+  /** How what Charter holds matches each pack; null while it is not known. */
+  readonly matches = input<ReadonlyMap<IndexPack, HeldMatch> | null>(null);
   /** The list each pack would be registered with; null while it is not known. */
   readonly lists = input<ReadonlyMap<IndexPack, RegistrationList> | null>(null);
   /** Whether what Charter holds is being read. */
