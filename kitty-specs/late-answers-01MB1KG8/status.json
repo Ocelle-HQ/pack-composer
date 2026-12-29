@@ -20,7 +20,7 @@
   "work_packages": {
     "WP01": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": null,
       "agent_profile": "reviewer-renata",
       "agent_profile_version": "1.0",
       "force_count": 2,
@@ -31,9 +31,11 @@
       "model": "__resolved_model_absent__",
       "notes": [
         "Ready for review",
-        "Handed in again with the implementer's profile, after folding the landing review"
+        "Handed in again with the implementer's profile, after folding the landing review",
+        "Sent back once by the operator's decision, only to record the implementer's profile; no finding about the work"
       ],
       "provider": "__resolved_provider_absent__",
+      "review": null,
       "review_result": {
         "feedback_path": "kitty-specs/late-answers-01MB1KG8/tasks/WP01-an-answer-belongs-to-its-activation/review-cycle-1.md",
         "reference": "review-cycle://late-answers-01MB1KG8/WP01-an-answer-belongs-to-its-activation/review-cycle-1.md",
@@ -41,12 +43,12 @@
         "verdict": "changes_requested"
       },
       "role": "reviewer",
-      "shell_pid": 20548,
-      "shell_pid_created_at": "1798574524.82",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
       "subtasks": {
-        "T001": "done",
-        "T002": "done",
-        "T003": "done"
+        "T001": "planned",
+        "T002": "planned",
+        "T003": "planned"
       }
     }
   }
