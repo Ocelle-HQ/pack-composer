@@ -375,7 +375,7 @@ describe('RegistrationListView, in a run', () => {
       [held('foundation')],
       'testing',
       answered('refused', { problem: { title: 'Several faults', status: 422, violations: [outOfRange] } }),
-      'Held packs are left as they are, also the one Charter names: asking again helps only once that one has changed. The README says what remains, under "Running locally".',
+      'Held packs are left as they are, also the one Charter names: asking again helps only once that one has changed. The README says what remains, under "Registering packs".',
     ],
   ];
   for (const [what, holds, name, result, next] of nexts) {

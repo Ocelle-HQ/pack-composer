@@ -105,24 +105,55 @@ The host reads:
 | `OPEN_PACKS_INDEX_FILE` | — | A local registration index file, for example one built from an unreleased Open Packs commit. |
 | `OPEN_PACKS_ASSET_BASE_URL` | the index's release | Where the archives the index names are published. |
 
-Registration needs Charter started with `--charter.registration.enabled=true` and a token with `offering:publish`.
-Registering from the index asks Charter to fetch the archive itself, which needs Charter's https source switched on for
-the archive's host (`charter.pack-sources.https.enabled`, `charter.pack-sources.https.allowed-hosts`); otherwise
-Charter refuses and says so, and an uploaded archive works instead.
+### Registering packs
 
-Where the index says that a pack builds on packs Charter does not hold, its button reads "Register with n others…" and
-opens a list: those packs in the index's order, beside what Charter holds. Nothing is sent until you agree to the list.
-Then Charter is asked for one pack at a time, and the first that does not succeed ends the run.
+Registering needs a token with `offering:publish`, and Charter started with registration on. For packs from the index,
+Charter fetches each archive itself: its https source has to be on, for both hosts that GitHub serves releases from.
+Stop Charter and start it with all three:
+
+```bash
+CHARTER_TOKEN="$(cat charter.token)" java -jar spec-kitty-charter-service-0.1.0-rc.10.jar \
+  --configRootLocation="$PWD/charter" --server.port=18080 \
+  --charter.registration.enabled=true \
+  --charter.pack-sources.https.enabled=true \
+  --charter.pack-sources.https.allowed-hosts=github.com,release-assets.githubusercontent.com
+```
+
+Start the host with `OPEN_PACKS_RELEASE=v0.4.0` as well: Charter `rc.10` refuses the `foundation` pack of Open Packs
+v0.5.0 and v0.6.0, and most other packs build on it. With the https source off, Charter refuses and says so; an archive
+you download and upload works instead.
+
+**A pack with the packs it builds on.** Where the index says that a pack builds on packs Charter does not hold, its
+button reads "Register with n others…", or "Replace with n others…" if Charter holds the pack itself. It opens a list:
+those packs in the index's order, beside what Charter holds. Nothing is sent until you agree to the list. Then Charter
+is asked for one pack at a time, and the first that does not succeed ends the run.
 
 - The list shows what the index names and what Charter holds. It does not judge whether a version fits a range, and it
   leaves every held pack as it is, except the one you asked for. Charter decides on each pack.
-- A run that ends early is not undone: the packs registered by then stay, and Pack Composer does not remove them. To go
-  on, ask for the list again. Leaving the page also ends a run; Charter finishes the pack it has accepted.
-- Some packs ask for each other's exact version, as those of Open Packs' foundation family do. Once Charter holds two of
-  them, it refuses a new version of either, in any order, and the list does not offer one. What remains is
-  outside Pack Composer: remove the packs through Charter, those that build on others first, and register the
-  new versions; or place the files of the new versions yourself. Packs stored in an older descriptor format are
-  different: register the new release over them, one by one, as Charter says.
+- "Ask Charter for … alone" sends only the pack you asked for. Charter refuses it if a pack it builds on is missing.
+- "Stop after…" ends the run once the pack in hand is done.
+- A run that ends early is not undone: the packs registered by then stay. To go on, ask for the list again. Leaving the
+  page also ends a run; Charter finishes the pack it has accepted.
+
+**A pack of your own.** When Charter refuses it because packs it builds on are not held, the page names those the index
+has and offers a list for them. Your pack is not on that list. The form stays filled in: send your pack again yourself
+once the others are held.
+
+**Packs that ask for each other's exact version**, as those of Open Packs' foundation family do. Once Charter holds two
+of them, it refuses a new version of either, in any order, and the list does not offer one. What remains is outside Pack
+Composer: remove the packs through Charter and register the new versions, or place the files of the new versions
+yourself.
+
+**Removing a pack** is done through Charter, with registration on and the same token:
+
+```bash
+curl -X DELETE -H "Authorization: Bearer $(cat charter.token)" -H 'If-Match: *' \
+  http://127.0.0.1:18080/api/v1/packs/<packId>
+```
+
+`If-Match` is required: `*`, or the pack's revision in double quotes to remove only that. Charter refuses with `409`
+while another pack, an activation or another pack's artefact still depends on the pack, and names them; remove those
+first.
 
 ### Working on the web UI
 

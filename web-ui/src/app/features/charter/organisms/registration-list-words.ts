@@ -244,7 +244,7 @@ function nextStep(list: RegistrationList, run: RegistrationRun): string {
   if (problem?.status === 412) return takenId(name);
   const says = (code: string) => [problem, ...(problem?.violations ?? [])].some((p) => p?.code === code);
   if (says('pack_dependency_out_of_range')) {
-    return 'Held packs are left as they are, also the one Charter names: asking again helps only once that one has changed. The README says what remains, under "Running locally".';
+    return 'Held packs are left as they are, also the one Charter names: asking again helps only once that one has changed. The README says what remains, under "Registering packs".';
   }
   const inNoIndex = list.entries.filter((e) => e.action.kind === 'none' && e.askedBy.some((a) => a.name === name)).map((e) => e.name ?? e.key);
   if (says('pack_dependency_unknown') && inNoIndex.length) {

@@ -166,7 +166,7 @@ describe('the words of a run', () => {
       'Charter refused writing, 2 of 5: Precondition Failed. 1 of 5 packs registered, 3 not sent. Another pack holds the id writing and was not replaced. Asking again gives the same refusal while it does. To put this one in its place, use Replace in its row of the index table; that replaces the other pack. The button is there once Charter holds the packs it builds on.'],
     ...(['pack_dependency_out_of_range', null] as const).map((own): [string, ReturnType<typeof run>, string, string, string] => {
       const title = own ? 'Refused' : 'Several faults';
-      const next = 'Held packs are left as they are, also the one Charter names: asking again helps only once that one has changed. The README says what remains, under "Running locally".';
+      const next = 'Held packs are left as they are, also the one Charter names: asking again helps only once that one has changed. The README says what remains, under "Registering packs".';
       return [`a held pack is out of range, ${own ? 'as the problem itself' : 'among several faults'}`,
         run(five, 'testing', 'refused', own ? refusedWith(own) : faults('manifest_invalid', 'pack_dependency_out_of_range')),
         'Stopped at testing: 0 of 5 packs registered', `This run registered no pack. writing, ${LAST_THREE} ${FORCE} ${next}`,
