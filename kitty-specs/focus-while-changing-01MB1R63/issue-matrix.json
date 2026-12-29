@@ -21,7 +21,7 @@
       "scope": null,
       "source_file": null,
       "title": "Changing an activation with the keyboard loses your place on the page",
-      "verdict": "in-mission",
+      "verdict": "fixed",
       "wp": "WP01"
     },
     "#66": {
