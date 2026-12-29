@@ -16,7 +16,8 @@ import { Directive, input, output, signal } from '@angular/core';
     '[attr.aria-disabled]': "unavailable() && held() ? 'true' : null",
     '(focus)': 'held.set(true)',
     '(blur)': 'left($event)',
-    '(click)': 'press()',
+    '(pointerdown)': 'down()',
+    '(click)': 'press($event)',
     '(keydown)': 'keydown($event)',
   },
 })
@@ -27,8 +28,18 @@ export class HoldFocus {
 
   protected readonly held = signal(false);
 
-  protected press(): void {
-    if (!this.unavailable()) this.pressed.emit();
+  /** Whether the mouse button, finger or pen last went down while the button was unavailable. */
+  private tooEarly = false;
+
+  // A method: Angular prevents the event when the expression of a listener gives `false`.
+  protected down(): void {
+    this.tooEarly = this.unavailable();
+  }
+
+  /** A press that began while the button was unavailable is ignored: by its end the button may do something else. */
+  protected press({ detail }: MouseEvent): void {
+    // A click that a key or a program makes has no detail, and no pointer went down for it.
+    if (!this.unavailable() && !(this.tooEarly && detail > 0)) this.pressed.emit();
   }
 
   /**

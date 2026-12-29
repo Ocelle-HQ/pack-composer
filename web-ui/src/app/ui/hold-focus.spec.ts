@@ -120,4 +120,43 @@ describe('A button that holds the focus', () => {
       expect(goesThrough('Tab', { shiftKey, repeat: true })).toBe(true);
     });
   }
+
+  describe('with a mouse, a finger or a pen', () => {
+    const down = () => save().dispatchEvent(new Event('pointerdown', { bubbles: true, cancelable: true }));
+    /** A click counts its presses; one that a key or a program makes has none. */
+    const click = (detail = 1) => save().dispatchEvent(new MouseEvent('click', { bubbles: true, detail }));
+    const presses = () => fixture.componentInstance.presses;
+
+    it('is not pressed when it went down while unavailable and is released later', async () => {
+      await focus('save');
+      await become(true);
+      down();
+      await become(false);
+      click();
+      expect(presses()).toBe(0);
+      down();
+      click();
+      expect(presses()).toBe(1);
+    });
+
+    it('is pressed when it went down while available', async () => {
+      await focus('save');
+      // Not prevented, or a browser would not give it the focus.
+      expect(down()).toBe(true);
+      click();
+      expect(presses()).toBe(1);
+    });
+
+    it('is not blocked by such a press that was released elsewhere', async () => {
+      await focus('save');
+      await become(true);
+      down();
+      await become(false);
+      click(0);
+      expect(presses()).toBe(1);
+      down();
+      click();
+      expect(presses()).toBe(2);
+    });
+  });
 });
