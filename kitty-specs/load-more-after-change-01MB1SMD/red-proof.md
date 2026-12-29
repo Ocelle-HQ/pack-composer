@@ -2,7 +2,7 @@
 
 The new and changed tests were run on the code before the fix. For that, `startsOver` (always false) and `startedOver` (never called) were added there without effect, as the tests do not compile without them. Messages are shortened with "…". "2 pages" means the pages of a pack and of an activation.
 
-23 fail and 202 pass, of 225.
+20 fail and 208 pass, of the 228 tests there were then.
 
 | Test | Message seen |
 |---|---|
@@ -19,25 +19,32 @@ The new and changed tests were run on the code before the fix. For that, `starts
 | It counts one page more in the size Charter chose | expected { … cursor: 'new-1' … } to deeply equal … |
 | It shows what came when it is refused again meanwhile, and does not ask for more and more | reads that wait for an answer: expected 0 to be greater than 0 |
 | It tells its owner: once the rows are in; of a part; after the next try (3 tests) | expected "vi.fn()" to be called 1 times, but got 0 times; expected 0 to be greater than 0; expected 'ready' to be 'unavailable' |
-| Half-way, it goes on where it stopped after 400 with a code, 401, 404 and 500 (4 tests) | expected … to deeply equal { params: 'a', cursor: 'new-1', … } |
+| A list that was started over half-way and is refused again later starts over again (the last step of an older test) | expected 'newer-2' to be undefined |
 
-The mixed rows appear where the test lets Charter answer the old cursor with rows, which Charter itself does not do. The last 4 tests are about the rule of the branch below this one, which started over half-way after every refusal.
+The mixed rows appear where the test lets Charter answer the old cursor with rows, which Charter itself does not do.
 
-Guards, which pass before the fix: after another refusal there is no such sentence and the button says "Load more" (2 pages); another choice forgets it; after 400 with a code, 401, 404, 500 and unavailable the same page is asked for again (5 tests), after unavailable also half-way.
+The landing pass then found that a new start which had failed was remembered too long. On the code before that repair, 3 tests fail and 228 pass:
+
+| Test | Message seen |
+|---|---|
+| The list tells its owner nothing of another choice, or of a list read again as a whole, when the new start has failed, or is still under way (2 tests) | expected "vi.fn()" to not be called at all, but actually been called 1 times |
+| The rest of the page is left alone by another choice, and read once by "Read again", when the new start has failed | expected 2 to be 1 |
+
+Guards, which pass before the fix: after another refusal there is no such sentence and the button says "Load more" (2 pages); another choice forgets it; after 400 with a code, 401, 404, 500 and unavailable the same page is asked for again (5 tests), also half-way (5 tests). Four of the last five failed, too, while the branch below started over half-way after every refusal; it has the narrower rule now.
 
 ## Breaks
 
-Each part of the fix was broken alone, and the 97 tests of the list, its later pages and the pages that show it were run.
+Each part of the fix was broken alone, and the 100 tests of the list, its later pages and the pages that show it were run.
 
 | Break | Tests that fail |
 |---|---|
-| any 400 counts as a refused place | 2 |
-| any refusal without a code counts | 2 |
-| every refusal counts | 15 |
+| any 400 counts as a refused place | 3 |
+| any refusal without a code counts | 4 |
+| every refusal counts | 18 |
 | the list does not start over | 18 |
 | not one page more | 12 |
-| one page more at every press | 2 |
-| the number of requests does not grow with it | 8 |
+| one page more at every press | 10 |
+| the number of requests does not grow with it | 5 |
 | the size is that of the last answer | 1 |
 | reason and button go while the list is read | 8 |
 | the owner is told at the press | 5 |
@@ -52,16 +59,24 @@ Each part of the fix was broken alone, and the 97 tests of the list, its later p
 | no possible reason on an activation | 2 |
 | that reason on a pack, too | 2 |
 
+And with the repair of the landing pass, of 103 tests:
+
+| Break | Tests that fail |
+|---|---|
+| another choice keeps the memory of a new start | 3 |
+| reading everything again keeps it | 3 |
+| asking once more forgets it | 2 |
+
 One more break, in a line that learnt the page size from later pages, failed no test. The line did nothing that the first page had not done, and was removed.
 
 ## With the fix
 
-225 web UI tests and 20 host tests pass; the production build has no budget warning.
+232 web UI tests and 20 host tests pass; the production build has no budget warning.
 
 In Chromium, light and dark, with a stand-in for Charter that refuses a cursor once the activation has changed:
 
 - 60 rows, a change, one press: the rows stay, the sentence and Charter's refusal stand below, the focus is on "Read the list again". Next press: one request for 90 rows, all of the new state, the focus on row 61, the new revision in the header. "Load more" then goes on.
-- A Charter that refuses every cursor: each press sends one request, and none is sent without a press.
+- A Charter that refuses every cursor: each press is one attempt, and nothing is sent without a press.
 - Charter down at that press: "Charter is unavailable" with "Try again", which brings the 120 rows then asked for.
 - On a pack: the same, without a word of a change.
 - axe finds nothing new on the rows, the sentence and the button. With a refusal it names the heading of Charter's problem (`heading-order`), which this change does not touch.

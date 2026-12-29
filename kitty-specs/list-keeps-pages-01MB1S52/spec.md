@@ -46,8 +46,8 @@ A person has several hundred rows on screen and presses "Read again". Charter an
 **Acceptance Scenarios**:
 
 1. **Given** the second part is refused or unavailable, **When** that is known, **Then** the rows of the first part are shown, with the reason and one button below them.
-2. **Given** that part was unavailable, **When** the button is pressed, **Then** the next rows follow those that are there.
-3. **Given** it was refused, **When** the button is pressed, **Then** the whole list is read again, the reason and the button stay until it is in, and the focus goes to the first new row: Charter refuses to go on in a list that somebody else changed meanwhile.
+2. **Given** that part was unavailable or refused, **When** the button is pressed, **Then** the next rows follow those that are there; and when it fails again, those that are there stay.
+3. **Given** Charter no longer takes the cursor of that part, which it says with a `400` without a code, **When** the button is pressed, **Then** the whole list is read again, the reason and the button stay until it is in, and the focus goes to the first new row: Charter does not go on in a list that somebody else changed meanwhile.
 4. **Given** the first part fails already, **When** that is known, **Then** the section says why, as before; and once it can be read again, as many rows as before come back.
 
 ### User Story 3 - Choose something else (Priority: P2)

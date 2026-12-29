@@ -38,7 +38,23 @@ They use it as an example of any refusal, and expect that the same place is sent
 | the same | `pages/load-more.spec.ts`: "keeps the rows when Charter refuses, and reads the same page again" | 2 |
 | `claude/explorer-fixes` | `state/paged-list-empty.spec.ts`: "is not said when a later page is refused, and that page can be asked for again" | 1 |
 
-Each keeps its assertions and gets a refusal that leaves the place as it was. Where the same constant is used for something else, only this use changes.
+Each keeps its assertions and gets a refusal that leaves the place as it was: a 500 with a code.
+
+The tests of the two open pull requests cannot change here. Whoever merges second applies the patch, from the root of the repository, with `git apply`:
+
+| Pull request from | Patch | Tests it corrects |
+|---|---|---|
+| `claude/16-test-gaps` | `research/16-test-gaps.patch` | 3 |
+| `claude/explorer-fixes` | `research/explorer-fixes.patch` | 1 |
+
+Each patch also applies to its own branch alone, and all tests pass there: 195 and 115. The corrected tests still prove what they were written for. On each branch the handling of a refused later page was broken in four ways, with the tests as they were and as corrected:
+
+| Break | Of the 3 in `claude/16-test-gaps` fail | Of the 1 in `claude/explorer-fixes` fails |
+|---|---|---|
+| the refusal takes the rows away | 3 before, 3 after | none, before and after: its list has no rows |
+| the refusal takes the button away | 3, 3 | 1, 1 |
+| the refusal is not shown | 3, 3 | 1, 1 |
+| the refusal says that there is nothing | 3, 3 | 1, 1 |
 
 `claude/explorer-fixes` changes `paged-list.ts` where rows are added and where a list counts as empty, not where a refusal is kept.
 
@@ -66,3 +82,20 @@ Two fresh reviewers. The plan was then written for the code of `claude/mission-l
 | What the plan says of the page size is no longer true | corrected |
 
 `pages/changed-row-stays.spec.ts` and `state/paged-list-keeps-rows.spec.ts` of the base use a 400 without a code for a re-read that stopped half-way. That still starts over; only the name of the button changes there.
+
+## The base after its own review
+
+The base then took the same rule: half-way, too, a list starts over only after a 400 without a code. Its `isCursorRefused()` takes the place of the function this mission had for it, and `inPart` goes as planned.
+
+One of its tests changes: `state/paged-list-keeps-rows.spec.ts`, "shows what came when Charter no longer takes the cursor, says why, and then starts anew". Its last step expected that, outside of a re-read, a refused place is sent again. That is the fault this mission repairs, so the step now expects the start of the list.
+
+## Review of WP01
+
+Approved. The reviewer repeated the red run and broke the fix in 15 ways, each noticed by a test. In 8000 random orders of presses, re-reads, filters, changes and outages, no refused place was sent again and no rows of two states were mixed. The findings are all low:
+
+| Finding | Outcome |
+|---|---|
+| `docs/architecture.md` says of every list what is true of an activation's only | corrected |
+| Another activation on the same page, chosen while the list starts over, is read once more than needed | first accepted, then repaired, see the landing pass |
+| "Read again" at the top while the list starts over reads the rest of the page twice | the same |
+| After an outage, "Try again" takes the focus to the section, not to the first added row | accepted: the way of every section, see "The focus is not lost" in `docs/architecture.md` |
