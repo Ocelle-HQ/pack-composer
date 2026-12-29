@@ -25,7 +25,7 @@
       "wp": "WP02"
     },
     "#49": {
-      "evidence_ref": "",
+      "evidence_ref": "fix(web-ui): keep what has the focus below the top bar; e2e/top-bar.spec.ts in research/browser-checks.patch",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -33,7 +33,7 @@
       "scope": null,
       "source_file": "spec.md",
       "title": "In a low window the bar hides the element that has the focus",
-      "verdict": "unknown",
+      "verdict": "fixed",
       "wp": "WP01"
     }
   },
