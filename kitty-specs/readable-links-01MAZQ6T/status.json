@@ -20,7 +20,7 @@
   "work_packages": {
     "WP01": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": "claude::reviewer-renata",
       "agent_profile": "reviewer-renata",
       "agent_profile_version": "1.0",
       "force_count": 0,
@@ -30,7 +30,8 @@
       "last_transition_at": "2026-12-29T02:04:52.715274+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Three product commits, each green by itself: items link only with Charter's link, a pack's filter offers only listed kinds, both filters send Charter's word. Web UI 100 tests, host 20, build without warning. Red proof in red-proof.md."
+        "Three product commits, each green by itself: items link only with Charter's link, a pack's filter offers only listed kinds, both filters send Charter's word. Web UI 100 tests, host 20, build without warning. Red proof in red-proof.md.",
+        "Review passed: each behaviour edit reverted alone fails a test for its own reason; repairs that list kinds fail; each of the three commits passes tests and build, the third also reverts alone; host tests pass; red proof spot-checked. Nits only, on the fixture port."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
