@@ -55,6 +55,9 @@ Rules the code keeps:
   rest. The three names come from `EffectiveArtifactState` in Charter's contract and stand in
   `state/activation.state.ts`, because no read answers them as data. A chosen state stays in the filter, without a
   count, when a later summary leaves it out or cannot be read, until the person chooses another state or every state.
+  The Kind filters of a pack and of an activation say when the kinds are being read, and when they could not be read:
+  Charter's refusal, or the reason, with a button to ask again. The list never waits for the kinds. The page of an
+  activation reads unread kinds again whenever it reads again; kinds it has are not read twice.
 - **Writes are intentions.** `state/activation-editor.ts` holds the intent table: each intention (select, unselect,
   exclude, reactivate, apply a preset, set the packs, delete) maps to exactly one Charter operation. A write names the
   entity tag the page last read (`If-Match`; a create under a chosen id sends `If-None-Match: *`). After a write the
