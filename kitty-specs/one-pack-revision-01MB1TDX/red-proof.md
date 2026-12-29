@@ -105,8 +105,10 @@ The other two are "is read again with what stands around it once Charter can be 
 
 ## After the landing pass
 
-One finding changed the code: the revision of the first page stayed unknown although the facts, read later, showed it. Its test failed before the repair:
+One finding changed the code, in two steps: the revision of the first page stayed unknown although the facts, read later, showed it; and after the first repair it was forgotten again after one press. The tests stand under "and whose facts could be read only later, but before another pack changed". Each failed before the repair it is for:
 
-`goes on after a change of another pack when the facts could be read only later, but before that change`: AssertionError: expected [ 'foundation/artifacts?pageCursor=2' ] to deeply equal [ …(2) ]
+- first repair, "goes on" after one change: AssertionError: expected [ 'foundation/artifacts?pageCursor=2' ] to deeply equal [ …(2) ]
+- second repair, "goes on, also after the next change": AssertionError: expected [ 'foundation/artifacts?pageCursor=4' ] to deeply equal [ …(2) ]
+- second repair, "goes on once the question about its revision is answered": AssertionError: expected [ 'foundation/artifacts?pageCursor=2' ] to deeply equal [ …(2) ]
 
-After it, all 35 tests of `pack-replaced.spec.ts` pass.
+The first is now the first half of the second. All 36 tests of `pack-replaced.spec.ts` pass.

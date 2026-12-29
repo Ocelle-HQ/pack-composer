@@ -1,4 +1,6 @@
 {
+  "contracts": "none",
+  "contracts_rationale": "No interface to Charter or the host changes.",
   "created_at": "2026-12-29T21:13:49.867438+00:00",
   "flattened": false,
   "friendly_name": "One revision in the list of a pack",
@@ -9,7 +11,7 @@
   "mission_type": "software-dev",
   "pr_bound": true,
   "purpose_context": "Charter goes on with the list of a pack's artefacts after the pack was replaced, so \"Load more\" put rows of the new revision below those of the old one without a word. This mission checks that a later page comes from the same revision before it is added.",
-  "purpose_tldr": "The list of a pack's artefacts never holds rows of two revisions; when the pack was replaced meanwhile, the page says so and offers to read the list again.",
+  "purpose_tldr": "The list of a pack's artefacts never holds rows of two revisions; when the pack was replaced meanwhile, the page says that it may have changed and offers to read the list again.",
   "slug": "one-pack-revision-01MB1TDX",
   "target_branch": "claude/mission-one-pack-revision",
   "topology": "single_branch",
