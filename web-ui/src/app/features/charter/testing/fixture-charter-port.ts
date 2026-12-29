@@ -46,10 +46,11 @@ export const FIXTURES = {
   } as Offering,
   kinds: {
     kinds: [
-      { kind: 'directive', artifact: true, activatable: true },
-      { kind: 'agent_profile', artifact: true, activatable: true },
-      { kind: 'mission_type', artifact: true, activatable: true },
-      { kind: 'lifecycle', artifact: false, activatable: false },
+      { kind: 'directive', artifact: true, activatable: true, artifactKind: 'directive', _links: { artifacts: { href: '/api/v1/packs/{packId}/artifacts?kind=directive', templated: true } } },
+      { kind: 'agent_profile', artifact: true, activatable: true, artifactKind: 'agent_profile', _links: { artifacts: { href: '/api/v1/packs/{packId}/artifacts?kind=agent_profile', templated: true } } },
+      { kind: 'anti_pattern', artifact: true, activatable: true, artifactKind: 'anti_pattern', _links: {} },
+      { kind: 'mission_type', artifact: true, activatable: true, artifactKind: 'mission_type', _links: { artifacts: { href: '/api/v1/packs/{packId}/artifacts?kind=mission_type', templated: true } } },
+      { kind: 'lifecycle', artifact: true, activatable: false, artifactKind: 'lifecycle', _links: {} },
     ],
   } as KindTaxonomy,
   activation: {

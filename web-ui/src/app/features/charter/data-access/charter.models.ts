@@ -93,6 +93,7 @@ export interface KindEntry {
   activatable: boolean;
   plural?: string;
   artifactKind?: string;
+  _links?: Links;
 }
 
 export interface KindTaxonomy {
