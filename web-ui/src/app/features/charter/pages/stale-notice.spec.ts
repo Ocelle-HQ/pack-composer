@@ -171,7 +171,7 @@ describe('The notice that a write was made from an old state', () => {
     expect(focused()).toBe('Cancel');
   });
 
-  it('is told anew when a second change is refused while the activation is read again', async () => {
+  it('is told anew when a second change, made while the activation was read again, is refused after that', async () => {
     await open();
     await press(EXCLUDE());
     held = [];
@@ -202,6 +202,8 @@ describe('The notice that a write was made from an old state', () => {
 
   it('is told to a person who comes back to the activation, and goes once it is read again', async () => {
     await open();
+    // An earlier reading does not count for what is told later.
+    await press('Read again');
     let answer!: () => void;
     vi.mocked(port.excludeArtifact).mockImplementation(() => new Promise((resolve) => (answer = () => resolve(NOT_CURRENT))));
     await press(EXCLUDE());
