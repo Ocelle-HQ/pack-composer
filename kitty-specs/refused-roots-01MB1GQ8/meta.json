@@ -1,0 +1,39 @@
+{
+  "accept_commit": "e07fbd7cc79ff65b4e042d99506e470a40c99f56",
+  "acceptance_history": [
+    {
+      "accept_commit": "e07fbd7cc79ff65b4e042d99506e470a40c99f56",
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-29T18:37:55.448540+00:00",
+      "accepted_by": "system",
+      "accepted_from_commit": "1e93dea8a5efd72e23fbcbbc56f1abba0b10b521",
+      "path_conventions_waived": {
+        "reason": "The repository keeps its code in web-ui/src and host/src, and its web UI tests beside the code"
+      }
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-29T18:37:55.448540+00:00",
+  "accepted_by": "system",
+  "accepted_from_commit": "1e93dea8a5efd72e23fbcbbc56f1abba0b10b521",
+  "baseline_merge_commit": "5e1729857e2963c620614b65208b705b563ba5ea",
+  "contracts": "none",
+  "contracts_rationale": "No interface to Charter or the host changes.",
+  "created_at": "2026-12-29T18:24:09.491440+00:00",
+  "flattened": false,
+  "friendly_name": "Refused packs on the Packs tab",
+  "merged_at": "2026-12-29T18:38:02.218685+00:00",
+  "merged_commit": "5e1729857e2963c620614b65208b705b563ba5ea",
+  "mid8": "01MB1GQ8",
+  "mission_id": "01MB1GQ81RME48AB8RHKFM2ANS",
+  "mission_number": 1,
+  "mission_slug": "refused-roots-01MB1GQ8",
+  "mission_type": "software-dev",
+  "purpose_context": "On the Packs tab of an activation, the list of packs to build on passes over the pack closures Charter refuses. When Charter refuses every pack, the person sees an empty list and no reason. This mission shows the refused closures there, as the Offering page does, and says so when Charter offers none.",
+  "purpose_tldr": "The Packs tab of an activation shows which packs Charter refuses and why.",
+  "slug": "refused-roots-01MB1GQ8",
+  "status_phase": "1",
+  "target_branch": "claude/mission-refused-roots",
+  "topology": "single_branch",
+  "topology_source": "explicit"
+}
