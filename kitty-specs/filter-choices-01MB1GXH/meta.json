@@ -1,4 +1,19 @@
 {
+  "acceptance_history": [
+    {
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-29T18:53:21.896834+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "ca7dad70410810e82f18a000606a77666cce6083",
+      "path_conventions_waived": {
+        "reason": "The repository keeps its code in web-ui/src and host/src, and its web UI tests beside the code"
+      }
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-29T18:53:21.896834+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "ca7dad70410810e82f18a000606a77666cce6083",
   "contracts": "none",
   "contracts_rationale": "No interface to Charter or the host changes.",
   "created_at": "2026-12-29T18:27:35.299659+00:00",
