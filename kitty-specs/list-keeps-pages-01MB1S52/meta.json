@@ -1,4 +1,6 @@
 {
+  "contracts": "none",
+  "contracts_rationale": "Charter's contract is used as it is published, and the host does not change.",
   "created_at": "2026-12-29T20:51:30.755260+00:00",
   "flattened": false,
   "friendly_name": "A long list keeps its rows",
