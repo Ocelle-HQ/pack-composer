@@ -3,9 +3,9 @@ import { TestBed } from '@angular/core/testing';
 import type { IndexPack } from '../data-access/charter.models';
 import { IndexTable } from './index-table';
 
-/** The cells of the only row, for a pack of the index with these dependencies. */
-function cellsOf(depends_on: IndexPack['depends_on']) {
-  const pack: IndexPack = { name: 'event-driven', asset: 'event-driven-v0.4.0.tar.gz', sha256: 'a'.repeat(64), version: '4.2.0', depends_on };
+/** The cells of the only row, for a pack of the index with these dependencies and this name. */
+function cellsOf(depends_on: IndexPack['depends_on'], name = 'event-driven') {
+  const pack: IndexPack = { name, asset: `${name}-v0.4.0.tar.gz`, sha256: 'a'.repeat(64), version: '4.2.0', depends_on };
   const fixture = TestBed.createComponent(IndexTable);
   fixture.componentRef.setInput('packs', [pack]);
   fixture.detectChanges();
@@ -33,5 +33,16 @@ describe('IndexTable', () => {
   // Nothing is drawn here: that "==" and ">=" then look as they are written is checked in a browser.
   it('turns off the ligatures of the font', () => {
     expect((TestBed.createComponent(IndexTable).nativeElement as HTMLElement).classList).toContain('[font-variant-ligatures:none]');
+  });
+
+  // There is no layout here: whether the table then fits its container is measured in a browser.
+  it('lets "Depends on" and "Archive" wrap in a row as long as the index has them', () => {
+    const six = ['foundation', 'writing', 'testing', 'refactoring', 'architecture', 'planning-analysis'];
+    const cells = cellsOf(six.map((name) => ({ name, range: '>=4.0,<5' })), 'spec-kitty-internal');
+    for (const [cell, text] of [[cells[3], 'planning-analysis'], [cells[5], 'spec-kitty-internal-v0.4.0.tar.gz']] as const) {
+      expect(cell.textContent).toContain(text);
+      expect(cell.classList).toContain('whitespace-normal');
+      expect(cell.classList).not.toContain('whitespace-nowrap');
+    }
   });
 });
