@@ -67,6 +67,7 @@ Make the repair as `plan.md` describes it. Read `spec.md`, `plan.md`, `research.
 - a pack of the activation is replaced, the activation is not;
 - the first load: the pack, or the activation, is changed between facts and list, in both orders; the same while the button's reads are under way; and after "Read the list again", between the new rows and the facts;
 - on an activation, when the page opens: only the stored document is newer than summary and list; only the summary is older than document and list;
+- "Read the list again" failed, then another kind is chosen: new rows, old facts, the note;
 - another filter while the note stands: it stays, and is not said again;
 - the sentence below the list and this note together, ended by either button;
 - another pack or activation opened on the same page while the note stands: it is gone, also when the check of the first one comes late;

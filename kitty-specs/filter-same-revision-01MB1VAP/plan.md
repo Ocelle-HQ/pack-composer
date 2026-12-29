@@ -64,7 +64,7 @@ Facts and list are read apart, so for a moment they differ without a reason to s
 
 1. Another pack or activation than before: no.
 2. Facts or list are not there, are being read, or the pack is being asked about the first page, or a write is under way: as before. What was found belongs to one first page; a page without a finding is still being asked about.
-3. Otherwise: whether the marks differ.
+3. Otherwise: whether the marks differ. One pair that differs is enough, also when another fact of an activation could not be read.
 
 So the note does not flash after a write or a list that starts over, does not speak of the person's own write, does not come because something could not be read, and keeps its button until all is in.
 
@@ -101,7 +101,7 @@ The focus stays on the filter: nothing around it is drawn anew. After a press it
 
 ### The base
 
-`claude/mission-one-pack-revision` is not settled. Product code starts when it is. If its way to find a revision ends up in another shape, this plan is brought up to date first.
+The code of `claude/mission-one-pack-revision` at `370e350` is taken in. Its `revisionOf` reads the pack for a first page; that read is kept for the page, so the note shares it. Its tests stay as they are: at the first load the facts were not there before the list, so without a fingerprint nothing is asked.
 
 `claude/mission-stale-notice-goes` takes the note about a stale write away once the page was read again. Without it that note outlives this button, as it outlives "Read again" today.
 
