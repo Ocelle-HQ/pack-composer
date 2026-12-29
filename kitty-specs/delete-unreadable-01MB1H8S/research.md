@@ -59,3 +59,14 @@ One fresh reviewer, no blocker.
 | The revision may not fit the confirmation | should fix | measured in Chromium before the package is closed |
 | The words of the confirmation could switch while it closes | nit | folded: the target stays until the next opening |
 | "It found the activation" says too much of a `500`; `stale_input` passes too; "no revision" cannot happen by contract; a wrong count of files | nits | folded |
+
+## R6 Review of the work package and its tests
+
+The same reviewer, no blocker.
+
+| Finding | Severity | Outcome |
+|---|---|---|
+| Only a refusal was tested as a late answer, not a success | should fix | tested |
+| A repair with a list of codes would pass | should fix | one test uses a code Charter does not have; the damaged document answers `internal_error` as measured |
+| Many tests are red only because "Delete" is disabled | should fix | [red-proof.md](red-proof.md) breaks each part alone; the package says which tests are guards |
+| Where the revision comes from, "it is gone", why the list is refused, a `500` to the delete, the target of another activation | nits | tested |

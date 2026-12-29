@@ -63,7 +63,7 @@ One repair in one product commit with its tests. Read `spec.md`, `plan.md`, `res
 
 Red on the unfixed code:
 
-- `500` on the read, the list with a revision: the page shows the revision, says that Charter refused to read, and "Delete" can be used. Once for each of the three codes and for `422`.
+- `500` on the read, the list with a revision: the page shows the revision, says that Charter refused to read, and "Delete" can be used. Once for each of the three codes, for a code Charter does not have, and for `422`.
 - Confirmed: exactly one `deleteActivation` with the id and the revision in double quotes, then the page of all activations.
 - The confirmation says that the activation was not read, and holds the revision.
 - `412`: one delete, the words for this case, not "changed since this page read it"; "Read it again" asks for the activation and the list again and shows the new revision.
@@ -73,7 +73,7 @@ Red on the unfixed code:
 - One refused read asks for the list once. While both are read again, the section and "Delete" stay.
 - An answer that comes after the address changed is not reported on the other activation's page, and the page stays.
 
-Guards, green before and after, each proved by a break:
+Guards, each proved by a break. The first two are green before the repair too; the others need "Delete" to be there first:
 
 - `401`, `403`, `404`, `503` and an unavailable read: the list is not asked and "Delete" cannot be used, although the list would hold a revision.
 - A readable activation: the list is not asked; the delete names the entity tag of the read; the confirmation has the words of today.
