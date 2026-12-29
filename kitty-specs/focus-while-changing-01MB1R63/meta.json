@@ -29,6 +29,7 @@
   "purpose_context": "When a person changes an activation, every button that writes is switched off until Charter has answered, and the browser then drops the keyboard focus. This mission keeps the focus on the button while Charter is asked and, after the answer, on the button or on what took its place.",
   "purpose_tldr": "Changing an activation with the keyboard keeps the person's place on the page.",
   "slug": "focus-while-changing-01MB1R63",
+  "status_phase": "1",
   "target_branch": "claude/mission-focus-while-changing",
   "topology": "single_branch",
   "topology_source": "explicit"
