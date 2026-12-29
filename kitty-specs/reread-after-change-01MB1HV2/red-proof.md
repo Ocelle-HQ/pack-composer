@@ -78,3 +78,20 @@ With the fix: 96 web UI tests, 20 host tests and the production build pass (674 
 | 3 | the same packs in another order count as the same | 1 |
 
 With the fix: 99 web UI tests, 20 host tests and the production build pass (674 kB at the start, no budget warning).
+
+## WP04, refused sections
+
+| Test | Red on | Message seen |
+|---|---|---|
+| A refused section offers "Read it again"; the reason, the button and the focus stay while it is read, and nothing is asked before | unfixed, breaks 1, 2, 3 | expected undefined to be 'Read it again' |
+| A refused pack is on its page once Charter allows it and the person asks again | unfixed, break 2 | expected undefined to be defined |
+
+| | Break | Tests that fail |
+|---|---|---|
+| 1 | the button goes away while it is read | 2 |
+| 2 | the button does nothing | 2 |
+| 3 | the reason goes away while it is read | 2 |
+
+Breaks 1 and 3 also fail the test of WP02 for the note beside a refused section.
+
+With the fix: 101 web UI tests, 20 host tests and the production build pass (674 kB at the start, no budget warning).
