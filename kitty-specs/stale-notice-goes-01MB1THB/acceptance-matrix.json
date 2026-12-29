@@ -28,10 +28,10 @@
       "criterion_id": "FR-003",
       "description": "Every other notice stays when the activation is read again",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "web-ui/src/app/features/charter/pages/stale-notice.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T21:42:03.487612+00:00",
       "notes": "Red proof or break: see red-proof.md"
     },
     {
