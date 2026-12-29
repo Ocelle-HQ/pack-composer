@@ -29,6 +29,8 @@ export interface RegistrationInHand {
   readonly stale?: boolean;
   /** The page knew that another pack holds the id when it asked to create this one. */
   readonly taken?: boolean;
+  /** A pack of the person's own, sent from its form. */
+  readonly own?: boolean;
   /** Nothing was sent to Charter; the result's reason says why. */
   readonly unsent?: boolean;
   /** A word on how following stands, when it is not plain. */

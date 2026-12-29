@@ -55,7 +55,8 @@ Rules the code keeps:
   and only this far: before a registration from the index, the page follows the descriptor ids in the index's
   `depends_on` to the packs Charter does not hold, stops at each held one, and shows them in the order the index
   publishes. It compares no version with a range, sorts nothing and chooses no version. The person agrees to the list;
-  Charter decides on each pack.
+  Charter decides on each pack. When Charter refuses a pack of one's own because packs it builds on are not held, the
+  descriptor ids in that refusal are labelled with the index's names and decide nothing (`state/unheld-packs.ts`).
 - **Writes are intentions.** `state/activation-editor.ts` holds the intent table: each intention (select, unselect,
   exclude, reactivate, apply a preset, set the packs, delete) maps to exactly one Charter operation. A write names the
   entity tag the page last read (`If-Match`; a create under a chosen id sends `If-None-Match: *`). After a write the

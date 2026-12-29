@@ -11,6 +11,7 @@ import {
   RegistrationForm,
   RegistrationListView,
   RegistrationStatusView,
+  UnheldPacksView,
   listHeading,
   runAnnouncement,
   type IndexPackIntent,
@@ -42,7 +43,7 @@ function ignoreSecondClick(event: MouseEvent): void {
  */
 @Component({
   selector: 'app-registration-page',
-  imports: [CharterViewFrame, IndexTable, LoadingIndicator, ProblemView, RegistrationForm, RegistrationListView, RegistrationStatusView, HlmButtonImports, HlmTabsImports],
+  imports: [CharterViewFrame, IndexTable, LoadingIndicator, ProblemView, RegistrationForm, RegistrationListView, RegistrationStatusView, UnheldPacksView, HlmButtonImports, HlmTabsImports],
   providers: [RegistrationState],
   host: { class: 'flex flex-col gap-4' },
   template: `
@@ -64,6 +65,7 @@ function ignoreSecondClick(event: MouseEvent): void {
         [unread]="state.unread()"
         [changed]="state.listChanged()"
         [again]="state.again()"
+        [own]="ownName()"
         (agree)="agree()"
         (askAlone)="askAlone()"
         (closed)="closeList()"
@@ -74,7 +76,18 @@ function ignoreSecondClick(event: MouseEvent): void {
     }
     <div aria-live="polite">
       @if (state.stage() === 'single') {
-        <app-registration-status [inHand]="state.inHand()!" (reread)="state.reread()" />
+        <app-registration-status [inHand]="state.inHand()!" (reread)="state.reread()">
+          @if (state.unheld().length) {
+            <app-unheld-packs
+              [own]="state.inHand()!.packId"
+              [packs]="state.unheld()"
+              [tag]="state.index.view().data?.index?.tag ?? null"
+              [unread]="state.indexUnread()"
+              (showNeeds)="openUnheld()"
+              (reread)="readIndexAgain()"
+            />
+          }
+        </app-registration-status>
       }
     </div>
 
@@ -141,7 +154,7 @@ function ignoreSecondClick(event: MouseEvent): void {
       </div>
 
       <div hlmTabsContent="own" class="mt-4">
-        <app-registration-form [disabled]="!state.canSubmit()" [held]="state.held()" (register)="register($event)" />
+        <app-registration-form [disabled]="!state.canSubmit()" [held]="state.held()" (register)="register($event, true)" />
       </div>
     </hlm-tabs>
   `,
@@ -152,13 +165,16 @@ export class RegistrationPage {
   private readonly injector = inject(Injector);
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
   private readonly status = viewChild(RegistrationStatusView);
+  private readonly help = viewChild(UnheldPacksView);
   private readonly panel = viewChild(RegistrationListView);
 
   protected readonly listOrRun = computed(() => this.state.stage() === 'list' || this.state.stage() === 'run');
+  /** The pack of the person's own that the list or run is for. */
+  protected readonly ownName = computed(() => this.state.own()?.name ?? null);
   /** All that is said aloud of a list or a run. Everything else about them is silent. */
   protected readonly announcement = computed(() => {
     const [list, run] = [this.state.list(), this.state.run()];
-    if (list && run) return runAnnouncement(list, run, this.state.stopAsked());
+    if (list && run) return runAnnouncement(list, run, this.state.stopAsked(), this.ownName());
     if (this.state.listChanged()) return 'The list changed.';
     // Opening a list moves focus to its heading, which is read out; after a run the list comes only once Charter was read.
     if (!this.state.again()) return '';
@@ -169,8 +185,8 @@ export class RegistrationPage {
 
   /** Moves focus once the answer to a "Read it again" the person pressed is in; null when they pressed none. */
   private asked: MoveFocus | null = null;
-  /** The button that opened the list. */
-  private opener: HTMLElement | null = null;
+  /** Puts focus back on the button that opened the list. */
+  private toOpener: MoveFocus = () => {};
 
   constructor() {
     // Before any button hears of it: what is pressed moves the page, and the second click of a double click would press whatever came under the pointer.
@@ -190,6 +206,7 @@ export class RegistrationPage {
   }
 
   private readonly toHeading: MoveFocus = (options) => this.heading().nativeElement.focus(options);
+  private readonly toStatus: MoveFocus = (options) => this.status()?.focusHeading(options);
   private readonly toPanel: MoveFocus = (options) => this.panel()?.focusHeading(options);
 
   /** Whether focus is nowhere. Some browsers clear a disabled button's focus only at the next frame. */
@@ -226,17 +243,32 @@ export class RegistrationPage {
     this.state.rereadUnread();
   }
 
+  protected readIndexAgain(): void {
+    this.asked = this.toStatus;
+    this.state.index.reload();
+  }
+
   /** Sends a registration, which disables the button pressed: focus lost with it moves to the registration's heading. */
-  protected register(request: RegistrationRequest): void {
-    this.moveFocus((options) => this.status()?.focusHeading(options), { onlyIfLost: true });
-    this.state.submit(request);
+  protected register(request: RegistrationRequest, own = false): void {
+    this.moveFocus(this.toStatus, { onlyIfLost: true });
+    this.state.submit(request, own);
   }
 
   protected openList({ pack, opener }: OpenListIntent): void {
-    this.opener = opener;
+    this.toOpener = (options) => opener.focus(options);
     // The list stands above the table: unscrolled, a pointer user would not see that it opened.
     this.moveFocus(this.toPanel, { scroll: true });
     this.state.openList([pack.descriptor_pack_id || pack.name]);
+  }
+
+  /** Opens the list from below the refusal of a pack of the person's own. That refusal is drawn anew once the list is closed, perhaps without the button. */
+  protected openUnheld(): void {
+    this.toOpener = (options) => {
+      this.toStatus(options);
+      this.help()?.focusButton(options);
+    };
+    this.moveFocus(this.toPanel, { scroll: true });
+    this.state.openUnheld();
   }
 
   protected agree(): void {
@@ -245,12 +277,14 @@ export class RegistrationPage {
   }
 
   protected askAlone(): void {
-    this.moveFocus((options) => this.status()?.focusHeading(options), { onlyIfLost: true });
+    this.moveFocus(this.toStatus, { onlyIfLost: true });
     this.state.askAlone();
   }
 
   protected closeList(): void {
-    this.moveFocus((options) => this.opener?.focus(options), { scroll: true });
+    this.moveFocus(this.toOpener, { scroll: true });
+    // What is held is still being read after a run, and may take that button away.
+    if (this.state.own() && this.state.holdingsView().refreshing) this.asked = this.toStatus;
     this.state.closeList();
   }
 

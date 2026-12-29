@@ -325,6 +325,8 @@ export class RegistrationListView {
   readonly changed = input(false);
   /** Whether the list was asked for after a run. */
   readonly again = input(false);
+  /** The refused pack of the person's own that the list was opened for. */
+  readonly own = input<string | null>(null);
 
   readonly agree = output<void>();
   readonly askAlone = output<void>();
@@ -363,7 +365,7 @@ export class RegistrationListView {
   protected readonly lead = computed(() => {
     const [list, run] = [this.list(), this.run()];
     if (!list) return null;
-    return run ? runLead(list, run, this.stopAsked()) : listLead(list, this.again());
+    return run ? runLead(list, run, this.stopAsked(), this.own()) : listLead(list, this.again(), this.own());
   });
 
   protected readonly left = computed(() => {

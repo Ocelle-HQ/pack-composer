@@ -12,7 +12,8 @@ import { toneOf } from './tones';
  * The registration in hand, followed from Charter's 202 to its end: its state,
  * then Charter's result (outcome, version, notices, diagnostics) or its
  * refusal (code, violations by pointer). Without an answer it says that it is
- * not known how the registration stands. A dry run says it stored nothing.
+ * not known how the registration stands. A dry run says it stored nothing. What
+ * the page adds to Charter's answer stands below it.
  */
 @Component({
   selector: 'app-registration-status',
@@ -107,6 +108,7 @@ import { toneOf } from './tones';
       @if (h.unsent && h.result?.kind === 'unavailable') {
         <p class="text-destructive text-sm" role="alert">{{ h.result.reason }}</p>
       }
+      <ng-content />
     </section>
   `,
 })

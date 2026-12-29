@@ -7,9 +7,10 @@ import type { IndexPack, OfferingPack, Problem, RegistrationPrecondition } from 
 import { ok, unavailable } from '../data-access/result';
 import { charterResource, type CharterView } from './charter-view';
 import { matchHeld, type HeldMatch, type HeldPack } from './held-match';
-import { followRegistration, packIdOf, registrationLabel, type RegistrationInHand, type RegistrationRequest } from './registration-follow';
+import { followRegistration, packIdOf, problemIn, registrationLabel, type RegistrationInHand, type RegistrationRequest } from './registration-follow';
 import { actionFor, agreed, keyOf, registrationList, type AgreedPack, type RegistrationList } from './registration-list';
 import { registrationRun, type RegistrationRun, type RunPackState } from './registration-run';
+import { unheldPacks, type UnheldPack } from './unheld-packs';
 
 export type { HeldMatch, HeldPack } from './held-match';
 export type { ListEntry, RegistrationList } from './registration-list';
@@ -33,6 +34,9 @@ export interface OwnPack {
   readonly name: string;
   readonly problem: Problem;
 }
+
+/** What the page knows of a single registration and Charter does not say. */
+type SentAs = Pick<RegistrationInHand, 'taken' | 'own'>;
 
 /** What the list was opened for. Each opening has a value of its own. */
 interface ListAsked {
@@ -87,7 +91,7 @@ function unreadSource(what: string, view: CharterView<unknown>): UnreadSource | 
 @Injectable()
 export class RegistrationState {
   private readonly port = inject(CharterPort);
-  private readonly requests = new Subject<{ request: RegistrationRequest; precondition: RegistrationPrecondition; taken?: boolean }>();
+  private readonly requests = new Subject<{ request: RegistrationRequest; precondition: RegistrationPrecondition } & SentAs>();
 
   private readonly runs = new Subject<{ asked: ListAsked; list: RegistrationList; packs: readonly AgreedPack[] }>();
 
@@ -139,6 +143,17 @@ export class RegistrationState {
 
   /** The single registration in hand. Under a list for a pack of one's own it is that pack's refusal, shown again once the list is closed. */
   readonly inHand = signal<RegistrationInHand | null>(null);
+  /** Charter's refusal of a pack of the person's own, while that is the registration in hand. */
+  private readonly ownRefused = computed<OwnPack | null>(() => {
+    const inHand = this.inHand();
+    const problem = inHand?.own && inHand.end === 'refused' ? problemIn(inHand) : null;
+    return inHand && problem ? { name: inHand.packId, problem } : null;
+  });
+  /** The packs that refusal says are not held; a label, see `unheldPacks`. */
+  readonly unheld = computed<readonly UnheldPack[]>(() => {
+    const own = this.ownRefused();
+    return own ? unheldPacks(own.problem, this.index.view().data?.index.packs ?? null, this.held()) : [];
+  });
   /** The list or the run in hand; it stands before a single registration. */
   private readonly opened = signal<Opened | null>(null);
   /** What the page shows: one thing at a time. */
@@ -200,9 +215,12 @@ export class RegistrationState {
     return lists.length ? new Map(lists) : null;
   });
 
+  /** Why the index is not known now. */
+  readonly indexUnread = computed(() => unreadSource('The Open Packs index', this.index.view()));
+
   /** What the open list is made from and is not known now, or is being read again. */
   readonly unread = computed(
-    () => unreadSource('The Open Packs index', this.index.view()) ?? unreadSource('What Charter holds', this.holdings.view()),
+    () => this.indexUnread() ?? unreadSource('What Charter holds', this.holdings.view()),
   );
 
   /**
@@ -239,8 +257,8 @@ export class RegistrationState {
     // A stream is warranted here: a new request cancels following the previous one.
     this.requests
       .pipe(
-        switchMap(({ request, precondition, taken }) =>
-          followRegistration(this.port, request, precondition).pipe(map((inHand) => ({ inHand: { ...inHand, taken }, precondition }))),
+        switchMap(({ request, precondition, taken, own }) =>
+          followRegistration(this.port, request, precondition).pipe(map((inHand) => ({ inHand: { ...inHand, taken, own }, precondition }))),
         ),
         takeUntilDestroyed(inject(DestroyRef)),
       )
@@ -302,6 +320,13 @@ export class RegistrationState {
     this.opened.set({ kind: 'list', asked: { wanted, own: own ?? null, keepHeld: !!own, again: false } });
   }
 
+  /** Opens the list for the packs that the refused pack of the person's own misses and the index has. */
+  openUnheld(): void {
+    const own = this.ownRefused();
+    const wanted = this.unheld().flatMap((u) => (u.pack ? [u.id] : []));
+    if (own && wanted.length) this.openList(wanted, own);
+  }
+
   /** Closes the list, or the run once it ended. */
   closeList(): void {
     if (!this.running()) this.opened.set(null);
@@ -326,7 +351,7 @@ export class RegistrationState {
     const alone = wanted.length === 1 ? agreed(list).find((p) => p.key === wanted[0].key) : undefined;
     if (!alone) return;
     this.opened.set(null);
-    this.send(alone.request, alone.precondition, wanted[0].match.kind === 'other');
+    this.send(alone.request, alone.precondition, { taken: wanted[0].match.kind === 'other' });
   }
 
   /** Lets the run end after the pack in hand. */
@@ -353,9 +378,10 @@ export class RegistrationState {
   /**
    * Sends a registration with the precondition what the page shows implies:
    * a held pack is replaced only at the revision read; any other is created
-   * only if Charter still holds none under its id.
+   * only if Charter still holds none under its id. `own`: it comes from the form
+   * for a pack of the person's own.
    */
-  submit(request: RegistrationRequest): void {
+  submit(request: RegistrationRequest, own = false): void {
     // The revisions shown are about to change: nothing is sent on them.
     if (this.running() || this.holdings.view().refreshing) return;
     this.opened.set(null);
@@ -372,12 +398,12 @@ export class RegistrationState {
       this.holdings.reload();
       return;
     }
-    this.send(request, precondition);
+    this.send(request, precondition, { own });
   }
 
-  private send(request: RegistrationRequest, precondition: RegistrationPrecondition, taken?: boolean): void {
+  private send(request: RegistrationRequest, precondition: RegistrationPrecondition, as: SentAs): void {
     this.inHand.set({ label: registrationLabel(request), dryRun: request.dryRun, packId: packIdOf(request), result: null, following: true });
-    this.requests.next({ request, precondition, taken });
+    this.requests.next({ request, precondition, ...as });
   }
 
   /** Reads what Charter holds again, at the person's request: after a stale refusal, or when it could not be read. */

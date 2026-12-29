@@ -30,11 +30,11 @@ import { showNeedsLabel, showNeedsNote } from './registration-list-words';
               <th scope="row" class="w-2/5 py-2 pr-4 font-mono text-xs font-normal break-all sm:w-64">{{ p.id }}</th>
               <td class="py-2">
                 @if (p.pack; as listed) {
-                  <span class="font-mono font-medium">{{ listed.name }}</span>&ngsp;<span class="font-mono text-xs">{{ listed.version }}</span>
+                  <span class="font-mono font-medium wrap-anywhere">{{ listed.name }}</span>&ngsp;<span class="ml-1 font-mono text-xs">{{ listed.version }}</span>
                 } @else if (tag()) {
                   Not in Open Packs {{ tag() }}. Only the pack whose <span class="font-mono">pack.yaml</span> has this
-                  <span class="font-mono">pack_id</span> will do. Ask whoever wrote <span class="font-mono break-all">{{ own() }}</span> for it and
-                  register it under “A pack of your own”; <span class="font-mono break-all">{{ own() }}</span> comes after it.
+                  <span class="font-mono">pack_id</span> will do. Ask whoever wrote <span class="font-mono wrap-anywhere">{{ own() }}</span> for it and
+                  register it under “A pack of your own”; <span class="font-mono wrap-anywhere">{{ own() }}</span> comes after it.
                 } @else {
                   <span class="text-muted-foreground">not known</span>
                 }
