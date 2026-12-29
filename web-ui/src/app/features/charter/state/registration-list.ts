@@ -1,5 +1,5 @@
 import type { IndexPack } from '../data-access/charter.models';
-import type { HeldMatch } from './registration.state';
+import type { HeldMatch, HeldPack } from './registration.state';
 
 /** What agreeing to the list does with one pack. What is sent and under which precondition is one value. */
 export type ListAction =
@@ -93,4 +93,100 @@ export function packsReached(wanted: readonly IndexPack[], index: readonly Index
     reached.push({ key: keyOf(pack), descriptorId: pack.descriptor_pack_id || null, name: pack.name, pack });
   }
   return reached.map((r) => ({ ...r, askedBy: askedBy.get(r.key) ?? [] }));
+}
+
+export interface ListEntry {
+  /** Descriptor id, else name. */
+  readonly key: string;
+  /** The index's entry; null when the pack is not in this index. */
+  readonly pack: IndexPack | null;
+  readonly name: string | null;
+  readonly askedBy: ReachedPack['askedBy'];
+  readonly match: HeldMatch;
+  /** What Charter holds of this same pack, under each id that holds it. */
+  readonly heldAs: readonly { packId: string; held: HeldPack }[];
+  readonly wanted: boolean;
+  readonly action: ListAction;
+  /** Where the archive is; null when the index names no address for archives. */
+  readonly url: string | null;
+  /** It read "no answer" in the run before. */
+  readonly unanswered: boolean;
+}
+
+export interface RegistrationList {
+  readonly entries: readonly ListEntry[];
+  readonly toSend: number;
+  /** Packs that are neither held nor wanted, in the index or not. */
+  readonly othersMissing: number;
+  /** Why it cannot be agreed to; never because a held version does not fit. */
+  readonly blocked: string | null;
+}
+
+export interface ListInput {
+  /** Descriptor ids or names of index entries. */
+  readonly wanted: readonly string[];
+  readonly index: readonly IndexPack[];
+  /** What Charter holds against each index entry, by entry name. */
+  readonly matches: ReadonlyMap<string, HeldMatch>;
+  readonly held: ReadonlyMap<string, HeldPack>;
+  readonly assetBaseUrl: string | null;
+  /** After a run, or for one's own pack: a wanted pack that is held is left alone. */
+  readonly keepHeld?: boolean;
+  /** Keys of the packs that read "no answer" in the run before. */
+  readonly unanswered?: ReadonlySet<string>;
+}
+
+/** What Charter holds of a pack that is in no index: by descriptor id; where one of the two gives none, by name. */
+function matchOutsideIndex({ descriptorId, name }: ReachedPack, held: ReadonlyMap<string, HeldPack>): HeldMatch {
+  const ids = [...held]
+    .filter(([packId, { pack }]) => (descriptorId && pack.descriptorPackId ? pack.descriptorPackId === descriptorId : packId === name))
+    .map(([packId]) => packId);
+  const elsewhere = ids.filter((id) => id !== name);
+  const own = name !== null && ids.includes(name) ? held.get(name) : undefined;
+  if (own) return { kind: 'same', held: own, compared: !!(descriptorId && own.pack.descriptorPackId), elsewhere };
+  return elsewhere.length ? { kind: 'elsewhere', elsewhere } : { kind: 'none' };
+}
+
+/** What Charter holds of the same pack, first under its own name. Another pack under its name is not among it. */
+function heldAs(match: HeldMatch, held: ReadonlyMap<string, HeldPack>): ListEntry['heldAs'] {
+  const own = match.kind === 'same' ? [{ packId: match.held.pack.packId, held: match.held }] : [];
+  const others = match.kind === 'none' ? [] : match.elsewhere;
+  return [...own, ...others.flatMap((packId) => (held.has(packId) ? [{ packId, held: held.get(packId)! }] : []))];
+}
+
+/**
+ * What would be registered for the wanted packs, in the order of the index,
+ * beside what Charter holds. A wanted id that is not in the index is passed over.
+ */
+export function registrationList({ wanted, index, matches, held, assetBaseUrl, keepHeld, unanswered }: ListInput): RegistrationList {
+  const wantedPacks = new Set(wanted.flatMap((ref) => inIndex(index, ref, undefined) ?? inIndex(index, undefined, ref) ?? []));
+  const matchOf = (pack: IndexPack): HeldMatch => matches.get(pack.name) ?? { kind: 'none' };
+  const sendHeld = (pack: IndexPack) => wantedPacks.has(pack) && !keepHeld;
+  const leftAlone = (pack: IndexPack) => actionFor(matchOf(pack), sendHeld(pack), true).kind === 'leave';
+
+  const entries = packsReached([...wantedPacks], index, leftAlone).map((reached): ListEntry => {
+    const { key, pack, name, askedBy } = reached;
+    const match = pack ? matchOf(pack) : matchOutsideIndex(reached, held);
+    return {
+      key,
+      pack,
+      name,
+      askedBy,
+      match,
+      heldAs: heldAs(match, held),
+      wanted: !!pack && wantedPacks.has(pack),
+      action: actionFor(match, !!pack && sendHeld(pack), !!pack),
+      url: pack && assetBaseUrl ? `${assetBaseUrl}/${pack.asset}` : null,
+      unanswered: unanswered?.has(key) ?? false,
+    };
+  });
+
+  const sent = entries.filter((e) => e.action.kind === 'create' || e.action.kind === 'replace');
+  const blocked = entries.map((e) => e.action).find((a) => a.kind === 'blocked');
+  return {
+    entries,
+    toSend: sent.length,
+    othersMissing: entries.filter((e) => !e.wanted && e.action.kind !== 'leave').length,
+    blocked: blocked?.reason ?? (sent.some((e) => !e.url) ? 'The index names no address for its archives' : null),
+  };
 }

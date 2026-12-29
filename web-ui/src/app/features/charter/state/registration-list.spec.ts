@@ -1,5 +1,5 @@
 import type { IndexPack } from '../data-access/charter.models';
-import { actionFor, packsReached, type ListAction } from './registration-list';
+import { actionFor, packsReached, registrationList, type ListAction, type ListInput } from './registration-list';
 import type { HeldMatch, HeldPack } from './registration.state';
 
 const HELD: HeldPack = { pack: { packId: 'a', descriptorPackId: 'D-A', version: '1.0.0' }, revision: 'sha256:p' };
@@ -129,5 +129,162 @@ describe('packsReached', () => {
   it('passes over a dependency without id and name', () => {
     expect(keys([{ ...entry('top'), depends_on: [{ range: '>=1' }] }], ['top'])).toEqual(['D-top']);
     expect(keys([{ ...entry('top'), depends_on: undefined }], ['top'])).toEqual(['D-top']);
+  });
+});
+
+/** A held pack `name` with the descriptor id `D-name`, at the revision `sha256:name`. */
+function holds(name: string, more: Partial<HeldPack> = {}): HeldPack {
+  return { pack: { packId: name, descriptorPackId: `D-${name}`, version: '0.9.0', registrationState: 'registered' }, revision: `sha256:${name}`, ...more };
+}
+
+const same = (held: HeldPack): HeldMatch => ({ kind: 'same', held, compared: true, elsewhere: [] });
+
+/** The list for `top`, where Charter holds these packs, each under its own name and matched as the same. */
+function listFor(index: IndexPack[], held: HeldPack[] = [], more: Partial<ListInput> = {}) {
+  return registrationList({
+    wanted: ['D-top'],
+    index,
+    matches: new Map(index.map((p) => [p.name, held.filter((h) => h.pack.packId === p.name).map(same)[0] ?? { kind: 'none' }])),
+    held: new Map(held.map((h) => [h.pack.packId, h])),
+    assetBaseUrl: 'https://example.test/v1',
+    ...more,
+  });
+}
+
+describe('registrationList', () => {
+  const INDEX = [entry('base'), entry('other'), entry('middle', 'base'), entry('top', 'middle', 'base')];
+  const actions = (list: ReturnType<typeof listFor>) => list.entries.map((e) => [e.key, e.action.kind]);
+
+  it('creates everything when nothing is held, the wanted pack where the index has it', () => {
+    const list = listFor(INDEX);
+    expect(actions(list)).toEqual([['D-base', 'create'], ['D-middle', 'create'], ['D-top', 'create']]);
+    expect(list).toMatchObject({ toSend: 3, othersMissing: 2, blocked: null });
+    expect(list.entries[0]).toEqual({
+      key: 'D-base',
+      pack: INDEX[0],
+      name: 'base',
+      askedBy: [{ name: 'middle', range: '==1 for middle' }, { name: 'top', range: '==1 for top' }],
+      match: { kind: 'none' },
+      heldAs: [],
+      wanted: false,
+      action: CREATE,
+      url: 'https://example.test/v1/base.tar.gz',
+      unanswered: false,
+    });
+    expect(list.entries.map((e) => e.wanted)).toEqual([false, false, true]);
+  });
+
+  it('finds the wanted pack by name too', () => {
+    expect(listFor(INDEX, [], { wanted: ['top'] }).entries.map((e) => [e.key, e.wanted])).toEqual([['D-base', false], ['D-middle', false], ['D-top', true]]);
+  });
+
+  it('leaves a held pack alone, with what is held beside it, and does not look behind it', () => {
+    const middle = holds('middle', { refusedClosure: 'A pack it builds on is missing' });
+    const list = listFor([entry('gone'), entry('base'), entry('middle', 'gone'), entry('top', 'middle', 'base')], [middle]);
+    expect(actions(list)).toEqual([['D-base', 'create'], ['D-middle', 'leave'], ['D-top', 'create']]);
+    expect(list.entries[1]).toMatchObject({ match: same(middle), heldAs: [{ packId: 'middle', held: middle }], askedBy: [{ name: 'top', range: '==1 for top' }] });
+    expect(list).toMatchObject({ toSend: 2, othersMissing: 1 });
+  });
+
+  it('misses no other pack when all are held', () => {
+    expect(listFor(INDEX, [holds('base'), holds('middle')])).toMatchObject({ toSend: 1, othersMissing: 0, blocked: null });
+  });
+
+  it('creates what the held wanted pack builds on now, then replaces it', () => {
+    const list = listFor([entry('base'), entry('top', 'base')], [holds('top')]);
+    expect(list.entries.map((e) => e.action)).toEqual([CREATE, { kind: 'replace', precondition: { ifMatch: '"sha256:top"' }, revision: 'sha256:top' }]);
+    expect(list).toMatchObject({ toSend: 2, othersMissing: 1, blocked: null });
+  });
+
+  it('leaves the held wanted pack alone when asked to, and does not look behind it', () => {
+    const list = listFor(INDEX, [holds('top')], { keepHeld: true });
+    expect(actions(list)).toEqual([['D-top', 'leave']]);
+    expect(list).toMatchObject({ toSend: 0, othersMissing: 0, blocked: null });
+    expect(listFor(INDEX, [], { keepHeld: true })).toEqual(listFor(INDEX));
+  });
+
+  it('takes several wanted packs, none of them another', () => {
+    expect(listFor(INDEX, [], { wanted: ['D-other', 'D-middle'] })).toMatchObject({
+      entries: [{ key: 'D-base' }, { key: 'D-other' }, { key: 'D-middle' }],
+      toSend: 3,
+      othersMissing: 1,
+    });
+  });
+
+  it('counts a pack held under another id as held, and names each id', () => {
+    const mine = holds('base', { pack: { packId: 'mine', descriptorPackId: 'D-base', version: '0.9.0' } });
+    const squatter = holds('base', { pack: { packId: 'base', descriptorPackId: 'D-x' } });
+    for (const match of [{ kind: 'elsewhere', elsewhere: ['mine'] }, { kind: 'other', held: squatter, elsewhere: ['mine'] }] satisfies HeldMatch[]) {
+      const list = listFor([entry('base'), entry('top', 'base')], [], {
+        matches: new Map<string, HeldMatch>([['base', match], ['top', { kind: 'none' }]]),
+        held: new Map([['mine', mine], ['base', squatter]]),
+      });
+      expect(list.entries[0]).toMatchObject({ action: LEAVE, heldAs: [{ packId: 'mine', held: mine }] });
+      expect(list.othersMissing).toBe(0);
+    }
+  });
+
+  it('counts a pack as missing when only another pack is held under its id', () => {
+    const squatter = holds('base', { pack: { packId: 'base', descriptorPackId: 'D-x' } });
+    const list = listFor([entry('base'), entry('top', 'base')], [], {
+      matches: new Map<string, HeldMatch>([['base', { kind: 'other', held: squatter, elsewhere: [] }], ['top', { kind: 'none' }]]),
+      held: new Map([['base', squatter]]),
+    });
+    expect(list.entries[0]).toMatchObject({ action: CREATE, heldAs: [] });
+    expect(list).toMatchObject({ toSend: 2, othersMissing: 1, blocked: null });
+  });
+
+  it('shows a pack that is held nowhere and in no index, and does not block on it', () => {
+    const list = listFor([entry('top', 'gone')]);
+    expect(list.entries[0]).toMatchObject({ key: 'D-gone', pack: null, name: 'gone', match: { kind: 'none' }, action: { kind: 'none' }, url: null });
+    expect(list).toMatchObject({ toSend: 1, othersMissing: 1, blocked: null });
+  });
+
+  it('shows a held pack that is not in the index, under each id that holds it', () => {
+    const own = holds('gone');
+    const copy = holds('gone', { pack: { packId: 'copy', descriptorPackId: 'D-gone' } });
+    const both = listFor([entry('top', 'gone')], [own, copy]);
+    expect(both.entries[0]).toMatchObject({
+      pack: null,
+      match: { kind: 'same', held: own, compared: true, elsewhere: ['copy'] },
+      heldAs: [{ packId: 'gone', held: own }, { packId: 'copy', held: copy }],
+      action: LEAVE,
+    });
+    expect(both.othersMissing).toBe(0);
+    expect(listFor([entry('top', 'gone')], [copy]).entries[0]).toMatchObject({ match: { kind: 'elsewhere', elsewhere: ['copy'] }, action: LEAVE });
+  });
+
+  it('matches a held pack that is not in the index by name when a descriptor id is missing', () => {
+    const idOnly: HeldPack = { pack: { packId: 'gone' }, revision: null };
+    expect(listFor([entry('top', 'gone')], [idOnly]).entries[0]).toMatchObject({ match: { kind: 'same', compared: false }, action: LEAVE });
+    const noId = { ...entry('top'), depends_on: [{ name: 'gone', range: '>=1' }] };
+    expect(listFor([noId], [holds('gone')]).entries[0]).toMatchObject({ key: 'gone', match: { kind: 'same', compared: false }, action: LEAVE });
+  });
+
+  it('comes out the same whatever versions and ranges say', () => {
+    const changed = INDEX.map((p) => ({ ...p, version: '9.9.9', depends_on: p.depends_on!.map((d) => ({ ...d, range: '<0' })) }));
+    for (const index of [INDEX, changed]) {
+      const list = listFor(index, [holds('base')]);
+      expect(actions(list)).toEqual([['D-base', 'leave'], ['D-middle', 'create'], ['D-top', 'create']]);
+      expect(list.blocked).toBeNull();
+    }
+  });
+
+  it('cannot be agreed to when the revision of the held wanted pack was not read', () => {
+    const list = listFor(INDEX, [holds('top', { revision: null, unreadable: 'Pack unreadable' })]);
+    expect(list.entries[2].action).toEqual(BLOCKED);
+    expect(list.blocked).toBe('The revision of the held pack could not be read: Pack unreadable');
+    expect(listFor(INDEX, [holds('base', { revision: null })]).blocked).toBeNull();
+  });
+
+  it('cannot be agreed to when an archive to be sent has no address', () => {
+    const list = listFor(INDEX, [], { assetBaseUrl: null });
+    expect(list.entries.map((e) => e.url)).toEqual([null, null, null]);
+    expect(list.blocked).toBe('The index names no address for its archives');
+    expect(listFor(INDEX, [holds('top')], { assetBaseUrl: null, keepHeld: true }).blocked).toBeNull();
+  });
+
+  it('marks the packs that had no answer in the run before', () => {
+    expect(listFor(INDEX, [], { unanswered: new Set(['D-middle']) }).entries.map((e) => e.unanswered)).toEqual([false, true, false]);
   });
 });
