@@ -100,7 +100,7 @@ Charter cannot be reached when "Load more" is pressed, or refuses for another re
 
 ## Not covered
 
-- The list of a pack can hold rows from before and after a change of that pack. Charter goes on with such a list and says nothing, so the page cannot know.
+- The list of a pack can hold rows from before and after a change of that pack. Charter goes on with such a list and says nothing, so the page cannot know. That is #79.
 - A note about a write that came too late stays until it is dismissed, also after the page was read again. "Read again" does the same today. That is #80.
 - That a list was read again is not said aloud. The focus then goes to a new row, to "Load more" or to the place after the list, and that is.
 
