@@ -38,3 +38,9 @@ The 16 commits that fold the table above were reviewed again, with a real Charte
 Older than this mission, and left alone: the index table's button "Replace the other pack held as ..." cannot succeed with Charter rc.10 when both descriptor ids are known, because a replacement keeps the id. It deserves an issue of its own.
 
 The second round approved the change, with nothing left that must change: each of the three was tried again with Charter rc.10, 11 scenarios by the implementer and 6 by the reviewer, and every sentence the page shows after a refusal or an end was checked for a state of Charter in which it would be false. Two are accepted that can be false for a moment: "the form is still filled in" when the person edits it while the list is open, and "Charter holds X" when X is removed before the page reads again; that corrects itself at the next refusal.
+
+## Landing check
+
+On the finished tree: 551 web UI and 20 host tests, a build without warnings from a clean install, the six steps of [quickstart.md](quickstart.md) with Charter rc.10, and 98 axe checks in a copy with the axe branch (pull request 22). [research/axe-scenes.patch](research/axe-scenes.patch) holds the axe checks for the list, the run and the help; it applies on that branch. They were run with `npx playwright test`; the type check of `npm run test:a11y` still needs Node's types for `Buffer` and `process`.
+
+The mission is not accepted yet: the question to the Architect in the spec is open, and Spec Kitty rightly refuses while it is.
