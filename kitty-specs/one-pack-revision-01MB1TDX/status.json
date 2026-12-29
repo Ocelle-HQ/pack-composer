@@ -1,7 +1,7 @@
 {
-  "event_count": 1,
-  "last_event_id": "01MB1TR8KQMENE80AVTX111963",
-  "materialized_at": "2026-12-29T21:19:27.863208+00:00",
+  "event_count": 3,
+  "last_event_id": "01MB1TSSM1B0PH0R08A7FJVZXN",
+  "materialized_at": "2026-12-29T21:20:18.042227+00:00",
   "mission_number": "",
   "mission_slug": "one-pack-revision-01MB1TDX",
   "mission_type": "software-dev",
@@ -13,17 +13,26 @@
     "claimed": 0,
     "done": 0,
     "for_review": 0,
-    "in_progress": 0,
+    "in_progress": 1,
     "in_review": 0,
-    "planned": 1
+    "planned": 0
   },
   "work_packages": {
     "WP01": {
-      "actor": "finalize-tasks",
+      "actor": "claude",
+      "agent": "claude",
+      "agent_profile": "implementer-ivan",
+      "agent_profile_version": "1.0",
       "force_count": 0,
-      "lane": "planned",
-      "last_event_id": "01MB1TR8KQMENE80AVTX111963",
-      "last_transition_at": "2026-12-29T21:19:27.863208+00:00"
+      "implementer_of_record": "claude",
+      "lane": "in_progress",
+      "last_event_id": "01MB1TSSM1B0PH0R08A7FJVZXN",
+      "last_transition_at": "2026-12-29T21:20:18.042227+00:00",
+      "model": "__resolved_model_absent__",
+      "provider": "__resolved_provider_absent__",
+      "role": "implementer",
+      "shell_pid": 27323,
+      "shell_pid_created_at": "1798579195.63"
     }
   }
 }
