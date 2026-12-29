@@ -4,12 +4,12 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: reread-after-change-01MB1HV2
 mission_id: 01MB1HV2VYTAQZEV7CEJ2C8WA2
-generated_at: '2026-12-29T19:08:42.649012+00:00'
+generated_at: '2026-12-29T19:23:05.486528+00:00'
 analyzer_agent: claude
 input_artifacts:
   spec.md:
     path: kitty-specs/reread-after-change-01MB1HV2/spec.md
-    sha256: 29c7aba3d6d2672eb3ddadadce4dbe372c55ac0c56e6782c276a1a6a2cc8a4cf
+    sha256: a7b9375866030e86035c364d7c14095aa687e5887ebdb3e963aaaa99162d1bea
   plan.md:
     path: kitty-specs/reread-after-change-01MB1HV2/plan.md
     sha256: ded75fc3551e1befcd2dee764c6a645ab3e6a59ce525f82543af4d30f549183f
@@ -21,11 +21,11 @@ input_artifacts:
     sha256: 8f60cfe95ad931bede07fb5c9eca3dee0ae9788dc4cccfdd67c44e1f11a4c29a
 verdict: unknown
 issue_counts:
-  high:
   medium:
   low:
-  info:
   critical:
+  info:
+  high:
 findings: []
 ---
 
