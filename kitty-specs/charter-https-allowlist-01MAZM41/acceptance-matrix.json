@@ -26,13 +26,13 @@
     },
     {
       "criterion_id": "FR-003",
-      "description": "Verify FR-003 is satisfied",
+      "description": "The README says why there are two hosts and that GitHub can change the second",
       "proof_type": "manual_review",
-      "evidence": "README.md in bbbd544; control in research/evidence.md",
+      "evidence": "README.md in bbbd544; the control in research/evidence.md",
       "pass_fail": "pass",
       "verified_by": "claude",
-      "verified_at": "2026-12-29T00:53:05.385827+00:00",
-      "notes": "TODO: replace with a real acceptance criterion"
+      "verified_at": "2026-12-29T00:53:23.111639+00:00",
+      "notes": "The refusal at the redirect is proven by the control and by the source of rc.10"
     },
     {
       "criterion_id": "FR-004",
