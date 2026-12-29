@@ -81,6 +81,11 @@ describe('PackPage, the kinds its filter offers', () => {
     expect(kinds).not.toContain('directive');
   });
 
+  it('leave out a kind that Charter answers without any links', async () => {
+    const withoutLinks: KindEntry = { kind: 'field_note', artifact: true, activatable: true, artifactKind: 'field_note' };
+    expect(await inPack(answering([KINDS[0], withoutLinks]))).toEqual(['every kind', 'directive']);
+  });
+
   it("are the listed ones of the stand-in's answer too", async () => {
     const port = new FixtureCharterPort();
     const answer = await port.kinds();
