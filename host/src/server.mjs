@@ -279,11 +279,11 @@ async function forwardToCharter(config, req, res, url) {
  * web UI has them: a pack or an activation, and an artefact of either. An id
  * may hold a dot or end like a file name. The build has no file below either.
  */
-const PAGE_WITH_ID = /^\/(?:packs|activations)\/[^/]+(?:\/[^/]+\/[^/]+)?\/?$/;
+const PAGE_WITH_ID = /^\/(?:packs|activations)\/[^/\\]+(?:\/[^/\\]+\/[^/\\]+)?\/?$/;
 
-/** Whether an address, as sent, is that of such a page. An encoded slash or backslash never makes one. */
-function isPageWithId(pathname) {
-  return PAGE_WITH_ID.test(pathname) && !/%2f|%5c/i.test(pathname);
+/** Whether a path, as sent, is that of such a page. One with a backslash, or an encoded slash or backslash, is not. */
+function isPageWithId(rawPath) {
+  return PAGE_WITH_ID.test(rawPath) && !/%2f|%5c/i.test(rawPath);
 }
 
 async function serveStatic(config, req, res, url) {
@@ -308,7 +308,7 @@ async function serveStatic(config, req, res, url) {
   }
   if (!info?.isFile()) {
     // Routes of the single-page interface fall back to its page; a missing asset does not.
-    if (path.extname(relative) !== '' && !isPageWithId(url.pathname)) {
+    if (path.extname(relative) !== '' && !isPageWithId((req.url ?? '/').split('?')[0])) {
       hostProblem(res, 404, 'host_not_found', 'Not found', 'No such file.');
       return;
     }

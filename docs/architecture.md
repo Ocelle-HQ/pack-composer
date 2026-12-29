@@ -77,9 +77,9 @@ The host exists because Charter refuses every request a browser makes (an `Origi
 a deliberate security property of Charter. It is a transport adapter:
 
 - It **serves** the built web UI and **forwards** `/api/charter/*` to Charter's `/api/v1/*`. The address of a pack, an
-  activation or an artefact of either gives the page, also when an id holds a dot or ends like a file name; any other
-  address that ends like a file and has none is a 404. A new page whose address holds an id needs its shape in
-  `host/src/server.mjs`.
+  activation or an artefact of either gives the page, also when an id holds a dot or ends like a file name. Any other
+  address that ends like a file and has none is a 404, also one with an encoded slash or backslash. A new page whose
+  address holds an id needs its shape in `host/src/server.mjs`.
 - It **listens on loopback only**, and refuses a request whose `Host` header names anything but itself on loopback
   (DNS rebinding).
 - It **holds the token** and adds it to each forwarded request. The page never sees it.

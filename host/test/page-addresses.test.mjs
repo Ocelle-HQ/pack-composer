@@ -114,6 +114,8 @@ test('a path that climbs, hides a separator or is broken is refused as before', 
     ['/packs/a/directive/b%2Fc.js', 404],
     ['/packs/a%2Fdirective%2Fx.js', 404],
     ['/packs/..%2Fnope.js', 404],
+    ['/packs/a\\..\\nope.js', 404],
+    ['/packs\\a.js', 404],
     ['/packs/..%2F..%2Foutside.js', 404],
     ['/packs/..%2F..%2Fnope.js', 404],
   ]) {
