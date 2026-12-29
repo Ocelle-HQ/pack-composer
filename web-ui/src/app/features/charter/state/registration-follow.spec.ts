@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { CharterPort } from '../data-access/charter-port';
 import type { PackRegistrationStatus, Problem } from '../data-access/charter.models';
 import { ok, refused, unavailable, type Result } from '../data-access/result';
+import { RegistrationStatusView } from '../organisms/registration-status';
 import { FixtureCharterPort } from '../testing';
 import { followRegistration, type RegistrationEnd, type RegistrationInHand } from './registration-follow';
 import { RegistrationState } from './registration.state';
@@ -149,5 +151,78 @@ describe('followRegistration', () => {
     expect(port.calls).toEqual([]);
     following.subscribe().unsubscribe();
     expect(port.calls.map((c) => c.method)).toEqual(['registerFromArchive']);
+  });
+});
+
+describe('what the page says at the end of following', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    TestBed.resetTestingModule();
+  });
+
+  const NOT_KNOWN =
+    'No answer: it is not known how the registration stands; it may or may not be registered. Read what Charter holds before trying again.';
+  const PREVIEW_NOT_KNOWN = 'No answer: the result of this preview is not known.';
+  const problem = refused({ title: 'Something broke', status: 500, code: 'internal_error', detail: 'In its own words.' });
+
+  /** The status view once a registration with these answers has ended. */
+  async function shown(answers: { registerFromArchive?: Answer; registration?: Answer }, dryRun = false) {
+    const port = new FixtureCharterPort({ registerFromArchive: PENDING, ...answers });
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(RegistrationStatusView);
+    followRegistration(port, { ...UPLOAD, dryRun }, { ifNoneMatch: '*' }).subscribe((h) => fixture.componentRef.setInput('inHand', h));
+    await vi.advanceTimersByTimeAsync(700_000);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const texts = (selector: string) => Array.from(el.querySelectorAll(selector)).map((e) => e.textContent?.replace(/\s+/g, ' ').trim() ?? '');
+    return { text: texts(':scope > section')[0], problems: texts('app-problem-view h3'), badges: texts('app-tone-badge') };
+  }
+
+  it('says a refused status read is no answer, with its problem', async () => {
+    const page = await shown({ registration: problem });
+    expect(page.text).toContain(NOT_KNOWN);
+    expect(page.problems).toEqual(["Charter's answer to the status read: Something broke"]);
+    expect(page.text.indexOf('In its own words.')).toBeGreaterThan(page.text.indexOf(NOT_KNOWN));
+    expect(page.text).not.toContain('refused the request');
+  });
+
+  it('says a request answered 500 is no answer, with its problem', async () => {
+    const page = await shown({ registerFromArchive: problem });
+    expect(page.text).toContain(NOT_KNOWN);
+    expect(page.problems).toEqual(["Charter's answer to the request: Something broke"]);
+    expect(page.text).not.toContain('refused the request');
+  });
+
+  it('says it is not known after five unanswered reads, beside the note', async () => {
+    const page = await shown({ registration: unavailable('charter', 'blip') });
+    expect(page.text).toContain(NOT_KNOWN);
+    expect(page.text).toContain('did not answer 5 status reads in a row');
+    expect(page.problems).toEqual([]);
+  });
+
+  it("says it is not known after ten minutes, beside the note and Charter's last state", async () => {
+    const page = await shown({ registration: PENDING });
+    expect(page.text).toContain(NOT_KNOWN);
+    expect(page.text).toContain('after ten minutes');
+    expect(page.badges).toEqual(['pending']);
+  });
+
+  it('says of a preview only that its result is not known', async () => {
+    const page = await shown({ registration: problem }, true);
+    expect(page.text).toContain(PREVIEW_NOT_KNOWN);
+    expect(page.text).not.toContain('may or may not be registered');
+  });
+
+  it('still says that Charter refused the request when it did', async () => {
+    const page = await shown({ registerFromArchive: refused({ title: 'Pack source unavailable', status: 503 }) });
+    expect(page.problems).toEqual(['Charter refused the request: Pack source unavailable']);
+    expect(page.text).not.toContain('No answer');
+  });
+
+  it('says no such thing of a registration that ended', async () => {
+    expect((await shown({})).text).not.toContain('No answer');
+    TestBed.resetTestingModule();
+    expect((await shown({ registration: status('refused', { title: 'Refused', status: 422 }) })).problems).toEqual(['Charter refused the registration: Refused']);
   });
 });
