@@ -38,3 +38,24 @@ Each part of the fix was broken alone:
 | 11 | the read that waited does not look whether its choice still stands | 1 |
 
 With the fix: 89 web UI tests (77 before), 20 host tests and the production build pass, without a budget warning. 800 random orders of answers, requests, changed params and failures, run once and not kept, found nothing.
+
+## WP02, the note
+
+Run with the frame of before and with a note that is its own `role="status"`, which is how the frame showed it: 4 fail and 2 pass.
+
+| Test | Red on | Message seen |
+|---|---|---|
+| The note beside an empty, a refused and an unavailable section (3 tests) | unfixed | expected +0 to be 1 |
+| Several notes at the same moment are said once, a later one again, and the words do not stay | each note its own status | expected [ Array(1) ] to deeply equal [ 'Asking again' ] |
+| guard: the note beside a ready section | no break found; it was right before | |
+| guard: the focus stays on "Try again" when the answer is an error again | break 5 | expected `<body>` to be `<button …>` |
+
+| | Break | Tests that fail |
+|---|---|---|
+| 1 | each note is its own `role="status"` | 1 |
+| 2 | the words stay with the announcer | 1 |
+| 3 | the note is not said | 1 |
+| 4 | only content is marked | 3 |
+| 5 | what the section shows is built again while it is refreshing | 2 |
+
+With the fix: 95 web UI tests, 20 host tests and the production build pass (674 kB at the start, no budget warning).
