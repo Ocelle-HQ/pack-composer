@@ -6,6 +6,9 @@ requirement_refs:
 - FR-001
 - FR-002
 - FR-003
+planning_base_branch: claude/mission-close-unknown-notice
+merge_target_branch: claude/mission-close-unknown-notice
+branch_strategy: Planning artifacts for this mission were generated on claude/mission-close-unknown-notice. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into claude/mission-close-unknown-notice unless the human explicitly redirects the landing branch.
 subtasks:
 - T001
 - T002
@@ -17,6 +20,7 @@ history:
   action: Prompt generated via /spec-kitty.tasks
 agent_profile: frontend-freddy
 authoritative_surface: web-ui/src/app/features/charter/
+create_intent: []
 execution_mode: code_change
 owned_files:
 - docs/architecture.md
@@ -26,6 +30,7 @@ owned_files:
 role: implementer
 tags: []
 task_type: implement
+tracker_refs: []
 ---
 
 # Work Package Prompt: WP01 - The unknown outcome can be closed
