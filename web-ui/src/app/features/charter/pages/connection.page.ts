@@ -26,7 +26,7 @@ import { ConnectionState } from '../state';
       <h2 id="host-heading" class="mb-3 text-sm font-semibold">Local host</h2>
       <app-charter-view-frame [view]="connection.host.view()" (retry)="connection.reload()">
         @if (connection.host.view().data; as host) {
-          <dl class="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+          <dl class="fact-list gap-y-1 text-sm">
             <dt class="text-muted-foreground">Charter</dt>
             <dd class="font-mono">{{ host.charterUrl }}</dd>
             <dt class="text-muted-foreground">Token</dt>
@@ -49,7 +49,7 @@ import { ConnectionState } from '../state';
       <h2 id="charter-heading" class="mb-3 text-sm font-semibold">Charter</h2>
       <app-charter-view-frame [view]="connection.info.view()" refusedContext="Charter refused to describe itself" (retry)="connection.reload()">
         @if (connection.info.view().data; as info) {
-          <dl class="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+          <dl class="fact-list gap-y-1 text-sm">
             <dt class="text-muted-foreground">Service</dt>
             <dd class="font-mono">{{ info.serviceVersion }}</dd>
             <dt class="text-muted-foreground">Contract</dt>

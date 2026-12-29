@@ -12,7 +12,7 @@ import type { Problem } from '../data-access/charter.models';
   host: { class: 'block', role: 'alert' },
   template: `
     @let p = problem();
-    <div class="border-destructive/40 bg-destructive/5 flex flex-col gap-3 rounded-md border p-4">
+    <div class="border-destructive/40 bg-destructive/5 flex flex-col gap-3 rounded-md border p-4 wrap-anywhere">
       <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h3 class="text-destructive text-sm font-semibold">{{ heading() }}</h3>
         <span class="text-muted-foreground font-mono text-xs">{{ p.status }}{{ p.code ? ' ' + p.code : '' }}</span>
