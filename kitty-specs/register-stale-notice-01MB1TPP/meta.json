@@ -29,6 +29,7 @@
   "purpose_context": "When Charter refuses a registration because the pack changed meanwhile, Register asks the person to read again what Charter holds, and keeps asking after that is done. It will say that the page has read it again, and keep saying why nothing was registered.",
   "purpose_tldr": "Once Register has read again what Charter holds, it no longer asks for that.",
   "slug": "register-stale-notice-01MB1TPP",
+  "status_phase": "1",
   "target_branch": "claude/mission-register-stale-notice",
   "topology": "single_branch",
   "topology_source": "explicit"
