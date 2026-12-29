@@ -21,7 +21,7 @@ The row in the bar may wrap, in the order it has. The bar stays fixed to the top
 ## Charter Check
 
 - PC-007 (accessible): repairs 1.4.10 Reflow for the bar and the tabs, and 2.4.11 Focus Not Obscured.
-- PC-009 (prove the test): shown red and green in the trial merge with 22. The check cannot run on `main` alone; the pull request says so.
+- PC-009 (prove the test): shown red and green in the trial merge with 22. The check cannot run on `main` alone, so the suite has no failing test for these fixes until 22 is in. The operator granted the exception for this; see `landing-review.md`.
 - PC-014: no new dependency. PC-015: the smallest change that works. No violation.
 - PC-010: no document describes how the bar behaves, so none changes.
 
@@ -45,7 +45,7 @@ kitty-specs/<mission>/design/                         # pictures before and afte
 - **Narrower links** below 46rem (8 px of padding in place of 12), so that the four links fit one row from 360 px. The navigation is moved out by the same 8 px, so that its text lines up with the name.
 - **Fixed only where it is one row.** `sticky` applies from 46rem, together with a fixed height and no wrapping. So the bar has one height wherever it stays, whatever the status says. Below that it scrolls away.
 - **Measured against the shell, not the window** (`@container` on the host, `@min-[46rem]:`). In a container query `rem` follows the size of the text on the page. In a media query it follows only the browser's setting. So the bar also adapts when a style or a tool enlarges the text.
-- **Why 46rem.** One row with the longest status needs 723 px (45.2rem). A window of 768 px with a scrollbar leaves about 751 px. 736 px lies between.
+- **Why 46rem.** One row with the longest status needs 723 px (45.2rem). A window of 768 px with a scrollbar leaves 753 px, some 47rem. 736 px lies between.
 
 ### The focus (#49)
 
