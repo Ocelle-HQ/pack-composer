@@ -1,6 +1,7 @@
 import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
+import { HoldFocus } from '../../../ui';
 import type { OfferingPack } from '../data-access/charter.models';
 
 /**
@@ -10,7 +11,7 @@ import type { OfferingPack } from '../data-access/charter.models';
  */
 @Component({
   selector: 'app-pack-chooser',
-  imports: [HlmButtonImports],
+  imports: [HlmButtonImports, HoldFocus],
   host: { class: 'block' },
   template: `
     <fieldset class="flex flex-col gap-1" [disabled]="disabled()">
@@ -27,7 +28,7 @@ import type { OfferingPack } from '../data-access/charter.models';
       }
     </fieldset>
     <div class="mt-3 flex items-center gap-2">
-      <button hlmBtn size="sm" type="button" [disabled]="disabled() || !changed()" (click)="choose.emit(ordered())">{{ submitLabel() }}</button>
+      <button hlmBtn size="sm" type="button" [appHoldFocus]="disabled() || !changed()" (pressed)="choose.emit(ordered())">{{ submitLabel() }}</button>
       @if (changed()) {
         <span class="text-muted-foreground text-xs">{{ ordered().length }} pack(s) chosen</span>
       }

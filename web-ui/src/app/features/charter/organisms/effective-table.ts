@@ -2,7 +2,7 @@ import { Component, ElementRef, input, output, viewChildren } from '@angular/cor
 import { RouterLink } from '@angular/router';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 
-import { ToneBadge } from '../../../ui';
+import { HoldFocus, ToneBadge } from '../../../ui';
 import type { EffectiveArtifact } from '../data-access/charter.models';
 import { toneOf } from './tones';
 
@@ -19,7 +19,7 @@ export type ArtifactIntent = { type: 'select' | 'unselect' | 'exclude' | 'reacti
  */
 @Component({
   selector: 'app-effective-table',
-  imports: [HlmTableImports, RouterLink, ToneBadge],
+  imports: [HlmTableImports, HoldFocus, RouterLink, ToneBadge],
   host: { class: 'block' },
   template: `
     <div hlmTableContainer>
@@ -61,16 +61,11 @@ export type ArtifactIntent = { type: 'select' | 'unselect' | 'exclude' | 'reacti
               @if (editable()) {
                 @let key = a.kind + '/' + a.artifactId;
                 <td hlmTd class="whitespace-nowrap text-right">
-                  @if (selected().has(key)) {
-                    <button type="button" [class]="actionClass" [disabled]="disabled()" [attr.aria-label]="'Unselect ' + a.kind + ' ' + a.artifactId" (click)="intent.emit({ type: 'unselect', kind: a.kind, artifactId: a.artifactId })">Unselect</button>
-                  } @else {
-                    <button type="button" [class]="actionClass" [disabled]="disabled()" [attr.aria-label]="'Select ' + a.kind + ' ' + a.artifactId" (click)="intent.emit({ type: 'select', kind: a.kind, artifactId: a.artifactId })">Select</button>
-                  }
-                  @if (excluded().has(key)) {
-                    <button type="button" [class]="actionClass" [disabled]="disabled()" [attr.aria-label]="'Reactivate ' + a.kind + ' ' + a.artifactId" (click)="intent.emit({ type: 'reactivate', kind: a.kind, artifactId: a.artifactId })">Reactivate</button>
-                  } @else {
-                    <button type="button" [class]="actionClass" [disabled]="disabled()" [attr.aria-label]="'Exclude ' + a.kind + ' ' + a.artifactId" (click)="intent.emit({ type: 'exclude', kind: a.kind, artifactId: a.artifactId })">Exclude</button>
-                  }
+                  <!-- One button for both ways, so that it stays, and the focus on it, when the answer turns it round. -->
+                  @let choice = selected().has(key) ? 'unselect' : 'select';
+                  <button type="button" [appHoldFocus]="disabled()" [class]="actionClass" [attr.aria-label]="labels[choice] + ' ' + a.kind + ' ' + a.artifactId" (pressed)="intent.emit({ type: choice, kind: a.kind, artifactId: a.artifactId })">{{ labels[choice] }}</button>
+                  @let exclusion = excluded().has(key) ? 'reactivate' : 'exclude';
+                  <button type="button" [appHoldFocus]="disabled()" [class]="actionClass" [attr.aria-label]="labels[exclusion] + ' ' + a.kind + ' ' + a.artifactId" (pressed)="intent.emit({ type: exclusion, kind: a.kind, artifactId: a.artifactId })">{{ labels[exclusion] }}</button>
                 </td>
               }
             </tr>
@@ -91,6 +86,7 @@ export class EffectiveTable {
   readonly excluded = input<ReadonlySet<string>>(new Set());
   readonly intent = output<ArtifactIntent>();
   protected tone = toneOf;
+  protected readonly labels = { select: 'Select', unselect: 'Unselect', exclude: 'Exclude', reactivate: 'Reactivate' } as const;
   protected readonly actionClass =
     'border-border hover:bg-muted focus-visible:ring-ring ml-1 rounded-md border px-2 py-0.5 text-xs outline-none focus-visible:ring-2 disabled:opacity-50';
 

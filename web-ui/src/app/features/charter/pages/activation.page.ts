@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 
-import { AppBreadcrumb, ConfirmDialog, StructuredValue } from '../../../ui';
+import { AppBreadcrumb, ConfirmDialog, HoldFocus, StructuredValue } from '../../../ui';
 import {
   CharterViewFrame,
   EffectiveTable,
@@ -25,6 +25,7 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
     AppBreadcrumb,
     CharterViewFrame,
     ConfirmDialog,
+    HoldFocus,
     PackChooser,
     PresetApply,
     WriteOutcomeView,
@@ -55,7 +56,7 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
       </div>
       <div class="flex gap-2">
         <button hlmBtn variant="outline" size="sm" type="button" (click)="state.reloadAll()">Read again</button>
-        <button hlmBtn variant="destructive" size="sm" type="button" [disabled]="!state.canDelete()" (click)="askDelete()">Delete</button>
+        <button hlmBtn variant="destructive" size="sm" type="button" [appHoldFocus]="!state.canDelete()" (pressed)="askDelete()">Delete</button>
       </div>
     </header>
 

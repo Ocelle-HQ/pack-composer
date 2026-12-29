@@ -5,7 +5,7 @@ import type { EffectiveArtifact, EffectiveArtifactPage } from '../data-access/ch
 import type { PresetList } from '../data-access/charter.models';
 import { ok, type Result } from '../data-access/result';
 import { DestroyRef } from '@angular/core';
-import type { ActivationList, Problem } from '../data-access/charter.models';
+import type { Activation, ActivationList, Problem } from '../data-access/charter.models';
 import { deleteAtRevision, performIntent, type ActivationIntent, type ActivationOutcome, type WriteOutcome } from './activation-editor';
 import { charterResource } from './charter-view';
 import type { CharterView } from './charter-view';
@@ -117,7 +117,14 @@ export class ActivationState {
 
   /** The tag the next write names: the one the activation was last read with. */
   readonly etag = computed(() => this.activation.view().etag ?? null);
-  readonly canWrite = computed(() => this.etag() !== null && this.busy() === null);
+  /** The answer that the last write was made from, once that write may have changed it. */
+  private readonly outdated = signal<Activation | ActivationList | undefined>(undefined);
+  /** Not while Charter is asked, nor while the page still shows what the write was made from: the next one would name an old revision. */
+  private readonly free = computed(() => {
+    const shown = [this.activation.view(), this.list.view()];
+    return this.busy() === null && !shown.some((v) => v.refreshing && v.data && v.data === this.outdated());
+  });
+  readonly canWrite = computed(() => this.etag() !== null && this.free());
 
   /** The packs the stored document builds on, in its order. */
   readonly rootPackIds = computed(
@@ -150,7 +157,7 @@ export class ActivationState {
     const listed = this.listed();
     return id !== undefined && listed?.held && listed.revision !== null ? { activationId: id, revision: listed.revision } : null;
   });
-  readonly canDelete = computed(() => this.canWrite() || (this.listedTarget() !== null && this.busy() === null));
+  readonly canDelete = computed(() => this.canWrite() || (this.listedTarget() !== null && this.free()));
 
   /** Shows an activation, with the answer that came for it while another one was shown. */
   select(activationId: string): void {
@@ -170,14 +177,14 @@ export class ActivationState {
     const id = this.activationId();
     const etag = this.etag();
     const config = this.activation.view().data?.config;
-    if (!id || !etag || !config || this.busy() !== null) return null;
+    if (!id || !etag || !config || !this.free()) return null;
     const label = intent.type;
     this.setInFlight(id, label);
     try {
       const outcome = await performIntent(this.port, id, etag, config, intent);
       if (this.keepIfLeft(id, outcome)) return null;
       this.outcome.set(outcome);
-      if (mayHaveChanged(outcome)) this.reloadAll();
+      if (mayHaveChanged(outcome)) this.readAfterWrite(this.activation.view().data);
       return outcome;
     } finally {
       this.setInFlight(id, null);
@@ -190,17 +197,22 @@ export class ActivationState {
    * not the unread activation in hand is not deleted.
    */
   async deleteListed(target: ListedTarget): Promise<ActivationOutcome | null> {
-    if (target.activationId !== this.unreadId() || this.busy() !== null) return null;
+    if (target.activationId !== this.unreadId() || !this.free()) return null;
     this.setInFlight(target.activationId, 'delete');
     try {
       const outcome = await deleteAtRevision(this.port, target.activationId, target.revision);
       if (this.keepIfLeft(target.activationId, outcome)) return null;
       this.outcome.set(outcome);
-      if (mayHaveChanged(outcome)) this.reloadAll();
+      if (mayHaveChanged(outcome)) this.readAfterWrite(this.list.view().data);
       return outcome;
     } finally {
       this.setInFlight(target.activationId, null);
     }
+  }
+
+  private readAfterWrite(from: Activation | ActivationList | undefined): void {
+    this.outdated.set(from);
+    this.reloadAll();
   }
 
   private setInFlight(activationId: string, label: string | null): void {
