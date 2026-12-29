@@ -29,6 +29,9 @@
       "last_event_id": "01MB1V3YW33Z29NEB8DPAJ746N",
       "last_transition_at": "2026-12-29T21:25:51.107639+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Red first on the unfixed code: 14 of 99 failed in registration.spec.ts, all assertion failures, e.g. expected 'Charter's copy of this pack changed …' to be 'Nothing was registered, because what …'. With only the first sentence changed, 10 still failed: these prove the fault, the other 4 pin the new sentence. With the fix: web 187 of 187, host 20 of 20, build without warnings. Not done here: browser and axe."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 1319,
