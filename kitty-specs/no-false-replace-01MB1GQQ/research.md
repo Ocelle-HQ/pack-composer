@@ -9,7 +9,7 @@
 
 ## Decisions
 
-- **Decision** (proposed; the operator's answer is awaited, `01MB1GTT2PAB9V4B6XARZWG7B9`): leave out the write button on an `other` row and keep Preview. **Alternatives**: withhold Preview too (hides Charter's answer; untrue without notice if Charter changes); keep the button (the operator's decision of 2026-12-28; the row then says two opposite things).
+- **Decision** (the operator, 2026-12-29, `01MB1GTT2PAB9V4B6XARZWG7B9`): leave out the write button on an `other` row and keep Preview. **Alternatives**: withhold Preview too (hides Charter's answer; untrue without notice if Charter changes); keep the button (the operator's earlier decision of 2026-12-28, now replaced; the row then says two opposite things).
 - **Decision**: leave the button out instead of disabling it. **Rationale**: a disabled button hides its reason from keyboard users, and "Replace" is the wrong word here.
 - **Decision**: the own-pack form keeps its button. **Rationale**: the page does not read the archive, so nothing is known to differ.
 - **Decision**: say nothing about what a removal makes possible. **Rationale**: Charter keeps the version history of a removed pack, the pack can be held under a third id, or miss a dependency.
@@ -88,7 +88,7 @@ Its list of packs to register still replaces nothing, but promises "Register" fo
 
 | Finding | Disposition |
 |---|---|
-| This change reverses an operator decision that is not decided again yet | Open: decision `01MB1GTT2PAB9V4B6XARZWG7B9` holds back the pull request branch |
+| This change reverses an operator decision that is not decided again yet | Closed: the operator decided on 2026-12-29 (`01MB1GTT2PAB9V4B6XARZWG7B9`), before the pull request branch was pushed |
 | With one name twice in the index, every row of that name shows the match of the last one, so a row can lose a true "Replace" | Left: the wrong match is older than this change, but until now such a row kept a button that worked, wrongly labelled; now it can lose it. Pull request 40 matches by entry, which corrects it |
 | "Yours" and "Preview asks Charter about it" have nothing to refer to | Folded: "your pack", "how it would answer a replacement" |
 | "Nothing on the page becomes untrue" claims too much: the row relies on Charter offering removal | Folded: Charter Check |

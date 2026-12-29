@@ -80,5 +80,5 @@ A person enters the id of a held pack under "A pack of your own". The page has n
 
 ## Assumptions
 
-- The operator decided on 2026-12-28 (decision `01MAYYCCXQ1JSYBWDTGEWYAPG7`) to keep the button on such a row. This mission proposes to change that. Decision `01MB1GTT2PAB9V4B6XARZWG7B9` is open, and the pull request branch is not pushed before the operator answers it.
+- The operator decided on 2026-12-28 (decision `01MAYYCCXQ1JSYBWDTGEWYAPG7`) to keep the button on such a row, and on 2026-12-29 (decision `01MB1GTT2PAB9V4B6XARZWG7B9`) to remove it and keep Preview. The later decision holds. Pull request 40 is brought in line with it.
 - Removing a pack from Pack Composer is out of scope. The host does not forward that call.
