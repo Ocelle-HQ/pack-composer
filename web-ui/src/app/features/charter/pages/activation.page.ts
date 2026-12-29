@@ -233,6 +233,11 @@ export class ActivationPage {
 
   constructor() {
     effect(() => this.state.select(this.activationId()));
+    // A confirmation is for the activation it was opened for.
+    effect(() => {
+      this.activationId();
+      this.confirmDelete.set(false);
+    });
     effect(() => {
       const target = this.deleteTarget();
       if (target && target.activationId !== this.state.unreadId()) this.confirmDelete.set(false);
@@ -254,8 +259,9 @@ export class ActivationPage {
     await this.leaveIfDeleted(await this.state.perform(intent));
   }
 
+  /** Goes to the list after a done delete, unless the person is already on their way to another page. */
   private async leaveIfDeleted(outcome: ActivationOutcome | null): Promise<void> {
-    if (outcome?.kind === 'changed' && outcome.deleted) {
+    if (outcome?.kind === 'changed' && outcome.deleted && !this.router.currentNavigation()) {
       await this.router.navigate(['/activations']);
     }
   }

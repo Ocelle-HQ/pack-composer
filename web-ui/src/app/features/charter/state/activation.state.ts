@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 
 import { CharterPort } from '../data-access/charter-port';
 import type { EffectiveArtifact, EffectiveArtifactPage } from '../data-access/charter.models';
@@ -36,6 +36,7 @@ export interface ListedTarget {
 @Injectable()
 export class ActivationState {
   private readonly port = inject(CharterPort);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly activationId = signal<string | undefined>(undefined);
   readonly kind = signal('');
   readonly state = signal('');
@@ -89,9 +90,13 @@ export class ActivationState {
     isEmpty: (groups) => groups.every((g) => g.result.kind === 'ok' && g.result.data.items.length === 0),
   });
 
-  /** The intention in flight, if any; the page offers no other write meanwhile. */
-  readonly busy = signal<string | null>(null);
-  /** How the last write ended. */
+  /** The intention in flight for each activation the page has shown. */
+  private readonly inFlight = signal<ReadonlyMap<string, string>>(new Map());
+  /** The answers that came while another activation was shown. */
+  private readonly untold = new Map<string, ActivationOutcome>();
+  /** The intention in flight for this activation, if any; the page offers no other write to it meanwhile. */
+  readonly busy = computed(() => this.inFlight().get(this.activationId() ?? '') ?? null);
+  /** How the last write to this activation ended. */
   readonly outcome = signal<ActivationOutcome | null>(null);
 
   /** The tag the next write names: the one the activation was last read with. */
@@ -131,14 +136,19 @@ export class ActivationState {
   });
   readonly canDelete = computed(() => this.canWrite() || (this.listedTarget() !== null && this.busy() === null));
 
+  /** Shows an activation, with the answer that came for it while another one was shown. */
   select(activationId: string): void {
-    if (activationId !== this.activationId()) this.outcome.set(null);
+    if (activationId !== this.activationId()) {
+      this.outcome.set(this.untold.get(activationId) ?? null);
+      this.untold.delete(activationId);
+    }
     this.activationId.set(activationId);
   }
 
   /**
    * Submits one intention to Charter with the revision last read, then
-   * re-reads. A stale revision (412) is reported, not retried.
+   * re-reads. A stale revision (412) is reported, not retried. Null when
+   * nothing was sent, or the page shows the activation no more.
    */
   async perform(intent: ActivationIntent): Promise<WriteOutcome | null> {
     const id = this.activationId();
@@ -146,35 +156,55 @@ export class ActivationState {
     const config = this.activation.view().data?.config;
     if (!id || !etag || !config || this.busy() !== null) return null;
     const label = intent.type;
-    this.busy.set(label);
+    this.setInFlight(id, label);
     try {
       const outcome = await performIntent(this.port, id, etag, config, intent);
+      if (this.keepIfLeft(id, outcome)) return null;
       this.outcome.set(outcome);
       if (mayHaveChanged(outcome)) this.reloadAll();
       return outcome;
     } finally {
-      this.busy.set(null);
+      this.setInFlight(id, null);
     }
   }
 
   /**
    * Deletes the activation at the revision of Charter's list that the person
    * was shown. Two activations can have the same revision, so a target that is
-   * not the unread activation in hand is not deleted; and an answer that comes after
-   * the page went on to another activation is not reported there.
+   * not the unread activation in hand is not deleted.
    */
   async deleteListed(target: ListedTarget): Promise<ActivationOutcome | null> {
     if (target.activationId !== this.unreadId() || this.busy() !== null) return null;
-    this.busy.set('delete');
+    this.setInFlight(target.activationId, 'delete');
     try {
       const outcome = await deleteAtRevision(this.port, target.activationId, target.revision);
-      if (target.activationId !== this.activationId()) return null;
+      if (this.keepIfLeft(target.activationId, outcome)) return null;
       this.outcome.set(outcome);
       if (mayHaveChanged(outcome)) this.reloadAll();
       return outcome;
     } finally {
-      this.busy.set(null);
+      this.setInFlight(target.activationId, null);
     }
+  }
+
+  private setInFlight(activationId: string, label: string | null): void {
+    this.inFlight.update((before) => {
+      const after = new Map(before);
+      if (label === null) after.delete(activationId);
+      else after.set(activationId, label);
+      return after;
+    });
+  }
+
+  /**
+   * Whether the page no longer shows the activation that an answer is about.
+   * While the page is there, the answer is kept until it shows that activation again.
+   */
+  private keepIfLeft(activationId: string, outcome: ActivationOutcome): boolean {
+    if (this.destroyRef.destroyed) return true;
+    if (activationId === this.activationId()) return false;
+    this.untold.set(activationId, outcome);
+    return true;
   }
 
   private async loadPresets(packIds: string[]): Promise<Result<{ packId: string; result: Result<PresetList> }[]>> {
