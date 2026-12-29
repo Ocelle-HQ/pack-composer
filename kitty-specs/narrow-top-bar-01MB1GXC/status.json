@@ -20,7 +20,7 @@
   "work_packages": {
     "WP01": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": "claude::reviewer-renata",
       "agent_profile": "reviewer-renata",
       "agent_profile_version": "1.0",
       "force_count": 0,
@@ -30,7 +30,8 @@
       "last_transition_at": "2026-12-29T18:46:32.035794+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Two commits: the bar (#43), the focus (#49). Browser checks in a trial merge with pull request 22, light and dark, 36 in all: 30 red on the old code; with only the bar repaired the 6 focus and 6 tab checks stay red; all 36 green with everything. Red example: 'width of the page at 320 px: expected 320, received 615'. Build without warnings, 77 web UI and 20 host tests pass, axe finds nothing at 320 and 1280 px."
+        "Two commits: the bar (#43), the focus (#49). Browser checks in a trial merge with pull request 22, light and dark, 36 in all: 30 red on the old code; with only the bar repaired the 6 focus and 6 tab checks stay red; all 36 green with everything. Red example: 'width of the page at 320 px: expected 320, received 615'. Build without warnings, 77 web UI and 20 host tests pass, axe finds nothing at 320 and 1280 px.",
+        "Review passed. Browser checks run by the reviewer on three fixture builds: all bar and focus checks red without the change for the stated reasons (guards green), only the focus checks for the bar that stays red with the bar change alone, all green with the full change. Bar text inside the window in 2070 combinations of width 320-1280, text 100-200% and status. Screens of an activation at 736, 768 and 1280 px identical before and after, light and dark. No axe violations on 7 pages at 320 and 1280 px, light and dark. Unit tests 77 web UI and 20 host pass; build has no budget warning. scroll-padding-top has no effect on inner scrollers. Anti-pattern checklist: 1 N/A, 2 PASS, 3 N/A, 4 PASS, 5 PASS, 6 PASS, 7 PASS, 8 N/A."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
