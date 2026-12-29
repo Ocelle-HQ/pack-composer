@@ -193,6 +193,29 @@ describe('registrationList', () => {
     expect(listFor(INDEX, [], { wanted: ['top'] }).entries.map((e) => [e.key, e.wanted])).toEqual([['D-base', false], ['D-middle', false], ['D-top', true]]);
   });
 
+  describe('for an entry of an index that lists its descriptor id twice', () => {
+    const first = { ...entry('top', 'base'), sha256: 'first' };
+    const second = { ...entry('top', 'other'), sha256: 'second' };
+    const index = [entry('base'), entry('other'), first, second];
+    const listed = (list: ReturnType<typeof listFor>) => list.entries.map((e) => [e.name, e.pack?.sha256, e.wanted]);
+
+    it('is the list of that entry', () => {
+      expect(listed(listFor(index, [], { wanted: [first] }))).toEqual([['base', entry('base').sha256, false], ['top', 'first', true]]);
+      expect(listed(listFor(index, [], { wanted: [second] }))).toEqual([['other', entry('other').sha256, false], ['top', 'second', true]]);
+    });
+
+    it('stays so when the index was read again', () => {
+      expect(listed(listFor(structuredClone(index), [], { wanted: [second] })).at(-1)).toEqual(['top', 'second', true]);
+      // It says something else about the pack by now.
+      expect(listed(listFor([entry('base'), first], [], { wanted: [second] })).at(-1)).toEqual(['top', 'first', true]);
+    });
+
+    it('has the pack once, also where one it builds on asks for it', () => {
+      const circle = [entry('base'), first, entry('other', 'top'), second];
+      expect(listed(listFor(circle, [], { wanted: [second] }))).toEqual([['other', entry('other').sha256, false], ['top', 'second', true]]);
+    });
+  });
+
   it('leaves a held pack alone, with what is held beside it, and does not look behind it', () => {
     const middle = holds('middle', { refusedClosure: 'A pack it builds on is missing' });
     const list = listFor([entry('gone'), entry('base'), entry('middle', 'gone'), entry('top', 'middle', 'base')], [middle]);

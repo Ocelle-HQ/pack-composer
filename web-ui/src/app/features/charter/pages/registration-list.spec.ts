@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 
 import { CharterPort } from '../data-access/charter-port';
-import { refused, unavailable } from '../data-access/result';
+import { ok, refused, unavailable } from '../data-access/result';
 import { RegistrationState } from '../state/registration.state';
 import { EVENT_DRIVEN_INDEX, HoldingFixturePort, type PackAnswers } from '../testing';
 import { RegistrationPage } from './registration.page';
@@ -198,6 +198,16 @@ describe('RegistrationPage, with the packs a pack builds on', () => {
     expect(p.sent()).toEqual([request('event-driven', CREATE)]);
     expect(p.panel()).toBeNull();
     expect(p.el.querySelector('app-registration-status')).not.toBeNull();
+  });
+
+  it('opens from each of two rows with one descriptor id the list that row counted', async () => {
+    const [foundation, testing, , refactoring] = PACKS;
+    const packs = [foundation, testing, refactoring, { ...refactoring, version: '5.0.0', depends_on: [refactoring.depends_on![0]] }];
+    const p = await open(new HoldingFixturePort([], {}, { openPacksIndex: ok({ ...EVENT_DRIVEN_INDEX, index: { ...EVENT_DRIVEN_INDEX.index, packs } }) }));
+    const buttons = Array.from(p.el.querySelectorAll<HTMLButtonElement>('app-index-table tbody tr button:last-of-type')).slice(2);
+    expect(buttons.map(text)).toEqual(['Register with 2 others…', 'Register with 1 other…']);
+    await p.press(buttons[1]);
+    expect(Array.from(p.panel()!.querySelectorAll('tbody th')).map((th) => text(th).split(' ').slice(0, 2))).toEqual([['foundation', '4.0.0'], ['refactoring', '5.0.0']]);
   });
 
   it('says that another pack holds the id when the wanted pack is asked for alone and refused', async () => {

@@ -136,9 +136,11 @@ export interface RegistrationList {
   readonly blocked: string | null;
 }
 
+/** An entry of the index, or a descriptor id or name to find one by. */
+export type WantedPack = IndexPack | string;
+
 export interface ListInput {
-  /** Descriptor ids or names of index entries. */
-  readonly wanted: readonly string[];
+  readonly wanted: readonly WantedPack[];
   readonly index: readonly IndexPack[];
   readonly held: ReadonlyMap<string, HeldPack>;
   readonly assetBaseUrl: string | null;
@@ -161,12 +163,23 @@ export function holdingsOf({ name, descriptorId }: Pick<ListEntry, 'name' | 'des
   return { match, heldAs: heldAs(match, held) };
 }
 
+/** The entry that is wanted. One the index does not have any more, since it was read again, is the same entry of the new one, else that of the same pack. */
+function wantedEntry(wanted: WantedPack, index: readonly IndexPack[]): IndexPack | undefined {
+  if (typeof wanted === 'string') return inIndex(index, wanted, undefined) ?? inIndex(index, undefined, wanted);
+  if (index.includes(wanted)) return wanted;
+  const text = JSON.stringify(wanted);
+  return index.find((p) => JSON.stringify(p) === text) ?? wantedEntry(keyOf(wanted), index);
+}
+
 /**
  * What would be registered for the wanted packs, in the order of the index,
  * beside what Charter holds. A wanted id that is not in the index is passed over.
  */
-export function registrationList({ wanted, index, held, assetBaseUrl, keepHeld, unanswered }: ListInput): RegistrationList {
-  const wantedPacks = new Set(wanted.flatMap((ref) => inIndex(index, ref, undefined) ?? inIndex(index, undefined, ref) ?? []));
+export function registrationList({ wanted, index: published, held, assetBaseUrl, keepHeld, unanswered }: ListInput): RegistrationList {
+  const wantedPacks = new Set(wanted.flatMap((w) => wantedEntry(w, published) ?? []));
+  // Where an odd index lists a wanted pack twice, the wanted entry stands for both.
+  const keys = new Set([...wantedPacks].map(keyOf));
+  const index = published.filter((p) => wantedPacks.has(p) || !keys.has(keyOf(p)));
   const sendHeld = (pack: IndexPack) => wantedPacks.has(pack) && !keepHeld;
   const leftAlone = (pack: IndexPack) => actionFor(matchHeld(pack, held), sendHeld(pack), true).kind === 'leave';
 

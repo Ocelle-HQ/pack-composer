@@ -8,7 +8,7 @@ import { ok, unavailable } from '../data-access/result';
 import { charterResource, type CharterView } from './charter-view';
 import { matchHeld, type HeldMatch, type HeldPack } from './held-match';
 import { followRegistration, packIdOf, problemIn, registrationLabel, type RegistrationInHand, type RegistrationRequest } from './registration-follow';
-import { actionFor, agreed, holdingsOf, keyOf, registrationList, type AgreedPack, type EntryHoldings, type RegistrationList } from './registration-list';
+import { actionFor, agreed, holdingsOf, keyOf, registrationList, type AgreedPack, type EntryHoldings, type RegistrationList, type WantedPack } from './registration-list';
 import { registrationRun, type RegistrationRun, type RunPackState } from './registration-run';
 import { unheldPacks, type UnheldPack } from './unheld-packs';
 
@@ -53,7 +53,7 @@ interface SentAs extends Pick<RegistrationInHand, 'taken' | 'own'> {
 
 /** What the list was opened for. Each opening has a value of its own. */
 interface ListAsked {
-  readonly wanted: readonly string[];
+  readonly wanted: readonly WantedPack[];
   /** The refused pack of the person's own, by name. */
   readonly own: string | null;
   /** A wanted pack that is held by now is left as it is. */
@@ -237,7 +237,7 @@ export class RegistrationState {
     const packs = this.index.view().data?.index.packs;
     if (!packs) return null;
     const lists = packs.flatMap((p) => {
-      const list = this.listFor([keyOf(p)], false);
+      const list = this.listFor([p], false);
       return list ? [[p, list] as const] : [];
     });
     return lists.length ? new Map(lists) : null;
@@ -341,7 +341,7 @@ export class RegistrationState {
   }
 
   /** The list for these packs from what the page knows now; null while the index or what is held is not known. */
-  private listFor(wanted: readonly string[], keepHeld: boolean): RegistrationList | null {
+  private listFor(wanted: readonly WantedPack[], keepHeld: boolean): RegistrationList | null {
     const answer = this.index.view().data;
     const held = this.held();
     if (!answer || !held) return null;
@@ -349,12 +349,12 @@ export class RegistrationState {
   }
 
   /**
-   * Opens the list for these packs of the index, by descriptor id, else by
-   * name; it takes the place of an open one. For a pack of the person's own
+   * Opens the list for these packs of the index, by the entry itself or by
+   * descriptor id, else name; it takes the place of an open one. For a pack of the person's own
    * (`own`) they are the packs its refusal names, and that refusal is shown
    * again when the list or its run is closed. Nothing is sent.
    */
-  openList(wanted: readonly string[], own?: string): void {
+  openList(wanted: readonly WantedPack[], own?: string): void {
     if (this.busy()) return;
     if (!own) this.inHand.set(null);
     this.opened.set({ kind: 'list', asked: { wanted, own: own ?? null, keepHeld: !!own, again: false } });
@@ -363,7 +363,7 @@ export class RegistrationState {
   /** Opens the list for the packs that the refused pack of the person's own misses and the index has. */
   openUnheld(): void {
     const own = this.ownRefused();
-    const wanted = this.unheld().flatMap((u) => (u.pack ? [u.id] : []));
+    const wanted = this.unheld().flatMap((u) => u.pack ?? []);
     if (own && wanted.length) this.openList(wanted, own.name);
   }
 

@@ -266,7 +266,7 @@ export class RegistrationPage {
     this.toOpener = (options) => opener.focus(options);
     // The list stands above the table: unscrolled, a pointer user would not see that it opened.
     this.moveFocus(this.toPanel, { scroll: true });
-    this.state.openList([keyOf(pack)]);
+    this.state.openList([pack]);
   }
 
   /** Opens the list from below the refusal of a pack of the person's own. That refusal is drawn anew once the list is closed, without the button while what is held is being read. */
