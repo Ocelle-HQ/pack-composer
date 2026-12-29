@@ -31,7 +31,8 @@
       "model": "__resolved_model_absent__",
       "notes": [
         "The fix is in one commit with its tests; red-proof.md holds the proof.",
-        "The first review is folded: the test for coming back notices the break it named, and the proof lists it."
+        "The first review is folded: the test for coming back notices the break it named, and the proof lists it.",
+        "The test for coming back now fails when select() forgets the earlier readings, the title fits its test, and the whole suite passes on the merged base."
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
