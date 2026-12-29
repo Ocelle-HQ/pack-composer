@@ -81,7 +81,7 @@ describe('PackPage, the kinds its filter offers', () => {
     expect(kinds).not.toContain('directive');
   });
 
-  it('leave out a kind that Charter answers without any links', async () => {
+  it('leave out a kind whose row has no _links at all', async () => {
     const withoutLinks: KindEntry = { kind: 'field_note', artifact: true, activatable: true, artifactKind: 'field_note' };
     expect(await inPack(answering([KINDS[0], withoutLinks]))).toEqual(['every kind', 'directive']);
   });

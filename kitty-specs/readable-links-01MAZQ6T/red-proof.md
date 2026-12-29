@@ -33,14 +33,14 @@ Unfixed: `pack.state.ts` as it was, with the fixture port and the type `KindEntr
 |---|---|
 | are those Charter lists in a pack, in Charter's order | `expected [ 'every kind', 'directive', …(15) ] to deeply equal [ 'every kind', 'directive', …(10) ]` → `+ "anti_pattern"`, `+ "template"`, `+ "guard"`, `+ "lifecycle"`, `+ "step_enhancement"` |
 | follow the link in Charter's answer, not the name of the kind | `expected [ 'every kind', 'directive', …(15) ] to not include 'directive'` |
-| leave out a kind that Charter answers without any links | `expected [ 'every kind', 'directive', …(1) ] to deeply equal [ 'every kind', 'directive' ]` → `+ "field_note"` |
+| leave out a kind whose row has no _links at all | `expected [ 'every kind', 'directive', …(1) ] to deeply equal [ 'every kind', 'directive' ]` → `+ "field_note"` |
 | are the listed ones of the stand-in's answer too (fixture port) | `expected [ 'every kind', 'directive', …(4) ] to deeply equal [ 'every kind', 'directive', …(2) ]` → `+ "anti_pattern"`, `+ "lifecycle"` |
 
 | Guard | Break | Message |
 |---|---|---|
 | are all that can be activated, also those no pack lists (activation) | the activation's filter asks for the link too | `expected [ 'every kind', 'directive', …(9) ] to deeply equal [ 'every kind', 'directive', …(11) ]` → `- "anti_pattern"`, `- "step_enhancement"` |
 
-"Leave out a kind that Charter answers without any links" was added in the second landing pass. It alone fails, with the same message, when the condition takes a row without `_links` for one with a list: `k.artifact && (!k._links || k._links['artifacts'])`.
+"Leave out a kind whose row has no _links at all" was added in the second landing pass. It alone fails, with the same message, when the condition takes a row without `_links` for one with a list: `k.artifact && (!k._links || k._links['artifacts'])`. The contract requires `_links` on a row; the test guards the type, where it is optional.
 
 ## The word of the filters: `pages/kind-filter-word.spec.ts`
 

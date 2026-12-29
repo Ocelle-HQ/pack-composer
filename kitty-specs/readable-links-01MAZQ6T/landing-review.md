@@ -27,6 +27,8 @@ Two more fresh reviewers read the finished branch. The one for correctness would
 | The result of the merge with the other open branches is in no record | should fix | below |
 | If Charter cannot answer its kinds, both filters offer only "every kind" | nit | older than this change; reported, not changed |
 
+One fresh reviewer read these corrections and would land them. Of three nits two are folded: a clearer title of the new test, and "an artefact's name" in the architecture document, because the pack's name in a row is always a link. Not folded: a sentence there on what an activation's filter offers, because this change does not touch which kinds those are.
+
 ## Merged with the other open branches
 
 The three product commits, with these branches merged one after the other in a separate clone. No merge had a conflict.
