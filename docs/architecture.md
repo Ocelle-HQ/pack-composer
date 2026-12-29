@@ -116,8 +116,9 @@ A person reads something again with "Read again" or a button in a section; the p
   once the activation or one of its packs has changed. The page sees only a `400` without a code, which can have other
   reasons, and never goes by the detail. So it says that Charter does not continue the list from here, on an
   activation also that a change may be the reason, and the button reads the list from its first page: the rows shown
-  and one page more. Once they are in, the rest of an activation's page is read again as well. After every other
-  failure the button asks for the same page again. Nothing is asked for without a press.
+  and one page more. Once they are in, the rest of an activation's page is read again as well. If Charter cannot be
+  reached for that, "Try again" goes on with it, and another choice ends it. After every other failure the button asks
+  for the same page again. Nothing is asked for without a press.
 - **A refusal is not the end.** A refused section can be read again from where it stands, as an unavailable one can.
 - **Presets need the packs.** They are read for the packs of an activation. When those could not be read, the presets
   show why, and reading them again starts with the packs.

@@ -14,9 +14,9 @@ export interface PagedList<T> {
   loadMore(): void;
   /** The index of the first item that the latest press of the button below the list brought; null when it brought none since the list was read. */
   lastPageStart(): number | null;
-  /** Asks once more for a list that could not be read. */
+  /** Asks once more for a list that could not be read, and goes on with a new start that failed. */
   retry(): void;
-  /** Reads the list again, by an owner that reads again all that belongs to it. */
+  /** Reads the list again, and forgets such a new start: for an owner that reads the rest again itself. */
   reload(): void;
 }
 
