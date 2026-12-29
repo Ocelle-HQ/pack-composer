@@ -29,6 +29,7 @@
   "purpose_context": "On an activation's page the State filter can say every state while the list is still filtered, and the person cannot get back. Pages of activations, packs and artefacts whose id holds a dot answer 404 when loaded or reloaded. This mission repairs both.",
   "purpose_tldr": "The State filter always shows what the list asks for, and pages of ids with a dot load.",
   "slug": "filter-and-dot-ids-01MAZK3K",
+  "status_phase": "1",
   "target_branch": "claude/mission-filter-and-dot-ids",
   "topology": "single_branch",
   "topology_source": "explicit"
