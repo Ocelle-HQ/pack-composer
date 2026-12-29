@@ -2,7 +2,7 @@
   "mission_slug": "unlisted-roots-01MB1GVH",
   "mission_number": "",
   "mission_type": "software-dev",
-  "overall_verdict": "pending",
+  "overall_verdict": "pass",
   "criteria": [
     {
       "criterion_id": "FR-001",
@@ -78,11 +78,11 @@
       "criterion_id": "FR-008",
       "description": "Verify FR-008 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "web-ui/src/app/features/charter/organisms/pack-chooser-restart.spec.ts, web-ui/src/app/features/charter/pages/activation-roots.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T19:02:58.864787+00:00",
+      "notes": "Red proof: see red-proof.md"
     }
   ],
   "negative_invariants": []
