@@ -102,3 +102,13 @@ Five tests were added when the review was folded and the newer parent was merged
 | A new start survives another choice (the parent's repair taken out) | is read once when another pack is opened while the list is read again |
 
 The other two are "is read again with what stands around it once Charter can be reached again", for the parent's `retry()`, and "is not asked about when it fits in one page and nothing changed since the facts", which stays true with #82. No break was made for these two. That the check of the first reading is cleared for a list of one page has no effect that a test could see.
+
+## After the landing pass
+
+One finding changed the code, in two steps: the revision of the first page stayed unknown although the facts, read later, showed it; and after the first repair it was forgotten again after one press. The tests stand under "and whose facts could be read only later, but before another pack changed". Each failed before the repair it is for:
+
+- first repair, "goes on" after one change: AssertionError: expected [ 'foundation/artifacts?pageCursor=2' ] to deeply equal [ …(2) ]
+- second repair, "goes on, also after the next change": AssertionError: expected [ 'foundation/artifacts?pageCursor=4' ] to deeply equal [ …(2) ]
+- second repair, "goes on once the question about its revision is answered": AssertionError: expected [ 'foundation/artifacts?pageCursor=2' ] to deeply equal [ …(2) ]
+
+The first is now the first half of the second. All 36 tests of `pack-replaced.spec.ts` pass.

@@ -180,23 +180,24 @@ describe('pagedList, once Charter does not take its cursor any more', () => {
     expect(startedOver).toHaveBeenCalledTimes(1);
   });
 
-  for (const [name, failed] of [['has failed', true], ['is still under way', false]] as const) {
-    it(`tells its owner nothing of another choice, or of a list read again as a whole, when the new start ${name}`, async () => {
-      for (const next of ['choose', 'reload'] as const) {
-        const { list, answer, showThen, startedOver, ...then } = setup();
-        await showThen(2, LOST);
-        list.loadMore();
-        if (failed) await answer(DOWN);
-        if (next === 'choose') then.choose('b');
-        else then.reload();
-        if (!failed) await answer(rows(some('late', 6)));
-        await answer(rows(some('new', 6)));
-        expect(list.view().data, next).toEqual(some('new', 6));
-        expect(startedOver, next).not.toHaveBeenCalled();
-        TestBed.resetTestingModule();
-      }
-    });
-  }
+  it.each([
+    { next: 'another choice', start: 'has failed' },
+    { next: 'another choice', start: 'is under way' },
+    { next: 'a list read again as a whole', start: 'has failed' },
+    { next: 'a list read again as a whole', start: 'is under way' },
+  ])('tells its owner nothing of $next when the new start $start', async ({ next, start }) => {
+    const { list, answer, showThen, choose, reload, startedOver } = setup();
+    await showThen(2, LOST);
+    list.loadMore();
+    if (start === 'has failed') await answer(DOWN);
+    if (next === 'another choice') choose('b');
+    else reload();
+    // The answer to a new start that was under way comes too late.
+    if (start === 'is under way') await answer(rows(some('late', 6)));
+    await answer(rows(some('new', 6)));
+    expect(list.view().data).toEqual(some('new', 6));
+    expect(startedOver).not.toHaveBeenCalled();
+  });
 
   it('forgets it for another choice', async () => {
     const { list, asked, answer, showThen, choose } = setup();

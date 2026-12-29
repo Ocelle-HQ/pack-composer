@@ -40,16 +40,16 @@ They use it as an example of any refusal, and expect that the same place is sent
 
 Each keeps its assertions and gets a refusal that leaves the place as it was: a 500 with a code.
 
-The tests of the two open pull requests cannot change here. Whoever merges second applies the patch, from the root of the repository, with `git apply`:
+The tests of the two open pull requests cannot change here. A patch is needed as soon as its pull request and this change are both merged, and not before; it does no harm earlier, as the corrected tests pass without this change, too. It is applied from the root of the repository with `git apply`:
 
 | Pull request from | Patch | Tests it corrects |
 |---|---|---|
-| `claude/16-test-gaps` | `research/16-test-gaps.patch` | 3 |
-| `claude/explorer-fixes` | `research/explorer-fixes.patch` | 1 |
+| #23, `claude/16-test-gaps` | `research/16-test-gaps.patch` | 3 |
+| #29, `claude/explorer-fixes` | `research/explorer-fixes.patch` | 1 |
 
 Each patch also applies to its own branch alone, and all tests pass there: 195 and 115. The corrected tests still prove what they were written for. On each branch the handling of a refused later page was broken in four ways, with the tests as they were and as corrected:
 
-| Break | Of the 3 in `claude/16-test-gaps` fail | Of the 1 in `claude/explorer-fixes` fails |
+| Break | Of the 3 in #23 fail | Of the 1 in #29 fails |
 |---|---|---|
 | the refusal takes the rows away | 3 before, 3 after | none, before and after: its list has no rows |
 | the refusal takes the button away | 3, 3 | 1, 1 |
@@ -91,7 +91,7 @@ One of its tests changes: `state/paged-list-keeps-rows.spec.ts`, "shows what cam
 
 ## Review of WP01
 
-Approved. The reviewer repeated the red run and broke the fix in 15 ways, each noticed by a test. In 8000 random orders of presses, re-reads, filters, changes and outages, no refused place was sent again and no rows of two states were mixed. The findings are all low:
+Approved. The reviewer repeated the red run and broke the fix in 15 ways, each noticed by a test. In a run of random orders of presses, re-reads, filters, changes and outages, no refused place was sent again and no rows of two states were mixed. The findings are all low:
 
 | Finding | Outcome |
 |---|---|

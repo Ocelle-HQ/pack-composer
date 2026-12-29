@@ -127,9 +127,11 @@ export class PackState {
   private sameRevision(packId: string, first: Ok<ArtifactPage>): (later: Ok<ArtifactPage>) => Promise<Result<boolean>> {
     const begunWith = this.revisionOf(packId, first);
     let { fingerprint } = first;
+    let revision: string | undefined;
     return async (later) => {
       if (fingerprint && later.fingerprint === fingerprint) return ok(true);
-      const revision = await begunWith;
+      // Facts read since then can still be of the state that the first page is of.
+      revision ??= (await begunWith) ?? (await this.latestFor(packId, first))?.data.revision;
       if (revision === undefined) return ok(false);
       const now = await this.readPack(packId);
       if (now.kind !== 'ok') return now;
@@ -141,23 +143,24 @@ export class PackState {
 
   /** The revision that a first page is of; undefined when no read of the pack can be tied to that page. */
   private async revisionOf(packId: string, first: Ok<ArtifactPage>): Promise<string | undefined> {
-    const { fingerprint } = first;
     const now = await this.readFor(packId, first);
     if (now.kind !== 'ok') return undefined;
-    const apart = fingerprint && now.fingerprint && now.fingerprint !== fingerprint;
+    const apart = first.fingerprint && now.fingerprint && now.fingerprint !== first.fingerprint;
     return apart ? undefined : now.data.revision;
   }
 
   /** The pack for a first page: the latest read when it has the fingerprint of the page, otherwise a new one. */
-  private readFor(packId: string, { data, fingerprint }: Ok<ArtifactPage>): Promise<Result<Pack>> {
-    const read = async () => {
-      const known = this.latest?.packId === packId ? await this.latest.answer : undefined;
-      if (known?.kind === 'ok' && fingerprint && known.fingerprint === fingerprint) return known;
-      // Asked at once: later, Charter's fingerprint would have moved on.
-      return this.readPack(packId);
-    };
-    const answer = this.readsFor.get(data) ?? read();
-    this.readsFor.set(data, answer);
+  private readFor(packId: string, first: Ok<ArtifactPage>): Promise<Result<Pack>> {
+    // A new one is asked for at once: later, Charter's fingerprint would have moved on.
+    const read = async () => (await this.latestFor(packId, first)) ?? this.readPack(packId);
+    const answer = this.readsFor.get(first.data) ?? read();
+    this.readsFor.set(first.data, answer);
     return answer;
+  }
+
+  /** The latest read of the pack, if it has the fingerprint of the page. */
+  private async latestFor(packId: string, { fingerprint }: Ok<ArtifactPage>): Promise<Ok<Pack> | undefined> {
+    const known = this.latest?.packId === packId ? await this.latest.answer : undefined;
+    return known?.kind === 'ok' && fingerprint && known.fingerprint === fingerprint ? known : undefined;
   }
 }

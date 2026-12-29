@@ -16,9 +16,9 @@ export interface PagedList<T, R = unknown> {
   loadMore(): void;
   /** The index of the first item that the latest press of the button below the list brought; null when it brought none since the list was read. */
   lastPageStart(): number | null;
-  /** Asks once more for a list that could not be read. */
+  /** Asks once more for a list that could not be read, and goes on with a new start that failed. */
   retry(): void;
-  /** Reads the list again, by an owner that reads again all that belongs to it. */
+  /** Reads the list again, and forgets such a new start: for an owner that reads the rest again itself. */
   reload(): void;
 }
 
@@ -98,8 +98,8 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
 
   /**
    * Reads `wanted` rows in at most `pages` requests, from the first page on: a
-   * cursor from before a change is refused after it. The new rows are shown once
-   * all are in, so old and new never mix.
+   * cursor from before a change is refused after it, or its page does not pass
+   * `follow`. The new rows are shown once all are in, so old and new never mix.
    * Rows after the first `shownBefore` count as a later page.
    */
   const read = async (params: P, gen: number, shownBefore: number) => {
