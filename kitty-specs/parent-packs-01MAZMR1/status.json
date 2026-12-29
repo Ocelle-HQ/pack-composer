@@ -89,14 +89,17 @@
     "WP03": {
       "actor": "claude",
       "agent": "claude",
-      "agent_profile": "frontend-freddy",
-      "agent_profile_version": "1.0",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "for_review",
       "last_event_id": "01MAZRFS910GYMG8GQABMA09S3",
       "last_transition_at": "2026-12-29T02:01:24.001310+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "298 web tests pass, build without warnings. The caller sets its stop flag back when the person agrees: it is not looked at before the first pack."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 6220,
