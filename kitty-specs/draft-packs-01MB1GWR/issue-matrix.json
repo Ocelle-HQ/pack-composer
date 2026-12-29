@@ -47,6 +47,18 @@
       "title": "Charter: checking a single item",
       "verdict": "not-applicable",
       "wp": null
+    },
+    "#919": {
+      "evidence_ref": "An issue of Charter, not of this repository. Starting a draft from a pack Charter holds waits for it.",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Charter: handing out a whole pack",
+      "verdict": "not-applicable",
+      "wp": null
     }
   },
   "schema_version": 1
