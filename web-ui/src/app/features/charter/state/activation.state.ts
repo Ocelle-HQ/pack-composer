@@ -117,7 +117,7 @@ export class ActivationState {
     try {
       const outcome = await performIntent(this.port, id, etag, config, intent);
       this.outcome.set(outcome);
-      if (mayHaveChanged(outcome)) this.reloadAll();
+      if (mayHaveChanged(outcome)) this.reloadActivation();
       return outcome;
     } finally {
       this.busy.set(null);
@@ -129,7 +129,14 @@ export class ActivationState {
     return ok(groups);
   }
 
+  /** Reads the activation and the packs on offer again, when the person asks for it. */
   reloadAll(): void {
+    this.reloadActivation();
+    this.offering.reload();
+  }
+
+  /** Reads again what a write to the activation may have changed. */
+  private reloadActivation(): void {
     this.activation.reload();
     this.packs.reload();
     this.tensions.reload();

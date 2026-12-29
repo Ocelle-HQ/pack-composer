@@ -173,7 +173,7 @@ import { ActivationState, type ActivationIntent } from '../state';
                   [initial]="state.rootPackIds()"
                   legend="Build on"
                   submitLabel="Save packs"
-                  [disabled]="!state.canWrite()"
+                  [disabled]="!state.canWrite() || !!state.activation.view().refreshing"
                   (choose)="act({ type: 'setPacks', packIds: $event })"
                 />
               }

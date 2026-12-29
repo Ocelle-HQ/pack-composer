@@ -4,6 +4,19 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { ToneBadge } from '../../../ui';
 import type { OfferingPack } from '../data-access/charter.models';
 
+interface Choice {
+  /** Whether each stored pack, and each other pack the person touched, is chosen. */
+  ticks: ReadonlyMap<string, boolean>;
+  /** Whether the stored packs changed under a choice that was not saved. */
+  restarted: boolean;
+}
+
+/** Whether these packs are chosen and no other, in whatever order. */
+function choosesJust({ ticks }: Choice, packIds: string[]): boolean {
+  const chosen = [...ticks.values()].filter((ticked) => ticked).length;
+  return chosen === packIds.length && packIds.every((id) => ticks.get(id));
+}
+
 /**
  * Choose the packs an activation builds on, from the offering, in the order
  * Charter lists them. Choosing a pack brings what it depends on into the
@@ -40,6 +53,8 @@ import type { OfferingPack } from '../data-access/charter.models';
       @if (changed()) {
         <span class="text-muted-foreground text-xs">{{ ordered().length }} pack(s) chosen</span>
       }
+      <!-- Always there: a status that comes together with its words is often not announced. -->
+      <span class="text-xs" role="status">{{ choice().restarted ? 'The stored packs changed, so your choice starts again from them.' : '' }}</span>
     </div>
   `,
 })
@@ -54,13 +69,27 @@ export class PackChooser {
   /** The packs chosen, in order. Not named `submit`: a native submit event would reach that binding too. */
   readonly choose = output<string[]>();
 
-  /** Whether each stored pack, and each other pack the person touched, is chosen. */
-  private readonly choice = linkedSignal<ReadonlyMap<string, boolean>>(() => new Map(this.initial().map((id) => [id, true])));
+  /**
+   * Starts from the stored packs, and starts again from them when they change.
+   * That it did so is said until the next tick, or until there are no stored
+   * packs: then another activation is being read.
+   */
+  protected readonly choice = linkedSignal<string[], Choice>({
+    source: this.initial,
+    computation: (stored, previous) => ({
+      ticks: new Map(stored.map((id) => [id, true])),
+      restarted:
+        !!previous &&
+        stored.length > 0 &&
+        (previous.value.restarted || !choosesJust(previous.value, previous.source)) &&
+        !choosesJust(previous.value, stored),
+    }),
+  });
   /** The offering in Charter's order, then the packs of the choice it does not list. */
   protected readonly boxes = computed(() => {
     const packs = this.packs();
     const listed = new Set(packs.map((p) => p.packId));
-    const unlisted = [...this.choice().keys()].filter((id) => !listed.has(id));
+    const unlisted = [...this.choice().ticks.keys()].filter((id) => !listed.has(id));
     return [...packs.map((p) => ({ packId: p.packId, offered: p })), ...unlisted.map((packId) => ({ packId, offered: null }))];
   });
   /** The chosen packs: those already in the document first, in its order, then the others in the order of the boxes. */
@@ -77,10 +106,10 @@ export class PackChooser {
   });
 
   protected chosen(packId: string): boolean {
-    return this.choice().get(packId) ?? false;
+    return this.choice().ticks.get(packId) ?? false;
   }
 
   protected toggle(packId: string): void {
-    this.choice.update((choice) => new Map(choice).set(packId, !choice.get(packId)));
+    this.choice.update(({ ticks }) => ({ ticks: new Map(ticks).set(packId, !ticks.get(packId)), restarted: false }));
   }
 }
