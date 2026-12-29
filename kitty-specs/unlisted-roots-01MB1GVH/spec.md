@@ -69,6 +69,8 @@ Someone registered another pack, or one went. The person presses "Read again" on
 ### Edge Cases
 
 - The offering is read again and a stored root is gone from it: the box stays, now marked.
+- A pack that is neither stored nor on offer any more is unticked: its box stays, so that it can be ticked again.
+- The activation is being read again: the boxes cannot be changed until the answer is in, so that no tick is lost to it.
 - A save succeeds: the stored roots are now what was chosen. The page does not say that the choice started again.
 - The activation itself cannot be read again: the page has no stored roots, so the whole section goes, as today, and the choice with it.
 - Every box is unticked: what is sent names no pack, and Charter refuses it. Pack Composer does not judge it beforehand.
@@ -88,14 +90,14 @@ Someone registered another pack, or one went. The person presses "Read again" on
 | FR-005 | The count is what is ticked | As a person, I want the number of chosen packs to be the number of ticked boxes. | High | Open | [fix] | no |
 | FR-006 | Also when nothing is offered | As a person, I want to see and take out the stored roots when the offering has no packs. | High | Open | [fix] | no |
 | FR-007 | "Read again" reads the offering | As a person, I want "Read again", also after a stale revision, to bring the packs on offer up to date. | High | Open | [fix] | no |
-| FR-008 | An unsaved choice is not lost unseen | As a person, I want what I ticked and did not save to stay when the page is read again, also when its pack left the offering; and to be told when it starts again because the stored roots changed. | High | Open | [fix] | no |
+| FR-008 | An unsaved choice is not lost unseen | As a person, I want what I ticked and did not save to stay when the page is read again, also when its pack left the offering; and to be told when it starts again because the stored roots changed. When Charter does not answer the activation itself, the section goes, and the choice with it, as today. | High | Open | [fix] | no |
 
 ### Non-Functional Requirements
 
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
 | NFR-001 | Red first | 100% of the tests for the [fix] rows fail on the unfixed code on the assertion they are about. Tests that pin what works are listed as guards, each proved by a break. | Quality | High | Open |
-| NFR-002 | Existing suites pass | All 77 web UI tests and all 20 host tests pass unedited. | Reliability | High | Open |
+| NFR-002 | Existing suites pass | All 77 web UI tests and all 20 host tests of main pass unedited. Of the 8 the mission on refused packs adds, only expectations about the boxes change, as the plan names them. | Reliability | High | Open |
 | NFR-003 | Merges with the open changes | The branch merges with the 11 open pull request branches and with the mission on refused packs, with 0 conflicts of its own that are not settled with that mission, and no test fails there that does not fail without it. | Compatibility | High | Open |
 | NFR-004 | Seen with a real Charter | In Chromium against the released Charter, an unlisted root is shown and taken out, and the answers to a save that keeps it and one that drops it are readable. | Quality | High | Open |
 | NFR-005 | Accessible | axe finds 0 new problems on the Packs tab with an unlisted root, in light and dark; the mark is part of the box's accessible name. | Accessibility | High | Open |
@@ -118,4 +120,5 @@ Someone registered another pack, or one went. The person presses "Read again" on
 
 ## Assumptions
 
+- Out of scope, reported: a write made while the page is still reading again is not followed by a new read; an unsaved choice goes when the activation cannot be read again.
 - Out of scope, reported as a bug of its own: an activation whose root is lost or refused cannot be repaired or deleted in Pack Composer, because Charter refuses the read that gives the entity tag. It has a mission of its own.

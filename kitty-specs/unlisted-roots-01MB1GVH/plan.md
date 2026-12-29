@@ -5,7 +5,7 @@
 
 ## Summary
 
-The chooser makes its boxes from the offering and its choice from the stored roots. The repair gives both one source: the boxes are the packs on offer and, after them, every pack of the choice that is not on offer. A second, small repair makes "Read again" read the offering too, and keeps or explains what becomes of an unsaved choice.
+The chooser makes its boxes from the offering and its choice from the stored roots. The repair gives both one source: the boxes are the packs on offer and, after them, every other pack that is stored or that the person touched. A second, small repair makes "Read again" read the offering too, and keeps or explains what becomes of an unsaved choice.
 
 ## Technical Context
 
@@ -16,8 +16,8 @@ The chooser makes its boxes from the offering and its choice from the stored roo
 **Target Platform**: browser UI
 **Project Type**: web
 **Performance Goals**: one more request when the person asks to read again, none after a write
-**Constraints**: small edits that merge with eleven open branches and two missions; tests in new files
-**Scale/Scope**: 3 product files, 1 document, 2 new spec files, 1 spec file of the mission below
+**Constraints**: small edits that merge with eleven open branches and two missions; tests in new files; in `docs/architecture.md` only lines inside "Writes are intentions", since the open branches change those around it
+**Scale/Scope**: 3 product files, 1 document, 3 new spec files, 1 spec file of the mission below
 
 ## Charter Check
 
@@ -36,8 +36,9 @@ No violations.
 |---|---|---|
 | `pack-chooser.ts`, boxes (#46) | `boxes` = the offering in Charter's order, then the stored roots it does not list, in the document's order, each with its offering record or none. Without a record: the id and the badge "not in the offering", no version, no level | a list of its own for them: two places to look for one choice. Putting them first: a new offering would move every box. A disabled box: it could not be taken out. A reason: C-001 |
 | `pack-chooser.ts`, order | stored ones first in stored order, then the others in the order of the boxes; unchanged for listed packs | |
-| `activation.state.ts` (#47) | `readAgain()`: `reloadAll()` and the offering. The page calls it from the button and after a stale revision; `perform()` keeps `reloadAll()` | the offering in `reloadAll()`: every write would read it |
-| `pack-chooser.ts`, an unsaved choice (#47) | a pack the person ticked keeps its box when it leaves the offering, marked like a stored one. When the stored roots change under an unsaved choice, the choice starts again from them, as today, and the chooser says so until the next tick. After a save the stored roots are the choice, so nothing is said | carrying the changes over to the new roots: merging is a decision the person should make, and pull request 23 pins the new start |
+| `activation.state.ts` (#47) | `reloadAll()`, which the page calls when the person asks, reads the offering too; `perform()` calls a private `reloadActivation()` with the seven reads of today | a new method for the person's action: it would edit the button's line, which the open graph change touches. The offering after every write: a write does not change it |
+| `activation.page.ts` (#47) | the chooser is also disabled while the activation is being read again | leaving it on: a tick in that moment would be dropped by the answer |
+| `pack-chooser.ts`, an unsaved choice (#47) | a pack the person touched keeps its box when it leaves the offering, marked like a stored one, ticked or not. This needs nothing of its own: the choice is a map from pack to ticked, and every pack in it has a box. When the stored roots change under an unsaved choice, the choice starts again from them, as today, and the chooser says so until the next tick, in a status element that is always there so that it is announced (asked for by the orchestrator: no unsaved choice may be lost unseen). After a save the stored roots are the choice, so nothing is said | carrying the changes over to the new roots: merging is a decision the person should make, and pull request 23 pins the new start |
 
 The mark uses `ToneBadge` of `ui/` in the tone caution.
 
@@ -51,7 +52,7 @@ That mission shows the refused closures above the chooser and hides the chooser 
 |---|---|---|
 | `activation.page.ts` | the chooser stands beside the block of the offering's answer, no longer in it, and is there when the offering has packs or the document names roots | the condition inside `@if (offering.view().data; as offering)`: a failed read would destroy the chooser and with it the unsaved choice |
 | `activation.state.ts`, `activation.page.ts` | the offering is no longer "empty" for the frame; the page shows the same message itself | the frame's empty state: it hides the stored roots too. Showing the chooser outside the frame: while the offering is not known, every stored root would be marked as not in it |
-| `refused-root-packs.spec.ts` | where it expects no chooser because nothing is on offer, it expects the stored root as the only box; its list of boxes gains the unlisted root | leaving those tests out |
+| `refused-root-packs.spec.ts` | its list of boxes gains the unlisted root, and the group is no longer called one without a box. Where nothing is on offer, that mission words its tests so that they hold here too; the chooser that is absent when nothing is stored either is pinned here | leaving those tests out |
 
 ## Project Structure
 
@@ -73,6 +74,7 @@ docs/architecture.md
 web-ui/src/app/features/charter/
 ├── organisms/pack-chooser.ts
 ├── organisms/pack-chooser-unlisted.spec.ts  # new
+├── organisms/pack-chooser-restart.spec.ts   # new
 ├── pages/activation.page.ts
 ├── pages/activation-roots.spec.ts           # new
 ├── pages/refused-root-packs.spec.ts

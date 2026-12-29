@@ -27,12 +27,14 @@ agent_profile: implementer-ivan
 authoritative_surface: web-ui/src/app/features/charter/
 create_intent:
 - web-ui/src/app/features/charter/organisms/pack-chooser-unlisted.spec.ts
+- web-ui/src/app/features/charter/organisms/pack-chooser-restart.spec.ts
 - web-ui/src/app/features/charter/pages/activation-roots.spec.ts
 execution_mode: code_change
 owned_files:
 - docs/architecture.md
 - web-ui/src/app/features/charter/organisms/pack-chooser.ts
 - web-ui/src/app/features/charter/organisms/pack-chooser-unlisted.spec.ts
+- web-ui/src/app/features/charter/organisms/pack-chooser-restart.spec.ts
 - web-ui/src/app/features/charter/pages/activation.page.ts
 - web-ui/src/app/features/charter/pages/activation-roots.spec.ts
 - web-ui/src/app/features/charter/pages/refused-root-packs.spec.ts
@@ -69,13 +71,13 @@ Red first, in `organisms/pack-chooser-unlisted.spec.ts` (stored `gone`, `foundat
 - After ticking `python` the count says 3 and three boxes are ticked. After also unticking `gone`, 2 and two.
 - Untick `gone`, save: `['foundation']` is sent. Untick and tick it again: Save is disabled.
 - With an offering without packs both stored roots have a marked box and can be taken out.
-- When the offering changes and `foundation` leaves it, its box stays and is now marked; when it is back, the mark is gone.
+- When the offering changes and `foundation` leaves it, its box stays and is now marked; when it is back, the mark is gone. The same for `python`, ticked and not stored: it is counted and sent, and when it is unticked its box stays.
 
 Guard, proved by a break: ticking `python` and saving sends `gone`, `foundation`, `python`.
 
-On the page, in `pages/activation-roots.spec.ts` (fixture port): with an offering without packs the stored root is shown and can be taken out, together with the message; what is sent for a root that was taken out names the others with all the document said of them; a refused save (`422 activation_invalid`, `/packs/0/packId`, `unknown_pack`, as Charter answered) shows pointer, code and detail, and the choice is still there; "New activation" shows no mark.
+On the page, in `pages/activation-roots.spec.ts` (fixture port): with an offering without packs the stored root is shown and can be taken out, together with the message; what is sent for a root that was taken out names the others with all the document said of them; a refused save (`422 activation_invalid`, `/packs/0/packId`, `unknown_pack`, as Charter answered) shows pointer, code and detail, and the three boxes are still ticked; a choice survives an offering that cannot be read (red here, where the chooser stands inside the offering's answer). Guards: "New activation" shows no mark and ticks nothing; no chooser with neither packs nor roots (break: no condition).
 
-Then the repair as the plan says, the three changes in `refused-root-packs.spec.ts`, and the bullet "Writes are intentions" in `docs/architecture.md`: every root has a box, an unlisted one is marked, and a save sends what is ticked.
+Then the repair as the plan says, the changes in `refused-root-packs.spec.ts`, and the bullet "Writes are intentions" (inner lines only) in `docs/architecture.md`: every root has a box, an unlisted one is marked, and a save sends what is ticked.
 
 Commit: `fix(web-ui): show every pack an activation builds on, also one not on offer`.
 
@@ -84,12 +86,12 @@ Commit: `fix(web-ui): show every pack an activation builds on, also one not on o
 Red first:
 
 - Page: "Read again" reads the offering once more and the boxes follow it; so does "Read it again" after a `412`.
-- Page: ticked `python` that leaves the offering keeps its ticked box, now marked, and is counted and sent.
-- Chooser: with an unsaved choice, other stored roots: the boxes start again and a status says "The stored packs changed, so your choice starts again from them."; the next tick takes the message away.
+- Page: while the activation is being read again, after a save too, the boxes and Save are disabled.
+- Chooser (`pack-chooser-restart.spec.ts`): with an unsaved choice, other stored roots: the boxes start again and a status says "The stored packs changed, so your choice starts again from them."; the next tick takes the message away. The status element is there before.
 
-Guards, each proved by a break: a write does not read the offering; an unsaved choice stays when both answers are the same; it stays while and after the offering cannot be read; no message when the stored roots become what was chosen (a save), nor when there was no unsaved choice.
+Guards, each proved by a break: a write does not read the offering; an unsaved choice stays when "Read again" brings the same answers; no message when the stored roots become what was chosen (a save), nor when there was no unsaved choice.
 
-Then `readAgain()`, its two callers, the choice in the chooser, and the documentation.
+Then `reloadAll()` with the offering and the private `reloadActivation()` for `perform()`, the disabled state, the message, and the documentation. The button's line stays as it is.
 
 Commit: `fix(web-ui): read the packs on offer again with an activation`.
 

@@ -43,10 +43,12 @@ What becomes of a choice that is not saved, on main:
 |---|---|
 | the same stored roots | stays: `chosen` depends on the stored roots alone, and `rootPackIds` compares by content |
 | other stored roots | starts again from them, without a word. Pull request 23 pins that it starts again |
-| the offering cannot be read | stays: the frame hides the chooser, but the page keeps it |
+| the offering cannot be read | on main it stays: the frame hides the chooser, but the page keeps it |
 | a pack ticked but not stored left the offering | its box goes, and it is neither counted nor sent; without a word |
 
-The second and the fourth are losses the person does not see. Before #47 is repaired the fourth cannot happen by "Read again".
+On the mission on refused packs the third is a loss too: its chooser stands inside the block of the offering's answer. The second and the fourth are losses the person does not see. Before #47 is repaired the fourth cannot happen by "Read again".
+
+Charter refuses a document that names a pack twice (`422 activation_invalid`), so the stored roots hold no doubles.
 
 ## R5 "New activation"
 
@@ -57,3 +59,18 @@ It passes no stored roots, so no box can be unlisted there. `ordered()` is uncha
 - Pull request 23 pins that an unlisted stored pack keeps its place. Its tests find a box by the first `span` of its label, which must stay the pack's id.
 - The mission on the filters works on `kinds` in the same state.
 - The mission on refused packs hides the chooser when the offering has no packs. With stored roots the chooser has boxes to show, so that condition has to look at them too.
+
+## R7 Reviews of the spec, the plan and the tasks
+
+| Finding | Severity | Outcome |
+|---|---|---|
+| Unticking a pack that is neither stored nor on offer removes its box under the focus | should fix (both reviewers) | folded: the box stays |
+| A tick made while the page reads again after a save is dropped, with a message about it | should fix | folded: the chooser is disabled meanwhile |
+| Changing the line of the button "Read again" conflicts with the open graph change | should fix | folded: `reloadAll()` gains the offering, the write calls a narrower method |
+| Most lines of the documentation around the bullet conflict with open branches | should fix | folded: only its inner lines change |
+| Two tests named "red" are green on the unfixed code; others need another break | should fix | folded: named as guards with their breaks |
+| Nothing pins that no chooser is there without any box | should fix | folded: a test with neither packs nor roots |
+| FR-008 promises more than the plan gives when the activation cannot be read | should fix | folded: said in FR-008, reported |
+| The message may not be announced | should fix | folded: the status element is always there |
+| The message goes beyond the titles of the issues | nit | kept: the orchestrator asked that no choice is lost unseen |
+| A stored root named twice would be counted twice | nit | Charter refuses such a document |
