@@ -1,16 +1,16 @@
 {
   "rows": {
     "#17": {
-      "evidence_ref": "<link or commit>",
+      "evidence_ref": "bbbd544; research/evidence.md",
       "fr": null,
       "nfr": null,
       "repo": null,
       "sc": null,
       "scope": null,
       "source_file": "spec.md",
-      "title": "<fill at WP-implementation time>",
-      "verdict": "unknown",
-      "wp": null
+      "title": "Verify Charter's https_archive registration from GitHub release assets",
+      "verdict": "fixed",
+      "wp": "WP01"
     }
   },
   "schema_version": 1
