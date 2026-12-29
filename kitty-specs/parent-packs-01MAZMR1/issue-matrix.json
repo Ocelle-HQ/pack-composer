@@ -1,7 +1,7 @@
 {
   "rows": {
     "#8": {
-      "evidence_ref": "Packages WP01 to WP05 and second-opinion.md. Web 551/551, host 20/20; quickstart done with Charter rc.10 and published archives.",
+      "evidence_ref": "Packages WP01 to WP05 and second-opinion.md. Built and approved; acceptance waits for the answer on depends_on.",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -9,7 +9,7 @@
       "scope": "Design and build. Not accepted yet: the question to the Architect about following depends_on is open.",
       "source_file": null,
       "title": "Automatic parent pack resolution and download",
-      "verdict": "fixed",
+      "verdict": "in-mission",
       "wp": "WP04"
     }
   },
