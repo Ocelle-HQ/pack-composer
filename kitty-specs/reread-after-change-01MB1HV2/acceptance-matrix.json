@@ -113,6 +113,16 @@
       "verified_by": null,
       "verified_at": null,
       "notes": "Red proof or break: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-012",
+      "description": "The Presets tab says why the packs could not be read, and reads them again when asked there",
+      "proof_type": "automated_test",
+      "evidence": null,
+      "pass_fail": "pending",
+      "verified_by": null,
+      "verified_at": null,
+      "notes": "Red proof or break: see red-proof.md"
     }
   ],
   "negative_invariants": []

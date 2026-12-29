@@ -124,3 +124,11 @@ web-ui/src/app/features/charter/
 - **Affected surfaces**: `organisms/charter-view-frame.ts`, `docs/architecture.md`
 - **Sequencing/depends-on**: IC-02
 - **Risks**: a caller without a `(retry)` would show a dead button. On `main` every caller has one that reads again.
+
+### IC-05 — The presets say why they are not there
+
+- **Purpose**: what cannot be read does not look as if it were still being read.
+- **Relevant requirements**: FR-012
+- **Affected surfaces**: `state/activation.state.ts` (`presets` only), `docs/architecture.md`
+- **Sequencing/depends-on**: IC-03, IC-04
+- **Risks**: the button there must read the packs, not presets of no packs. The other reads that depend on another were checked: the body of an effective artefact stands on the page only once the artefact is read, and an open branch repairs the holdings on Register.
