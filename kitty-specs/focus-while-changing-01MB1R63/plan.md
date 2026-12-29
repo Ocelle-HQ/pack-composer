@@ -66,6 +66,7 @@ Three product commits: buttons that hold the focus, the table that hands it on (
 - When the activation cannot be read after "Save packs", the whole section of the packs goes, outside any frame, and the focus with it, as before. `claude/unlisted-roots` puts that section into a frame, which then takes the focus.
 - Pressing Enter again once the page has read the activation again undoes the change: the button says so by then.
 - While the page reads the activation again after a change, the buttons stay unavailable. When that read hangs, "Read again" does not free them, where before this mission they stayed usable. The host ends such a read after 60 seconds. Freeing them would only let through a change that names an old revision.
+- A mouse button held down on a button from before a change that is then made with Enter on the same button, and released after the answer, presses it.
 - In a low and narrow window (320 by 600), "Asking Charter…" moves the page down by a line, and a button at the lower edge can be almost out of sight.
 - Focus on a button of an older notice is lost when the next answer replaces that notice by one of another kind. For that the person has to press again and then go back to the older notice, all before Charter answers.
 - A change made in a row that came with "Load more": the list starts again with its first page, as before (open-kitty/pack-composer#72), and the focus goes to its last row.
