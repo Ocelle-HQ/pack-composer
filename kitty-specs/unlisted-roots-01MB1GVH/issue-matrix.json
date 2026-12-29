@@ -13,7 +13,7 @@
       "wp": "WP01"
     },
     "#47": {
-      "evidence_ref": "",
+      "evidence_ref": "9e72b76; red and green proof in red-proof.md",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -21,7 +21,7 @@
       "scope": null,
       "source_file": null,
       "title": "Read again on an activation keeps an old list of packs to build on",
-      "verdict": "in-mission",
+      "verdict": "fixed",
       "wp": "WP01"
     },
     "#52": {
