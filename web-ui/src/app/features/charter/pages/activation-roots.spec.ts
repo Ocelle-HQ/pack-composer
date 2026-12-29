@@ -189,7 +189,7 @@ describe('Reading an activation again', () => {
 
   it('says once in the section that Charter is being read again', async () => {
     const { port, section, press } = await open({});
-    const lines = () => Array.from(section().querySelectorAll('[role="status"]')).filter((s) => s.textContent === 'Reading Charter again…').length;
+    const lines = () => (section().textContent ?? '').split('Reading Charter again…').length - 1;
     const answer: (() => void)[] = [];
     const activation = port.activation.bind(port);
     const offering = port.offering.bind(port);
