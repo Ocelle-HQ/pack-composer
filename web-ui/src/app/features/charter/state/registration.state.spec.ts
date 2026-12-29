@@ -338,6 +338,15 @@ describe('RegistrationState, with a list or a run in hand', () => {
     expect(s.state.inHand()).toBe(refusal);
   });
 
+  it("never offers to replace a held pack in a list for one's own pack, also when it came to be held while the list is open", async () => {
+    const s = await stateOf(new HoldingFixturePort(['foundation']));
+    s.state.openList([idOf('testing'), idOf('writing')], { name: 'acme', problem: PROBLEM });
+    s.port.hold('testing');
+    s.state.reread();
+    await pass();
+    expect(s.rows()).toEqual([['foundation', 'leave'], ['testing', 'leave'], ['writing', 'create']]);
+  });
+
   it('takes a list in place of a single registration, which is not shown again', async () => {
     const s = await stateOf(new HoldingFixturePort());
     s.state.submit(UPLOAD);

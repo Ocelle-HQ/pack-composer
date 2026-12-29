@@ -44,9 +44,9 @@ describe('unheldPacks', () => {
   });
 
   it('counts a parent that is not held', () => {
-    expect(found({ title: 'Pack parent unresolved', status: 422, code: 'pack_parent_unresolved', detail: `pack \`acme\` (${ACME_ID}) names \`${TESTING}\` as its parent` })).toEqual([
-      [TESTING, 'testing'],
-    ]);
+    // Charter's own sentence.
+    const detail = 'In the closure rooted at orphan: pack `orphan` (01NZRPH0000000000000000000) names parent_pack `01MHZSSHZNG000000000000000`, which no configured pack declares';
+    expect(found({ title: 'Pack parent unresolved', status: 422, code: 'pack_parent_unresolved', detail })).toEqual([['01MHZSSHZNG000000000000000', null]]);
   });
 
   it('leaves out the pack that depends, also where `packs` does not name it', () => {

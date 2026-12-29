@@ -205,7 +205,7 @@ describe('what the page says at the end of following', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     const texts = (selector: string) => Array.from(el.querySelectorAll(selector)).map((e) => e.textContent?.replace(/\s+/g, ' ').trim() ?? '');
-    return { text: texts(':scope > section')[0], problems: texts('app-problem-view h3'), badges: texts('app-tone-badge') };
+    return { text: texts(':scope > section')[0], problems: texts('app-problem-view :is(h2, h3)'), badges: texts('app-tone-badge') };
   }
 
   it('says a refused status read is no answer, with its problem', async () => {
