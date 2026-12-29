@@ -98,10 +98,10 @@
       "criterion_id": "FR-010",
       "description": "A refused section offers to be read again",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "web-ui/src/app/features/charter/organisms/charter-view-frame.spec.ts, web-ui/src/app/features/charter/pages/refused-section.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T19:34:48.953338+00:00",
       "notes": "Red proof or break: see red-proof.md"
     },
     {
