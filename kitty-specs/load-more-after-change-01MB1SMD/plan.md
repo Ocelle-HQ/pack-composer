@@ -5,7 +5,7 @@
 
 ## Summary
 
-A paged list that is refused a place forgets it. The page then says that the list may have changed meanwhile, and its one button reads the list again from the start, in the way the list already has for that. On the page of an activation the button reads the rest of the page again too. Everything else stays as it is.
+A paged list that is refused a place forgets it. The page then says that the list may have changed meanwhile, and its one button reads the list again from the start, in the way the list already has for that, and brings the next rows as well. On the page of an activation the button reads the rest of the page again too. Everything else stays as it is.
 
 ## Technical Context
 
@@ -17,7 +17,7 @@ A paged list that is refused a place forgets it. The page then says that the lis
 **Project Type**: web
 **Performance Goals**: no request without a press
 **Constraints**: the explanation of a refusal is never read by the page
-**Scale/Scope**: 4 or 5 product files, 1 document, 1 new spec file, 2 existing spec files with a changed example
+**Scale/Scope**: 4 or 5 product files, 1 document, 2 new spec files, 2 existing spec files with a changed example
 
 ## Charter Check
 
@@ -41,9 +41,9 @@ A later page that Charter refuses with **status 400 and no code**.
 | the activation or one of its packs has changed | yes, this is the bug | yes |
 | the filter is another one | no: a place is only used with the filter it came with | yes |
 | the place is malformed | hardly: it goes back as Charter gave it. After an update of Charter, perhaps | yes |
-| the page size is out of range | no: the page sends none | not needed |
+| the page size is out of range | no: only a re-read names one, within what the contract allows | not needed |
 
-So all of them are treated alike: the place is of no use any more, and the start of the list is. The page does not need to know which it was, and says only what is true of each: Charter does not go on from here, and the list may have changed meanwhile. "May", because the contract gives the page no way to be sure.
+So all of them are treated alike: the place is of no use any more, and the start of the list is. The page does not need to know which it was, and says only what is true of each: Charter does not continue the list from here. On an activation it adds that the activation or one of its packs may have changed: "may", because the contract gives the page no way to be sure. On a pack it does not, because there a change is no reason.
 
 Not chosen:
 
@@ -58,27 +58,33 @@ The page could read the list again by itself. It does not: the rows on screen wo
 
 ### Decision: what the button reads
 
-On the page of an activation it does what "Read again" at the top does. The page has just learned that the activation may have changed. With only the list read again, the new rows would stand below the old revision and the old counts, and beside buttons that follow the old document. A write would then name the old revision, which Charter refuses, so nothing would be lost, but the page would look as if all of it were of one age.
+On the page of an activation it reads the list, and once the new rows are in, all that "Read again" at the top reads. The page has just learned that the activation may have changed. With only the list read again, the new rows would stand below the old revision and the old counts, and beside buttons that follow the old document. A write would then name the old revision, which Charter refuses, so nothing would be lost, but the page would look as if all of it were of one age.
+
+"Once the new rows are in", because a Charter that cannot be reached would otherwise take the revision, the counts and the buttons off the page, and "Try again" in the section would bring back only the list. The list remembers that it owes this until a reading of it succeeds.
 
 On the page of a pack it reads the list.
+
+The button says "Read the list again", because that is what it is for; that the revision and the counts follow is what "Read again" at the top does too. With `claude/unlisted-roots` an unfinished choice of packs starts anew when the stored packs changed, as it does with "Read again".
+
+### Decision: the way of the base, with one rule
+
+`claude/mission-list-keeps-pages` already starts a list anew from the button below it, when a re-read stopped half-way: `start(current, true, true)`. Old rows, reason and button stay until the new rows are in, they are replaced as a whole, and the focus goes to the first row that was not there before. This mission uses that for every later page, so there is one way.
+
+The rule when to do so becomes one as well: after a refused place, and only then. The base does it after a refused re-read, and remembers that in `inPart`; that memory goes.
+
+The press was made to get more. So the new reading asks for one page more than is shown, in the size in which Charter gave its pages. After a re-read that stopped half-way the list already wants more than it shows, and nothing is added. The number of rows wanted grows once for each press at most.
 
 ### Parts
 
 | Point | Change |
 |---|---|
-| `paged-list.ts` | A refused place is forgotten, and `startOver()` is true until the list is read again. `loadMore()` then reads the list again, in the way of `claude/mission-list-keeps-pages`, instead of asking for a later page. The rows are replaced as a whole, so they are never mixed |
-| `activation.state.ts` | `loadMore()`: `reloadAll()` when the list must start over, otherwise the next page |
-| `later-page.ts` | an input `startOver`: the sentence above Charter's refusal, as an `app-announced-note`, and "Read the list again" on the button |
-| Pages of an activation and of a pack | hand the flag on |
+| `paged-list.ts` | `startsOver`, computed from the view of the later page: refused, 400, no code. `loadMore()` then starts the list anew as above. `inPart` goes. An option `startedOver` tells the owner of the list once the new rows are in |
+| `activation.state.ts` | uses that option to read the rest of the page again; `reloadAll()` is that and the list. So `loadMore()` of the list is still the only way to ask, and no page can choose the wrong one |
+| `later-page.ts` | an input `startsOver`: the sentence above Charter's refusal, as an `app-announced-note`, and "Read the list again" on the button; an input `reason` for what the page knows of the possible reason |
+| Pages of an activation and of a pack | hand `startsOver` on; that of an activation gives the reason |
 | `docs/architecture.md` | the rule for later pages |
 
-The sentence: "Charter does not go on from this place in the list. The list may have changed meanwhile." It is said to screen readers, because Charter's refusal, an alert, does not hold it.
-
-The focus needs nothing new: `app-later-page` keeps it below the list while that is read again, as it does today when the list is read anew.
-
-### The base
-
-`claude/mission-list-keeps-pages` changes how a list is read again: it keeps its number of rows, and after a re-read that was refused half-way its button starts anew. That is the same state as `startOver()`. When its code is there, this mission joins the two instead of adding a second flag, and this plan is brought up to date before any product code is written.
+The sentence: "Charter does not continue this list from here.", and on an activation also "The activation or one of its packs may have changed." It is said to screen readers, because Charter's refusal, an alert, does not hold it. While the list is read again "Reading Charter again…" stands in its place, so that it is said again if Charter refuses again. The refusal and the button stay.
 
 ### Expectations that change
 
@@ -106,11 +112,12 @@ web-ui/src/app/features/charter/
 ├── pages/
 │   ├── activation.page.ts, pack.page.ts
 │   ├── later-page.spec.ts                  # example changed
-│   └── list-start-over.spec.ts             # new
+│   └── list-starts-over.spec.ts            # new
 └── state/
     ├── activation.state.ts
     ├── paged-list.ts
-    └── paged-list-again.spec.ts            # example changed, cases added
+    ├── paged-list-again.spec.ts            # example changed
+    └── paged-list-starts-over.spec.ts      # new
 ```
 
 ## Implementation Concern Map

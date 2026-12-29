@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "mission_slug": "load-more-after-change-01MB1SMD",
+  "mission_id": "01MB1SMDNFH1G2Y06PBN5WM2R8",
+  "mission_branch": "claude/mission-load-more-after-change",
+  "target_branch": "claude/mission-load-more-after-change",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "docs/architecture.md",
+        "web-ui/src/app/features/charter/organisms/later-page.ts",
+        "web-ui/src/app/features/charter/pages/activation.page.ts",
+        "web-ui/src/app/features/charter/pages/changed-row-stays.spec.ts",
+        "web-ui/src/app/features/charter/pages/later-page.spec.ts",
+        "web-ui/src/app/features/charter/pages/list-starts-over.spec.ts",
+        "web-ui/src/app/features/charter/pages/pack.page.ts",
+        "web-ui/src/app/features/charter/state/activation.state.ts",
+        "web-ui/src/app/features/charter/state/paged-list-again.spec.ts",
+        "web-ui/src/app/features/charter/state/paged-list-keeps-rows.spec.ts",
+        "web-ui/src/app/features/charter/state/paged-list-starts-over.spec.ts",
+        "web-ui/src/app/features/charter/state/paged-list.ts"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-29T21:09:14.172036+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "fc1459c1c2f4bc2a3e9bfbabc75be3fa4c5bf737"
+}

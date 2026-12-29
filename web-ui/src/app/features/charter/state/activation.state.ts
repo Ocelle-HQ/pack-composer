@@ -56,12 +56,14 @@ export class ActivationState {
       const id = this.activationId();
       return id === undefined ? undefined : { id, kind: this.kind(), state: this.state() };
     },
-    load: (p, cursor) =>
+    load: (p, cursor, size) =>
       this.port.effectiveArtifacts(p.id, {
         kind: p.kind || undefined,
         state: p.state || undefined,
         pageCursor: cursor,
+        pageSize: size,
       }),
+    startedOver: () => this.reloadAround(),
   });
 
   readonly activatableKinds = computed(() =>
@@ -145,12 +147,17 @@ export class ActivationState {
   }
 
   reloadAll(): void {
+    this.reloadAround();
+    this.effective.reload();
+  }
+
+  /** Reads again all but the list of what is in force. */
+  private reloadAround(): void {
     this.activation.reload();
     this.packs.reload();
     this.tensions.reload();
     this.skipped.reload();
     this.summary.reload();
-    this.effective.reload();
     this.presets.reload();
   }
 }
