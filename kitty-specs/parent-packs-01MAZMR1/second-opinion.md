@@ -13,7 +13,7 @@ Three fresh reviewers, after all five work packages were approved: W what is wri
 | P2 | After the run for one's own pack, closing shows only the old refusal, as if nothing had helped | One sentence: Charter now holds the packs named, and the pack can be sent again |
 | P3 | The same notice for every pack fills the page | One closed "details" for all, open when an activation is affected |
 | P5, B6 | "Agree again" is advised where asking again cannot help | Asking again is advised after a 412 or a refusal Charter says may be retried; otherwise that it helps only once what Charter names has changed, and the button is not the main one |
-| P6 | A taken id gives no way out | Name the way: "Replace" in its row, which replaces the other pack |
+| P6 | A taken id gives no way out | Name the way: remove the other pack through Charter first. (First done as "use Replace in its row", as the finding proposed; the review tried it, and Charter refuses that: a replacement keeps the descriptor id) |
 | P7 | "Charter holds" in an ended run can be older than the sentence beside it (SC-002) | Filled from the reading after the run |
 | W1 | A single registration without an answer leaves "not held", and nothing on the page reads again | Read again, and offer "Read it again" |
 | W2 | With a name twice in the index, the table's own "Replace" can mean another pack | Matches go by entry, not by name |
@@ -30,3 +30,9 @@ Three fresh reviewers, after all five work packages were approved: W what is wri
 | P9 | Names for the ids when a pack of the index is refused alone. The plan keeps this help to one's own pack; the row's "Register with n others…" is the way |
 | P10 | Below 975 px the table scrolls in its container, as every table of the page. The button that agrees names a replacement in words |
 | B, "no" variant | Not built. Tried: 5 files, about 70 lines, and the tests that take their packs from the walk |
+
+## Review of the fixes
+
+The 16 commits that fold the table above were reviewed again, with a real Charter, and rejected once. What is sent, its order and its conditions were right. Three new sentences were false: "use Replace in its row" (see P6); "Charter now holds the packs named here" on a reading older than the refusal; and "asking again helps only once ..." for a pack that was held when the list was made and is gone.
+
+Older than this mission, and left alone: the index table's button "Replace the other pack held as ..." cannot succeed with Charter rc.10 when both descriptor ids are known, because a replacement keeps the id. It deserves an issue of its own.
