@@ -4,7 +4,7 @@
 
 ## Summary
 
-Lists of facts have two columns only from 20rem of the shell's width, which is always the case at the normal text size. Rows that could not wrap may wrap. Long names may break. Only classes change.
+Lists of facts share one named style, `fact-list`. It has two columns only from 20rem of the shell's width, which is always the case at the normal text size. Rows that could not wrap may wrap. Long names may break. Only classes and that one style change.
 
 ## Technical Context
 
@@ -16,21 +16,22 @@ Lists of facts have two columns only from 20rem of the shell's width, which is a
 **Project Type**: web
 **Performance Goals**: no script added
 **Constraints**: no pixel changes at the normal text size
-**Scale/Scope**: ten files, classes only
+**Scale/Scope**: sixteen files, classes and one style rule
 
 ## Charter Check
 
 - PC-007 (accessible): repairs 1.4.10 Reflow and 1.4.4 Resize Text on these pages.
-- PC-009 (prove the test): red and green in the trial merge with 22; the pull request says that it cannot run on `main` alone.
+- PC-009 (prove the test): red and green in the trial merge with 22. It cannot run on `main` alone, which needs the operator's exception.
 - PC-014: no new dependency. PC-015: the smallest change that works. No violation.
 - PC-010: no document describes these layouts, so none changes.
 
 ## Project Structure
 
 ```
-web-ui/src/app/features/charter/pages/{connection,effective-artifact,pack,activation}.page.ts
-web-ui/src/app/features/charter/organisms/{registration-status,pack-chooser,problem-view,governance-reports,registration-form}.ts
-web-ui/src/app/ui/structured-value.ts
+web-ui/src/styles.css                                 # fact-list
+web-ui/src/app/features/charter/pages/{connection,effective-artifact,artifact,pack,activation}.page.ts
+web-ui/src/app/features/charter/organisms/{registration-status,registration-form,pack-chooser,problem-view,governance-reports,write-outcome,preset-list,reference-list}.ts
+web-ui/src/app/ui/{breadcrumb,structured-value}.ts
 kitty-specs/<mission>/research/browser-checks.patch   # adds e2e/enlarged-text.spec.ts after 22 and the mission before
 kitty-specs/<mission>/design/                         # pictures before and after
 ```
@@ -39,18 +40,19 @@ kitty-specs/<mission>/design/                         # pictures before and afte
 
 ## Design
 
-- **Lists of facts** (`dl`, seven of them): `grid-cols-[max-content_1fr]` becomes `@min-[20rem]:grid-cols-[max-content_1fr]`. Below, a grid without columns puts each value under its name.
-- **Long names**: `wrap-anywhere` on the list, or on the head of a pack and of an activation, where the heading needs it too.
-- **Rows**: `flex-wrap` on a pack in the chooser, on the head of a skipped group and on the two register buttons.
-- **A refusal**: `wrap-anywhere` for its first row only (`*:first:`). On the whole refusal it would change how the table of violations shares its width. The class stands on the frame, two lines above the heading that pull request 22 changes.
+- **Lists of facts** (`dl`, seven of them): `@utility fact-list` in `styles.css`. Two columns from 20rem of the shell; below, each value under its name, with a little more room before the next name. Long values break.
+- **Long names**: `wrap-anywhere`, which is inherited, on the heads of the pages, the path at the top, the list of packs, presets, references, a registration, a refusal and the result of a change. In the document view as well, but Markdown there gets `break-word`, which leaves tables as they are.
+- **Rows**: `flex-wrap` on a pack in the chooser and its last row, on the head of a skipped group, on the two register buttons, and on the first row of a change that is done. For that one the class stands on the frame (`*:first:flex-wrap`), because pull request 22 changes the line below the row. In the chooser the name leaves room for the box, so that the two stay together.
+- **A refusal**: `wrap-anywhere` on the whole, so that the table of violations fits too. The branch 8-parent-packs breaks the cells of that table in the same way.
 - **Document view**: `sm:` becomes `@min-[40rem]:`, the same 640 px at 100%.
 
 | Alternative | Why not |
 |---|---|
-| One rule for every `dl` in `styles.css` | Would have to win over the classes of each list, out of sight of the markup |
+| The same three classes on each of the seven lists | Repeated, and a new list would forget one |
 | A shared component for lists of facts | More code; its rows differ; open work changes several of them |
 | `fit-content(40%)` for the first column | At 320 px and 200% it leaves some 100 px for a revision or an address |
-| A class on the head of the effective artefact page, to avoid a conflict | Avoids one of two conflicts, and the list would differ from the others |
+| `wrap-anywhere` on the whole page | Every table would squeeze its columns in place of scrolling |
+| A frame that scrolls for the table of violations | Needs a stop for the keyboard; scrolling sideways is what the person wants to avoid |
 
 ## Implementation Concern Map
 
@@ -58,6 +60,6 @@ kitty-specs/<mission>/design/                         # pictures before and afte
 
 - **Purpose**: No page is wider than the window with text at 200%.
 - **Relevant requirements**: FR-001, FR-002, FR-003, FR-004, FR-005
-- **Affected surfaces**: the ten files above, `research/browser-checks.patch`
+- **Affected surfaces**: the files above, `research/browser-checks.patch`
 - **Sequencing/depends-on**: none
-- **Risks**: a change of the look at the normal text size; a state that only shows after an action (a registration) is not measured.
+- **Risks**: a change of the look at the normal text size; a label of a button that breaks inside a word; a state that nobody thought of.

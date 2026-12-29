@@ -16,7 +16,16 @@ Measured in Chromium only, on the branch of the mission narrow-top-bar with the 
 | An activation, Document | 790 | 640, 768 | two columns by a media query, which does not see enlarged text |
 | A refusal with a long code | 324 | 320 | the code does not break |
 
-The list of facts with the result of a registration has the same classes, but only shows after registering.
+What only shows after an action, or with other answers of Charter, found by the reviewer of the plan (200%, at 320 px):
+
+| Where | Needs | Cause |
+|---|---|---|
+| New activation, after choosing a pack | 346 | button and count in one row |
+| A change that is done | 340 | heading and "Dismiss" in one row |
+| A registration from the index | 576 | an address in the heading |
+| A refusal with violations | 611 to 1649; at 100% up to 826 | a table without a frame, long codes |
+| A result with long codes, a refused closure, the document view | 432 to 632 | long strings do not break |
+| A name of 40 characters in the path at the top | 514 | the list there sets `break-word` itself |
 
 The tabs of a pack and of Register, named in the research of the mission before, fit since that mission.
 
@@ -30,4 +39,12 @@ At 100% all pages fit with the short names of the fixtures.
 
 ## Together with the open work
 
-- Tried with every open branch: no conflict, except on the effective artefact page with the branches 5-graph-view and mission-type-page. They change the heading above the list, or its rows, and conflict with each other there. Resolution: take their lines and give the `<dl>` the classes of this mission.
+No conflict with pull request 22 or most other open branches. Three rewrite the same lines:
+
+- `effective-artifact.page.ts` with 5-graph-view and mission-type-page (they conflict with each other there as well): take their lines, and give the `<header>` `wrap-anywhere` and the `<dl>` `fact-list gap-y-1 text-sm`.
+- `pack-chooser.ts` with unlisted-roots: take its lines, and give the `<label>`, the name and the last row the classes of this mission.
+
+## Tried and dropped
+
+- Letting the heading beside "Dismiss" shrink in place of wrapping the row: the page fits, but "Dismiss" breaks into pieces. A check for broken button labels was added and caught it.
+- A rule for every `select`: no known kind has a name long enough to need it.
