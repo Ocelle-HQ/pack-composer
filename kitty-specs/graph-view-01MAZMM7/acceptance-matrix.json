@@ -16,13 +16,13 @@
     },
     {
       "criterion_id": "FR-002",
-      "description": "Verify FR-002 is satisfied",
+      "description": "Choosing a neighbour and going back work, each node with its own address",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "web-ui/src/app/features/charter/pages/relations.page.spec.ts, web-ui/e2e/relations.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T04:31:29.396844+00:00",
+      "notes": "Also tried against a real Charter"
     },
     {
       "criterion_id": "FR-003",
