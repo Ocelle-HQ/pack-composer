@@ -13,7 +13,7 @@
       "wp": "WP01"
     },
     "#59": {
-      "evidence_ref": "",
+      "evidence_ref": "WP01, red-proof.md and landing-review.md",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -21,7 +21,7 @@
       "scope": null,
       "source_file": null,
       "title": "Creating an activation takes the person away from the page they went to meanwhile",
-      "verdict": "in-mission",
+      "verdict": "fixed",
       "wp": "WP01"
     }
   },
