@@ -49,7 +49,7 @@ import { ActivationState, type ActivationIntent } from '../state';
           </dl>
         }
       </div>
-      <div class="flex gap-2">
+      <div class="flex flex-wrap gap-2">
         <button hlmBtn variant="outline" size="sm" type="button" (click)="state.reloadAll()">Read again</button>
         <button hlmBtn variant="destructive" size="sm" type="button" [disabled]="!state.canWrite()" (click)="confirmDelete.set(true)">Delete</button>
       </div>
