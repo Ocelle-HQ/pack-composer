@@ -21,8 +21,8 @@ Lists of facts share one named style, `fact-list`. It has two columns only from 
 ## Charter Check
 
 - PC-007 (accessible): repairs 1.4.10 Reflow and 1.4.4 Resize Text on these pages.
-- PC-009 (prove the test): red and green in the trial merge with 22. It cannot run on `main` alone, which needs the operator's exception.
-- PC-014: no new dependency. **Open:** the new look of the violations below 896 px at the normal text size is a visible change that the operator has to decide. The operator has been asked and has not answered yet. PC-015: the smallest change that works. No violation.
+- PC-009 (prove the test): red and green in the trial merge with 22. It cannot run on `main` alone, for which the operator granted an exception (`landing-review.md`).
+- PC-014: no new dependency. The new look of the violations below 896 px at the normal text size is a visible change; the operator agreed to it (`landing-review.md`). PC-015: the smallest change that works. No violation.
 - PC-010: no document describes these layouts, so none changes.
 
 ## Project Structure

@@ -53,9 +53,9 @@ A person with text at the normal size sees every page as before, on a phone and 
 - With enlarged text a list of facts is one column as soon as the page is narrower than 20 times the size of the text (640 px at 200%, 400 px at 125%), also where two columns would just have fitted. One rule for all lists is easier to know than one for each.
 - The document view has two columns from 640 px at the normal text size. At 200% it now has them from 1280 px. Beside a scrollbar that takes room it switches some 15 px later than before.
 - A window of exactly 320 px beside a scrollbar that takes room leaves less than 320 px: the lists are then one column at the normal text size too.
-- The table of violations in a refusal had no frame and widened the page, at the normal text size as well. From 56 times the size of the text (896 px at 100%) it looks as before. On a narrower page pointer, code and detail of a violation stand below each other, each under its name. That is a visible change at the normal text size too, also for a short violation that fitted before: no rule of styles alone keeps those and makes room for long codes. The operator decides on this change (PC-014); no answer yet.
+- The table of violations in a refusal had no frame and widened the page, at the normal text size as well. From 56 times the size of the text (896 px at 100%) it looks as before. On a narrower page pointer, code and detail of a violation stand below each other, each under its name. That is a visible change at the normal text size too, also for a short violation that fitted before: no rule of styles alone keeps those and makes room for long codes. The operator agreed to this change (PC-014, see `landing-review.md`).
 - At the normal text size a name that is too long for its row in the list of packs now breaks beside its box; the version goes below.
-- Not covered: the button "Apply" with a preset name of 40 characters without a break, and the filter by kind if a kind had a name of 21 characters or more (none is known).
+- Not covered: the button "Apply" with a preset name of 40 characters without a break, and the filter by kind if a kind had a name of 21 characters or more (none is known). The summary above the tabs of an activation does not break a key of 40 characters: the page then needs 332 px at 100% and 662 px at 200%, as before.
 - The dialog that asks before deleting is not covered: in a low window its buttons can be out of reach. It is reported on its own (#64).
 - "Dismiss" beside a change that is done goes below the heading where the page is narrower than 20 times the size of the text, also where both would just have fitted (390 px at 150%).
 - In a window of 320 px with a scrollbar that takes 15 px and text at 200%, Connection needs 318 px and a pack 309 px. That is below the range promised here; before, they needed 555 and 388 px.
@@ -86,13 +86,13 @@ A person with text at the normal size sees every page as before, on a phone and 
 |----|-------|------------|----------|----------|--------|
 | C-001 | Styles only | Only classes, one style rule (`fact-list`) and the styles of the table of violations change. No new component, script or dependency. | Scope | High | Done |
 | C-002 | Merges with open work | No conflict with pull request 22. Where another open branch rewrites the same lines, the resolution is written down (`research.md`). | Technical | High | Done |
-| C-003 | Browser check waits for 22 | As in the mission before: kept as a patch in this folder, proven red and green in a trial merge. This needs the operator's exception to PC-009; `landing-review.md` will hold its state. | Quality | High | Open |
+| C-003 | Browser check waits for 22 | As in the mission before: kept as a patch in this folder, proven red and green in a trial merge. The operator granted the exception to PC-009; see `landing-review.md`. | Quality | High | Done |
 
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: With text at 200%, 0 pages, tabs and states after an action are wider than the window at 320, 360, 390, 480, 560, 640, 768, 1024 and 1280 px (today up to 555 px at 320, and some 800 at 640). - [build] · no-op passable: no
 - **SC-002**: At 100%, pictures of all pages and tabs at 320, 390, 768 and 1280 px are the same before and after, in light and dark. - [ratchet] · no-op passable: yes; paired with SC-001
-- **SC-003**: A name of 40 characters without a space widens no page of User Story 2 at 320 px, at 100% and 200%, with the two exceptions named above. - [build] · no-op passable: no
+- **SC-003**: A name of 40 characters without a space widens no page of User Story 2 at 320 px, at 100% and 200%, with the exceptions named above. - [build] · no-op passable: no
 
 ## Assumptions
 
