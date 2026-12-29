@@ -1,6 +1,6 @@
 import type { IndexPack, RegistrationPrecondition } from '../data-access/charter.models';
+import type { HeldMatch, HeldPack } from './held-match';
 import { actionFor, agreed, packsReached, registrationList, type ListAction, type ListInput } from './registration-list';
-import type { HeldMatch, HeldPack } from './registration.state';
 
 const HELD: HeldPack = { pack: { packId: 'a', descriptorPackId: 'D-A', version: '1.0.0' }, revision: 'sha256:p' };
 const UNREADABLE: HeldPack = { ...HELD, revision: null, unreadable: 'Pack unreadable' };
@@ -139,12 +139,11 @@ function holds(name: string, more: Partial<HeldPack> = {}): HeldPack {
 
 const same = (held: HeldPack): HeldMatch => ({ kind: 'same', held, compared: true, elsewhere: [] });
 
-/** The list for `top`, where Charter holds these packs, each under its own name and matched as the same. */
+/** The list for `top`, where Charter holds these packs. */
 function listFor(index: IndexPack[], held: HeldPack[] = [], more: Partial<ListInput> = {}) {
   return registrationList({
     wanted: ['D-top'],
     index,
-    matches: new Map(index.map((p) => [p.name, held.filter((h) => h.pack.packId === p.name).map(same)[0] ?? { kind: 'none' }])),
     held: new Map(held.map((h) => [h.pack.packId, h])),
     assetBaseUrl: 'https://example.test/v1',
     ...more,
@@ -214,11 +213,8 @@ describe('registrationList', () => {
   it('counts a pack held under another id as held, and names each id', () => {
     const mine = holds('base', { pack: { packId: 'mine', descriptorPackId: 'D-base', version: '0.9.0' } });
     const squatter = holds('base', { pack: { packId: 'base', descriptorPackId: 'D-x' } });
-    for (const match of [{ kind: 'elsewhere', elsewhere: ['mine'] }, { kind: 'other', held: squatter, elsewhere: ['mine'] }] satisfies HeldMatch[]) {
-      const list = listFor([entry('base'), entry('top', 'base')], [], {
-        matches: new Map<string, HeldMatch>([['base', match], ['top', { kind: 'none' }]]),
-        held: new Map([['mine', mine], ['base', squatter]]),
-      });
+    for (const held of [[mine], [mine, squatter]]) {
+      const list = listFor([entry('base'), entry('top', 'base')], held);
       expect(list.entries[0]).toMatchObject({ action: LEAVE, heldAs: [{ packId: 'mine', held: mine }] });
       expect(list.othersMissing).toBe(0);
     }
@@ -226,10 +222,7 @@ describe('registrationList', () => {
 
   it('counts a pack as missing when only another pack is held under its id', () => {
     const squatter = holds('base', { pack: { packId: 'base', descriptorPackId: 'D-x' } });
-    const list = listFor([entry('base'), entry('top', 'base')], [], {
-      matches: new Map<string, HeldMatch>([['base', { kind: 'other', held: squatter, elsewhere: [] }], ['top', { kind: 'none' }]]),
-      held: new Map([['base', squatter]]),
-    });
+    const list = listFor([entry('base'), entry('top', 'base')], [squatter]);
     expect(list.entries[0]).toMatchObject({ action: CREATE, heldAs: [] });
     expect(list).toMatchObject({ toSend: 2, othersMissing: 1, blocked: null });
   });
@@ -259,6 +252,22 @@ describe('registrationList', () => {
     expect(listFor([entry('top', 'gone')], [idOnly]).entries[0]).toMatchObject({ match: { kind: 'same', compared: false }, action: LEAVE });
     const noId = { ...entry('top'), depends_on: [{ name: 'gone', range: '>=1' }] };
     expect(listFor([noId], [holds('gone')]).entries[0]).toMatchObject({ key: 'gone', match: { kind: 'same', compared: false }, action: LEAVE });
+  });
+
+  it('does not take another pack under the name for one that is in no index', () => {
+    const squatter = holds('gone', { pack: { packId: 'gone', descriptorPackId: 'D-x' } });
+    const list = listFor([entry('top', 'gone')], [squatter]);
+    expect(list.entries[0]).toMatchObject({ match: { kind: 'other', held: squatter, elsewhere: [] }, heldAs: [], action: { kind: 'none' } });
+    expect(list.othersMissing).toBe(1);
+  });
+
+  it('matches each entry on its own when the index gives one name to two packs', () => {
+    const index = [{ ...entry('a'), descriptor_pack_id: 'D-1' }, { ...entry('a'), descriptor_pack_id: 'D-2' }];
+    const second = holds('a', { pack: { packId: 'a', descriptorPackId: 'D-2' } });
+    for (const inOrder of [index, [...index].reverse()]) {
+      expect(agreed(listFor(inOrder, [second], { wanted: ['D-1'] })).map((a) => a.precondition)).toEqual([{ ifNoneMatch: '*' }]);
+      expect(agreed(listFor(inOrder, [second], { wanted: ['D-2'] })).map((a) => a.precondition)).toEqual([{ ifMatch: '"sha256:a"' }]);
+    }
   });
 
   it('comes out the same whatever versions and ranges say', () => {
@@ -291,26 +300,26 @@ describe('registrationList', () => {
 
 describe('agreed', () => {
   const squatter: HeldPack = { pack: { packId: 'top', descriptorPackId: 'D-x' }, revision: 'sha256:x' };
+  const mine = holds('top', { pack: { packId: 'mine', descriptorPackId: 'D-top' } });
   const held = holds('top', { revision: 'sha256:p' });
   const unread = holds('top', { revision: null });
   const NEW: RegistrationPrecondition = { ifNoneMatch: '*' };
   const AT_P: RegistrationPrecondition = { ifMatch: '"sha256:p"' };
 
   /** What is sent for `top` when it is wanted, and when `next`, which builds on it, is; null: nothing. */
-  const cases: [string, HeldMatch, RegistrationPrecondition | null, RegistrationPrecondition | null][] = [
-    ['nothing', { kind: 'none' }, NEW, NEW],
-    ['the same pack', same(held), AT_P, null],
-    ['the same pack, revision not readable', same(unread), null, null],
-    ['the same pack, matched by id only', { kind: 'same', held, compared: false, elsewhere: [] }, AT_P, null],
-    ['the same pack, matched by id only, revision not readable', { kind: 'same', held: unread, compared: false, elsewhere: [] }, null, null],
-    ['the same pack under another id', { kind: 'elsewhere', elsewhere: ['mine'] }, NEW, null],
-    ['the same pack under another id, another pack under this one', { kind: 'other', held: squatter, elsewhere: ['mine'] }, NEW, null],
-    ['another pack under this id', { kind: 'other', held: squatter, elsewhere: [] }, NEW, NEW],
+  const cases: [string, HeldPack[], RegistrationPrecondition | null, RegistrationPrecondition | null][] = [
+    ['nothing', [], NEW, NEW],
+    ['the same pack', [held], AT_P, null],
+    ['the same pack, revision not readable', [unread], null, null],
+    ['the same pack, matched by id only', [{ ...held, pack: { packId: 'top' } }], AT_P, null],
+    ['the same pack, matched by id only, revision not readable', [{ ...unread, pack: { packId: 'top' } }], null, null],
+    ['the same pack under another id', [mine], NEW, null],
+    ['the same pack under another id, another pack under this one', [mine, squatter], NEW, null],
+    ['another pack under this id', [squatter], NEW, NEW],
   ];
-  for (const [holding, match, asWanted, asOther] of cases) {
+  for (const [holding, packs, asWanted, asOther] of cases) {
     it(`where Charter holds ${holding}`, () => {
-      const matches = new Map<string, HeldMatch>([['top', match], ['next', { kind: 'none' }]]);
-      const sent = (wanted: string) => agreed(listFor([entry('top'), entry('next', 'top')], [], { wanted: [wanted], matches })).map((a) => [a.key, a.precondition]);
+      const sent = (wanted: string) => agreed(listFor([entry('top'), entry('next', 'top')], packs, { wanted: [wanted] })).map((a) => [a.key, a.precondition]);
       expect(sent('D-top')).toEqual(asWanted ? [['D-top', asWanted]] : []);
       expect(sent('D-next')).toEqual([...(asOther ? [['D-top', asOther]] : []), ['D-next', NEW]]);
     });

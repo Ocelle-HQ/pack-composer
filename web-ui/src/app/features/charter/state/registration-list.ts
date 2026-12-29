@@ -1,5 +1,6 @@
 import type { IndexPack, PackSource, RegistrationPrecondition } from '../data-access/charter.models';
-import type { HeldMatch, HeldPack, RegistrationRequest } from './registration.state';
+import { matchHeld, type HeldMatch, type HeldPack } from './held-match';
+import type { RegistrationRequest } from './registration-follow';
 
 /** What agreeing to the list does with one pack. What is sent and under which precondition is one value. */
 export type ListAction =
@@ -126,25 +127,12 @@ export interface ListInput {
   /** Descriptor ids or names of index entries. */
   readonly wanted: readonly string[];
   readonly index: readonly IndexPack[];
-  /** What Charter holds against each index entry, by entry name. */
-  readonly matches: ReadonlyMap<string, HeldMatch>;
   readonly held: ReadonlyMap<string, HeldPack>;
   readonly assetBaseUrl: string | null;
   /** After a run, or for one's own pack: a wanted pack that is held is left alone. */
   readonly keepHeld?: boolean;
   /** Keys of the packs that read "no answer" in the run before. */
   readonly unanswered?: ReadonlySet<string>;
-}
-
-/** What Charter holds of a pack that is in no index: by descriptor id; where one of the two gives none, by name. */
-function matchOutsideIndex({ descriptorId, name }: ReachedPack, held: ReadonlyMap<string, HeldPack>): HeldMatch {
-  const ids = [...held]
-    .filter(([packId, { pack }]) => (descriptorId && pack.descriptorPackId ? pack.descriptorPackId === descriptorId : packId === name))
-    .map(([packId]) => packId);
-  const elsewhere = ids.filter((id) => id !== name);
-  const own = name !== null && ids.includes(name) ? held.get(name) : undefined;
-  if (own) return { kind: 'same', held: own, compared: !!(descriptorId && own.pack.descriptorPackId), elsewhere };
-  return elsewhere.length ? { kind: 'elsewhere', elsewhere } : { kind: 'none' };
 }
 
 /** What Charter holds of the same pack, first under its own name. Another pack under its name is not among it. */
@@ -158,15 +146,13 @@ function heldAs(match: HeldMatch, held: ReadonlyMap<string, HeldPack>): ListEntr
  * What would be registered for the wanted packs, in the order of the index,
  * beside what Charter holds. A wanted id that is not in the index is passed over.
  */
-export function registrationList({ wanted, index, matches, held, assetBaseUrl, keepHeld, unanswered }: ListInput): RegistrationList {
+export function registrationList({ wanted, index, held, assetBaseUrl, keepHeld, unanswered }: ListInput): RegistrationList {
   const wantedPacks = new Set(wanted.flatMap((ref) => inIndex(index, ref, undefined) ?? inIndex(index, undefined, ref) ?? []));
-  const matchOf = (pack: IndexPack): HeldMatch => matches.get(pack.name) ?? { kind: 'none' };
   const sendHeld = (pack: IndexPack) => wantedPacks.has(pack) && !keepHeld;
-  const leftAlone = (pack: IndexPack) => actionFor(matchOf(pack), sendHeld(pack), true).kind === 'leave';
+  const leftAlone = (pack: IndexPack) => actionFor(matchHeld(pack, held), sendHeld(pack), true).kind === 'leave';
 
-  const entries = packsReached([...wantedPacks], index, leftAlone).map((reached): ListEntry => {
-    const { key, pack, name, askedBy } = reached;
-    const match = pack ? matchOf(pack) : matchOutsideIndex(reached, held);
+  const entries = packsReached([...wantedPacks], index, leftAlone).map(({ key, descriptorId, name, pack, askedBy }): ListEntry => {
+    const match = matchHeld({ name, descriptor_pack_id: descriptorId }, held);
     return {
       key,
       pack,

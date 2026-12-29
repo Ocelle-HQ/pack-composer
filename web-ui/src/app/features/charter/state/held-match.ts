@@ -1,4 +1,4 @@
-import type { IndexPack, Pack } from '../data-access/charter.models';
+import type { Pack } from '../data-access/charter.models';
 
 /** What Charter holds under one pack id, with the revision the page read for it. */
 export interface HeldPack {
@@ -27,10 +27,15 @@ export type HeldMatch =
   | { kind: 'elsewhere'; elsewhere: readonly string[] }
   | { kind: 'none' };
 
-/** Matches an index entry against the holdings; when either side lacks a descriptor id, by pack id only. */
-export function matchHeld(entry: IndexPack, held: ReadonlyMap<string, HeldPack>): HeldMatch {
+/**
+ * Matches a pack the index names, by an entry of its own or in a `depends_on`,
+ * against the holdings; when either side lacks a descriptor id, by pack id only.
+ * So an entry without a descriptor id is not found under another pack id, even
+ * where a dependency gives the id: it may be offered as new, and Charter refuses it.
+ */
+export function matchHeld(entry: { name: string | null; descriptor_pack_id?: string | null }, held: ReadonlyMap<string, HeldPack>): HeldMatch {
   const identity = entry.descriptor_pack_id;
-  const h = held.get(entry.name);
+  const h = entry.name ? held.get(entry.name) : undefined;
   const elsewhere = identity
     ? [...held].filter(([id, other]) => id !== entry.name && other.pack.descriptorPackId === identity).map(([id]) => id)
     : [];
