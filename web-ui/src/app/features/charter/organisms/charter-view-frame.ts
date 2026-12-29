@@ -33,7 +33,7 @@ import { ProblemView } from './problem-view';
       }
       @case ('refused') {
         <app-problem-view [problem]="v.problem!" [context]="refusedContext()" />
-        <button #again hlmBtn size="sm" variant="outline" type="button" class="mt-2" (click)="retry.emit()">Read it again</button>
+        <button #again hlmBtn size="sm" variant="outline" type="button" class="mt-2" (click)="retry.emit()">{{ readAgainLabel() }}</button>
       }
       @case ('unavailable') {
         <app-error-state
@@ -54,6 +54,8 @@ import { ProblemView } from './problem-view';
 })
 export class CharterViewFrame implements OnChanges {
   readonly view = input.required<CharterView<unknown>>();
+  /** What the button of a refused section says. */
+  readonly readAgainLabel = input('Read it again');
   readonly loadingLabel = input('Loading');
   readonly emptyMessage = input('Charter answered, and there is nothing here.');
   readonly refusedContext = input<string | null>(null);

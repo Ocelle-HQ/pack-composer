@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { Component, effect, inject, input, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
@@ -7,6 +7,7 @@ import { AppBreadcrumb, ConfirmDialog, StructuredValue } from '../../../ui';
 import {
   CharterViewFrame,
   EffectiveTable,
+  LaterPage,
   OfferingTable,
   PackChooser,
   PresetApply,
@@ -27,6 +28,7 @@ import { ActivationState, type ActivationIntent } from '../state';
     PresetApply,
     WriteOutcomeView,
     EffectiveTable,
+    LaterPage,
     OfferingTable,
     SkippedReportView,
     StructuredValue,
@@ -129,12 +131,12 @@ import { ActivationState, type ActivationIntent } from '../state';
             [excluded]="state.excludedKeys()"
             (intent)="act($event)"
           />
-          @if (state.effective.moreView(); as more) {
-            <app-charter-view-frame class="mt-2" [view]="more" (retry)="state.effective.loadMore()" />
-          }
-          @if (state.effective.hasMore()) {
-            <button hlmBtn variant="outline" size="sm" type="button" class="mt-2" (click)="state.effective.loadMore()">Load more</button>
-          }
+          <app-later-page
+            [view]="state.effective.moreView()"
+            [hasMore]="state.effective.hasMore()"
+            [firstNew]="firstNew"
+            (more)="state.effective.loadMore()"
+          />
         </app-charter-view-frame>
       </div>
 
@@ -208,6 +210,9 @@ export class ActivationPage {
   protected readonly state = inject(ActivationState);
   private readonly router = inject(Router);
   protected readonly confirmDelete = signal(false);
+
+  private readonly table = viewChild(EffectiveTable);
+  protected readonly firstNew = () => this.table()?.linkIn(this.state.effective.lastPageStart());
 
   constructor() {
     effect(() => this.state.select(this.activationId()));
