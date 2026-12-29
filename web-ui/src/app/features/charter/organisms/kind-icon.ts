@@ -2,7 +2,7 @@ import { Component, computed, input } from '@angular/core';
 
 /**
  * One path for each kind Charter has today, drawn on 24 by 24. The shapes are
- * those of Lucide (ISC licence, copyright Lucide Contributors). They stand here
+ * those of Lucide; THIRD-PARTY-NOTICES.md has the licences. They stand here
  * because the icon package is one module of the first load: every icon taken
  * from it would be loaded with the first page.
  */

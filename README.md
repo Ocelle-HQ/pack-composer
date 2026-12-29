@@ -129,6 +129,7 @@ and the picture of the packs;
 
 ## Licence
 
-Everything in this repository is [MIT](LICENSE) except the README banner (`.github/assets/readme-banner.png`). Its
-illustration is © the Open Kitty contributors, all rights reserved, for Open Kitty's own repositories and site, with no
+Everything in this repository is [MIT](LICENSE) except two things. The icons of the kinds are from Lucide and Feather;
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) holds their licences. The other is the README banner
+(`.github/assets/readme-banner.png`). Its illustration is © the Open Kitty contributors, all rights reserved, for Open Kitty's own repositories and site, with no
 reuse licence. The shield in it is the Open Kitty shield, by the Open Kitty contributors, CC BY 4.0.
