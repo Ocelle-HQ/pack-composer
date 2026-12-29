@@ -44,7 +44,7 @@ In `state/activation.state.ts`; the parts of the pages are named.
 | Back before the answer | nothing special: the ids are equal again, so all is as without the detour | |
 | The page is left | the answer is lost with the page, as before. The next page reads what Charter holds now | a store beside the pages: `docs/architecture.md` rules it out |
 | The confirmation (`activation.page.ts`) | it closes whenever the address names another activation | keeping the activation it was opened for beside the target that an unread activation has: closing it is enough, and the effect runs before the page is drawn again |
-| Creating (`new-activation.page.ts`) | an effect goes to the new activation. It ends with the page, and it waits while a navigation is under way, so it goes on if that one never came. Until it goes on, no second create is offered | dropping the answer while a navigation is under way: this page shows no word of a done create, so the person might create it twice. The page of an activation says that the delete is done, so there it is enough not to leave |
+| Creating (`new-activation.page.ts`) | an effect goes to the new activation. It ends with the page, and it waits while a navigation is under way, so it goes on if that one never came. Until it goes on, the page stays locked | dropping the answer while a navigation is under way: this page shows no word of a done create, so the person might create it twice. The page of an activation says that the delete is done, so there it is enough not to leave |
 
 `docs/architecture.md`: "Writes are intentions" says where an answer is told, and that a page leads on only the person who is still there.
 

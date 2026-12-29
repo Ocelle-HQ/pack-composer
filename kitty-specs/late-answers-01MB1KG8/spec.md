@@ -91,7 +91,7 @@ In Chromium the browser's history already closes the confirmation, so a person w
 - An activation Charter cannot read, deleted at the revision of Charter's list: the same rules hold.
 - The person goes back to "one" after its delete was done: Charter answers that there is no such activation, and the page also says that the delete is done.
 - The page is left and an activation is opened anew: the page starts without memory, so it does not say that Charter is asked, nor how the change ended, as before this mission. It shows what Charter answers now, and a next change names that revision, so nothing is overwritten unseen. (C-003)
-- The person is back on "one" and the answer comes while "one" is still being read: Angular does not start the second read, so the page may show the revision of before the change until it is read again. `claude/mission-reread-after-change` repairs this for every read.
+- The person is back on "one" and the answer comes while "one" is still being read: Angular does not start the second read, so the page may show the revision of before the change until it is read again. `claude/reread-after-change` repairs this for every read.
 
 ## Requirements
 

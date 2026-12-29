@@ -26,7 +26,7 @@ It also matters for the report's own steps: going forward twice, one step at a t
 | is back on "one" after the answer | the reads of "one" start anew, so they show what the change left |
 | is back on "one" before the answer | the reads start, and again after an answer that may have changed something |
 
-In the last case the reads after the answer are dropped if the first ones are still under way. The detour makes this likely: without it, the activation was read before the change could be sent. `claude/mission-reread-after-change` repairs it for every read. Until then the page may show the old revision, and Charter refuses a change that names it.
+In the last case the reads after the answer are dropped if the first ones are still under way. The detour makes this likely: without it, the activation was read before the change could be sent. `claude/reread-after-change` repairs it for every read. Until then the page may show the old revision, and Charter refuses a change that names it.
 
 ## R4 - The same shape elsewhere
 
@@ -39,7 +39,7 @@ In the last case the reads after the answer are dropped if the first ones are st
 
 ## R5 - Open branches in the same files
 
-`claude/mission-unlisted-roots` changes the line after `this.outcome.set(outcome)` in `perform()`. No open branch sets `busy` or adds another write.
+`claude/unlisted-roots` changes the line after `this.outcome.set(outcome)` in `perform()`. No open branch sets `busy` or adds another write.
 
 ## Review of the specification and the plan
 
