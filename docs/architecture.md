@@ -33,7 +33,7 @@ flowchart TB
 | `ui/` | Atoms and molecules that know no domain word: the Markdown renderer, the structured-value renderer, loading, empty and error states, badges, breadcrumbs | helm primitives (`libs/ui`) |
 | `features/charter/data-access/` | The contract types, the `Result` type, the `CharterPort` abstraction and its HTTP adapter | — |
 | `features/charter/state/` | Feature-local state on signals: one injectable per page, provided by that page, plus the connection context | the port |
-| `features/charter/organisms/` | Domain organisms: the offering table, artefact body, effective table, problem view, reports. Inputs in, outputs out, no injected services | `ui/`; types only (never values) from `data-access/` and `state/` |
+| `features/charter/organisms/` | Domain organisms: the offering table, the picture of the packs, the list of what is in force, the relations of one artefact, artefact body, effective table, problem view, reports. Inputs in, outputs out, no injected services | `ui/`; types only (never values) from `data-access/` and `state/` |
 | `features/charter/pages/` | Pages: read route parameters, connect organisms to feature state | organisms, state |
 | `features/charter/testing/` | A fixture adapter of the port, for tests and for work without a running Charter; `src/main.fixture.ts` starts the app with it, and production code never imports it | the port |
 | `layout/` | The shell: navigation, theme, connection status | state (connection only) |
@@ -49,7 +49,17 @@ Rules the code keeps:
 - **Words are Charter's.** States, reasons, codes and details are shown as Charter answers them. Colour is a display
   choice; an unknown word is neutral.
 - **No composition in the frontend.** The offering is shown in Charter's order; what is in force is read per
-  activation from Charter. Dependencies are labelled by the names the same offering gives them, nothing more.
+  activation from Charter. Dependencies are labelled by the names the same offering gives them. The picture of the
+  packs uses the same dependencies and no others. It reads them from both ends, so a pack also says what needs it, and
+  it places the packs by them: a pack stands to the right of every pack it depends on, unless they need each other in
+  a circle.
+- **Relations are Charter's edges.** The relations page reads Charter's graph of an activation once per visit. For a
+  chosen artefact or step it shows every edge that starts or ends there, under Charter's own word. It joins nothing over
+  several steps. The graph holds only what is in force, and the page says so. An artefact the graph does not list is
+  called that; it is not shown as one without relations. Lines are decoration: headings and lists say the same.
+- **Titles of directives are a second read, and may be missing.** The graph gives ids only. The page reads the titles
+  after the graph. If all or some cannot be read, the page says so and why, and offers to read them again. Everything
+  else works by id.
 - **Writes are intentions.** `state/activation-editor.ts` holds the intent table: each intention (select, unselect,
   exclude, reactivate, apply a preset, set the packs, delete) maps to exactly one Charter operation. A write names the
   entity tag the page last read (`If-Match`; a create under a chosen id sends `If-None-Match: *`). After a write the
@@ -69,10 +79,15 @@ Rules the code keeps:
   global store and no event bus.
 - **Every page and tab is checked with axe, in both themes,** once its data is shown. So are a write that is done or
   refused, a refused create, a refused page, a finished registration, the filled registration form and a mission type.
-  Not checked: the theme menu, the delete dialog, loading, empty, unavailable and re-reading states, other refusals,
-  failed or stale outcomes, dry runs, a file that is no archive, and whatever the fixtures do not hold (such as refused
-  closures, linked governance, write warnings or the violations in a refusal). A new page or tab must be added to
-  `web-ui/e2e/accessibility.spec.ts`.
+  A new page or tab must be added to `web-ui/e2e/accessibility.spec.ts`.
+- **The relations and the picture of the packs are checked further,** in `web-ui/e2e/relations.spec.ts`: axe also in a
+  narrow window and on the relations page when it is empty, refused or unavailable; the size of links and buttons; the
+  contrast and the ends of lines; the way by keyboard; and the time to draw. In a narrow window the top bar is left
+  out, because it does not fit there on any page.
+- **Not checked with axe:** the theme menu, the delete dialog, loading and re-reading states, empty and unavailable
+  states and narrow windows of the other pages, other refusals, failed or stale outcomes, dry runs, a file that is no
+  archive, and whatever the fixtures do not hold (such as refused closures, linked governance, write warnings or the
+  violations in a refusal).
 
 ### Host (`host/`)
 
