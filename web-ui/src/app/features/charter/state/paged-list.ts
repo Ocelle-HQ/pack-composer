@@ -4,10 +4,12 @@ import { MAX_PAGE_SIZE, type PageInfo } from '../data-access/charter.models';
 import type { Ok, Result } from '../data-access/result';
 import { viewOf, type CharterView } from './charter-view';
 
-export interface PagedList<T> {
+export interface PagedList<T, R = unknown> {
   /** The view of the first page; refusals and unavailability of later pages show in `moreView`. */
   readonly view: Signal<CharterView<T[]>>;
   readonly moreView: Signal<CharterView<unknown> | null>;
+  /** The answer that the rows shown begin with; null while there are none that Charter gave. */
+  readonly firstPage: Signal<Ok<R> | null>;
   readonly hasMore: Signal<boolean>;
   /** Whether the list cannot go on from where it stopped, so that `loadMore()` reads it anew. */
   readonly startsOver: Signal<boolean>;
@@ -63,9 +65,10 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
    * it, or why that cannot be found out.
    */
   follow?: (params: P, first: Ok<R>) => (later: Ok<R>) => Promise<Result<boolean>>;
-}): PagedList<T> {
+}): PagedList<T, R> {
   const first = signal<CharterView<T[]>>({ status: 'loading' });
   const more = signal<Stopped['view'] | null>(null);
+  const firstPage = signal<Ok<R> | null>(null);
   const cursor = signal<string | null>(null);
   const reloadToken = signal(0);
   let generation = 0;
@@ -104,6 +107,7 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
     let next: string | null = null;
     let asked = 0;
     let result: Result<R> | Stopped;
+    let begins: Ok<R> | null = null;
     do {
       const missing = wanted - items.length;
       const size = missing > 0 ? Math.min(missing, MAX_PAGE_SIZE) : undefined;
@@ -114,10 +118,14 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
         items.push(...result.data.items);
         next = nextCursor(result.data);
         if (size === undefined) pageSize = pagingOf(result.data)?.pageSize ?? pageSize;
-        if (asked === 1) belongs = next === null ? undefined : options.follow?.(params, result);
+        if (asked === 1) {
+          begins = result;
+          belongs = next === null ? undefined : options.follow?.(params, result);
+        }
       }
     } while (result.kind === 'ok' && next !== null && items.length < wanted && asked < pages);
 
+    firstPage.set(begins);
     if (result.kind === 'stopped') {
       // What could be read is shown, and `next` still names the page that adds nothing.
       first.set({ status: 'ready', data: items });
@@ -144,6 +152,7 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
       wanted = 0;
       pages = 1;
       startingOver = false;
+      firstPage.set(null);
     }
     // Reading the same list again keeps the rows shown, marked as refreshing;
     // a read for other params starts empty, so two choices never mix.
@@ -167,6 +176,7 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
   return {
     view: first.asReadonly(),
     moreView: more.asReadonly(),
+    firstPage: firstPage.asReadonly(),
     hasMore: computed(() => cursor() !== null && first().status === 'ready' && !reading(more())),
     startsOver: computed(() => !!more()?.lost),
     loadMore: () => {

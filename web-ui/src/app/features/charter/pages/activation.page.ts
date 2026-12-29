@@ -1,10 +1,11 @@
-import { Component, effect, inject, input, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, effect, inject, input, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 
 import { AppBreadcrumb, ConfirmDialog, StructuredValue } from '../../../ui';
 import {
+  ChangedNote,
   CharterViewFrame,
   EffectiveTable,
   LaterPage,
@@ -22,6 +23,7 @@ import { ActivationState, type ActivationIntent } from '../state';
   selector: 'app-activation-page',
   imports: [
     AppBreadcrumb,
+    ChangedNote,
     CharterViewFrame,
     ConfirmDialog,
     PackChooser,
@@ -116,7 +118,16 @@ import { ActivationState, type ActivationIntent } from '../state';
             </select>
           </label>
         </div>
+        <app-changed-note
+          [show]="state.revisions.mayDiffer()"
+          [comparing]="state.revisions.comparing()"
+          what="This activation or one of its packs"
+          [list]="listFrame"
+          listName="Effective artefacts"
+          (again)="state.reloadAll()"
+        />
         <app-charter-view-frame
+          #list
           [view]="state.effective.view()"
           emptyMessage="Charter lists no artefact for this choice."
           refusedContext="Charter refused to read the effective set"
@@ -213,6 +224,8 @@ export class ActivationPage {
   private readonly router = inject(Router);
   protected readonly confirmDelete = signal(false);
 
+  private readonly list = viewChild.required<string, ElementRef<HTMLElement>>('list', { read: ElementRef });
+  protected readonly listFrame = () => this.list().nativeElement;
   private readonly table = viewChild(EffectiveTable);
   protected readonly firstNew = () => this.table()?.linkIn(this.state.effective.lastPageStart());
 
