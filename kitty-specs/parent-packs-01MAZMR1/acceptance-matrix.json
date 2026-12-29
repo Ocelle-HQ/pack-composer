@@ -48,11 +48,11 @@
       "criterion_id": "FR-004a",
       "description": "Verify FR-004a is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "registration-run.spec.ts: 'sends what was agreed when the list it was given is changed afterwards'; registration.state.spec.ts: 'keeps the list as it stood at the press'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:15:07.028746+00:00",
+      "notes": "Automated test only"
     },
     {
       "criterion_id": "FR-005",
