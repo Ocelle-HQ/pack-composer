@@ -15,7 +15,7 @@ In Chromium with mocked answers and in jsdom, on the mission branch of `claude/r
 - Every section uses `app-charter-view-frame` with a `(retry)`: some fifteen places on ten pages. A paged list uses a second frame for its later pages, on the pages of a pack and of an activation.
 - `claude/filter-choices`, `organisms/kind-filter.ts`: its own button outside any frame; focus to the select. No overlap.
 - `claude/18-registration-display` and what is built on it, `pages/registration.page.ts`: a frame inside the page's own `@switch`. When the holdings are read the page removes the whole frame, so the frame's effect never runs, and the page moves the focus to its heading. Its index stands in an ordinary frame. Both sides move only focus that is on the body.
-- `claude/5-graph-view`, `pages/relations.page.ts`: `handFocusOn()` moves the focus to the page's heading when the focused element is gone, also after a read, and does not check for the body. Merged, the focus goes to the section and at once on to the heading.
+- `claude/5-graph-view`, `pages/relations.page.ts`: `handFocusOn()` moves the focus to the page's heading when the focused element is gone, also after a read, and does not check for the body. Merged, that comes first, and the frame leaves it there.
 
 ## What open branches hold
 
@@ -41,7 +41,7 @@ Two fresh reviewers, one for behaviour and accessibility, one for architecture a
 | "Pressed twice: one request" is not true of sections | the edge case speaks of later pages |
 | Why `tabindex` comes late was put too strongly | corrected |
 | On a very small window the new row can be under the top bar | accepted, written down |
-| The focus moves twice on the page of relations of `claude/5-graph-view` | corrected here, reported to the orchestrator |
+| The focus moves twice on the page of relations of `claude/5-graph-view` | with the final code the frame looks last, so it moves once, to that page's heading (read, not run) |
 | An empty list that ends empty loses the focus, once merged with `claude/explorer-fixes` | the section takes it; a test |
 | Merge notes incomplete | completed |
 

@@ -67,7 +67,7 @@ Charter could not be reached for a section. The person presses "Try again", and 
 ### Edge Cases
 
 - The list is read anew while the focus is on a button below it: the reason goes, as today, and the focus stays below the list. It never goes to a row of a page that is gone. When that read fails, or the list is empty now, the focus goes where story 2 has it.
-- A section is read again while the focus is on something in its content, and the content goes: the focus goes where story 2 has it.
+- A section is read again while the focus is on something in its content, and that goes: the focus goes where story 2 has it.
 - The button for a later page is pressed twice: one request.
 - A row has no link to its artefact (an open branch shows such rows): the focus goes to the first link of that row.
 - Charter names a further page of a list that is empty so far, and then has nothing: the focus goes to the section, which says so.

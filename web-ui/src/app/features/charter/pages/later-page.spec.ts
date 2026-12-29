@@ -260,6 +260,6 @@ describe.each(LISTS)('The next page of the artefacts of $of', ({ page, inputs, t
     const { press, reload } = await open();
     await press();
     await reload('nothing');
-    expect(document.activeElement?.getAttribute('aria-label')).toBe("Charter's answer");
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Answer');
   });
 });

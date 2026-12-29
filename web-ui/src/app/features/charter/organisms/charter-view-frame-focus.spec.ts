@@ -75,7 +75,7 @@ describe('CharterViewFrame, when the button that asks again goes', () => {
         // The section is no stop on the way through the page.
         expect(el.tabIndex).toBe(-1);
         expect(el.getAttribute('role')).toBe('group');
-        expect(el.getAttribute('aria-label')).toBe("Charter's answer");
+        expect(el.getAttribute('aria-label')).toBe('Answer');
       });
     }
 
@@ -159,5 +159,38 @@ describe.each([
     const { mine, answer } = reading();
     answer({ status: 'ready', data: { newer: true } });
     expect(document.activeElement).toBe(mine);
+  });
+});
+
+/** A section that lists what was answered. */
+@Component({
+  imports: [CharterViewFrame],
+  template: `
+    <app-charter-view-frame [view]="view()">
+      @for (name of view().data; track name) {
+        <button type="button">{{ name }}</button>
+      }
+    </app-charter-view-frame>
+  `,
+})
+class SectionOfAList {
+  readonly view = signal<CharterView<string[]>>({ status: 'ready', data: ['one', 'two'] });
+}
+
+describe('CharterViewFrame, when a newer answer holds less', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it.each([
+    { focused: 'two', to: 'the section' },
+    { focused: 'one', to: 'where it was' },
+  ])('has the focus from "$focused" on $to', ({ focused }) => {
+    const fixture = TestBed.createComponent(SectionOfAList);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const button = Array.from(el.querySelectorAll('button')).find((b) => b.textContent === focused)!;
+    button.focus();
+    fixture.componentInstance.view.set({ status: 'ready', data: ['one'] });
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(focused === 'one' ? button : el.querySelector('app-charter-view-frame'));
   });
 });

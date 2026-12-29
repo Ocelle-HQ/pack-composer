@@ -83,16 +83,17 @@ export class CharterViewFrame implements OnChanges {
    */
   ngOnChanges(): void {
     const { activeElement, body } = this.host.ownerDocument;
-    // Content stays while the section is ready, and looks after its own focus.
-    const goes = this.view().status === 'ready' ? this.again()?.nativeElement : this.host;
-    if (!goes?.contains(activeElement)) return;
+    if (!this.host.contains(activeElement)) return;
     afterNextRender(
-      () => {
-        // Still where it was, or on what somebody else chose.
-        if (this.host.ownerDocument.activeElement !== body) return;
-        const next = this.again()?.nativeElement;
-        if (next) (next.querySelector('button') ?? next).focus({ preventScroll: true });
-        else focusPart(this.host, "Charter's answer");
+      {
+        // The last phase: what stands in the section may know a better place, such as the first new row of a list.
+        read: () => {
+          // Still where it was, or on what somebody else chose.
+          if (this.host.ownerDocument.activeElement !== body) return;
+          const next = this.again()?.nativeElement;
+          if (next) (next.querySelector('button') ?? next).focus({ preventScroll: true });
+          else focusPart(this.host, 'Answer');
+        },
       },
       { injector: this.injector },
     );

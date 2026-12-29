@@ -36,17 +36,17 @@ No violations.
 
 | What came | Where to | Why |
 |---|---|---|
-| the content of a section, or "nothing here" | the section (the frame's own element), named "Charter's answer" | it stands where the button stood, every section has it, and Tab goes on into the content. Headings stand sometimes in the content, sometimes above it, sometimes nowhere |
+| the content of a section, or "nothing here" | the section (the frame's own element), named "Answer" | it stands where the button stood, every section has it, and Tab goes on into the content. Headings stand sometimes in the content, sometimes above it, sometimes nowhere |
 | another failure with another button | that button | it does the same |
 | new rows of a list | the first link in the first new row | it stands exactly where the reason stood. Below the list, Tab would lead past all new rows, and the focus could be out of sight |
 | a later page without rows | "Load more", or else the place after the list, named "After the list" | it stands where the button stood |
-| another state for a whole section, with the focus in its content | the button that asks again, or else the section | the content is gone |
+| a newer answer without what had the focus | the button that asks again, or else the section | what had it is gone |
 
 `focus({ preventScroll: true })`: the person may have scrolled on. A section gets `tabindex="-1"`, a role and a name only once the focus is put there. After that a click on its text focuses it, which does no harm and shows no outline. The outline is the browser's, which shows for the keyboard only.
 
 ### Decision: how the frame knows
 
-Angular calls `ngOnChanges` as soon as the frame has its new view, before anything of the answer is drawn. An effect would run too late: by then the page has removed what stands in its own `@if` inside the section. The frame acts only if the focus is then on something that goes: the button, or anything in the section when the section is not ready any more. While it stays ready, the content looks after its own focus. After the drawing it moves the focus only if that is on the body. So whoever moved the focus in between keeps it. The Register page of open branches checks for the body as well, so there it moves once. The page of relations on `claude/5-graph-view` does not check: there it goes on to the page's heading, as that branch wants. Whichever branch lands second adds that check. This is the way of `organisms/kind-filter.ts` on `claude/filter-choices`.
+Angular calls `ngOnChanges` as soon as the frame has its new view, before anything of the answer is drawn. An effect would run too late: by then the page has removed what stands in its own `@if` inside the section. The frame acts only if the focus is then in the section. After the drawing it moves the focus only if that is on the body. So whoever moved the focus in between keeps it, and what stays keeps it too. It does so in the last phase of the drawing, because what stands in the section may know a better place: the first new row of a list. The pages of open branches that move the focus themselves, Register and the relations of `claude/5-graph-view`, do so earlier, so there it moves once. The way is that of `organisms/kind-filter.ts` on `claude/filter-choices`.
 
 Not chosen: a repair in each page, as on the Register page, for some fifteen sections. A shared function for frame and Kind filter: the filter is on another open branch and sends the focus to its select.
 

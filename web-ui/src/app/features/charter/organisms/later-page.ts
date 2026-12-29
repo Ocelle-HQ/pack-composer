@@ -19,7 +19,7 @@ import { focusPart } from './focus-part';
   template: `
     @let v = view();
     @if (v && v.status !== 'loading') {
-      <!-- That page was never read, so its button does not say "again". -->
+      <!-- That page was never read, so the button of a refusal does not say "again". -->
       <app-charter-view-frame [view]="v" readAgainLabel="Load more" (retry)="more.emit()" />
     } @else if (v || hasMore()) {
       <div class="flex items-center gap-3">
