@@ -17,7 +17,7 @@ The chooser makes its boxes from the offering and its choice from the stored roo
 **Project Type**: web
 **Performance Goals**: one more request when the person asks to read again, none after a write
 **Constraints**: small edits that merge with eleven open branches and two missions; tests in new files
-**Scale/Scope**: 3 product files, 1 document, 2 new spec files
+**Scale/Scope**: 3 product files, 1 document, 2 new spec files, 1 spec file of the mission below
 
 ## Charter Check
 
@@ -45,7 +45,13 @@ Two product commits, each green by itself: #46, then #47.
 
 ## The seam with the mission on refused packs
 
-That mission shows the refused closures above the chooser and hides the chooser when the offering has no packs. With stored roots there are boxes to show, so the condition becomes: the offering has packs, or the document names roots. It must also not depend on the offering's answer being there, or a failed read would drop the unsaved choice. Where the change is made is settled with that session; see `traces/design-decisions.md`.
+That mission shows the refused closures above the chooser and hides the chooser when the offering has no packs. Both change the same lines, and its tests pin the hiding, so this branch is stacked on it. On top of it:
+
+| Part | Change | Not chosen |
+|---|---|---|
+| `activation.page.ts` | the chooser stands beside the block of the offering's answer, no longer in it, and is there when the offering has packs or the document names roots | the condition inside `@if (offering.view().data; as offering)`: a failed read would destroy the chooser and with it the unsaved choice |
+| `activation.state.ts`, `activation.page.ts` | the offering is no longer "empty" for the frame; the page shows the same message itself | the frame's empty state: it hides the stored roots too. Showing the chooser outside the frame: while the offering is not known, every stored root would be marked as not in it |
+| `refused-root-packs.spec.ts` | where it expects no chooser because nothing is on offer, it expects the stored root as the only box; its list of boxes gains the unlisted root | leaving those tests out |
 
 ## Project Structure
 
@@ -69,6 +75,7 @@ web-ui/src/app/features/charter/
 ├── organisms/pack-chooser-unlisted.spec.ts  # new
 ├── pages/activation.page.ts
 ├── pages/activation-roots.spec.ts           # new
+├── pages/refused-root-packs.spec.ts
 └── state/activation.state.ts
 ```
 
