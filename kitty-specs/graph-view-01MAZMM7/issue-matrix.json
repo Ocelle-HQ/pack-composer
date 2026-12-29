@@ -1,0 +1,17 @@
+{
+  "rows": {
+    "#5": {
+      "evidence_ref": "Design phase: spec.md, plan.md and design/. The operator chooses the direction before anything is built.",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Graph visualization of pack contents",
+      "verdict": "in-mission",
+      "wp": null
+    }
+  },
+  "schema_version": 1
+}
