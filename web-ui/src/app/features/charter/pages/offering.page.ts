@@ -12,7 +12,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
 
-import { CharterViewFrame, OfferingTable, PackPicture, RefusedClosures } from '../organisms';
+import { CharterViewFrame, OfferingTable, RefusedClosures } from '../organisms';
+// Not from the index: every page loads what the index holds.
+import { PackPicture } from '../organisms/pack-picture';
 import { OfferingState } from '../state';
 import { focusHeading } from './focus-heading';
 

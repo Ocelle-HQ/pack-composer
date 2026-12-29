@@ -18,16 +18,14 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { filter } from 'rxjs';
 
 import { AppBreadcrumb } from '../../../ui';
-import { CharterViewFrame, NodeList, NodeRelationsView, TitlesNotice } from '../organisms';
-import {
-  EffectiveArtifactState,
-  RelationsState,
-  nodeAt,
-  nodesByKind,
-  relationsOf,
-  relationsTitle,
-  type CharterView,
-} from '../state';
+import { CharterViewFrame } from '../organisms';
+// Not from the index: every page loads what the index holds.
+import { NodeList } from '../organisms/node-list';
+import { NodeRelationsView } from '../organisms/node-relations';
+import { TitlesNotice } from '../organisms/titles-notice';
+import { EffectiveArtifactState, relationsTitle, type CharterView } from '../state';
+import { nodeAt, nodesByKind, relationsOf } from '../state/relations';
+import { RelationsState } from '../state/relations.state';
 import { titleOf } from './artifact.page';
 import { focusHeading } from './focus-heading';
 

@@ -433,6 +433,26 @@ test.describe('in one theme, since neither place nor keys depend on it:', () => 
     expect(await frame(page).evaluate((f) => f.scrollWidth - f.clientWidth)).toBeGreaterThan(300);
   });
 
+  test('the first page loads neither the relations nor the picture', async ({ page }) => {
+    const scripts: Promise<string>[] = [];
+    page.on('response', (response) => {
+      if (response.request().resourceType() === 'script') scripts.push(response.text());
+    });
+    const loaded = async () => {
+      const code = (await Promise.all(scripts)).join();
+      return ['app-node-list', 'app-node-relations', 'app-pack-picture'].filter((view) =>
+        code.includes(`"${view}"`),
+      );
+    };
+    await open(page, '/', page.getByRole('heading', { level: 1 }));
+    expect(await loaded()).toEqual([]);
+    // The same look finds each of them once it is opened.
+    await open(page, relations('my-project'), field(page));
+    expect(await loaded()).toEqual(['app-node-list', 'app-node-relations']);
+    await open(page, PICTURE, lastPack(page));
+    expect(await loaded()).toContain('app-pack-picture');
+  });
+
   test('among 762 nodes the relations of a chosen one are drawn at once', async ({ page }) => {
     await open(page, relations('everything', '?find=DIRECTIVE_030'), text(page, '1 of 762 match'));
     const row = page.getByRole('link', { name: /^DIRECTIVE_030/ });

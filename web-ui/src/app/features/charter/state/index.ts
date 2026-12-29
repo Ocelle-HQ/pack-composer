@@ -9,5 +9,3 @@ export * from './activation-editor';
 export * from './new-activation.state';
 export * from './registration.state';
 export * from './urn';
-export * from './relations';
-export * from './relations.state';

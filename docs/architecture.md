@@ -77,6 +77,8 @@ Rules the code keeps:
   copy. The index is discovery only; Charter says what is registered.
 - **Feature boundaries.** The Charter feature owns its port and state. Pages communicate through the URL. There is no
   global store and no event bus.
+- **Every page loads what an `index.ts` exports.** So what only one page needs, and is large, is imported from its own
+  file and not exported there: the relations and the picture of the packs.
 - **Every page and tab is checked with axe, in both themes,** once its data is shown. So are a write that is done or
   refused, a refused create, a refused page, a finished registration, the filled registration form and a mission type.
   A new page or tab must be added to `web-ui/e2e/accessibility.spec.ts`.
