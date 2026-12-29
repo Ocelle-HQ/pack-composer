@@ -10,11 +10,15 @@ requirement_refs:
 - FR-005
 - FR-006
 - FR-007
+planning_base_branch: claude/mission-filter-same-revision
+merge_target_branch: claude/mission-filter-same-revision
+branch_strategy: Planning artifacts for this mission were generated on claude/mission-filter-same-revision. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into claude/mission-filter-same-revision unless the human explicitly redirects the landing branch.
 subtasks:
 - T001
 - T002
 - T003
 phase: Phase 1 - Fixes
+history: []
 agent_profile: frontend-freddy
 authoritative_surface: web-ui/src/app/features/charter/
 create_intent:
