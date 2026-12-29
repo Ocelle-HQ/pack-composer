@@ -13,3 +13,5 @@ One entry per finding: `YYYY-MM-DD · actor · <text>`.
 2026-12-29 · claude · Titles only for directives: measured 1 or 2 requests against 4 to 15 for all, and most other ids say what their title says. The operator decides.
 
 2026-12-29 · claude · The pull request is stacked on 22, by the operator's wish, so its browser runner joined the mission before WP04.
+
+2026-12-29 · claude · Icons are copied as paths, because the icon package puts every used icon into the first load. The licences are in THIRD-PARTY-NOTICES.md.
