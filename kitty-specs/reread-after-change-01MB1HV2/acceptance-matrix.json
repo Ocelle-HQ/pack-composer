@@ -2,7 +2,7 @@
   "mission_slug": "reread-after-change-01MB1HV2",
   "mission_number": "",
   "mission_type": "software-dev",
-  "overall_verdict": "pending",
+  "overall_verdict": "pass",
   "criteria": [
     {
       "criterion_id": "FR-001",
@@ -118,10 +118,10 @@
       "criterion_id": "FR-012",
       "description": "The Presets tab says why the packs could not be read, and reads them again when asked there",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "web-ui/src/app/features/charter/pages/presets-without-packs.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T19:34:55.491617+00:00",
       "notes": "Red proof or break: see red-proof.md"
     }
   ],
