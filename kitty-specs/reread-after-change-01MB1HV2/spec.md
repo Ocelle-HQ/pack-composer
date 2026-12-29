@@ -3,7 +3,7 @@
 **Mission Branch**: `claude/mission-reread-after-change`
 **Created**: 2026-12-29
 **Status**: Draft
-**Input**: "A change made while the page is reading again leaves the old state on screen" (open-kitty/pack-composer#51), and its other half, "Try again gives no sign that Pack Composer is asking again" (open-kitty/pack-composer#53), added by the orchestrator after the plan was reviewed. The orchestrator's brief replaces the discovery interview: it states the defect, the expected behaviour, the limits and the proof wanted.
+**Input**: "A change made while the page is reading again leaves the old state on screen" (open-kitty/pack-composer#51), and its other half, "Try again gives no sign that Pack Composer is asking again" (open-kitty/pack-composer#53), added by the orchestrator after the plan was reviewed. Two more of the same promise followed: "Presets of an activation fall back to loading on every Read again" (open-kitty/pack-composer#54), found here, and "a refused section offers no way to ask again" (open-kitty/pack-composer#55). With these the scope is closed. The orchestrator's brief replaces the discovery interview: it states the defect, the expected behaviour, the limits and the proof wanted.
 
 ## Intent Summary
 
@@ -61,6 +61,29 @@ A section says that Charter is unavailable. The person presses "Try again". The 
 2. **Given** several sections on one page, **When** all are read again at once, **Then** a screen reader hears it once.
 3. **Given** the focus on "Try again", **When** the answer is again that Charter is unavailable, **Then** the focus is still there.
 
+### User Story 4 - The presets stay while they are read again (Priority: P2)
+
+A person looks at the Presets tab and presses "Read again". The presets stay on screen, marked as refreshing. Today they give way to "Loading", and a choice made there is gone.
+
+**Independent Test**: hold back the presets, read the activation again, and look at the tab.
+
+**Acceptance Scenarios**:
+
+1. **Given** the presets are shown, **When** the activation is read again and holds the same packs, **Then** they stay, marked as refreshing, and are read once.
+2. **Given** the same, **When** the packs have become others, **Then** the presets of those are read from the start.
+
+### User Story 5 - Ask again after a refusal (Priority: P2)
+
+Charter refuses to show a pack because the token lacks a scope. The person gives the host another token and asks again from the section. Today they have to reload the browser page.
+
+**Independent Test**: show a refused section, press its button, and look at what is asked and shown.
+
+**Acceptance Scenarios**:
+
+1. **Given** a refused section, **When** the person presses "Read it again", **Then** the page asks Charter once, and Charter's reason stays readable until the answer is in.
+2. **Given** a refused section, **When** nobody presses anything, **Then** nothing is asked.
+3. **Given** the focus on that button, **When** Charter refuses again, **Then** the focus is still there.
+
 ### Edge Cases
 
 - The choice changes (another activation, another pack) while a read waits: the new choice is read at once and starts empty, and the waiting read is never sent.
@@ -78,19 +101,22 @@ A section says that Charter is unavailable. The person presses "Try again". The 
 | FR-001 | Every request leads to a read | As a person who made a change, I want the page to read after it, also when a read or the first load was under way. | High | Open | [fix] | no |
 | FR-002 | Older answers are not shown | As a person, I want never to see an answer that is older than my latest request to read as the newest. | High | Open | [fix] | no |
 | FR-003 | The previous answer stays | As a person, I want what I see to stay, marked as refreshing, until the newest answer is in. | High | Open | [ratchet] | yes, paired with FR-001 |
-| FR-004 | One read at a time | As the operator of Charter, I want the same thing to be read one read at a time, with at most one more waiting, however often the button is pressed. (Not the presets of an activation: they count as another choice at each reading of the packs, as before.) | High | Open | [ratchet] | yes, paired with FR-001 |
+| FR-004 | One read at a time | As the operator of Charter, I want the same thing to be read one read at a time, with at most one more waiting, however often the button is pressed. | High | Open | [ratchet] | yes, paired with FR-001 |
 | FR-005 | Another choice starts empty | As a person, I want another choice to be read at once and to start from loading. | High | Open | [ratchet] | yes, paired with FR-001 |
 | FR-006 | A new read is visible in every state | As a person, I want a section to say that it is read again, also when it is empty, refused or unavailable. | High | Open | [fix] | no |
 | FR-007 | It is said once | As a person who uses a screen reader, I want to hear once that the page reads again, however many sections do. | High | Open | [fix] | no |
 | FR-008 | The focus stays | As a person who uses the keyboard, I want the focus to stay on "Try again" when the answer is an error again. | High | Open | [ratchet] | yes, paired with FR-006 |
+| FR-009 | Presets stay | As a person, I want the presets of an activation to stay on screen, marked as refreshing, while the same packs are read again, and to be read once. | Medium | Open | [fix] | no |
+| FR-010 | A refusal can be asked about again | As a person, I want a refused section to offer to read it again. | Medium | Open | [fix] | no |
+| FR-011 | The refusal is not talked over | As a person, I want Charter's reason, and a delay it names, to stay readable beside the button, and nothing to be asked without me. | Medium | Open | [ratchet] | yes, paired with FR-010 |
 
 ### Non-Functional Requirements
 
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
-| NFR-001 | Red first | 100% of the tests for FR-001, FR-002, FR-006 and FR-007 fail on the unfixed code on the assertion they are about. Tests that pass there are guards, each proved by a break. | Quality | High | Open |
+| NFR-001 | Red first | 100% of the tests for FR-001, FR-002, FR-006, FR-007, FR-009 and FR-010 fail on the unfixed code on the assertion they are about. Tests that pass there are guards, each proved by a break. | Quality | High | Open |
 | NFR-002 | Existing suites pass | All 77 web UI tests and all 20 host tests still pass unedited. | Reliability | High | Open |
-| NFR-003 | Same number of requests | 0 more requests than before when nothing was under way; at most 1 more per read otherwise, plus what depends on its answer. | Performance | High | Open |
+| NFR-003 | Same number of requests | 0 more requests than before when nothing was under way; at most 1 more per read otherwise. The presets of an activation are read once for one "Read again", not twice. | Performance | High | Open |
 | NFR-004 | Merges with the open changes | The branch merges with the open pull request branches together with 0 conflicts of its own, and no test fails there that does not fail without it. | Compatibility | High | Open |
 | NFR-005 | Accessible | axe finds nothing new on the pages that show the note, in light and dark. | Accessibility | High | Open |
 
@@ -98,7 +124,7 @@ A section says that Charter is unavailable. The person presses "Try again". The 
 
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
-| C-001 | Two places | The reads are repaired in `charterResource`, the sign in the frame of the sections; no page and no state changes. | Technical | High | Open |
+| C-001 | Few places | The reads are repaired in `charterResource`, the sign and the button in the frame of the sections; no page changes, and in the states only which packs the presets of an activation are read for. | Technical | High | Open |
 | C-002 | Documentation follows | `docs/architecture.md` changes in the same commit. | Documentation | High | Open |
 | C-003 | No new dependency | None is added. | Technical | High | Open |
 

@@ -12,6 +12,10 @@
 | T004 | Tests of the sign, seen failing on the unfixed code | WP02 | |
 | T005 | Say in every state that a section is read again, once for the page | WP02 | |
 | T006 | Proof: red, green, breaks, whole suites and build | WP02 | |
+| T007 | Tests of the presets, seen failing on the unfixed code | WP03 | |
+| T008 | The same packs are the same choice, with its proof | WP03 | |
+| T009 | Tests of the button, seen failing on the unfixed code | WP04 | |
+| T010 | A refused section can be read again, with its proof | WP04 | |
 
 ## Work Package WP01: A request to read is never dropped (Priority: P1)
 
@@ -38,3 +42,27 @@ T005 Say in every state that a section is read again, once for the page (WP02)
 T006 Proof: red, green, breaks, whole suites and build (WP02)
 
 **Risks**: the frame stands around every section.
+
+## Work Package WP03: The presets stay while they are read again (Priority: P2)
+
+**Prompt**: [tasks/WP03-presets-stay.md](tasks/WP03-presets-stay.md)
+**Goal**: the presets stay, refreshing, and are read once (FR-009).
+**Independent test**: the new spec file fails on the unfixed code and passes with the fix.
+**Dependencies**: WP02
+
+T007 Tests of the presets, seen failing on the unfixed code (WP03)
+T008 The same packs are the same choice, with its proof (WP03)
+
+**Risks**: open branches change `activation.state.ts` elsewhere.
+
+## Work Package WP04: Ask again after a refusal (Priority: P2)
+
+**Prompt**: [tasks/WP04-ask-again-after-a-refusal.md](tasks/WP04-ask-again-after-a-refusal.md)
+**Goal**: a refused section offers to be read again, beside Charter's reason (FR-010, FR-011).
+**Independent test**: the new tests fail on the unfixed code and pass with the fix.
+**Dependencies**: WP03
+
+T009 Tests of the button, seen failing on the unfixed code (WP04)
+T010 A refused section can be read again, with its proof (WP04)
+
+**Risks**: a dead button where a caller has no `(retry)`.

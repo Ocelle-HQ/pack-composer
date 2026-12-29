@@ -5,7 +5,7 @@
 
 ## Summary
 
-Two repairs, a commit each. **Reads (#51)**: `charterResource` counts the requests to read and makes the count part of what Angular's resource reads for. A new request then always replaces the one before, and Angular drops the older answer by itself. The next read waits for the one under way, so Charter is asked one at a time. The view keeps the previous answer. **The sign (#53)**: the frame of the sections says "Reading Charter again…" above every state, through one announcer for the whole page.
+Four repairs, a commit each. **Reads (#51)**: `charterResource` counts the requests to read and makes the count part of what Angular's resource reads for. A new request then always replaces the one before, and Angular drops the older answer by itself. The next read waits for the one under way, so Charter is asked one at a time. The view keeps the previous answer. **The sign (#53)**: the frame of the sections says "Reading Charter again…" above every state, through one announcer for the whole page. **Presets (#54)**: the same pack ids are the same choice. **Refusals (#55)**: a refused section gets a button, "Read it again".
 
 ## Technical Context
 
@@ -16,8 +16,8 @@ Two repairs, a commit each. **Reads (#51)**: `charterResource` counts the reques
 **Target Platform**: browser UI
 **Project Type**: web
 **Performance Goals**: no more requests than before when nothing was under way
-**Constraints**: `charter-view.ts` and the frame; no page and no state changes
-**Scale/Scope**: 5 product files, 1 document, 1 extended and 3 new spec files
+**Constraints**: `charter-view.ts` and the frame; no page changes; in `activation.state.ts` only the packs whose presets are read
+**Scale/Scope**: 6 product files, 1 document, 1 extended and 4 new spec files
 
 ## Charter Check
 
@@ -51,6 +51,8 @@ Chosen: the third. The delay is shown in every state once the sign (#53) is in, 
 | View | the previous answer, marked as refreshing, while the same params are read; it changes once and then not until the newest answer is in, so nothing that depends on it reads again |
 | The sign | `app-announced-note` in `ui/`: shows its words and says them through the CDK's one live announcer, which joins equal moments into one. The frame shows it beside its states, so the state below is not built again and keeps the focus |
 | `reload()` | takes in the present answer first. Signals are lazy: without it, an answer nobody had looked at yet could not be kept |
+| Presets | the ids of the packs become a computed value that is equal when the ids are, as `heldIds` in `RegistrationState` |
+| Button | in the frame, below the refusal and outside it, because the refusal is an alert that is read out whole. The words are those the page uses already where something refused is read again. They do not say "try", so they stand beside "not retryable" and beside a delay without contradicting them |
 
 The older answer is not shown even marked as refreshing: what depends on it would be read once more, and what is on screen would change twice.
 
@@ -106,3 +108,19 @@ web-ui/src/app/features/charter/
 - **Affected surfaces**: `ui/announced-note.ts`, `organisms/charter-view-frame.ts`, `styles.css`, `docs/architecture.md`
 - **Sequencing/depends-on**: IC-01, only for the shared document
 - **Risks**: open branches change the frame a few lines further down; their Register page shows a line of its own above a frame while it reads again.
+
+### IC-03 — The presets stay
+
+- **Purpose**: the promise of the document holds for the presets as well.
+- **Relevant requirements**: FR-009
+- **Affected surfaces**: `state/activation.state.ts` (the params of `presets` only)
+- **Sequencing/depends-on**: IC-01
+- **Risks**: open branches change that file elsewhere.
+
+### IC-04 — A refusal can be asked about again
+
+- **Purpose**: a refusal that has gone away does not stay on screen.
+- **Relevant requirements**: FR-010, FR-011
+- **Affected surfaces**: `organisms/charter-view-frame.ts`, `docs/architecture.md`
+- **Sequencing/depends-on**: IC-02
+- **Risks**: a caller without a `(retry)` would show a dead button. On `main` every caller has one that reads again.
