@@ -40,10 +40,10 @@ flowchart TB
 
 Rules the code keeps:
 
-- **Not answered is not "no".** The page of an artefact under an activation has a row only for what Charter answered; what
-  is missing is never shown there as "no", a dash or an empty value. Charter answers a mission type without state,
-  reason, required, policy, revision and fingerprint, and an asset without state, reason and required. The page takes
-  the ids it needs from its own address.
+- **The page of an artefact under an activation shows only what Charter answered.** What is missing has no row: it is
+  never shown there as "no", a dash or an empty value. Charter answers a mission type without state, reason, required,
+  policy, enforcement, revision and fingerprint, and an asset without state, reason, required and enforcement. The page
+  takes the ids it needs from its own address.
 - **A port never throws.** Every call returns `ok` (with the entity tag, when Charter answered one), `refused`
   (Charter's problem, unchanged) or `unavailable` (the host, Charter or the network could not answer). Unavailable is
   never shown as empty.

@@ -235,8 +235,8 @@ export interface EffectiveArtifactPage {
 /**
  * One artefact under one activation. What Charter says of it depends on the
  * kind: a mission type is answered in the envelope of a pack's artefact, with
- * none of the members from `state` to `governanceFingerprint`; an asset has no
- * state, reason or required.
+ * only its kind, id, pack, body and links; an asset has no state, reason,
+ * required or enforcement.
  * The activation and the artefact's id are left out here: a mission type's
  * answer has no activation and calls its id `id`. Take both from what was
  * asked for.

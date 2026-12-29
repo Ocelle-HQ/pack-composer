@@ -43,6 +43,14 @@ const PARTLY_ANSWERED: unknown = {
   state: 'active',
   required: false,
 };
+/** Charter's contract rules this out: a `required` that is there is yes or no. */
+const REQUIRED_NULL: unknown = {
+  kind: 'directive',
+  artifactId: 'DIRECTIVE_001',
+  packId: 'foundation',
+  state: 'active',
+  required: null,
+};
 
 async function open(kind: string, artifactId: string, answer?: unknown): Promise<HTMLElement> {
   // The answers are kept as Charter sends them, so the port's types are set aside here.
@@ -128,6 +136,24 @@ describe('EffectiveArtifactPage', () => {
       ['From pack', 'foundation'],
       ['Required', 'no'],
       ['Revision', 'sha256:aaa'],
+    ]);
+  });
+
+  it('does not take "required: null" for a "no"', async () => {
+    const el = await open('directive', 'DIRECTIVE_001', REQUIRED_NULL);
+    expect(rows(el)).toEqual([
+      ['State', 'active'],
+      ['From pack', 'foundation'],
+    ]);
+  });
+
+  it('asks for the artefact and its body under the activation of its address', async () => {
+    await open('mission_type', 'software-dev', MISSION_TYPE);
+    const { calls } = TestBed.inject(CharterPort) as FixtureCharterPort;
+    const asked = ['my-project', 'mission_type', 'software-dev'];
+    expect(calls).toEqual([
+      { method: 'effectiveArtifact', args: asked },
+      { method: 'effectiveBody', args: asked },
     ]);
   });
 

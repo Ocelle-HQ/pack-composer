@@ -1,8 +1,9 @@
 # Red proof
 
 `web-ui/src/app/features/charter/pages/effective-artifact.page.spec.ts` was written before the fix and run on the code
-without it: 9 tests failed, 3 passed. The landing review added a fourth guard, so the final file has 13 tests: 9 fail on
-the unfixed code and 4 pass, and all 13 pass with the fix. Messages are shortened with "…".
+without it: 9 tests failed, 3 passed. The landing review added a fourth guard, and the landing pass on the
+open pull request a tenth red test and a fifth guard. So the final file has 15 tests: 10 fail on the unfixed code and 5
+pass, and all 15 pass with the fix. Messages are shortened with "…".
 
 ## Red on the unfixed code
 
@@ -15,6 +16,7 @@ the unfixed code and 4 pass, and all 13 pass with the fix. Messages are shortene
 | Mission type without a title: headed by the id of the address | expected '' to be 'software-dev' |
 | Asset: what Charter does not answer is left out | expected [ [ 'State', '' ], …(6) ] to deeply equal [ [ 'From pack', 'writing' ], …(3) ] |
 | A partial answer: the page goes by what is there | expected [ [ 'State', 'active' ], …(6) ] to deeply equal [ [ 'State', 'active' ], …(3) ] |
+| `required: null`: no row (added by the landing pass; it also failed on the page as first repaired) | expected [ [ 'State', 'active' ], …(6) ] to deeply equal [ [ 'State', 'active' ], …(1) ] |
 | Fixture port: the mission type as Charter answers it | expected [] to deeply equal [ [ 'From pack', 'foundation' ] ] |
 | Fixture port: a mission type no pack holds is refused | expected '…' to contain '404 mission_type_not_found' |
 
@@ -30,6 +32,8 @@ the unfixed code and 4 pass, and all 13 pass with the fix. Messages are shortene
 | Headed by its title, with its steps | the heading ignores the title | expected 'software-dev' to be 'Software Development' |
 | the same | the steps are not laid out | the list of steps is not there |
 | The answer for one artefact is never paired with the address of another (added by the landing review) | the previous answer shown while the next one is read | expected <header …(1)>…(3)</header> to be null |
+| The artefact and its body are asked for under the activation of the address (added by the landing pass) | the read of the artefact sends `other` as the activation | expected [ { …(2) }, …(1) ] to deeply equal [ { …(2) }, …(1) ] |
+| the same | the read of the body sends `other` as the activation | the same message |
 
 ## Each row by itself
 
@@ -48,5 +52,5 @@ It says nothing of "Required: no", the dashes, and the empty revision and finger
 
 ## Suites
 
-90 web UI tests pass (77 before, unedited, and 13 new), 20 host tests pass, and the production build passes without a
+92 web UI tests pass (77 before, unedited, and 15 new), 20 host tests pass, and the production build passes without a
 budget warning.

@@ -40,7 +40,7 @@ import { titleOf } from './artifact.page';
             }
             <dt class="text-muted-foreground">From pack</dt>
             <dd><a [routerLink]="['/packs', e.packId, e.kind, artifactId()]" class="font-mono underline-offset-4 hover:underline">{{ e.packId }}</a></dd>
-            @if (e.required !== undefined) {
+            @if (e.required != null) {
               <dt class="text-muted-foreground">Required</dt>
               <dd>{{ e.required ? 'yes' : 'no' }}</dd>
             }
