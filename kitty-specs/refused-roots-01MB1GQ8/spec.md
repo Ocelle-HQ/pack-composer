@@ -2,8 +2,8 @@
 
 **Mission Branch**: `claude/mission-refused-roots`
 **Created**: 2026-12-29
-**Status**: Draft
-**Input**: "The packs it builds on" is an empty list without a reason when Charter refuses every pack (issue of open-kitty/pack-composer, being filed; the number follows). The orchestrator's brief replaces the discovery interview: it states the goal, the limits and the proof wanted.
+**Status**: Implemented
+**Input**: "The packs it builds on" is an empty list without a reason when Charter refuses every pack (issue #44 of open-kitty/pack-composer). The orchestrator's brief replaces the discovery interview: it states the goal, the limits and the proof wanted.
 
 ## Intent Summary
 
@@ -51,7 +51,8 @@ A root pack of the activation is refused, or no longer on offer. The chooser has
 ### Edge Cases
 
 - `refusedClosures` is missing from the answer: the same as an empty list.
-- The only root pack is refused and nothing is on offer: the reason is shown and nothing can be saved, so nothing can be lost.
+- The only root pack is refused and nothing is on offer: the reason is shown and nothing can be saved, so nothing can be lost. Charter then refuses to read the activation too, so this is seen only when the activation was read before and the offering after.
+- Other packs are refused and the activation is fine: the common case.
 - The chooser counts a root pack without a box among the chosen ones, and the person cannot take it out. That is a fault of its own and older than this change; it is reported, not repaired here.
 
 ## Requirements
@@ -60,29 +61,29 @@ A root pack of the activation is refused, or no longer on offer. The chooser has
 
 | ID | Title | User Story | Priority | Status | Delivery | No-op passable? |
 |----|-------|------------|----------|--------|----------|-----------------|
-| FR-001 | Refused closures are shown | As a person changing the packs of an activation, I want to see each pack closure Charter refuses and why, also when other packs are on offer. | High | Open | [fix] | no |
-| FR-002 | No chooser without packs | As a person, I want no empty list and no dead button when Charter offers no pack. | High | Open | [fix] | no |
-| FR-003 | None is said | As a person, I want to be told when Charter offers no pack and refuses none. | High | Open | [fix] | no |
-| FR-004 | Same words as "New activation" | As a person, I want the two places where I choose packs to build on to read alike, also when Charter refuses to read the offering. | Medium | Open | [fix] | no |
-| FR-005 | A save keeps root packs without a box | As a person, I want a save to keep every root pack I did not take out. | High | Open | [ratchet] | yes, paired with FR-001 |
+| FR-001 | Refused closures are shown | As a person changing the packs of an activation, I want to see each pack closure Charter refuses and why, also when other packs are on offer. | High | Done | [fix] #44 | no |
+| FR-002 | No chooser without packs | As a person, I want no empty list and no dead button when Charter offers no pack. | High | Done | [fix] #44 | no |
+| FR-003 | None is said | As a person, I want to be told when Charter offers no pack and refuses none. | High | Done | [fix] #44 | no |
+| FR-004 | Same words as "New activation" | As a person, I want the two places where I choose packs to build on to read alike, also when Charter refuses to read the offering. | Medium | Done | [fix] #44 | no |
+| FR-005 | A save keeps root packs without a box | As a person, I want a save to keep every root pack I did not take out. | High | Done | [ratchet] #44 | yes, paired with FR-001 |
 
 ### Non-Functional Requirements
 
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
-| NFR-001 | Red first | 100% of the tests for FR-001 to FR-004 fail on the unfixed code on the assertion they are about. The test for FR-005 is a guard, proved by breaks. | Quality | High | Open |
-| NFR-002 | Existing suites pass | All 77 web UI tests and all 20 host tests still pass unedited. | Reliability | High | Open |
-| NFR-003 | Merges with the open changes | The branch merges with the 11 open pull request branches together with 0 conflicts of its own, and no test fails there that does not fail without it. | Compatibility | High | Open |
-| NFR-004 | Accessible | axe finds 0 problems on the Packs tab in each of the three cases, in light and dark. | Accessibility | High | Open |
+| NFR-001 | Red first | Every test of behaviour the fix adds fails on the unfixed code on the assertion it is about. The three guards (no word of refusal when Charter refuses none; FR-005, two tests) are proved by breaks. | Quality | High | Done |
+| NFR-002 | Existing suites pass | All 77 web UI tests and all 20 host tests still pass unedited. | Reliability | High | Done |
+| NFR-003 | Merges with the open changes | The branch merges with the 11 open pull request branches together with 0 conflicts of its own, and no test fails there that does not fail without it. | Compatibility | High | Done |
+| NFR-004 | Accessible | axe finds 0 problems on the Packs tab in each of the four cases (only refusals, both, neither, offering refused), in light and dark. | Accessibility | High | Done |
 
 ### Constraints
 
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
-| C-001 | Only the Packs tab | In `activation.page.ts` only the Packs tab changes, and what it imports. | Compatibility | High | Open |
-| C-002 | Same way as the open change | The repair follows the open change for "New activation": same parts, same order, same words, same rule for empty. | Consistency | High | Open |
-| C-003 | Documentation follows | `docs/architecture.md` changes in the same commit, at a place no open branch changes. | Documentation | High | Open |
-| C-004 | No new dependency | None is added. | Technical | High | Open |
+| C-001 | Only the Packs tab | In `activation.page.ts` only the Packs tab changes, and what it imports. | Compatibility | High | Done |
+| C-002 | Same way as the open change | The repair follows the open change for "New activation": same parts, same order, same words, same rule for empty. | Consistency | High | Done |
+| C-003 | Documentation follows | `docs/architecture.md` changes in the same commit, at a place no open branch changes. | Documentation | High | Done |
+| C-004 | No new dependency | None is added. | Technical | High | Done |
 
 ## Success Criteria
 

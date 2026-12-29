@@ -32,9 +32,19 @@ Older than this change, and reported to the orchestrator.
 1. The chooser hides root packs that are not on offer (above).
 2. "Read again" on an activation does not read the offering again: `reloadAll()` leaves it out.
 
-## Not known
+## With a running Charter
 
-- Whether a running Charter accepts a document that names a pack it refuses or does not hold.
+`service-v0.1.0-rc.10` with packs of Open Packs `v0.4.0` placed in its root: `foundation`, and `python`, which needs a pack that was left out.
+
+| Asked | Answer |
+|---|---|
+| the offering | `foundation` on offer, `python` in `refusedClosures` with `root: "python"` and `pack_dependency_unknown` |
+| the activation over `foundation` | 200 |
+| the same document with `python`, or with a pack Charter does not hold, added | 422 `pack_dependency_unknown`; 422 `activation_invalid` |
+| after `foundation` was taken away: the offering | no pack, one refused closure |
+| after that: the activation | 500 `pack_unreadable` |
+
+So the common case is an activation that is fine while other packs are refused: the tab hid that. "Nothing on offer" is seen there only when the activation was read before its pack went, and the offering after. The built page, through the real host, shows the refused closure of `python` with Charter's reason above the box for `foundation`.
 
 ## Review of the spec, the plan and the tasks
 
@@ -43,3 +53,15 @@ One fresh reviewer, who built the planned change and its tests on a copy. Nothin
 | Finding | Outcome |
 |---|---|
 | No planned test fails when the refused closures are always shown, as "0 pack closures" on every ordinary activation | checked in the guard whose offering has packs and refuses nothing; the break is in the red proof |
+
+## Review of the work package
+
+One fresh reviewer: approved, with 14 breaks of their own, all caught.
+
+| Finding | Outcome |
+|---|---|
+| The commit message says the section reads like the page that creates an activation; true only once the open change is in | left out of the folded message |
+| The red proof held an old message for one break | corrected |
+| "The page" in the documentation does not say which | "The Packs tab" |
+
+A sibling change will give root packs without a box one of their own. The tests therefore say that no list to choose from is empty, not that there is none.
