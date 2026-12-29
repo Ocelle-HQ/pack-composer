@@ -59,9 +59,9 @@
       "description": "An activation that is created late leads nobody away; who waits is led to it, also when the other page never came, and no second one can be created meanwhile",
       "proof_type": "automated_test",
       "evidence": "web-ui/src/app/features/charter/pages/late-create.spec.ts",
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T20:55:25.805626+00:00",
       "notes": "Red on the unfixed code: see red-proof.md. That a person who waits is led on is a guard, proved by a break"
     },
     {
