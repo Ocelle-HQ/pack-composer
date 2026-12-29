@@ -55,12 +55,13 @@ Guards: focus elsewhere stays, and the tab does not take focus that nothing had.
 
 | Code | Theme | Result |
 |---|---|---|
-| not repaired | light | 19 of 19 fail |
-| before the review of the package | light | 3 more fail: the space bar held across the answer, with and without Shift, and Enter held with Shift |
-| repaired | light and dark | 44 of 44 pass |
-| before that review, with every other check of that branch | light and dark | 84 of 84 pass |
+| not repaired | light and dark | 22 of 23 fail in each |
+| repaired | light and dark | 46 of 46 pass |
+| repaired, with the other open branches and all their checks | light and dark | see `landing-review.md` |
 
-On the code that is not repaired, 18 of the 19 fail with "expect(locator).toBeFocused() failed … Received: inactive", at the pressed button or at what should take its place. "Create activation" fails with "expect(locator).toHaveAttribute(expected) failed", as nothing said that it is unavailable.
+The one that passes on the code that is not repaired is a guard: Enter held with Shift. Today the lost focus prevents that fault. Two reviews found cases that the check did not have at first. They were red on the code of that moment: the space bar held across the answer, with and without Shift, and Enter held with Shift (3); and a row that moves before the activation is read (1). jsdom does not show the last one, so only this check notices when that part is broken.
+
+In each theme, 21 of the 22 fail with "expect(locator).toBeFocused() failed … Received: inactive", at the pressed button or at what should take its place. "Create activation" fails with "expect(locator).toHaveAttribute(expected) failed", as nothing said that it is unavailable.
 
 One run of the repaired code failed for "Create activation" in the light theme. The check asked for the focus before the browser had drawn the button as available, and a disabled button does not take it. Forcing that order gave the same message; the check now waits for the button.
 

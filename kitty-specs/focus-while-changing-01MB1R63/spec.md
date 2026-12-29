@@ -23,7 +23,7 @@
 
 A person moves to "Exclude" in the fourth row and presses Enter.
 
-**Why this priority**: today the focus falls to the body as soon as the request is sent. The next Tab starts at the top of the page, after every single change.
+**Why this priority**: today the focus falls to the body as soon as the request is sent. Enter does nothing more, and a screen reader can lose its place. Where the next Tab goes is up to the browser: Chromium goes on from where the button was, but past the rest of the row.
 
 **Independent Test**: in Chromium, hold the answer back and look at the focused element.
 
@@ -81,31 +81,31 @@ A person moves to "Exclude" in the fourth row and presses Enter.
 
 | ID | Title | User Story | Priority | Status | Delivery | No-op passable? |
 |----|-------|------------|----------|--------|----------|-----------------|
-| FR-001 | Kept while asked | As a person, I want the focus to stay on the button I pressed while Charter is asked. | High | Open | [fix] | no |
-| FR-002 | Said and shown | As a person, I want to hear and see that the button is unavailable meanwhile. | High | Open | [fix] | no |
-| FR-003 | Pressed once | As a person, I want a second press, or a key held down, to send nothing. | High | Open | [ratchet] | yes: today the lost focus prevents it, so it is paired with FR-001 |
-| FR-004 | Kept after the answer | As a person, I want the focus on the same button after the answer, also when it now does the opposite or has nothing to send. | High | Open | [fix] | no |
-| FR-005 | Handed on | As a person, I want the focus on what took the place of a row or a button that is gone, moved once. | High | Open | [fix] | no |
-| FR-006 | Left alone | As a person, I want the focus to stay where I moved it. | High | Open | [ratchet] | yes, paired with FR-005 and FR-007 |
-| FR-007 | The notice hands it on | As a person, I want the focus on the chosen tab when I close the notice. | Medium | Open | [fix] | no |
+| FR-001 | Kept while asked | As a person, I want the focus to stay on the button I pressed while Charter is asked. | High | Met | [fix] | no |
+| FR-002 | Said and shown | As a person, I want to hear and see that the button is unavailable meanwhile. | High | Met | [fix] | no |
+| FR-003 | Pressed once | As a person, I want a second press, or a key held down, to send nothing. | High | Met | [ratchet] | yes: today the lost focus prevents it, so it is paired with FR-001 |
+| FR-004 | Kept after the answer | As a person, I want the focus on the same button after the answer, also when it now does the opposite or has nothing to send. | High | Met | [fix] | no |
+| FR-005 | Handed on | As a person, I want the focus on what took the place of a row or a button that is gone, moved once. | High | Met | [fix] | no |
+| FR-006 | Left alone | As a person, I want the focus to stay where I moved it. | High | Met | [ratchet] | yes, paired with FR-005 and FR-007 |
+| FR-007 | The notice hands it on | As a person, I want the focus on the chosen tab when I close the notice. | Medium | Met | [fix] | no |
 
 ### Non-Functional Requirements
 
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
-| NFR-001 | Red first | Every test of the fault fails on the unfixed code on the assertion it is about. Guards are each proved by a break. | Quality | High | Open |
-| NFR-002 | Existing suites pass | All 233 web UI tests and all 20 host tests of the base pass unedited, and so do the tests of the open branches after a trial merge. | Reliability | High | Open |
-| NFR-003 | Seen in a browser | In Chromium, in the light and the dark theme, each story is red on the unfixed code and green on the repaired one. | Quality | High | Open |
-| NFR-004 | Accessible | axe finds nothing on a page that waits for Charter. | Accessibility | High | Open |
+| NFR-001 | Red first | Every test of the fault fails on the unfixed code on the assertion it is about. Guards are each proved by a break. | Quality | High | Met |
+| NFR-002 | Existing suites pass | All web UI tests (234) and all 20 host tests of the base pass unedited, and so do the tests of the open branches after a trial merge. | Reliability | High | Met |
+| NFR-003 | Seen in a browser | In Chromium, in the light and the dark theme, each story is red on the unfixed code and green on the repaired one. | Quality | High | Met |
+| NFR-004 | Accessible | axe finds nothing on a page that waits for Charter. | Accessibility | High | Met |
 
 ### Constraints
 
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
-| C-001 | Activation pages only | Register is not touched. | Scope | High | Open |
-| C-002 | One way to hand the focus on | The section frame that already takes the focus over is used, not doubled. | Product | High | Open |
+| C-001 | Activation pages only | Register is not touched. | Scope | High | Met |
+| C-002 | One way to hand the focus on | The section frame that already takes the focus over is used, not doubled. | Product | High | Met |
 | C-003 | Browser check outside the suite | The project has no browser runner until open-kitty/pack-composer#22. The check is kept as `research/browser-checks.patch`. This is an exception to PC-009, which only the operator grants. It was asked on 2026-12-29 and **granted the same day**, for open-kitty/pack-composer#65 and #66; the orchestrator passed the answer on. The check is added to the project once #22 is merged. | Governance | High | Granted |
-| C-004 | Documentation follows | `docs/architecture.md` changes in the commit that changes the behaviour. | Documentation | High | Open |
+| C-004 | Documentation follows | `docs/architecture.md` changes in the commit that changes the behaviour. | Documentation | High | Met |
 
 ## Success Criteria
 

@@ -64,3 +64,5 @@ A base test (`pages/change-while-reading.spec.ts`) asks that a change is possibl
 | An older notice that the next answer replaces takes the focus with it | a known limit, named in the plan |
 | No test notices when every "Read again" after a first change blocks the buttons | a test |
 | "Every other button is disabled meanwhile" and a comment in the state were not exact | corrected |
+
+The landing review is in `landing-review.md`.
