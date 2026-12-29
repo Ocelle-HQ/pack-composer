@@ -211,6 +211,22 @@ describe('RegistrationPage, with the packs a pack builds on', () => {
     expect(status!.querySelectorAll('button')).toHaveLength(0);
   });
 
+  it('forgets that there was no answer about a new pack once Charter holds it', async () => {
+    const p = await listed(new HoldingFixturePort(NAMES.slice(0, -2), { 'event-driven': { request: unavailable('charter', 'connection reset') } }));
+    await p.press(p.button('Ask Charter for event-driven alone'));
+    p.port.hold('event-driven');
+    p.state.reread();
+    await p.pass(1000);
+    await p.press(p.rowButton('event-driven'));
+    expect(p.stands().at(-1)).toBe('would replace the held one');
+    await p.press(p.button('Register 1 pack and replace event-driven'));
+    await p.press(p.button('Stop after architecture'));
+    await p.pass(5000);
+    await p.press(p.button('Show what is still missing'));
+    expect(p.title()).toBe('event-driven is still to be replaced');
+    expect(p.stands().at(-1)).toBe('would replace the held one');
+  });
+
   it('says once that the open list changed, and sends what stands there at the press', async () => {
     const p = await listed(new HoldingFixturePort(['foundation']));
     p.port.hold('writing', { version: '3.0.0' });

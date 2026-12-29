@@ -249,7 +249,7 @@ describe('RegistrationState, with a list or a run in hand', () => {
     expect(s.state.list()?.entries.filter((e) => e.unanswered).map((e) => e.name)).toEqual(['writing']);
   });
 
-  it('remembers a pack without an answer until it succeeds or is refused, whatever else is sent', async () => {
+  it('remembers a pack without an answer until it succeeds, whatever else is sent or refused', async () => {
     const lost = unavailable('charter', 'connection reset');
     const answers = { testing: { request: lost }, writing: { request: lost } } as Record<string, PackAnswers>;
     const s = await stateOf(new HoldingFixturePort(['foundation'], answers));
@@ -263,26 +263,32 @@ describe('RegistrationState, with a list or a run in hand', () => {
     expect(await run('testing')).toEqual(['testing']);
     expect(await run('writing')).toEqual(['testing', 'writing']);
     answers['writing'] = { request: refused(PROBLEM) };
-    expect(await run('writing')).toEqual(['testing']);
+    expect(await run('writing')).toEqual(['testing', 'writing']);
     delete answers['testing'];
-    expect(await run('testing')).toEqual([]);
+    expect(await run('testing')).toEqual(['writing']);
   });
 
-  it('forgets it too when a single registration of that pack is refused, but not at a preview', async () => {
-    const answers = { testing: { request: unavailable('charter', 'connection reset') } } as Record<string, PackAnswers>;
-    const s = await stateOf(new HoldingFixturePort(['foundation'], answers));
-    const ask = async (dryRun: boolean) => {
+  it('notes a single registration without an answer for the next list, but not a preview', async () => {
+    const s = await stateOf(new HoldingFixturePort(['foundation'], { testing: { request: unavailable('charter', 'connection reset') } }));
+    const noted = async (dryRun: boolean) => {
       s.state.submit({ via: 'source', source: { kind: 'https_archive', packId: 'testing' }, dryRun });
       await pass(LONG);
       s.state.openList([idOf('testing')]);
       return s.state.list()?.entries[1].unanswered;
     };
-    s.state.openList([idOf('testing')]);
+    expect(await noted(true)).toBe(false);
+    expect(await noted(false)).toBe(true);
+  });
+
+  it('keeps the note when an upload under the same id is refused later', async () => {
+    const s = await listed(new HoldingFixturePort(['foundation'], { testing: { request: unavailable('charter', 'connection reset') } }));
     s.state.agree();
     await pass(LONG);
-    answers['testing'] = { request: refused(PROBLEM) };
-    expect(await ask(true)).toBe(true);
-    expect(await ask(false)).toBe(false);
+    s.port.registerFromArchive = () => Promise.resolve(refused(PROBLEM));
+    s.state.submit({ ...UPLOAD, packId: 'testing' });
+    await pass(LONG);
+    s.state.openList([idOf('event-driven')]);
+    expect(s.state.list()?.entries.filter((e) => e.unanswered).map((e) => e.name)).toEqual(['testing']);
   });
 
   it('offers the agreed replacement again until it is done', async () => {

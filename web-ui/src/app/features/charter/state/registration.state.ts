@@ -8,7 +8,7 @@ import { ok, unavailable } from '../data-access/result';
 import { charterResource, type CharterView } from './charter-view';
 import { matchHeld, type HeldMatch, type HeldPack } from './held-match';
 import { followRegistration, packIdOf, registrationLabel, type RegistrationInHand, type RegistrationRequest } from './registration-follow';
-import { agreed, keyOf, registrationList, type AgreedPack, type RegistrationList } from './registration-list';
+import { actionFor, agreed, keyOf, registrationList, type AgreedPack, type RegistrationList } from './registration-list';
 import { registrationRun, type RegistrationRun, type RunPackState } from './registration-run';
 
 export type { HeldMatch, HeldPack } from './held-match';
@@ -156,8 +156,20 @@ export class RegistrationState {
   readonly own = computed(() => this.opened()?.asked.own ?? null);
   /** Whether the open list was asked for after a run. */
   readonly again = computed(() => this.opened()?.asked.again ?? false);
-  /** Keys of the packs of the index that there was no answer about, until one succeeds or is refused. */
-  private readonly unanswered = signal<ReadonlySet<string>>(new Set());
+  /** The packs of the index that there was no answer about, by key, and what was asked for each; until one succeeds. */
+  private readonly noAnswers = signal<ReadonlyMap<string, RegistrationPrecondition>>(new Map());
+  /** Keys of those that are still open: a pack that was to be created is not, once Charter is seen to hold it. */
+  private readonly unanswered = computed<ReadonlySet<string>>(() => {
+    const held = this.held();
+    const packs = this.index.view().data?.index.packs ?? [];
+    const open = new Map(this.noAnswers());
+    for (const p of packs) {
+      const asked = open.get(keyOf(p));
+      const holds = held && actionFor(matchHeld(p, held), false, true).kind === 'leave';
+      if (asked && 'ifNoneMatch' in asked && holds) open.delete(keyOf(p));
+    }
+    return new Set(open.keys());
+  });
 
   readonly busy = computed(() => this.running() || (this.inHand()?.following ?? false));
   /** A registration can be sent once what Charter holds is known and not being read again, and none is being followed. */
@@ -226,13 +238,15 @@ export class RegistrationState {
     // A stream is warranted here: a new request cancels following the previous one.
     this.requests
       .pipe(
-        switchMap(({ request, precondition, taken }) => followRegistration(this.port, request, precondition).pipe(map((inHand) => ({ ...inHand, taken })))),
+        switchMap(({ request, precondition, taken }) =>
+          followRegistration(this.port, request, precondition).pipe(map((inHand) => ({ inHand: { ...inHand, taken }, precondition }))),
+        ),
         takeUntilDestroyed(inject(DestroyRef)),
       )
-      .subscribe((inHand) => {
+      .subscribe(({ inHand, precondition }) => {
         this.inHand.set(inHand);
         const listed = this.index.view().data?.index.packs.find((p) => p.name === inHand.packId);
-        if (listed && inHand.end && !inHand.dryRun) this.noteAnswer(inHand.end, keyOf(listed));
+        if (listed && inHand.end && !inHand.dryRun) this.noteAnswer(inHand.end, keyOf(listed), precondition);
         if ((inHand.end === 'succeeded' && !inHand.dryRun) || inHand.stale) this.holdings.reload();
       });
     // A run has a stream of its own: no single registration can cancel it. Leaving the page ends it.
@@ -249,18 +263,21 @@ export class RegistrationState {
       )
       .subscribe((run) => {
         if (!run.end) return;
-        for (const { agreed, state } of run.packs) this.noteAnswer(state, agreed.key);
+        for (const { agreed, state } of run.packs) this.noteAnswer(state, agreed.key, agreed.precondition);
         this.holdings.reload();
       });
   }
 
-  /** Notes that there was no answer about this pack, or that by now there was one. */
-  private noteAnswer(state: RunPackState, key: string): void {
-    this.unanswered.update((before) => {
-      const keys = new Set(before);
-      if (state === 'noAnswer') keys.add(key);
-      if (state === 'succeeded' || state === 'refused') keys.delete(key);
-      return keys;
+  /**
+   * Notes that there was no answer about this pack, or that it succeeded. A
+   * refusal changes nothing: it says nothing about an earlier request.
+   */
+  private noteAnswer(state: RunPackState, key: string, asked: RegistrationPrecondition): void {
+    this.noAnswers.update((before) => {
+      const noted = new Map(before);
+      if (state === 'noAnswer') noted.set(key, asked);
+      if (state === 'succeeded') noted.delete(key);
+      return noted;
     });
   }
 
