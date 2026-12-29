@@ -22,7 +22,7 @@ Each was made alone in a copy, and the 108 tests of the notice, the focus and th
 
 ## With the fix
 
-315 web UI tests (311 of the base; one of them got a fourth row and one more expectation, none was weakened) and 20 host tests. The production build gives no warning.
+318 web UI tests (314 of the base; one of them got a fourth row and one more expectation, none was weakened) and 20 host tests. The production build gives no warning.
 
 ## In Chromium
 

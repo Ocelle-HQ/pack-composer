@@ -13,6 +13,8 @@ A fresh reviewer read the whole change as a maintainer would, after the independ
 
 The review of WP01 found that sentence too broad, because New activation and Register have outcomes that cannot be closed. It speaks of a change of an activation now.
 
+After these reviews only the parent was merged in, with its last repair. No product file of this change was touched by that.
+
 ## Known limits
 
 New activation and Register show outcomes that cannot be closed, whatever the outcome. That may be intended; the operator decides.
@@ -44,11 +46,11 @@ In a separate clone. Some of these branches conflict with each other, and with t
 | `claude/dialog-fits` | `de91d72` |
 | `claude/late-answers` | `e34cf54` |
 | `claude/list-keeps-pages` | `c2e3f80` |
-| `claude/mission-stale-notice-goes`, the parent | `c9e14ae` |
+| `claude/mission-stale-notice-goes`, the parent, final | `ec65d0e` |
 
 | Tests | Without this change | With it |
 |---|---|---|
-| web UI | 1529 passed | 1533 passed |
+| web UI | 1532 passed | 1536 passed |
 | host | 39 passed | 39 passed |
 | in the browser | 154 passed, 7 failed | 154 passed, the same 7 failed |
 

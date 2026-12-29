@@ -45,27 +45,27 @@ A person presses Exclude while Charter is stopped. The page says that it is not 
 
 | ID | Title | User Story | Priority | Status | Delivery | No-op passable? |
 |----|-------|------------|----------|--------|----------|-----------------|
-| FR-001 | Dismiss | As a person, I want to close the notice about an unknown outcome with the same "Dismiss" as the other notices. | High | Open | [build] | no |
-| FR-002 | Not by itself | As a person, I want the notice to stay until I close it, make another change or go to another activation, as today. | High | Open | [ratchet] | yes, paired with FR-001 |
-| FR-003 | The focus | As a person who uses the keyboard, I want the focus to go where it goes when I close the other notices. | High | Open | [build] | no |
+| FR-001 | Dismiss | As a person, I want to close the notice about an unknown outcome with the same "Dismiss" as the other notices. | High | Met | [build] | no |
+| FR-002 | Not by itself | As a person, I want the notice to stay until I close it, make another change or go to another activation, as today. | High | Met | [ratchet] | yes, paired with FR-001 |
+| FR-003 | The focus | As a person who uses the keyboard, I want the focus to go where it goes when I close the other notices. | High | Met | [build] | no |
 
 ### Non-Functional Requirements
 
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
-| NFR-001 | Red first | 100% of the tests for FR-001 and FR-003 fail on the unfixed code because "Dismiss" is not there. | Quality | High | Open |
-| NFR-002 | Existing suites pass | 0 tests of the base are removed or weakened, and all pass. | Reliability | High | Open |
-| NFR-003 | Narrow and enlarged | At 320 CSS pixels and with text at 200% the button lies fully inside the page and closes the notice. | Accessibility | High | Open |
-| NFR-004 | axe | 0 findings that the page does not have without this change. | Accessibility | High | Open |
-| NFR-005 | Works with the open changes | Merged with the branches of the open pull requests, which `landing-review.md` names, 0 tests fail that do not fail without this branch. | Compatibility | High | Open |
+| NFR-001 | Red first | 100% of the tests for FR-001 and FR-003 fail on the unfixed code because "Dismiss" is not there. | Quality | High | Met |
+| NFR-002 | Existing suites pass | 0 tests of the base are removed or weakened, and all pass. | Reliability | High | Met |
+| NFR-003 | Narrow and enlarged | At 320 CSS pixels and with text at 200% the button lies fully inside the page and closes the notice. | Accessibility | High | Met |
+| NFR-004 | axe | 0 findings that the page does not have without this change. | Accessibility | High | Met |
+| NFR-005 | Works with the open changes | Merged with the branches of the open pull requests, which `landing-review.md` names, 0 tests fail that do not fail without this branch. | Compatibility | High | Met |
 
 ### Constraints
 
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
-| C-001 | The words stay | The sentence of the notice does not change. | Scope | High | Open |
-| C-002 | Other pages are not touched | What Register and the creation of an activation show is looked at and reported, not changed. | Scope | High | Open |
-| C-003 | Documentation follows | `docs/architecture.md` changes in the same commit. | Documentation | High | Open |
+| C-001 | The words stay | The sentence of the notice does not change. | Scope | High | Met |
+| C-002 | Other pages are not touched | What Register and the creation of an activation show is looked at and reported, not changed. | Scope | High | Met |
+| C-003 | Documentation follows | `docs/architecture.md` changes in the same commit. | Documentation | High | Met |
 
 ## Success Criteria
 
