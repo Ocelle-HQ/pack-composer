@@ -30,7 +30,8 @@
       "last_transition_at": "2026-12-29T22:09:03.578356+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Ready for review"
+        "Ready for review",
+        "Review passed: 329 web UI tests, 20 host tests and the build pass; red proof confirmed (43 of 61 fail before the repair); 700 random sequences of changes, answers and presses found no silent miss. Minor findings, none blocking: no test guards that focus elsewhere is left alone; the note can be a false alarm when facts are read late after another pack changed; one test reads private state; the document is inexact on a missing fingerprint at the first load."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
