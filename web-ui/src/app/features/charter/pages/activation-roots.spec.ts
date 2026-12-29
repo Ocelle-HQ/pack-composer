@@ -4,7 +4,7 @@ import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 
 import { CharterPort } from '../data-access/charter-port';
 import type { Activation, Offering } from '../data-access/charter.models';
-import { ok, refused, type Result } from '../data-access/result';
+import { ok, refused, unavailable, type Result } from '../data-access/result';
 import { FixtureCharterPort, FIXTURES } from '../testing';
 import { ActivationPage } from './activation.page';
 import { NewActivationPage } from './new-activation.page';
@@ -37,10 +37,13 @@ async function open(answers: ConstructorParameters<typeof FixtureCharterPort>[0]
   const labels = () => Array.from(section().querySelectorAll('label'));
   const idOf = (label: Element) => label.querySelector('span')!.textContent!;
   return {
+    port,
     page,
     section,
+    boxes: () => labels().map(idOf),
     ticked: () => labels().filter((l) => l.querySelector('input')!.checked).map(idOf),
     marked: () => labels().filter((l) => l.textContent?.includes(MARK)).map(idOf),
+    reads: (method: keyof CharterPort) => port.calls.filter((c) => c.method === method).length,
     sent: () => port.calls.filter((c) => c.method === 'replaceActivation').map((c) => (c.args[1] as Activation['config']).packs),
     toggle: async (packId: string) => {
       const label = labels().find((l) => idOf(l) === packId);
@@ -113,5 +116,67 @@ describe('The packs an activation builds on', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(Array.from(el.querySelectorAll('label input[type="checkbox"]'), (i) => (i as HTMLInputElement).checked)).toEqual([false, false]);
     expect(el.textContent).not.toContain(MARK);
+  });
+});
+
+describe('Reading an activation again', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('reads the offering too, and the boxes follow it', async () => {
+    const answers = { offering: offers(foundation) };
+    const { boxes, press, reads } = await open(answers);
+    answers.offering = offers(foundation, python);
+    await press('Read again');
+    expect(boxes()).toEqual(['foundation', 'python']);
+    expect(reads('offering')).toBe(2);
+  });
+
+  it('reads the offering too after a stale revision', async () => {
+    const answers = { offering: offers(foundation, python), replaceActivation: refused({ title: 'Precondition Failed', status: 412 }) };
+    const { marked, toggle, press, reads } = await open(answers);
+    await toggle('python');
+    await press('Save packs');
+    expect(reads('offering')).toBe(1);
+    answers.offering = offers(foundation);
+    await press('Read it again');
+    expect(marked()).toEqual(['python']);
+  });
+
+  it('keeps a choice that is not saved, also while the offering cannot be read', async () => {
+    const answers = { offering: offers(foundation, python) };
+    const { section, boxes, ticked, toggle, press } = await open(answers);
+    await toggle('python');
+    answers.offering = unavailable('charter', 'ECONNREFUSED');
+    await press('Read again');
+    expect(section().textContent).toContain('Charter is unavailable');
+    expect(boxes()).toEqual([]);
+    answers.offering = offers(foundation, python);
+    await press('Read again');
+    expect(ticked()).toEqual(['foundation', 'python']);
+  });
+
+  it('does not read the offering after a write', async () => {
+    const { toggle, press, reads } = await open({});
+    await toggle('python');
+    await press('Save packs');
+    expect(reads('activation')).toBe(2);
+    expect(reads('offering')).toBe(1);
+  });
+
+  it('takes no tick and no save until the answer is in, since it could drop them', async () => {
+    const { port, page, section, toggle, press } = await open({});
+    const controls = () => Array.from(section().querySelectorAll('input, button'), (c) => c.matches(':disabled'));
+    await toggle('python');
+    expect(controls()).toEqual([false, false, false]);
+    let answer!: () => void;
+    const read = port.activation.bind(port);
+    port.activation = (id) => new Promise((resolve) => (answer = () => resolve(read(id))));
+    const saved = press('Save packs');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(page.textContent).toContain('Build on foundation, python: done');
+    expect(controls()).toEqual([true, true, true]);
+    answer();
+    await saved;
+    expect(controls()).toEqual([false, false, false]);
   });
 });
