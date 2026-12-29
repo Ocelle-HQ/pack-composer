@@ -38,6 +38,8 @@ Merged on `main` at `8d72e3f` and tested as one tree, without and with this bran
 - Some of these conflict with each other, mostly in the documentation. That was resolved by hand once, and the same tree was tested without and with this branch. This branch itself merges with 0 conflicts, and the production build passes on the tree with it.
 - `claude/no-false-replace` conflicts with an open branch in a file this mission does not touch, and is not in that tree. This branch merges with it alone without a conflict.
 
+- After that, `claude/mission-reread-after-change` moved to `6130a84`, which says "Reading Charter again…" in plain text. One test here counted elements with the role "status" and failed with it. It now counts the words, and was seen to fail when they are missing or doubled. With that branch alone 134 web UI tests pass, without it 116.
+
 | Checked | Without | With |
 |---|---|---|
 | web UI tests | 1141 pass | 1170 pass |
