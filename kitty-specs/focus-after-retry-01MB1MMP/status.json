@@ -1,7 +1,7 @@
 {
-  "event_count": 6,
-  "last_event_id": "01MB1PP0474PSG7ZQ4JBPAW1AB",
-  "materialized_at": "2026-12-29T20:08:19.335294+00:00",
+  "event_count": 8,
+  "last_event_id": "01MB1PYMX36XTF7RZ6P44QF7F2",
+  "materialized_at": "2026-12-29T20:13:02.747723+00:00",
   "mission_number": "",
   "mission_slug": "focus-after-retry-01MB1MMP",
   "mission_type": "software-dev",
@@ -13,21 +13,21 @@
     "claimed": 0,
     "done": 0,
     "for_review": 0,
-    "in_progress": 0,
+    "in_progress": 1,
     "in_review": 0,
-    "planned": 1
+    "planned": 0
   },
   "work_packages": {
     "WP01": {
       "actor": "claude",
-      "agent": null,
+      "agent": "claude::implementer-ivan",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude::implementer-ivan",
-      "lane": "planned",
-      "last_event_id": "01MB1PP0474PSG7ZQ4JBPAW1AB",
-      "last_transition_at": "2026-12-29T20:08:19.335294+00:00",
+      "lane": "in_progress",
+      "last_event_id": "01MB1PYMX36XTF7RZ6P44QF7F2",
+      "last_transition_at": "2026-12-29T20:13:02.747723+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Both commits are in, each green by itself; red-proof.md holds the proof."
@@ -40,9 +40,9 @@
         "reviewer": "claude::reviewer-renata",
         "verdict": "changes_requested"
       },
-      "role": "reviewer",
-      "shell_pid": null,
-      "shell_pid_created_at": null,
+      "role": "implementer",
+      "shell_pid": 2819,
+      "shell_pid_created_at": "1798575175.61",
       "subtasks": {
         "T001": "planned",
         "T002": "planned",
