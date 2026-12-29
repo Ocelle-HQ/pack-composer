@@ -27,6 +27,9 @@ export class HeldCharterPort extends FixtureCharterPort {
     if (!this.waiting) return answer;
     return new Promise((resolve) => this.waiting!.push({ method, answer: () => resolve(answer) }));
   }
+  override offering() {
+    return this.later('offering', super.offering());
+  }
   override effectiveGraph(...args: Parameters<FixtureCharterPort['effectiveGraph']>) {
     return this.later('effectiveGraph', super.effectiveGraph(...args));
   }

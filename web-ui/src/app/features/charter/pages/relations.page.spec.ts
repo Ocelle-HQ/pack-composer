@@ -1,66 +1,12 @@
 import { Location } from '@angular/common';
-import { ApplicationRef, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import {
-  NavigationEnd,
-  Router,
-  RouterOutlet,
-  provideRouter,
-  withComponentInputBinding,
-} from '@angular/router';
-import { RouterTestingHarness } from '@angular/router/testing';
-import { provideSpartanHlm } from '@spartan-ng/helm/utils';
-import { filter, firstValueFrom } from 'rxjs';
 
-import { CHARTER_ROUTES } from '../charter.routes';
-import { CharterPort } from '../data-access/charter-port';
 import { ok, refused, unavailable } from '../data-access/result';
 import { HeldCharterPort, smallGraph } from '../testing';
+import { Visit, openVisit, startVisit, text } from '../testing/visit';
 
 const LIST = '/activations/my-project/relations';
-const text = (el: Element | null | undefined) =>
-  (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
-
-/**
- * The pages stand in a shell, as in the application: on the first load of the
- * document it is made first, and the page only after the navigation has ended.
- */
-@Component({ selector: 'app-test-shell', imports: [RouterOutlet], template: `<router-outlet />` })
-class Shell {}
-
-/** The application's routes, driven as a person does: by links, buttons, the field and Back. */
-class Visit {
-  private readonly router = TestBed.inject(Router);
-  readonly location = TestBed.inject(Location);
-
-  constructor(
-    private readonly harness: RouterTestingHarness,
-    readonly port: HeldCharterPort,
-  ) {}
-
-  /** Until nothing is read any more. */
-  settled = () => TestBed.inject(ApplicationRef).whenStable();
-  /** Until all that is not held back has arrived. */
-  async arrived(): Promise<void> {
-    for (let i = 0; i < 30; i++) {
-      TestBed.tick();
-      await Promise.resolve();
-    }
-  }
-  /** Settles, unless the port holds answers back. */
-  private async rest(held: boolean): Promise<void> {
-    await (held ? this.arrived() : this.settled());
-  }
-
-  get page(): HTMLElement {
-    return this.harness.routeNativeElement!;
-  }
-  get text(): string {
-    return text(this.page);
-  }
-  get h1(): HTMLElement {
-    return this.page.querySelector('h1')!;
-  }
+class RelationsVisit extends Visit {
   get field(): HTMLInputElement {
     return this.page.querySelector('input')!;
   }
@@ -70,38 +16,6 @@ class Visit {
   get live(): HTMLElement {
     return this.page.querySelector('[aria-live=polite]')!;
   }
-  named(selector: string, name: string): HTMLElement | undefined {
-    return [...this.page.querySelectorAll<HTMLElement>(selector)].find((el) => text(el) === name);
-  }
-  link = (name: string) => this.named('a', name);
-  button = (name: string) => this.named('button', name) as HTMLButtonElement | undefined;
-
-  async go(url: string, held = false): Promise<void> {
-    await this.harness.navigateByUrl(url);
-    await this.rest(held);
-  }
-  private async navigated(start: () => void, held: boolean): Promise<void> {
-    const end = firstValueFrom(
-      this.router.events.pipe(filter((event) => event instanceof NavigationEnd)),
-    );
-    start();
-    await end;
-    await this.rest(held);
-  }
-  follow(name: string, held = false): Promise<void> {
-    const link = this.link(name);
-    if (!link) throw new Error(`no link "${name}" in: ${this.text}`);
-    link.focus();
-    return this.navigated(() => link.click(), held);
-  }
-  back = (held = false) => this.navigated(() => this.location.back(), held);
-  async press(name: string, held = false): Promise<void> {
-    const button = this.button(name);
-    if (!button) throw new Error(`no button "${name}" in: ${this.text}`);
-    button.focus();
-    button.click();
-    await this.rest(held);
-  }
   async type(value: string): Promise<void> {
     this.field.focus();
     this.field.value = value;
@@ -110,31 +24,8 @@ class Visit {
   }
 }
 
-async function start(first: string, port = new HeldCharterPort()): Promise<Visit> {
-  TestBed.configureTestingModule({
-    providers: [
-      provideRouter(
-        [{ path: '', component: Shell, children: CHARTER_ROUTES }],
-        withComponentInputBinding(),
-      ),
-      provideSpartanHlm(),
-      { provide: CharterPort, useValue: port },
-    ],
-  });
-  const harness = await RouterTestingHarness.create();
-  // The harness does not listen to the browser's history by itself.
-  TestBed.inject(Router).setUpLocationChangeListener();
-  const visit = new Visit(harness, port);
-  await visit.go(first);
-  return visit;
-}
-
-/** Comes from another page, so that what follows is not the first load of the document. */
-async function open(url: string, port?: HeldCharterPort): Promise<Visit> {
-  const visit = await start('/activations', port);
-  await visit.go(url);
-  return visit;
-}
+const start = (first: string, port?: HeldCharterPort) => startVisit(RelationsVisit, first, port);
+const open = (url: string, port?: HeldCharterPort) => openVisit(RelationsVisit, url, port);
 
 describe('RelationsPage, its address', () => {
   it('names the node in the title of the document, also when only the query changes', async () => {
