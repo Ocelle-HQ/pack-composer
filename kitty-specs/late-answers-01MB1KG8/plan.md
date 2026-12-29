@@ -55,6 +55,7 @@ Two product commits: the activation page (#58) and creating (#59).
 - When the page was left altogether, nothing tells how the change ended (C-003). The usual way from one activation to another passes the list, so this is common. It was so before, and so for a refused create. The orchestrator decided to leave it to #61.
 - An answer that comes during the switch itself, before the other activation is drawn, counts for the one still on the screen and is not told again on return. The switch takes milliseconds. A done delete does not lead away in that moment: the page compares the address.
 - A delete is done while another page is loading, and that page never comes: the person stays, the page says that the delete is done, and still shows what it had read. A further change names the old revision, so Charter refuses it.
+- When the page of a created activation cannot itself be loaded, "New activation" is free again and does not say that it was created. Trying again for ever would be worse.
 - On return, "Read it again" and "Read the activation again before deciding" ask for what the page has just done. The words are kept: they do no harm, and new words are the operator's decision.
 - When the notices of two activations have the same words, going from one to the other changes nothing in the live region, so a screen reader does not say the second one.
 - An answer that comes while the first read after the return is under way does not start another (R3).

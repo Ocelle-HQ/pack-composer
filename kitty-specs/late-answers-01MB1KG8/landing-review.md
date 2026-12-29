@@ -21,7 +21,11 @@ The reviews of the plan, of the tests and of the work package are in [research.m
 
 ## The review gate
 
-The first claim of the work package recorded the tool's name, but not the implementer's profile. Spec Kitty then could not tell the implementer from the reviewer and refused the approval. The package was handed in again with the implementer's profile (`--as-implementer`), and the reviewer entered the verdict. No force option was used. The event log still says `"force": true` for that step: Spec Kitty writes it itself when a package goes back from review.
+The reviewer of the work package judged it fit to approve, with no finding that must be fixed. Spec Kitty has not accepted that verdict, so the package still stands at "in review".
+
+It refused three times: once because the issue matrix was not filled in, and twice with `SINGLE_BRANCH_REVIEW_NOT_INDEPENDENT`. The implementer's first claim recorded the tool's name but no profile. The implementer and the reviewer were separate agents, but the log cannot prove it. Between the two refusals the package was handed in again with the implementer's profile (`--as-implementer`); Spec Kitty does not count a profile that is given after the review was claimed.
+
+No force option was used. The event log says `"force": true` for the second hand-in: Spec Kitty writes it itself when a package goes back from review.
 
 ## Not repaired here
 
