@@ -59,7 +59,7 @@ On `ActivationPage` with `FixtureCharterPort`. Look only inside the section labe
 - Packs and a refused closure: the same, the chooser has a box for every pack on offer, and the refusal stands before it.
 - `packs: []` with `refusedClosures` missing, and with an empty list: the message, no chooser, no refused closures.
 - Charter refuses to read the offering: the refusal is named "Charter refused to read the offering".
-- Guard, for a root pack named by a refused closure and for one that is nowhere in the offering: the document names it first, with a further member of its entry; add `python` and save; the document sent has that entry unchanged at its place, then the others.
+- Guard, for a root pack named by a refused closure and for one that is nowhere in the offering: the document names it first, with a further member of its entry; add `python` and save; the document sent has that entry unchanged at its place, then the others. Where the offering has packs and refuses nothing, also check that no refused closures are shown.
 
 Run them on the unfixed code and keep the messages.
 
@@ -71,7 +71,7 @@ Run them on the unfixed code and keep the messages.
 
 ### T003 - Proof
 
-Keep red messages, the breaks of the guard and the test counts in `red-proof.md`. Run the whole suite, the host tests and the build.
+Keep red messages, the breaks of the guards (a save that forgets a pack without a box; refused closures shown although there are none) and the test counts in `red-proof.md`. Run the whole suite, the host tests and the build.
 
 ## Rules
 

@@ -35,3 +35,11 @@ Older than this change, and reported to the orchestrator.
 ## Not known
 
 - Whether a running Charter accepts a document that names a pack it refuses or does not hold.
+
+## Review of the spec, the plan and the tasks
+
+One fresh reviewer, who built the planned change and its tests on a copy. Nothing blocks.
+
+| Finding | Outcome |
+|---|---|
+| No planned test fails when the refused closures are always shown, as "0 pack closures" on every ordinary activation | checked in the guard whose offering has packs and refuses nothing; the break is in the red proof |
