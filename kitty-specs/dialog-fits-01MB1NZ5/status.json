@@ -31,7 +31,8 @@
       "model": "__resolved_model_absent__",
       "notes": [
         "Ready for review",
-        "Finding 1 of review 1 repaired, with a check that was red before"
+        "Finding 1 of review 1 repaired, with a check that was red before",
+        "Review passed. Issue 1 is gone: a button with the focus ends wholly in the window when the text grows, in every size tried. The new check fails without the repair (92% and 95% in view). Issue 2 is covered too. No observer error, and scrolling away from a focused button is left alone. All 52 dialog checks pass. Checklist: 1 to 6 and 8 PASS, 7 N/A."
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
