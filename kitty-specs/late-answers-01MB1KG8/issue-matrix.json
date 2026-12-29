@@ -1,7 +1,7 @@
 {
   "rows": {
     "#58": {
-      "evidence_ref": null,
+      "evidence_ref": "WP01, red-proof.md and landing-review.md",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -9,11 +9,11 @@
       "scope": null,
       "source_file": null,
       "title": "The answer to a change can appear on the page of another activation",
-      "verdict": "in-mission",
+      "verdict": "fixed",
       "wp": "WP01"
     },
     "#59": {
-      "evidence_ref": null,
+      "evidence_ref": "",
       "fr": null,
       "nfr": null,
       "repo": null,
