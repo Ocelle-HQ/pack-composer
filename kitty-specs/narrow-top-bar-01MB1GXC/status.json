@@ -52,14 +52,17 @@
     "WP02": {
       "actor": "claude",
       "agent": "claude",
-      "agent_profile": "frontend-freddy",
-      "agent_profile_version": "1.0",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "for_review",
       "last_event_id": "01MB1J41QCB37209XWD6P9Y14Z",
       "last_transition_at": "2026-12-29T18:48:36.844195+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "One commit: the row of tabs (#48). e2e/tabs.spec.ts is red with only the bar repaired (activation: page 397 px at 320, every tab outside; pack and Register: at 320 px with text at 200%) and green with the change, light and dark. The helper of the focus check no longer asks an element higher than the free room to be below the bar as a whole; the red cases stay red. Pictures of three pages at 768, 1280 and (200% text) 1600 px are the same before and after. 77 web UI and 20 host tests pass, build without warnings, axe finds nothing at 320 and 1280 px."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 18389,
