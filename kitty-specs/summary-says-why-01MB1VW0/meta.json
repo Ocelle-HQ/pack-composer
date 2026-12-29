@@ -29,6 +29,7 @@
   "purpose_context": "At the top of an activation stand its revision, its governance fingerprint and how many artefacts are in each state. When Charter does not give them, they are missing without a word. This mission puts the reason and a way to ask again in their place.",
   "purpose_tldr": "When the revision, fingerprint and counts of an activation cannot be read, the page says why and offers to ask again.",
   "slug": "summary-says-why-01MB1VW0",
+  "status_phase": "1",
   "target_branch": "claude/mission-summary-says-why",
   "topology": "single_branch",
   "topology_source": "explicit"
