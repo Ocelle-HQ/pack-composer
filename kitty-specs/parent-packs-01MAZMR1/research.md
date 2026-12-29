@@ -149,3 +149,7 @@ One fresh reviewer, architecture, on what changed after the reviews above. Eight
 | Other open branches were not named | accepted: table in the plan |
 
 One earlier disposition is taken back: names are used where the index gives no descriptor id. The table's matching does the same, and the shared fixtures have such an entry. C-002 says so now.
+
+## Review of the tasks
+
+One fresh reviewer, planning, ten findings: revise. All folded into the work packages. The ones that would have become defects: "ask Charter for this pack alone" could have gone out as a replacement of another pack; a held wanted pack would never have listed what its new version misses; nothing said that a run is in hand before its first answer; the test of the preconditions compared a value with itself.
