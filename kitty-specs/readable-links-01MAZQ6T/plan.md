@@ -34,7 +34,7 @@ No violations.
 
 | Part | Change | Not chosen |
 |---|---|---|
-| `effective-table.ts` | the name is the link of today inside `@if (a._links?.['effective-artifact'])`, else a `span` with the same type face and no underline; the link is underlined at rest with `underline underline-offset-4`, the style the app has for a link in running text | a link that is disabled: it still looks and is announced as one. A list of kinds: C-001. A note "no page": the list would explain what Charter does not |
+| `effective-table.ts` | the name is the link of today inside `@if (a._links?.['effective-artifact'])`, else a `span` with the same type face and no underline; the link is underlined at rest with `underline underline-offset-4`, the underline the shared description components give a link, at the offset of the app's tables | a link that is disabled: it still looks and is announced as one. A list of kinds: C-001. A note "no page": the list would explain what Charter does not |
 | `pack.state.ts`, `activation.state.ts` | both filters offer `artifactKind ?? kind`; the contract leaves `artifactKind` out only for a kind that is no artefact | translating the word when asking: the filter would then show another word than the list |
 | `pack.state.ts` | `artifactKinds` keeps the rows with `_links.artifacts` | also asking `artifact`: Charter gives the link only to such rows, so it would say nothing more |
 | `charter.models.ts` | `KindEntry` declares `_links` | |
