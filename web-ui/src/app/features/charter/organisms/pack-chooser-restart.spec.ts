@@ -41,6 +41,15 @@ describe('A choice that is not saved, when the stored packs change', () => {
     expect(status?.textContent).toBe('');
   });
 
+  it('is still said to have started again when they change once more before the next tick', async () => {
+    const { el, store, toggle, ticked } = await setup(['foundation']);
+    await toggle(0);
+    await store(['foundation', 'python']);
+    await store(['python']);
+    expect(ticked()).toEqual([false, true]);
+    expect(el.textContent).toContain(RESTARTED);
+  });
+
   it('is not said to start again when the stored packs are now those chosen', async () => {
     const { el, store, toggle, ticked } = await setup(['foundation']);
     await toggle(1);

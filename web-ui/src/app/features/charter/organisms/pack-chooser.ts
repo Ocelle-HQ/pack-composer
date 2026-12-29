@@ -69,12 +69,20 @@ export class PackChooser {
   /** The packs chosen, in order. Not named `submit`: a native submit event would reach that binding too. */
   readonly choose = output<string[]>();
 
-  /** Starts from the stored packs, and starts again from them when they change. */
+  /**
+   * Starts from the stored packs, and starts again from them when they change.
+   * That it did so is said until the next tick, or until there are no stored
+   * packs: then another activation is being read.
+   */
   protected readonly choice = linkedSignal<string[], Choice>({
     source: this.initial,
     computation: (stored, previous) => ({
       ticks: new Map(stored.map((id) => [id, true])),
-      restarted: !!previous && !choosesJust(previous.value, previous.source) && !choosesJust(previous.value, stored),
+      restarted:
+        !!previous &&
+        stored.length > 0 &&
+        (previous.value.restarted || !choosesJust(previous.value, previous.source)) &&
+        !choosesJust(previous.value, stored),
     }),
   });
   /** The offering in Charter's order, then the packs of the choice it does not list. */
