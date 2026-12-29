@@ -46,7 +46,10 @@ export interface OwnPackToSend {
 }
 
 /** What the page knows of a single registration and Charter does not say. */
-type SentAs = Pick<RegistrationInHand, 'taken' | 'own'>;
+interface SentAs extends Pick<RegistrationInHand, 'taken' | 'own'> {
+  /** The entry of the index it was asked from, see `keyOf`; an index may give one name to two. */
+  readonly key?: string;
+}
 
 /** What the list was opened for. Each opening has a value of its own. */
 interface ListAsked {
@@ -288,14 +291,15 @@ export class RegistrationState {
     // A stream is warranted here: a new request cancels following the previous one.
     this.requests
       .pipe(
-        switchMap(({ request, precondition, taken, own }) =>
-          followRegistration(this.port, request, precondition).pipe(map((inHand) => ({ inHand: { ...inHand, taken, own }, precondition }))),
+        switchMap(({ request, precondition, taken, own, key }) =>
+          followRegistration(this.port, request, precondition).pipe(map((inHand) => ({ inHand: { ...inHand, taken, own }, precondition, key }))),
         ),
         takeUntilDestroyed(inject(DestroyRef)),
       )
-      .subscribe(({ inHand, precondition }) => {
+      .subscribe(({ inHand, precondition, key }) => {
         this.inHand.set(inHand);
-        const listed = this.index.view().data?.index.packs.find((p) => p.name === inHand.packId);
+        // Sent from the form, it goes by the name it was sent under.
+        const listed = this.index.view().data?.index.packs.find((p) => (key ? keyOf(p) === key : p.name === inHand.packId));
         if (listed && inHand.end && !inHand.dryRun) this.noteAnswer(inHand.end, keyOf(listed), precondition);
         // Without an answer Charter may hold the pack by now.
         const mayBeStored = !inHand.dryRun && (inHand.end === 'succeeded' || inHand.end === 'noAnswer');
@@ -387,7 +391,7 @@ export class RegistrationState {
     const alone = wanted.length === 1 ? agreed(list).find((p) => p.key === wanted[0].key) : undefined;
     if (!alone) return;
     this.opened.set(null);
-    this.send(alone.request, alone.precondition, { taken: wanted[0].match.kind === 'other' });
+    this.send(alone.request, alone.precondition, { taken: wanted[0].match.kind === 'other', key: alone.key });
   }
 
   /** Lets the run end after the pack in hand. */
@@ -414,10 +418,10 @@ export class RegistrationState {
   /**
    * Sends a registration with the precondition what the page shows implies:
    * a held pack is replaced only at the revision read; any other is created
-   * only if Charter still holds none under its id. `own`: it comes from the form
-   * for a pack of the person's own.
+   * only if Charter still holds none under its id. `as`: whether it comes from
+   * the form for a pack of the person's own, or from which entry of the index.
    */
-  submit(request: RegistrationRequest, own = false): void {
+  submit(request: RegistrationRequest, as: SentAs = {}): void {
     // The revisions shown are about to change: nothing is sent on them.
     if (this.running() || this.holdings.view().refreshing) return;
     this.opened.set(null);
@@ -434,7 +438,7 @@ export class RegistrationState {
       this.holdings.reload();
       return;
     }
-    this.send(request, precondition, { own });
+    this.send(request, precondition, as);
   }
 
   private send(request: RegistrationRequest, precondition: RegistrationPrecondition, as: SentAs): void {

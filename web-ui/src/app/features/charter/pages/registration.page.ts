@@ -159,7 +159,7 @@ function ignoreSecondClick(event: MouseEvent): void {
       </div>
 
       <div hlmTabsContent="own" class="mt-4">
-        <app-registration-form [disabled]="!state.canSubmit()" [held]="state.held()" (register)="register($event, true)" />
+        <app-registration-form [disabled]="!state.canSubmit()" [held]="state.held()" (register)="register($event, { own: true })" />
       </div>
     </hlm-tabs>
   `,
@@ -257,9 +257,9 @@ export class RegistrationPage {
   }
 
   /** Sends a registration, which disables the button pressed: focus lost with it moves to the registration's heading. */
-  protected register(request: RegistrationRequest, own = false): void {
+  protected register(request: RegistrationRequest, as: Parameters<RegistrationState['submit']>[1]): void {
     this.moveFocus(this.toStatus, { onlyIfLost: true });
-    this.state.submit(request, own);
+    this.state.submit(request, as);
   }
 
   protected openList({ pack, opener }: OpenListIntent): void {
@@ -306,7 +306,7 @@ export class RegistrationPage {
 
   protected registerFromIndex(intent: IndexPackIntent, assetBaseUrl: string | null): void {
     if (!assetBaseUrl) return;
-    this.register({
+    const request: RegistrationRequest = {
       via: 'source',
       dryRun: intent.dryRun,
       source: {
@@ -315,6 +315,7 @@ export class RegistrationPage {
         url: `${assetBaseUrl}/${intent.pack.asset}`,
         sha256: intent.pack.sha256,
       },
-    });
+    };
+    this.register(request, { key: keyOf(intent.pack) });
   }
 }

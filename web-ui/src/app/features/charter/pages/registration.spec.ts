@@ -341,6 +341,25 @@ describe('RegistrationPage', () => {
         });
       }
     }
+
+    it('notes a missing answer about the row that was pressed', async () => {
+      const port = holding({}, { openPacksIndex, registerFromSource: unavailable('charter', 'blip') });
+      const fixture = setup(port);
+      const update = async () => {
+        await settle();
+        fixture.detectChanges();
+      };
+      fixture.detectChanges();
+      await update();
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('[aria-label="Register twin"]')[1].click();
+      await update();
+      const state = fixture.debugElement.injector.get(RegistrationState);
+      const noted = ['D1', 'D2'].map((id) => {
+        state.openList([id]);
+        return state.list()?.entries.map((e) => [e.key, e.unanswered]);
+      });
+      expect(noted).toEqual([[['D1', false]], [['D2', true]]]);
+    });
   });
 
   it('says when the identity could not be compared', async () => {
