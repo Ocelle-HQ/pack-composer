@@ -64,7 +64,8 @@
       "last_transition_at": "2026-12-29T02:42:33.887881+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Ready for review"
+        "Ready for review",
+        "Review passed: walked in a real browser at 1360 and 320 pixels, light and dark, with the fixtures and with a running Charter. Relations of eleven nodes equal Charter's answer; Back, Forward, reload, focus, keyboard, slow and failing reads, lines after opening and resizing behave as specified; axe finds no violation; first load grows by 1.66 kB. Small wishes, none blocking: (1) an address such as ?artifact=foo, without a slash, gives the sentence 'does not list .' with no name in it; show what the address gave. (2) The guard 'id > 1' in relations.page.ts is never false, because the shell makes the page after the first navigation: the suite stays green without it and so does the browser; drop it or say why it stays. (3) No page test holds the card's title taken from the body of an artefact that is not a directive, nor the words that tell the local host from Charter in the titles notice. (4) '1 artefacts and steps' and '1 relations' read wrongly."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
