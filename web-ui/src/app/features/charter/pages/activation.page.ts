@@ -120,15 +120,19 @@ import { ActivationState, type ActivationIntent } from '../state';
           refusedContext="Charter refused to read the effective set"
           (retry)="state.effective.reload()"
         >
-          <app-effective-table
-            [activationId]="activationId()"
-            [items]="state.effective.view().data ?? []"
-            [editable]="state.etag() !== null"
-            [disabled]="!state.canWrite()"
-            [selected]="state.selectedKeys()"
-            [excluded]="state.excludedKeys()"
-            (intent)="act($event)"
-          />
+          @if (state.effective.view().data?.length) {
+            <app-effective-table
+              [activationId]="activationId()"
+              [items]="state.effective.view().data ?? []"
+              [editable]="state.etag() !== null"
+              [disabled]="!state.canWrite()"
+              [selected]="state.selectedKeys()"
+              [excluded]="state.excludedKeys()"
+              (intent)="act($event)"
+            />
+          } @else {
+            <p class="text-muted-foreground text-sm">Charter has listed nothing so far, and has more.</p>
+          }
           @if (state.effective.moreView(); as more) {
             <app-charter-view-frame class="mt-2" [view]="more" (retry)="state.effective.loadMore()" />
           }
