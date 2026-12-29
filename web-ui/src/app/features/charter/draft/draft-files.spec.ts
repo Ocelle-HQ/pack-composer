@@ -78,7 +78,7 @@ describe('a draft', () => {
 
   it('compares with what was last handed over, not with what was opened', async () => {
     const changed = change(await draft(), NAMES, 'Names', 'Good names');
-    const saved: Draft = { ...changed, handedOver: { at: new Date(), name: 'x', withoutManifest: true, contents: new Map(changed.files.map((f) => [f.path, f.now])) } };
+    const saved: Draft = { ...changed, handedOver: { at: '09:05:07', name: 'x', withoutManifest: true, contents: new Map(changed.files.map((f) => [f.path, f.now])) } };
     expect(unsavedFiles(saved)).toEqual([]);
     expect(paths(unsavedFiles(change(saved, NAMES, 'Good names', 'Names')))).toEqual([NAMES]);
   });

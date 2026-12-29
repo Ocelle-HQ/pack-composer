@@ -268,6 +268,25 @@ describe('the drafts area', () => {
     expect(field().value).toContain('1.1.0');
     await harness.navigateByUrl('/drafts');
     expect(text()).toContain('nothing was replaced');
+    expect(document.activeElement!.getAttribute('aria-labelledby')).toBe('not-opened');
+  });
+
+  it('says when another draft takes the place of the one the person looks at', async () => {
+    await open();
+    await harness.navigateByUrl('/drafts');
+    let give!: (bytes: ArrayBuffer) => void;
+    choose(Object.assign(new File(['x'], 'other.tar.gz'), { arrayBuffer: () => new Promise<ArrayBuffer>((r) => (give = r)) }));
+    await until(() => button('Discard and open'));
+    button('Discard and open').click();
+    await harness.navigateByUrl('/drafts/content');
+    const old = field();
+    old.focus();
+    give((await teamRules()).buffer);
+    await until(() => text().includes('Draft of other.tar.gz'));
+    expect(document.activeElement).toBe(el().querySelector('h1'));
+    expect(el().querySelector('[role=status]')!.textContent).toBe('other.tar.gz is open.');
+    // Or undo would bring the text of the other draft back.
+    expect(field()).not.toBe(old);
   });
 
   it('asks before another archive takes the place of the draft', async () => {

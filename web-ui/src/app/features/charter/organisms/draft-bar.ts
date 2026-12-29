@@ -3,7 +3,6 @@ import { RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 import { ConfirmDialog } from '../../../ui';
-import { clock } from '../draft/clock';
 import type { Draft } from '../draft/draft-files';
 
 /**
@@ -35,7 +34,7 @@ import type { Draft } from '../draft/draft-files';
     @if (told(); as h) {
       <section class="border-border bg-muted/40 rounded-md border p-4 text-sm" aria-labelledby="draft-handed-over">
         <h2 id="draft-handed-over" class="font-semibold">
-          <span class="font-mono break-all">{{ h.name }}</span> was handed to the browser at {{ clock(h.at) }}
+          <span class="font-mono break-all">{{ h.name }}</span> was handed to the browser at {{ h.at }}
         </h2>
         <p class="mt-1">This page cannot see whether the browser kept it. Look for it among your downloads before you close the tab.</p>
         @if (h.withoutManifest) {
@@ -80,7 +79,6 @@ export class DraftBar {
   readonly hidden = output<void>();
 
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
-  protected readonly clock = clock;
   protected readonly asking = signal(false);
   private readonly handedOver = computed(() => this.draft().handedOver);
   protected readonly told = computed(() => (this.telling() ? this.handedOver() : null));
@@ -89,7 +87,7 @@ export class DraftBar {
     const at = this.handedOver()?.at;
     const [changed, unsaved] = [this.changed(), this.unsaved()];
     if (!at) return changed ? `${files(changed)} changed since you opened it.` : 'Nothing is changed yet.';
-    const since = `since the browser was handed the file at ${clock(at)}`;
+    const since = `since the browser was handed the file at ${at}`;
     return unsaved ? `${files(unsaved)} changed ${since}, ${changed} since you opened it.` : `Nothing changed ${since}.`;
   });
   protected readonly loss = computed(() => lossOf(this.draft(), this.unsaved()));
@@ -108,7 +106,7 @@ export class DraftBar {
 export function lossOf(draft: Draft, unsaved: number): string {
   if (unsaved) return `${files(unsaved)} changed and not saved. ${unsaved === 1 ? 'That change' : 'These changes'} will be gone.`;
   const at = draft.handedOver?.at;
-  return at ? `The browser was handed all of it at ${clock(at)}. Make sure that you have the file.` : 'You have changed nothing in it.';
+  return at ? `The browser was handed all of it at ${at}. Make sure that you have the file.` : 'You have changed nothing in it.';
 }
 
 function files(count: number): string {

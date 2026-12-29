@@ -14,7 +14,8 @@ export interface DraftFile {
 
 /** What was last handed to the browser as a file. */
 export interface HandedOver {
-  readonly at: Date;
+  /** The time of day, as the page says it. */
+  readonly at: string;
   readonly name: string;
   readonly contents: ReadonlyMap<string, Uint8Array>;
   readonly withoutManifest: boolean;

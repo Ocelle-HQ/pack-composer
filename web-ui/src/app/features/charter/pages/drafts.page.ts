@@ -121,6 +121,7 @@ export class DraftsPage {
       this.state.forgetNews();
     });
     if (this.router.currentNavigation()?.extras.info === DISCARD) this.discard();
+    else if (this.state.refused()) this.focusSoon(() => this.refusal());
   }
 
   protected pick(field: HTMLInputElement): void {

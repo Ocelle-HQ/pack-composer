@@ -73,10 +73,10 @@ import { DISCARD } from './drafts.page';
             } @else if (f.changed) {
               <p class="text-muted-foreground text-sm">Changed since you opened it.</p>
             }
-            <!-- Made anew for each file, so that undo never brings back the text of another. -->
-            @for (path of [f.path]; track path) {
+            <!-- Made anew for each file and each draft, so that undo never brings back the text of another. -->
+            @for (place of [state.nth() + ' ' + f.path]; track place) {
               @if (f.text !== null) {
-                <app-draft-text-field [path]="path" [text]="f.text" [readOnly]="f.isManifest" (edited)="state.edit(path, $event)" />
+                <app-draft-text-field [path]="f.path" [text]="f.text" [readOnly]="f.isManifest" (edited)="state.edit(f.path, $event)" />
               } @else {
                 <p class="text-sm">This file is {{ f.tooLarge ? 'too large to change here' : 'not text' }}. It has {{ f.size.toLocaleString('en') }} bytes and stays as it is.</p>
               }
@@ -111,7 +111,8 @@ export class DraftContentPage {
 
   protected readonly shown = computed(() => this.state.file(this.file()));
 
-  private arrived = false;
+  /** The draft whose heading had the focus last; another can take its place while this page is open. */
+  private arrivedAt: number | null = null;
   /** Set by the selection field, which keeps the focus: it may change with every arrow key. */
   private stay = false;
 
@@ -119,13 +120,13 @@ export class DraftContentPage {
     inject(DestroyRef).onDestroy(() => this.state.news.set(''));
     afterRenderEffect(() => {
       this.file();
+      const nth = this.state.nth();
       untracked(() => {
-        if (!this.arrived) {
+        if (this.arrivedAt !== nth) {
           this.bar()?.focusHeading();
           this.none()?.nativeElement.focus();
-        }
-        if (this.arrived && !this.stay) this.focusFile();
-        this.arrived = true;
+        } else if (!this.stay) this.focusFile();
+        this.arrivedAt = nth;
         this.stay = false;
       });
     });

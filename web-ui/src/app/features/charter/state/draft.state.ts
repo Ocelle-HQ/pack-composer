@@ -63,8 +63,8 @@ const MAX_TEXT = 1024 * 1024;
 export class DraftState {
   private readonly window = inject(DOCUMENT).defaultView;
   private readonly held = signal<Draft | null>(null);
-  /** Counts drafts, so that work begun for one never lands in another. */
-  private nth = 0;
+  /** Counts drafts, so that nothing of one, be it work begun or an undo, lands in another. */
+  readonly nth = signal(0);
 
   readonly draft = this.held.asReadonly();
   /** How many files differ from what was opened. */
@@ -122,6 +122,7 @@ export class DraftState {
       }
       this.discard();
       this.held.set(draftOf(file.name, opened.archive));
+      this.news.set(`${file.name} is open.`);
       return true;
     } finally {
       this.busy.set(null);
@@ -146,25 +147,25 @@ export class DraftState {
   async handOver(): Promise<void> {
     const draft = this.held();
     if (!draft || this.busy()) return;
-    const nth = this.nth;
+    const nth = this.nth();
     this.busy.set('packing');
     try {
       const packed = await writeArchive(filesToSave(draft), draft.topFolder);
-      if (nth !== this.nth) return;
+      if (nth !== this.nth()) return;
       const name = savedName(draft);
       this.download(name, packed);
       const contents = new Map(draft.files.map((f) => [f.path, f.now]));
-      const at = new Date();
+      const at = clock(new Date());
       this.held.update((now) => now && { ...now, handedOver: { at, name, contents, withoutManifest: leavesOutManifest(draft) } });
       this.telling.set(true);
-      this.news.set(`${name} was handed to the browser at ${clock(at)}.`);
+      this.news.set(`${name} was handed to the browser at ${at}.`);
     } finally {
       this.busy.set(null);
     }
   }
 
   discard(): void {
-    this.nth++;
+    this.nth.update((n) => n + 1);
     this.held.set(null);
     this.telling.set(false);
     this.forgetNews();
