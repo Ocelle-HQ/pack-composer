@@ -1,7 +1,7 @@
 {
-  "event_count": 25,
-  "last_event_id": "01MAZRX7DPSHTN62MWEY1WZYN5",
-  "materialized_at": "2026-12-29T02:08:44.470681+00:00",
+  "event_count": 27,
+  "last_event_id": "01MAZRXCM0F0ZV93SM0P37B4MZ",
+  "materialized_at": "2026-12-29T02:08:49.785982+00:00",
   "mission_number": "",
   "mission_slug": "parent-packs-01MAZMR1",
   "mission_type": "software-dev",
@@ -13,9 +13,9 @@
     "claimed": 0,
     "done": 0,
     "for_review": 0,
-    "in_progress": 0,
+    "in_progress": 1,
     "in_review": 0,
-    "planned": 2
+    "planned": 1
   },
   "work_packages": {
     "WP01": {
@@ -118,11 +118,20 @@
       }
     },
     "WP04": {
-      "actor": "finalize-tasks",
+      "actor": "claude",
+      "agent": "claude",
+      "agent_profile": "frontend-freddy",
+      "agent_profile_version": "1.0",
       "force_count": 0,
-      "lane": "planned",
-      "last_event_id": "01MAZP3XYCD0B8FKWQRX6MJQQ5",
-      "last_transition_at": "2026-12-29T01:19:58.412293+00:00"
+      "implementer_of_record": "claude",
+      "lane": "in_progress",
+      "last_event_id": "01MAZRXCM0F0ZV93SM0P37B4MZ",
+      "last_transition_at": "2026-12-29T02:08:49.785982+00:00",
+      "model": "__resolved_model_absent__",
+      "provider": "__resolved_provider_absent__",
+      "role": "implementer",
+      "shell_pid": 11233,
+      "shell_pid_created_at": "1798510110.57"
     },
     "WP05": {
       "actor": "finalize-tasks",
