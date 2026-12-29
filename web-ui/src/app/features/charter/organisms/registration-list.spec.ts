@@ -6,7 +6,7 @@ import type { PackRegistrationStatus } from '../data-access/charter.models';
 import { refused, unavailable, type Result } from '../data-access/result';
 import type { HeldPack } from '../state/held-match';
 import { agreed } from '../state/registration-list';
-import { DIGEST, EVENT_DRIVEN_INDEX, answered, held, listOf, runOf } from '../testing';
+import { DIGEST, EVENT_DRIVEN_INDEX, answered, held, listOf, noticed as withNotices, runOf } from '../testing';
 import { RegistrationListView } from './registration-list';
 
 const PACKS = EVENT_DRIVEN_INDEX.index.packs;
@@ -365,6 +365,25 @@ describe('RegistrationListView, in a run', () => {
     const v = render({ list, run: { ...run, packs: run.packs.map((p, i) => (i === 1 ? { ...p, inHand: { ...p.inHand!, note } } : p)) } });
     expect(v.row('writing')[4]).toBe(`running ${note}`);
   });
+
+  const ends: [string, ReturnType<typeof runOf>, string[]][] = [
+    ['every pack is registered', runOf(list, 4, 'succeeded', answered('succeeded'), 'completed'), ['table', 'nav', 'Close']],
+    ['Charter refused one', runOf(list, 2, 'refused', refused(DIGEST), 'refused', false), ['table', 'refusal', 'Show what is still missing', 'Close']],
+    ['there was no answer', runOf(list, 2, 'noAnswer', refused({ title: 'Internal error', status: 500 }), 'noAnswer'), ['table', 'refusal', 'Show what is still missing', 'Close']],
+    ['it was stopped', runOf(list, 1, 'succeeded', answered('succeeded'), 'stopped'), ['table', 'Show what is still missing', 'Close']],
+  ];
+  for (const [when, run, before] of ends) {
+    it(`has the next steps before what each registration changes for force, when ${when}`, () => {
+      const v = render({ list, run: withNotices(run), unread: { reason: 'r', failed: false } });
+      const order = Array.from(v.el.querySelectorAll('table, app-problem-view, nav, button, #reg-list-reason, app-structured-value')).map((e) => {
+        if (e.localName === 'button') return e.textContent?.trim();
+        return e.id ? 'reading again' : ({ 'app-problem-view': 'refusal', 'app-structured-value': 'notice' }[e.localName] ?? e.localName);
+      });
+      const steps = before.findIndex((b) => b !== 'table' && b !== 'refusal');
+      const registered = run.packs.filter((p) => p.state === 'succeeded');
+      expect(order).toEqual([...before.slice(0, steps), 'reading again', ...before.slice(steps), ...registered.map(() => 'notice')]);
+    });
+  }
 
   it('is no live region, whatever it shows', () => {
     for (const run of [null, runOf(list, 1, 'inHand', answered('running'), null), runOf(list, 1, 'refused', refused(DIGEST), 'refused', false)]) {

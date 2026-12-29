@@ -75,6 +75,16 @@ export function acmeMisses(...ids: string[]): Problem {
   return { ...problem, detail: `${violations[0].detail} (${ids.length} fault(s); every one is in violations)`, violations };
 }
 
+/** What Charter says a registration changes for force: it gives this for every pack of Open Packs. */
+export const NOTICES = {
+  activationsAffected: [],
+  floorAdded: [],
+  floorRemoved: [],
+  locksAdded: [{ kind: 'agent_profile', artifactId: 'generic-agent' }],
+  locksRemoved: [],
+  packsAwaitingUpgrade: [],
+};
+
 /** What Charter says of one registration: a state it is in, or an answer that gives none. */
 export type RegistrationAnswer = { state: string; problem?: Problem } | Refused | Unavailable;
 
@@ -132,7 +142,7 @@ export class RegistrationFixturePort extends FixtureCharterPort {
     const listed = PACKS.find((p) => p.name === packId);
     const result = {
       packId, descriptorPackId: listed?.descriptor_pack_id ?? `D-${packId}`, name: packId, version: listed?.version ?? '1.0.0',
-      revision: `sha256:${packId}`, registrationState: 'registered', outcome,
+      revision: `sha256:${packId}`, registrationState: 'registered', outcome, notices: NOTICES,
     };
     return ok({ registrationId, packId, acceptedAt: 't', ...answer, result: answer.state === 'succeeded' ? result : undefined }, code);
   }

@@ -239,14 +239,6 @@ interface Row {
           @if (problem(); as p) {
             <app-problem-view [problem]="p.problem" [context]="p.context" [retryAfter]="p.retryAfter" [quiet]="true" />
           }
-          @if (r.end) {
-            @for (n of notices(); track n.name) {
-              <div>
-                <h3 class="mb-1 text-sm font-medium">What {{ n.name }} changes for force</h3>
-                <app-structured-value [value]="n.notices" />
-              </div>
-            }
-          }
         } @else if (!left()) {
           <ul class="text-muted-foreground list-disc space-y-0.5 pl-5 text-sm">
             <li>Charter is asked for one pack at a time, and decides on each. The first one that does not succeed ends it.</li>
@@ -309,6 +301,16 @@ interface Row {
           <button hlmBtn size="sm" variant="ghost" type="button" (click)="closed.emit()">Close</button>
         }
       </div>
+
+      <!-- Charter gives one for nearly every pack: they stand last, so that the next steps stay beside the table. -->
+      @if (r?.end) {
+        @for (n of notices(); track n.name) {
+          <div>
+            <h3 class="mb-1 text-sm font-medium">What {{ n.name }} changes for force</h3>
+            <app-structured-value [value]="n.notices" />
+          </div>
+        }
+      }
     </section>
   `,
 })

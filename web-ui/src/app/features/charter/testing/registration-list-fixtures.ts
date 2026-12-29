@@ -4,7 +4,7 @@ import type { HeldPack } from '../state/held-match';
 import type { RegistrationEnd } from '../state/registration-follow';
 import { agreed, registrationList, type ListInput, type RegistrationList } from '../state/registration-list';
 import type { RegistrationRun, RunEnd, RunPackState } from '../state/registration-run';
-import { EVENT_DRIVEN_INDEX } from './registration-fixtures';
+import { EVENT_DRIVEN_INDEX, NOTICES } from './registration-fixtures';
 
 /** The packs of the index. */
 const PACKS = EVENT_DRIVEN_INDEX.index.packs;
@@ -40,6 +40,18 @@ export function runOf(list: RegistrationList, at: number, state: RunPackState, r
       if (i < at) return { agreed: a, state: 'succeeded', inHand: inHand(answered('succeeded'), 'succeeded') };
       if (i === at) return { agreed: a, state, inHand: inHand(result, result && end ? (state as RegistrationEnd) : undefined) };
       return { agreed: a, state: end ? 'notSent' : 'notSentYet', inHand: null };
+    }),
+  };
+}
+
+/** The same run, with the notice Charter gives for each registered pack. */
+export function noticed(run: RegistrationRun): RegistrationRun {
+  return {
+    ...run,
+    packs: run.packs.map((p) => {
+      const result = p.inHand?.result;
+      if (result?.kind !== 'ok' || !result.data.result) return p;
+      return { ...p, inHand: { ...p.inHand!, result: { ...result, data: { ...result.data, result: { ...result.data.result, notices: NOTICES } } } } };
     }),
   };
 }
