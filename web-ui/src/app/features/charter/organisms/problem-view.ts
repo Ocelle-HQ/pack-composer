@@ -72,7 +72,7 @@ import type { Problem } from '../data-access/charter.models';
     </div>
   `,
   // Three columns of long codes need room. On a narrower page each violation is a block: pointer, code and detail
-  // below each other. The names of the columns are then only read out.
+  // below each other, each under its name. Screen readers take the names from the header row, which is out of sight.
   styles: `
     table {
       overflow-wrap: break-word;
@@ -91,6 +91,20 @@ import type { Problem } from '../data-access/charter.models';
         height: 1px;
         overflow: hidden;
         clip-path: inset(50%);
+      }
+      td::before {
+        display: block;
+        color: var(--muted-foreground);
+        font-family: var(--font-sans);
+      }
+      td:nth-child(1)::before {
+        content: 'Pointer' / '';
+      }
+      td:nth-child(2)::before {
+        content: 'Code' / '';
+      }
+      td:nth-child(3)::before {
+        content: 'Detail' / '';
       }
     }
   `,
