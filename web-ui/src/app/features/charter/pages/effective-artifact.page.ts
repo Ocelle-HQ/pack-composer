@@ -6,7 +6,11 @@ import { ArtifactBody, CharterViewFrame, toneOf } from '../organisms';
 import { EffectiveArtifactState } from '../state';
 import { titleOf } from './artifact.page';
 
-/** One artefact under one activation: whether it is in force, why, from which pack, and its body. */
+/**
+ * One artefact under one activation: the pack it comes from, what else Charter
+ * answers of it (such as whether it is in force, and why), and its body. What
+ * Charter does not answer for a kind has no row.
+ */
 @Component({
   selector: 'app-effective-artifact-page',
   imports: [AppBreadcrumb, ArtifactBody, CharterViewFrame, ToneBadge, RouterLink],
@@ -23,27 +27,39 @@ import { titleOf } from './artifact.page';
     <app-charter-view-frame [view]="state.effective.view()" refusedContext="Charter refused to read this artefact under the activation" (retry)="state.effective.reload()">
       @if (state.effective.view().data; as e) {
         <header class="flex flex-col gap-2">
-          <p class="text-muted-foreground font-mono text-xs">{{ e.kind }} under {{ e.activationId }}</p>
-          <h1 class="text-2xl font-semibold tracking-tight">{{ title() ?? e.artifactId }}</h1>
+          <p class="text-muted-foreground font-mono text-xs">{{ e.kind }} under {{ activationId() }}</p>
+          <h1 class="text-2xl font-semibold tracking-tight">{{ title() ?? artifactId() }}</h1>
           <dl class="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
-            <dt class="text-muted-foreground">State</dt>
-            <dd><app-tone-badge [label]="e.state" [tone]="tone(e.state)" /></dd>
-            <dt class="text-muted-foreground">Reason</dt>
-            <dd class="font-mono">{{ e.reason ?? '—' }}</dd>
+            @if (e.state) {
+              <dt class="text-muted-foreground">State</dt>
+              <dd><app-tone-badge [label]="e.state" [tone]="tone(e.state)" /></dd>
+            }
+            @if (e.reason) {
+              <dt class="text-muted-foreground">Reason</dt>
+              <dd class="font-mono">{{ e.reason }}</dd>
+            }
             <dt class="text-muted-foreground">From pack</dt>
-            <dd><a [routerLink]="['/packs', e.packId, e.kind, e.artifactId]" class="font-mono underline-offset-4 hover:underline">{{ e.packId }}</a></dd>
-            <dt class="text-muted-foreground">Required</dt>
-            <dd>{{ e.required ? 'yes' : 'no' }}</dd>
-            <dt class="text-muted-foreground">Policy</dt>
-            <dd class="font-mono">{{ e.policy ?? '—' }}</dd>
+            <dd><a [routerLink]="['/packs', e.packId, e.kind, artifactId()]" class="font-mono underline-offset-4 hover:underline">{{ e.packId }}</a></dd>
+            @if (e.required != null) {
+              <dt class="text-muted-foreground">Required</dt>
+              <dd>{{ e.required ? 'yes' : 'no' }}</dd>
+            }
+            @if (e.policy) {
+              <dt class="text-muted-foreground">Policy</dt>
+              <dd class="font-mono">{{ e.policy }}</dd>
+            }
             @if (e.enforcement) {
               <dt class="text-muted-foreground">Enforcement</dt>
               <dd class="font-mono">{{ e.enforcement }}</dd>
             }
-            <dt class="text-muted-foreground">Revision</dt>
-            <dd class="font-mono text-xs break-all">{{ e.revision }}</dd>
-            <dt class="text-muted-foreground">Governance fingerprint</dt>
-            <dd class="font-mono text-xs break-all">{{ e.governanceFingerprint }}</dd>
+            @if (e.revision) {
+              <dt class="text-muted-foreground">Revision</dt>
+              <dd class="font-mono text-xs break-all">{{ e.revision }}</dd>
+            }
+            @if (e.governanceFingerprint) {
+              <dt class="text-muted-foreground">Governance fingerprint</dt>
+              <dd class="font-mono text-xs break-all">{{ e.governanceFingerprint }}</dd>
+            }
           </dl>
         </header>
       }
