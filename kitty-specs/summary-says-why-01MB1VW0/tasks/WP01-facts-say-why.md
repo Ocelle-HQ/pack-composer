@@ -11,6 +11,7 @@ requirement_refs:
 - FR-006
 planning_base_branch: claude/mission-summary-says-why
 merge_target_branch: claude/mission-summary-says-why
+branch_strategy: Planning artifacts for this mission were generated on claude/mission-summary-says-why. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into claude/mission-summary-says-why unless the human explicitly redirects the landing branch.
 subtasks:
 - T001
 - T002
