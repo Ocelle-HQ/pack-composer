@@ -10,7 +10,8 @@ import { toneOf } from './tones';
 /**
  * The registration in hand, followed from Charter's 202 to its end: its state,
  * then Charter's result (outcome, version, notices, diagnostics) or its
- * refusal (code, violations by pointer). A dry run says it stored nothing.
+ * refusal (code, violations by pointer). Without an answer it says that it is
+ * not known how the registration stands. A dry run says it stored nothing.
  */
 @Component({
   selector: 'app-registration-status',
@@ -88,17 +89,20 @@ import { toneOf } from './tones';
         }
       }
 
-      @if (h.result?.kind === 'refused') {
-        <app-problem-view [problem]="refusal()!.problem" [retryAfter]="refusal()!.retryAfter" context="Charter refused the request" />
-      }
-      @if (h.result?.kind === 'unavailable') {
+      @if (h.end === 'noAnswer') {
         <p class="text-destructive text-sm" role="alert">
-          @if (h.unsent) {
-            {{ h.result.reason }}
+          @if (h.dryRun) {
+            No answer: the result of this preview is not known.
           } @else {
-            Charter could not be reached; it is not known how the registration stands. Read the offering before trying again.
+            No answer: it is not known how the registration stands; it may or may not be registered. Read what Charter holds before trying again.
           }
         </p>
+      }
+      @if (refusal(); as r) {
+        <app-problem-view [problem]="r.problem" [retryAfter]="r.retryAfter" [context]="refusalContext()" />
+      }
+      @if (h.unsent && h.result?.kind === 'unavailable') {
+        <p class="text-destructive text-sm" role="alert">{{ h.result.reason }}</p>
       }
     </section>
   `,
@@ -116,6 +120,12 @@ export class RegistrationStatusView {
   protected readonly refusal = computed(() => {
     const r = this.inHand().result;
     return r?.kind === 'refused' ? r : null;
+  });
+  /** What Charter's problem answers: only a request it refused is a refusal of the registration. */
+  protected readonly refusalContext = computed(() => {
+    const h = this.inHand();
+    if (h.end !== 'noAnswer') return 'Charter refused the request';
+    return h.accepted ? "Charter's answer to the status read" : "Charter's answer to the request";
   });
 
   focusHeading(options: FocusOptions): void {
