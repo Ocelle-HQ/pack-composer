@@ -2,7 +2,7 @@
   "mission_slug": "no-false-replace-01MB1GQQ",
   "mission_number": "",
   "mission_type": "software-dev",
-  "overall_verdict": "pending",
+  "overall_verdict": "pass",
   "criteria": [
     {
       "criterion_id": "FR-001",
@@ -48,10 +48,10 @@
       "criterion_id": "FR-005",
       "description": "Verify FR-005 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "web-ui/src/app/features/charter/pages/registration.spec.ts: same pack, no readable descriptor id, held elsewhere and unknown holdings keep their buttons; 171 of 171 web tests.",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T18:50:12.594465+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     }
   ],
