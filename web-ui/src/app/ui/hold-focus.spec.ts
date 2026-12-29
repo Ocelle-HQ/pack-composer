@@ -123,7 +123,7 @@ describe('A button that holds the focus', () => {
 
   describe('with a mouse, a finger or a pen', () => {
     const down = () => save().dispatchEvent(new Event('pointerdown', { bubbles: true, cancelable: true }));
-    /** A click counts its presses; one that a key or a program makes has none. */
+    /** A click counts its presses; that of a key, or of `click()`, has none. */
     const click = (detail = 1) => save().dispatchEvent(new MouseEvent('click', { bubbles: true, detail }));
     const presses = () => fixture.componentInstance.presses;
 

@@ -38,7 +38,7 @@ export class HoldFocus {
 
   /** A press that began while the button was unavailable is ignored: by its end the button may do something else. */
   protected press({ detail }: MouseEvent): void {
-    // A click that a key or a program makes has no detail, and no pointer went down for it.
+    // The click of a key, or of `click()`, has a detail of 0: no pointer went down for it.
     if (!this.unavailable() && !(this.tooEarly && detail > 0)) this.pressed.emit();
   }
 
