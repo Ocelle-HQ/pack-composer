@@ -4,15 +4,15 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: register-stale-notice-01MB1TPP
 mission_id: 01MB1TPPFP3DAN8P4PD0KPJPS3
-generated_at: '2026-12-29T21:24:13.812673+00:00'
+generated_at: '2026-12-29T21:41:49.890404+00:00'
 analyzer_agent: claude
 input_artifacts:
   spec.md:
     path: kitty-specs/register-stale-notice-01MB1TPP/spec.md
-    sha256: 99f71ea03fceff403db9c7eeec28ae71caf5f0efaadb52bd0e3e48d940f69515
+    sha256: 7608c269558cd91096144a8b3aab8d0e40a3fb966c9e199582cd9eb1c5fb37a9
   plan.md:
     path: kitty-specs/register-stale-notice-01MB1TPP/plan.md
-    sha256: 0ee9d37e5c93d85b1770196e4ce6819086e6ca98bb616fdd06cecaafd416917e
+    sha256: c846ad6a6820b01727544f4a72d023ed907305c6cb22ec7e8d86199367a19d57
   tasks.md:
     path: kitty-specs/register-stale-notice-01MB1TPP/tasks.md
     sha256: cb4d41bdb15b6d949b685c3db1f21f8db1ac924324fd8a8b33708b60ad353c3d
@@ -23,15 +23,15 @@ verdict: unknown
 issue_counts:
   high:
   critical:
-  low:
   info:
   medium:
+  low:
 findings: []
 ---
 
 ## Specification Analysis Report
 
-No open finding.
+Second run, after the landing pass. No open finding.
 
 | Requirement | Plan | Task |
 |---|---|---|
