@@ -7,6 +7,9 @@ requirement_refs:
 - FR-002
 - FR-003
 - FR-004
+planning_base_branch: claude/mission-list-keeps-pages
+merge_target_branch: claude/mission-list-keeps-pages
+branch_strategy: Planning artifacts for this mission were generated on claude/mission-list-keeps-pages. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into claude/mission-list-keeps-pages unless the human explicitly redirects the landing branch.
 subtasks:
 - T001
 - T002
