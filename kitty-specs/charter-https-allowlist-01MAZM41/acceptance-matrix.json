@@ -6,13 +6,13 @@
   "criteria": [
     {
       "criterion_id": "FR-001",
-      "description": "Verify FR-001 is satisfied",
+      "description": "The README names both hosts",
       "proof_type": "manual_review",
-      "evidence": "README.md in bbbd544 names both hosts; runs A to D in research/evidence.md",
+      "evidence": "README.md in bbbd544; runs A to D in research/evidence.md",
       "pass_fail": "pass",
       "verified_by": "claude",
-      "verified_at": "2026-12-29T00:53:02.989839+00:00",
-      "notes": "TODO: replace with a real acceptance criterion"
+      "verified_at": "2026-12-29T00:53:20.638608+00:00",
+      "notes": "With either host missing, Charter refused (runs B and C)"
     },
     {
       "criterion_id": "FR-002",
