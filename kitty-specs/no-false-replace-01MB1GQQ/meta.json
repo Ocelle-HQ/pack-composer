@@ -29,6 +29,7 @@
   "purpose_context": "A row of the index offers Replace when Charter holds a pack of the same name, even when both descriptor ids are known and differ. The row will say so, offer no write, keep Preview and say what a person can do.",
   "purpose_tldr": "The Register page no longer offers to replace a pack that is another pack.",
   "slug": "no-false-replace-01MB1GQQ",
+  "status_phase": "1",
   "target_branch": "claude/mission-no-false-replace",
   "topology": "single_branch",
   "topology_source": "explicit"
