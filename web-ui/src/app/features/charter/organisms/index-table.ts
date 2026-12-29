@@ -153,7 +153,7 @@ export class IndexTable {
   readonly openList = output<OpenListIntent>();
   protected tone = toneOf;
   protected readonly actionClass =
-    'border-border hover:bg-muted focus-visible:ring-ring ml-1 rounded-md border px-2 py-0.5 text-xs outline-none focus-visible:ring-2 disabled:opacity-50';
+    'scroll-mt-20 border-border hover:bg-muted focus-visible:ring-ring ml-1 rounded-md border px-2 py-0.5 text-xs outline-none focus-visible:ring-2 disabled:opacity-50';
 
   /** The words of a row's button where others are registered with the pack; null where nothing else is missing. */
   protected withOthers(pack: IndexPack): string | null {

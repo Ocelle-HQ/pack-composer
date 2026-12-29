@@ -22,7 +22,7 @@ import { toneOf } from './tones';
     @let h = inHand();
     <section class="border-border flex flex-col gap-3 rounded-md border p-4" aria-labelledby="reg-status-heading">
       <div class="flex flex-wrap items-center gap-2">
-        <h2 #heading id="reg-status-heading" tabindex="-1" class="text-sm font-semibold">{{ h.label }}</h2>
+        <h2 #heading id="reg-status-heading" tabindex="-1" class="scroll-mt-20 text-sm font-semibold">{{ h.label }}</h2>
         @if (h.dryRun) {
           <app-tone-badge label="dry run: stores nothing" tone="neutral" />
         }

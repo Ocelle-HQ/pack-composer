@@ -11,6 +11,7 @@ import {
   RegistrationForm,
   RegistrationListView,
   RegistrationStatusView,
+  listHeading,
   runAnnouncement,
   type IndexPackIntent,
   type OpenListIntent,
@@ -19,6 +20,11 @@ import { RegistrationState, type RegistrationRequest } from '../state';
 
 /** Puts focus on one element, if it is there. */
 type MoveFocus = (options: FocusOptions) => void;
+
+/** With one full stop at its end. */
+function ended(sentence: string): string {
+  return sentence.replace(/\.?$/, '.');
+}
 
 /** A key counts as no click, so it always passes. */
 function ignoreSecondClick(event: MouseEvent): void {
@@ -41,7 +47,7 @@ function ignoreSecondClick(event: MouseEvent): void {
   host: { class: 'flex flex-col gap-4' },
   template: `
     <header>
-      <h1 #heading tabindex="-1" class="text-2xl font-semibold tracking-tight focus:outline-none">Register packs</h1>
+      <h1 #heading tabindex="-1" class="scroll-mt-20 text-2xl font-semibold tracking-tight focus:outline-none">Register packs</h1>
       <p class="text-muted-foreground text-sm">
         Registering hands Charter a whole pack, which it validates and then holds. It adopts the pack nowhere: an
         activation puts it in force. A pack's files are written and versioned in its own repository, not here.
@@ -153,7 +159,12 @@ export class RegistrationPage {
   protected readonly announcement = computed(() => {
     const [list, run] = [this.state.list(), this.state.run()];
     if (list && run) return runAnnouncement(list, run, this.state.stopAsked());
-    return this.state.listChanged() ? 'The list changed.' : '';
+    if (this.state.listChanged()) return 'The list changed.';
+    // Opening a list moves focus to its heading, which is read out; after a run the list comes only once Charter was read.
+    if (!this.state.again()) return '';
+    const unread = this.state.unread();
+    if (unread?.failed) return ended(unread.reason);
+    return list ? ended(listHeading(list)) : '';
   });
 
   /** Moves focus once the answer to a "Read it again" the person pressed is in; null when they pressed none. */
@@ -191,7 +202,7 @@ export class RegistrationPage {
    * Moves focus once the page shows what just happened: always, or only if it
    * was lost with a control that is disabled or gone. Where the target is gone
    * or disabled itself, focus goes to the page's heading. Only a keyboard user
-   * is scrolled there.
+   * is scrolled there, unless `scroll` says otherwise.
    */
   private moveFocus(move: MoveFocus, { onlyIfLost = false, scroll = !!this.document.activeElement?.matches(':focus-visible') } = {}): void {
     afterNextRender(
@@ -223,7 +234,8 @@ export class RegistrationPage {
 
   protected openList({ pack, opener }: OpenListIntent): void {
     this.opener = opener;
-    this.moveFocus(this.toPanel);
+    // The list stands above the table: unscrolled, a pointer user would not see that it opened.
+    this.moveFocus(this.toPanel, { scroll: true });
     this.state.openList([pack.descriptor_pack_id || pack.name]);
   }
 
@@ -238,7 +250,7 @@ export class RegistrationPage {
   }
 
   protected closeList(): void {
-    this.moveFocus((options) => this.opener?.focus(options));
+    this.moveFocus((options) => this.opener?.focus(options), { scroll: true });
     this.state.closeList();
   }
 
@@ -248,7 +260,7 @@ export class RegistrationPage {
   }
 
   protected showMissing(): void {
-    this.moveFocus(this.toPanel);
+    this.moveFocus(this.toPanel, { scroll: true });
     this.state.showMissing();
   }
 

@@ -51,7 +51,7 @@ interface Row {
     @let reason = cannotAgree();
     <section class="border-border flex flex-col gap-4 rounded-md border p-4" aria-labelledby="reg-list-heading">
       <div class="flex flex-col gap-1">
-        <h2 #heading id="reg-list-heading" tabindex="-1" class="text-base font-semibold">{{ title() }}</h2>
+        <h2 #heading id="reg-list-heading" tabindex="-1" class="scroll-mt-20 text-base font-semibold">{{ title() }}</h2>
         @if (lead(); as text) {
           <p class="text-muted-foreground max-w-4xl text-sm">{{ text }}</p>
         }
