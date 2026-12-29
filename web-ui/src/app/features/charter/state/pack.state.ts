@@ -64,7 +64,8 @@ export class PackState {
     let { fingerprint } = first;
     return async (later) => {
       if (fingerprint && later.fingerprint === fingerprint) return ok(true);
-      const revision = await begunWith;
+      // Facts read since then can still be of the state that the first page is of.
+      const revision = (await begunWith) ?? (await this.revisionAt(packId, first));
       if (revision === undefined) return ok(false);
       const now = await this.readPack(packId);
       if (now.kind !== 'ok') return now;
@@ -75,13 +76,19 @@ export class PackState {
   }
 
   /** The revision that a first page is of; undefined when no read of the pack can be tied to that page. */
-  private async revisionOf(packId: string, { fingerprint }: Ok<ArtifactPage>): Promise<string | undefined> {
-    const known = this.latest?.packId === packId ? await this.latest.answer : undefined;
-    if (known?.kind === 'ok' && fingerprint && known.fingerprint === fingerprint) return known.data.revision;
+  private async revisionOf(packId: string, first: Ok<ArtifactPage>): Promise<string | undefined> {
+    const known = await this.revisionAt(packId, first);
+    if (known !== undefined) return known;
     // Asked at once: later, Charter's fingerprint would have moved on.
     const now = await this.readPack(packId);
     if (now.kind !== 'ok') return undefined;
-    const apart = fingerprint && now.fingerprint && now.fingerprint !== fingerprint;
+    const apart = first.fingerprint && now.fingerprint && now.fingerprint !== first.fingerprint;
     return apart ? undefined : now.data.revision;
+  }
+
+  /** The revision by the latest read of the pack, if that has the fingerprint of the page. */
+  private async revisionAt(packId: string, { fingerprint }: Ok<ArtifactPage>): Promise<string | undefined> {
+    const known = this.latest?.packId === packId ? await this.latest.answer : undefined;
+    return known?.kind === 'ok' && fingerprint && known.fingerprint === fingerprint ? known.data.revision : undefined;
   }
 }

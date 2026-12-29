@@ -95,8 +95,8 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
 
   /**
    * Reads `wanted` rows in at most `pages` requests, from the first page on: a
-   * cursor from before a change is refused after it. The new rows are shown once
-   * all are in, so old and new never mix.
+   * cursor from before a change is refused after it, or its page does not pass
+   * `follow`. The new rows are shown once all are in, so old and new never mix.
    * Rows after the first `shownBefore` count as a later page.
    */
   const read = async (params: P, gen: number, shownBefore: number) => {

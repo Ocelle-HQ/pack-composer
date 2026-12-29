@@ -123,7 +123,7 @@ A person reads something again with "Read again" or a button in a section; the p
   nothing changed. After another one, or without one, the page reads the pack, and its revision decides. When that is
   another one, or the revision of the first page is not known, no row is added. The page says that the pack may have
   changed, and the list starts over as above. When the pack cannot be read, the reason is shown and the button asks for
-  the same page again.
+  the same page again. When the facts do not show the revision of the first page, the pack is read once more at once.
 - **A refusal is not the end.** A refused section can be read again from where it stands, as an unavailable one can.
 - **Presets need the packs.** They are read for the packs of an activation. When those could not be read, the presets
   show why, and reading them again starts with the packs.

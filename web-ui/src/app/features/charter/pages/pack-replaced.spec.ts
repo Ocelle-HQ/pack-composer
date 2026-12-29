@@ -449,6 +449,18 @@ describe('The list of a pack that did not change', () => {
     expectWentOn(rows('one', 6));
   });
 
+  it('goes on after a change of another pack when the facts could be read only later, but before that change', async () => {
+    const charter = new Charter();
+    charter.failure = (path) => (path === FACTS ? DOWN : undefined);
+    const { press, settle, expectWentOn } = await open(charter);
+    charter.failure = () => undefined;
+    Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Try again')!.click();
+    await settle();
+    charter.revisions['extra'] = 'two';
+    expect(await press()).toEqual([from(2), FACTS]);
+    expectWentOn(rows('one', 4));
+  });
+
   it('goes on when its revision could not be found out, as long as nothing changed', async () => {
     const charter = new Charter();
     charter.failure = (path) => (path === FACTS ? DOWN : undefined);
