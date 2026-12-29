@@ -233,9 +233,13 @@ describe.each(LISTS)('The next page of the artefacts of $of', ({ page, inputs, t
     await answer(ok({ ids: ['D_3'], more: true }));
     await press();
     await reload();
+    // First the page that was pressed for, which is of no use any more, then the rest of the list read anew.
+    await answer(ok({ ids: ['D_3'], more: true }));
+    await answer(ok({ ids: ['D_4'], more: true }));
     expect(list().textContent).not.toContain('D_3');
+    expect(list().textContent).toContain('D_4');
     expect(labels()).toEqual(['Load more']);
-    // Not on a row: the later pages are gone.
+    // Not on a row: nobody asked for one after that.
     expect(document.activeElement?.textContent?.trim()).toBe('Load more');
   });
 
