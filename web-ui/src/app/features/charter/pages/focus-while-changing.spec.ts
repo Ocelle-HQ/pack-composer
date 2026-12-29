@@ -30,6 +30,8 @@ describe('The focus while an activation is changed', () => {
 
   /** What Charter holds; the page reads it from here. */
   let rows: string[];
+  /** Rows that Charter gives no page of their own, as it does for some kinds. */
+  let unlinked: string[];
   let selected: string[];
   let excluded: string[];
   let packs: string[];
@@ -72,7 +74,7 @@ describe('The focus while an activation is changed', () => {
         ok({
           ...FIXTURES.effective,
           pageInfo: undefined,
-          items: rows.map((artifactId) => ({ kind: 'directive', artifactId, packId: 'foundation', state: 'active', _links: { 'effective-artifact': { href: artifactId } } }) as EffectiveArtifact),
+          items: rows.map((artifactId) => ({ kind: 'directive', artifactId, packId: 'foundation', state: 'active', _links: unlinked.includes(artifactId) ? {} : { 'effective-artifact': { href: artifactId } } }) as EffectiveArtifact),
         }),
       ),
     );
@@ -116,6 +118,7 @@ describe('The focus while an activation is changed', () => {
     [sent, path] = [[], []];
     [rows, selected, excluded, packs, activation] = [['a', 'b', 'c'], [], [], ['foundation'], null];
     reading = undefined;
+    unlinked = [];
     document.addEventListener('focusin', track);
   });
   afterEach(() => {
@@ -208,6 +211,21 @@ describe('The focus while an activation is changed', () => {
     expect(focused()).toBe('Reactivate directive b');
   });
 
+  it('can be pressed while the person reads again, also after a change', async () => {
+    await open('/activations/one');
+    await press(button('Exclude directive b'));
+    excluded = ['b'];
+    await answer(CHANGED);
+    let read!: () => void;
+    reading = new Promise((resolve) => (read = resolve));
+    button('Read again').click();
+    harness.detectChanges();
+    await vi.waitFor(() => expect(page().textContent).toContain('Reading Charter again…'));
+    expect(says(button('Reactivate directive b'))).toEqual(FREE);
+    read();
+    await settle();
+  });
+
   it('can delete again only once the list is read again that gave the revision', async () => {
     activation = refused({ title: 'Pack unreadable', status: 500 });
     let read: (() => void) | undefined;
@@ -294,6 +312,17 @@ describe('The focus while an activation is changed', () => {
       expect(focused()).toBe('b');
     });
 
+    it('stays in the row that took the place when that artefact has no page', async () => {
+      unlinked = ['c'];
+      await exclude('b', ['a', 'c']);
+      await answer(CHANGED);
+      const row = document.activeElement?.closest('tr');
+      expect(row?.textContent).toContain('directive');
+      expect(row).toBe(page().querySelector('tbody tr:last-child'));
+      expect(document.activeElement?.tagName).toBe('A');
+      expect(path).toHaveLength(2);
+    });
+
     it('goes to the section when no row is left, once', async () => {
       await exclude('b', []);
       await answer(CHANGED);
@@ -304,8 +333,10 @@ describe('The focus while an activation is changed', () => {
     it('is not followed by a key that is still held down', async () => {
       await exclude('b', ['a', 'c']);
       await answer(CHANGED);
-      const enter = new KeyboardEvent('keydown', { key: 'Enter', repeat: true, cancelable: true, bubbles: true });
-      expect(document.activeElement!.dispatchEvent(enter)).toBe(false);
+      for (const shiftKey of [false, true]) {
+        const enter = new KeyboardEvent('keydown', { key: 'Enter', shiftKey, repeat: true, cancelable: true, bubbles: true });
+        expect(document.activeElement!.dispatchEvent(enter)).toBe(false);
+      }
     });
 
     it('stays where the person moved it meanwhile', async () => {

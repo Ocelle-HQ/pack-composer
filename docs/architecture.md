@@ -118,7 +118,8 @@ A person reads something again with "Read again" or a button in a section; the p
 
 - **The place on the page is kept.** A browser takes the focus from a button that is disabled. So the button that asked
   for a change of an activation is not disabled while it has the focus: it says that it is unavailable, looks so, and a
-  press or a held key sends nothing (`ui/hold-focus.ts`). Every other button is disabled meanwhile.
+  press or a held key sends nothing (`ui/hold-focus.ts`). Every other button that changes the activation is disabled
+  meanwhile.
 - **One change at a time, from what is shown.** The next one can be made once the page has read again what the last one
   was made from. In between, it would name a revision already used up.
 - **What an answer takes away hands the focus on.** In the list of an activation it goes to the row that is there now, to

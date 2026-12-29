@@ -2,7 +2,7 @@ export { AnnouncedNote } from './announced-note';
 export { AppBreadcrumb } from './breadcrumb';
 export type { BreadcrumbItem } from './breadcrumb';
 export { ConfirmDialog } from './confirm-dialog';
-export { HoldFocus, ignoreRepeat } from './hold-focus';
+export { HoldFocus, ignoreHeldEnter } from './hold-focus';
 export type { ConfirmDialogResult } from './confirm-dialog';
 export { EmptyState } from './empty-state';
 export { ErrorState } from './error-state';

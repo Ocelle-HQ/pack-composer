@@ -2,7 +2,7 @@ import { Component, ElementRef, Injector, afterNextRender, inject, input, output
 import { RouterLink } from '@angular/router';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 
-import { HoldFocus, ToneBadge, ignoreRepeat } from '../../../ui';
+import { HoldFocus, ToneBadge, ignoreHeldEnter } from '../../../ui';
 import type { EffectiveArtifact } from '../data-access/charter.models';
 import { toneOf } from './tones';
 
@@ -20,7 +20,7 @@ export type ArtifactIntent = { type: 'select' | 'unselect' | 'exclude' | 'reacti
 @Component({
   selector: 'app-effective-table',
   imports: [HlmTableImports, HoldFocus, RouterLink, ToneBadge],
-  host: { class: 'block', '(keydown.enter)': 'ignoreRepeat($event)' },
+  host: { class: 'block', '(keydown)': 'ignoreHeldEnter($event)' },
   template: `
     <div hlmTableContainer>
       <table hlmTable>
@@ -87,7 +87,7 @@ export class EffectiveTable implements OnChanges {
   readonly intent = output<ArtifactIntent>();
   protected tone = toneOf;
   protected readonly labels = { select: 'Select', unselect: 'Unselect', exclude: 'Exclude', reactivate: 'Reactivate' } as const;
-  protected readonly ignoreRepeat = ignoreRepeat;
+  protected readonly ignoreHeldEnter = ignoreHeldEnter;
   protected readonly actionClass =
     'border-border hover:bg-muted focus-visible:ring-ring ml-1 rounded-md border px-2 py-0.5 text-xs outline-none focus-visible:ring-2 disabled:opacity-50';
 

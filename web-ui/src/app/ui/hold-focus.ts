@@ -17,8 +17,7 @@ import { Directive, input, output, signal } from '@angular/core';
     '(focus)': 'held.set(true)',
     '(blur)': 'left($event)',
     '(click)': 'press()',
-    '(keydown.enter)': 'ignoreRepeat($event)',
-    '(keydown.space)': 'space($event)',
+    '(keydown)': 'keydown($event)',
   },
 })
 export class HoldFocus {
@@ -27,15 +26,18 @@ export class HoldFocus {
   readonly pressed = output<void>();
 
   protected readonly held = signal(false);
-  protected readonly ignoreRepeat = ignoreRepeat;
 
   protected press(): void {
     if (!this.unavailable()) this.pressed.emit();
   }
 
-  /** The space bar presses when it is released, and the button may be available by then. */
-  protected space(event: Event): void {
-    if (this.unavailable()) event.preventDefault();
+  /**
+   * The space bar presses when it is released, and the button may be available
+   * by then. So one that went down before is ignored, and all its repeats.
+   */
+  protected keydown(event: KeyboardEvent): void {
+    ignoreHeldEnter(event);
+    if (event.key === ' ' && (event.repeat || this.unavailable())) event.preventDefault();
   }
 
   /** The focus comes back from a dialog, and from another window, so the button waits for it. */
@@ -46,7 +48,7 @@ export class HoldFocus {
   }
 }
 
-/** For `(keydown.enter)`: a key that is held down presses nothing more. */
-export function ignoreRepeat(event: Event): void {
-  if ((event as KeyboardEvent).repeat) event.preventDefault();
+/** For `(keydown)`: Enter that is held down presses nothing more. `(keydown.enter)` would miss it with Shift. */
+export function ignoreHeldEnter(event: KeyboardEvent): void {
+  if (event.key === 'Enter' && event.repeat) event.preventDefault();
 }
