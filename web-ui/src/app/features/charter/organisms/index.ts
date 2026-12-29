@@ -4,6 +4,7 @@ export * from './artifact-table';
 export * from './charter-view-frame';
 export * from './effective-table';
 export * from './governance-reports';
+export * from './listed-activation';
 export * from './mission-type-definition';
 export * from './offering-table';
 export * from './preset-list';

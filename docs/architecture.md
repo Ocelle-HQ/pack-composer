@@ -55,6 +55,10 @@ Rules the code keeps:
   entity tag the page last read (`If-Match`; a create under a chosen id sends `If-None-Match: *`). After a write the
   page reads again; a `412` is reported as stale and never retried. The page offers select or unselect, exclude or
   reactivate, by what the stored document lists; it does not predict whether Charter will allow it.
+- **An activation Charter cannot serve can still be deleted.** When its read is refused with `500` or `422` (a pack it
+  builds on is gone, say), the page asks for Charter's list, which reads no pack. It shows the revision the list gives,
+  and a delete, the only write offered then, names the revision its confirmation showed. An activation the list gives no
+  revision for is not deleted; the page says so. `If-Match: *` is never sent.
 - **Registration names a precondition too.** The page reads the revision of each pack Charter holds. A registration
   under a held id sends `If-Match` with that revision (so it replaces only what the page showed), and any other sends
   `If-None-Match: *` (so it never replaces a pack the page did not know of). A `412` is reported as stale and the

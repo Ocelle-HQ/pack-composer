@@ -2,9 +2,9 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 
 import { CharterPort } from '../data-access/charter-port';
 import type { EffectiveArtifact, EffectiveArtifactPage } from '../data-access/charter.models';
-import type { PresetList } from '../data-access/charter.models';
+import type { ActivationList, PresetList, Problem } from '../data-access/charter.models';
 import { ok, type Result } from '../data-access/result';
-import { performIntent, type ActivationIntent, type WriteOutcome } from './activation-editor';
+import { deleteAtRevision, performIntent, type ActivationIntent, type ActivationOutcome, type WriteOutcome } from './activation-editor';
 import { charterResource } from './charter-view';
 import { pagedList } from './paged-list';
 
@@ -17,6 +17,15 @@ export class ActivationListState {
     load: () => this.port.activations(),
     isEmpty: (l) => l.items.length === 0,
   });
+}
+
+/** What Charter's list says of one activation. */
+export type ListedActivation = { readonly held: false } | { readonly held: true; readonly revision: string | null };
+
+/** An activation to delete at the revision Charter's list gave for it. */
+export interface ListedTarget {
+  readonly activationId: string;
+  readonly revision: string;
 }
 
 /**
@@ -82,11 +91,34 @@ export class ActivationState {
   /** The intention in flight, if any; the page offers no other write meanwhile. */
   readonly busy = signal<string | null>(null);
   /** How the last write ended. */
-  readonly outcome = signal<WriteOutcome | null>(null);
+  readonly outcome = signal<ActivationOutcome | null>(null);
 
   /** The tag the next write names: the one the activation was last read with. */
   readonly etag = computed(() => this.activation.view().etag ?? null);
   readonly canWrite = computed(() => this.etag() !== null && this.busy() === null);
+
+  /**
+   * The activation, while Charter refuses to serve it. A signal of its own, so
+   * that reading the activation again does not start the list from loading.
+   */
+  readonly unreadId = computed(() => {
+    const problem = this.activation.view().problem;
+    return this.activation.view().status === 'refused' && problem && isUnserved(problem) ? this.activationId() : undefined;
+  });
+  /** Charter's list, which reads no pack and so still gives the revision. Asked for only then. */
+  readonly list = charterResource({ params: () => this.unreadId(), load: () => this.port.activations() });
+  readonly listed = computed<ListedActivation | null>(() => {
+    const id = this.unreadId();
+    const list = this.list.view().data;
+    return id !== undefined && list ? findListed(list, id) : null;
+  });
+  /** What can be deleted although it was not read; null when nothing can. */
+  readonly listedTarget = computed<ListedTarget | null>(() => {
+    const id = this.unreadId();
+    const listed = this.listed();
+    return id !== undefined && listed?.held && listed.revision !== null ? { activationId: id, revision: listed.revision } : null;
+  });
+  readonly canDelete = computed(() => this.canWrite() || (this.listedTarget() !== null && this.busy() === null));
 
   /** The packs the stored document builds on, in its order. */
   readonly rootPackIds = computed(
@@ -124,6 +156,26 @@ export class ActivationState {
     }
   }
 
+  /**
+   * Deletes the activation at the revision of Charter's list that the person
+   * was shown. Two activations can have the same revision, so a target that is
+   * not the activation in hand is not deleted; and an answer that comes after
+   * the page went on to another activation is not reported there.
+   */
+  async deleteListed(target: ListedTarget): Promise<ActivationOutcome | null> {
+    if (target.activationId !== this.activationId() || this.busy() !== null) return null;
+    this.busy.set('delete');
+    try {
+      const outcome = await deleteAtRevision(this.port, target.activationId, target.revision);
+      if (target.activationId !== this.activationId()) return null;
+      this.outcome.set(outcome);
+      if (mayHaveChanged(outcome)) this.reloadAll();
+      return outcome;
+    } finally {
+      this.busy.set(null);
+    }
+  }
+
   private async loadPresets(packIds: string[]): Promise<Result<{ packId: string; result: Result<PresetList> }[]>> {
     const groups = await Promise.all(packIds.map(async (packId) => ({ packId, result: await this.port.packPresets(packId) })));
     return ok(groups);
@@ -137,7 +189,24 @@ export class ActivationState {
     this.summary.reload();
     this.effective.reload();
     this.presets.reload();
+    this.list.reload();
   }
+}
+
+/**
+ * Whether Charter's refusal of the read means that it could not serve the
+ * activation: its document does not decode or its packs do not compose. The
+ * other refusals (401, 403, 404, 503) say nothing of the kind. The status
+ * tells them apart; the codes are many and Charter's.
+ */
+function isUnserved(problem: Problem): boolean {
+  return problem.status === 500 || problem.status === 422;
+}
+
+function findListed(list: ActivationList, activationId: string): ListedActivation {
+  const item = list.items.find((i) => i.activationId === activationId);
+  if (item) return { held: true, revision: item.revision || null };
+  return list.unreadable?.includes(activationId) ? { held: true, revision: null } : { held: false };
 }
 
 /** The kinds with a literal effective read that carries a body (charter API 0.2.0-rc.10). */
