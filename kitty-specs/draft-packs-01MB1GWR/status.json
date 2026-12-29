@@ -20,7 +20,7 @@
   "work_packages": {
     "WP01": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": "claude::frontend-freddy",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
@@ -29,6 +29,9 @@
       "last_event_id": "01MB1KPY0R1EQEQXPXJBCFDC5R",
       "last_transition_at": "2026-12-29T19:16:24.216508+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Tests, build, all Open Packs archives and axe pass; two fresh reviewers are on it"
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 18282,
