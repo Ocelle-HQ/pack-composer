@@ -20,7 +20,7 @@
   "work_packages": {
     "WP01": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": "claude::reviewer-renata",
       "agent_profile": "reviewer-renata",
       "agent_profile_version": "1.0",
       "force_count": 0,
@@ -30,7 +30,8 @@
       "last_transition_at": "2026-12-29T00:53:01.654637+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "README paragraph in bbbd544. The README's own commands, followed in order, registered foundation and testing (research/evidence.md, T002). No conflict with the five open branches, alone or together (T003)."
+        "README paragraph in bbbd544. The README's own commands, followed in order, registered foundation and testing (research/evidence.md, T002). No conflict with the five open branches, alone or together (T003).",
+        "Review passed; three minor findings are folded in the landing pass"
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
