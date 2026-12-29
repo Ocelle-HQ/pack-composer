@@ -9,6 +9,9 @@ requirement_refs:
 - FR-004
 - FR-005
 - FR-006
+planning_base_branch: claude/mission-focus-after-retry
+merge_target_branch: claude/mission-focus-after-retry
+branch_strategy: Planning artifacts for this mission were generated on claude/mission-focus-after-retry. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into claude/mission-focus-after-retry unless the human explicitly redirects the landing branch.
 subtasks:
 - T001
 - T002
