@@ -30,6 +30,8 @@ describe('The focus while an activation is changed', () => {
 
   /** What Charter holds; the page reads it from here. */
   let rows: string[];
+  /** Rows that Charter gives no page of their own, as it does for some kinds. */
+  let unlinked: string[];
   let selected: string[];
   let excluded: string[];
   let packs: string[];
@@ -72,7 +74,7 @@ describe('The focus while an activation is changed', () => {
         ok({
           ...FIXTURES.effective,
           pageInfo: undefined,
-          items: rows.map((artifactId) => ({ kind: 'directive', artifactId, packId: 'foundation', state: 'active', _links: { 'effective-artifact': { href: artifactId } } }) as EffectiveArtifact),
+          items: rows.map((artifactId) => ({ kind: 'directive', artifactId, packId: 'foundation', state: 'active', _links: unlinked.includes(artifactId) ? {} : { 'effective-artifact': { href: artifactId } } }) as EffectiveArtifact),
         }),
       ),
     );
@@ -116,6 +118,7 @@ describe('The focus while an activation is changed', () => {
     [sent, path] = [[], []];
     [rows, selected, excluded, packs, activation] = [['a', 'b', 'c'], [], [], ['foundation'], null];
     reading = undefined;
+    unlinked = [];
     document.addEventListener('focusin', track);
   });
   afterEach(() => {
@@ -284,5 +287,84 @@ describe('The focus while an activation is changed', () => {
     await answer(NOT_CURRENT);
     expect(focused()).toBe('Delete');
     expect(says(button('Delete'))).toEqual(FREE);
+  });
+
+  describe('in a list that shows one state only', () => {
+    async function exclude(id: string, left: string[]): Promise<void> {
+      await open('/activations/one');
+      await press(button(`Exclude directive ${id}`));
+      rows = left;
+      excluded = [id];
+    }
+
+    it('goes to the artefact that took the place of the row', async () => {
+      await exclude('b', ['a', 'c']);
+      await answer(CHANGED);
+      expect(focused()).toBe('c');
+      expect(document.activeElement?.tagName).toBe('A');
+      expect(path).toEqual(['Exclude directive b', 'c']);
+    });
+
+    it('goes to the new last row when the last one left', async () => {
+      await exclude('c', ['a', 'b']);
+      await answer(CHANGED);
+      expect(path).toEqual(['Exclude directive c', 'b']);
+      expect(focused()).toBe('b');
+    });
+
+    it('stays in the row that took the place when that artefact has no page', async () => {
+      unlinked = ['c'];
+      await exclude('b', ['a', 'c']);
+      await answer(CHANGED);
+      const row = document.activeElement?.closest('tr');
+      expect(row).toBe(page().querySelector('tbody tr:last-child'));
+      expect(document.activeElement?.tagName).toBe('A');
+      expect(path).toHaveLength(2);
+    });
+
+    it('goes to the section when no row is left, once', async () => {
+      await exclude('b', []);
+      await answer(CHANGED);
+      expect(focused()).toBe('Answer');
+      expect(path).toEqual(['Exclude directive b', 'Answer']);
+    });
+
+    it('is not followed by a key that is still held down', async () => {
+      await exclude('b', ['a', 'c']);
+      await answer(CHANGED);
+      for (const shiftKey of [false, true]) {
+        const enter = new KeyboardEvent('keydown', { key: 'Enter', shiftKey, repeat: true, cancelable: true, bubbles: true });
+        expect(document.activeElement!.dispatchEvent(enter)).toBe(false);
+      }
+    });
+
+    it('stays where the person moved it meanwhile', async () => {
+      await exclude('b', ['a', 'c']);
+      const there = page().querySelector<HTMLElement>('a[href="/activations/one/directive/a"]')!;
+      there.focus();
+      await answer(CHANGED);
+      expect(document.activeElement).toBe(there);
+      expect(path).toEqual(['Exclude directive b', 'a']);
+    });
+  });
+
+  it('stays on the button when its row moves', async () => {
+    await open('/activations/one');
+    await press(button('Exclude directive a'));
+    rows = ['b', 'c', 'a'];
+    excluded = ['a'];
+    await answer(CHANGED);
+    expect(page().querySelector('tbody tr:last-child')!.contains(document.activeElement)).toBe(true);
+    expect(focused()).toBe('Reactivate directive a');
+  });
+
+  it('stays in the row when the activation cannot be read again and the buttons go', async () => {
+    await open('/activations/one');
+    await press(button('Exclude directive b'));
+    activation = NO_ANSWER;
+    await answer(NO_ANSWER);
+    expect(button('Exclude directive b')).toBeUndefined();
+    expect(focused()).toBe('b');
+    expect(path).toEqual(['Exclude directive b', 'b']);
   });
 });

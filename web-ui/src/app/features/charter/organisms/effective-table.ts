@@ -1,8 +1,8 @@
-import { Component, ElementRef, input, output, viewChildren } from '@angular/core';
+import { Component, ElementRef, Injector, afterNextRender, inject, input, output, viewChildren, type OnChanges } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 
-import { HoldFocus, ToneBadge } from '../../../ui';
+import { HoldFocus, ToneBadge, ignoreHeldEnter } from '../../../ui';
 import type { EffectiveArtifact } from '../data-access/charter.models';
 import { toneOf } from './tones';
 
@@ -20,7 +20,7 @@ export type ArtifactIntent = { type: 'select' | 'unselect' | 'exclude' | 'reacti
 @Component({
   selector: 'app-effective-table',
   imports: [HlmTableImports, HoldFocus, RouterLink, ToneBadge],
-  host: { class: 'block' },
+  host: { class: 'block', '(keydown)': 'ignoreHeldEnter($event)' },
   template: `
     <div hlmTableContainer>
       <table hlmTable>
@@ -75,7 +75,7 @@ export type ArtifactIntent = { type: 'select' | 'unselect' | 'exclude' | 'reacti
     </div>
   `,
 })
-export class EffectiveTable {
+export class EffectiveTable implements OnChanges {
   readonly activationId = input.required<string>();
   readonly items = input.required<EffectiveArtifact[]>();
   readonly editable = input(false);
@@ -87,6 +87,7 @@ export class EffectiveTable {
   readonly intent = output<ArtifactIntent>();
   protected tone = toneOf;
   protected readonly labels = { select: 'Select', unselect: 'Unselect', exclude: 'Exclude', reactivate: 'Reactivate' } as const;
+  protected readonly ignoreHeldEnter = ignoreHeldEnter;
   protected readonly actionClass =
     'border-border hover:bg-muted focus-visible:ring-ring ml-1 rounded-md border px-2 py-0.5 text-xs outline-none focus-visible:ring-2';
 
@@ -95,5 +96,39 @@ export class EffectiveTable {
   /** The first link in a row, by the row's index. */
   linkIn(row: number | null): HTMLElement | undefined {
     return (row === null ? undefined : this.rows()[row])?.nativeElement.querySelector('a') ?? undefined;
+  }
+
+  private readonly injector = inject(Injector);
+
+  /**
+   * Keeps the focus in the list when an answer takes away the row or the button
+   * that has it: it goes to the row that is there now. To its link, not to its
+   * button, so that pressing again changes no other artefact unseen.
+   */
+  ngOnChanges(): void {
+    const at = this.rows().findIndex((r) => r.nativeElement.contains(r.nativeElement.ownerDocument.activeElement));
+    if (at < 0) return;
+    const row = this.rows()[at].nativeElement;
+    const { activeElement: pressed, body } = row.ownerDocument;
+    const lost = () => row.ownerDocument.activeElement === body;
+    afterNextRender(
+      {
+        // Before the section looks, which takes the focus only when nothing here did.
+        write: () => {
+          // A row that only moved still has its button. The move took the focus
+          // from it, so it can be disabled by now, and would not take it back.
+          if (lost() && pressed?.isConnected) {
+            if (pressed instanceof HTMLButtonElement) pressed.disabled = false;
+            (pressed as HTMLElement).focus();
+          }
+          if (!lost()) return;
+          const rows = this.rows();
+          const now = rows.findIndex((r) => r.nativeElement === row);
+          // Scrolls: the buttons stand at the far end of a row that can be wider than the screen.
+          this.linkIn(now < 0 ? Math.min(at, rows.length - 1) : now)?.focus();
+        },
+      },
+      { injector: this.injector },
+    );
   }
 }

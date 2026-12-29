@@ -107,6 +107,7 @@ A person reads something again with "Read again" or a button in a section; the p
   older answer is not shown. A paged list starts anew at once instead.
 - **The focus is not lost.** When the answer takes away what had it, such as the button that asked, it goes to the
   section, or to the button that asks again now. The page does not scroll, and focus that is elsewhere is left alone.
+  In the list of an activation it goes to the row that is there now, and the page scrolls to it.
 - **The next page of a list is asked for in place.** Below the list stands one button. It stays while the page is read,
   and so does the reason when the page could not be read before. When rows come, focus that was on the button goes to
   the first of them.
@@ -122,6 +123,8 @@ A person reads something again with "Read again" or a button in a section; the p
   answer. Every other button that changes the activation is disabled meanwhile.
 - **One change at a time, from what is shown.** The next one can be made once the page has read again what the last one
   was made from. In between, it would name a revision already used up.
+- **What an answer takes away hands the focus on.** In the list of an activation it goes to the row that is there now, to
+  its link and not to a button that would change another artefact. When no row is left, the section takes it.
 
 ## What is deliberately not here
 
