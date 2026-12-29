@@ -42,12 +42,14 @@ No violations.
 Both, in this order. A later page is judged like this:
 
 1. It has the fingerprint of the pages before it: it is added.
-2. Otherwise the pack is read. If that read has the fingerprint of the page, its revision is the page's.
-   - The revision of the pages before: the page is added, and its fingerprint is the one to compare with from then on.
-   - Another revision, or a read that cannot be tied to the page: the list has lost its place.
-   - No answer, or a refusal: that is what "Load more" came to. The place is kept, and the button asks for it again.
+2. Otherwise the pack is read, after the page came.
+   - It has the revision of the pages before: the page is added, and its fingerprint is the one to compare with from then on. The revision was the same before the page and after it, so the two answers need not have one fingerprint; if they had to, a change of another pack between them would be reported.
+   - It has another revision, or that of the pages before is not known: the list has lost its place.
+   - No answer, or a refusal: that is what "Load more" came to. The place is kept, and the button asks for it again. Between two parts of a list that is read again it is the same: what came is shown, and the button goes on from there.
 
-A missing fingerprint never counts as the same (rule 1). Where both the page and the pack lack it, they count as tied (rule 2), so the revision alone decides. That is weaker by the moment between two requests, and better than to hold back each later page behind a proxy that drops a header.
+A missing fingerprint never counts as the same.
+
+After each answer that was waited for, the list looks whether it was begun anew meanwhile, and then drops the page.
 
 Not chosen:
 
@@ -57,19 +59,21 @@ Not chosen:
 
 ### Decision: the revision of the first page
 
-It is the one that the page shows above the list, when both answers have one fingerprint. That is the normal case. Otherwise the pack is read once more, right after the first page, while its fingerprint is most likely still the current one. When that does not tie them either, the revision is not known, and a later page with another fingerprint is not added.
+It is that of the latest read of the same pack, when that has the fingerprint of the first page. That is the normal case: the facts and the list are read side by side, and a read under way is waited for. The same fingerprint is proof, however old the answer. The fingerprint covers all packs, so the pack must be the same too.
 
-The list never waits for this. It is asked for only when a later page needs it.
+Otherwise the pack is read once more, at once and not only when a later page needs it: later its fingerprint would have moved on. If the two have one fingerprint now, or if one of them has none, this is the revision. If not, or if that read fails, the revision is not known until the list is read again.
+
+The rows are shown without waiting for this.
 
 ### Decision: what stands above the list
 
-Until the press: the old facts above the old rows, both of one revision. With the press: the facts, the presets and the document are read again with the list, as "Read again" does on the page of an activation. Reading only the list would put new rows below an old revision, which is the bug in another place. This holds for each new start of a pack's list, also after a place that Charter refused.
+Until the press: the old facts above the old rows, both of one revision. With the press: the facts, the presets and the document are read again with the list, as "Read again" does on the page of an activation. Reading only the list would put new rows below an old revision, which is the bug in another place. This holds for each press of that button, also after a place that Charter refused.
 
 ### Decision: the words
 
 The parent's sentence begins with "Charter does not go on from this place in the list". Here Charter did go on, so that part would be false. The page says: "This pack may have changed meanwhile, so no more rows were added." There is no refusal of Charter's to show beside it. The button, its label and what it does are the parent's.
 
-"May", because one case is not certain: a page that could not be tied to a revision.
+"May", because it is not certain when the revision of the first page is not known.
 
 ### Parts
 
@@ -78,7 +82,7 @@ The parent's sentence begins with "Charter does not go on from this place in the
 | `data-access/result.ts` | `Ok` can hold the `fingerprint` of the read |
 | `data-access/charter-http.adapter.ts` | takes it from `Charter-Source-Fingerprint` |
 | `state/paged-list.ts` | an optional `follow(params, firstPage)`: it gives the check that each later page of that reading must pass. Used by "Load more" and by the parts of a list that is read again |
-| `state/pack.state.ts` | the check above, and one way to read everything of the pack again |
+| `state/pack.state.ts` | the check above, which keeps the latest answer of the pack itself, since a view does not hold the fingerprint; and one way to read everything of the pack again |
 | `organisms/later-page.ts`, `pages/pack.page.ts` | the sentence |
 | `docs/architecture.md` | the rule, under "Reading again" |
 

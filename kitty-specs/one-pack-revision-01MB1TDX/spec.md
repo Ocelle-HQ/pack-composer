@@ -3,7 +3,7 @@
 **Mission Branch**: `claude/mission-one-pack-revision`
 **Created**: 2026-12-29
 **Status**: Draft
-**Input**: "Load more" on a pack can mix rows of two revisions. The orchestrator's brief replaces the discovery interview: it states the bug, its cause, the expected behaviour, the limits and the proof wanted. The number of the issue follows.
+**Input**: "Load more" on a pack can mix rows of two revisions. The orchestrator's brief replaces the discovery interview: it states the bug, its cause, the expected behaviour, the limits and the proof wanted. Issue: #79.
 
 ## Intent Summary
 
@@ -14,7 +14,7 @@
 
 ## Terms
 
-- **Revision**: Charter's mark of the content of one pack. It changes when a file of that pack does.
+- **Revision**: Charter's mark of the content of one pack. It changes when the content of a file of that pack does.
 - **Fingerprint**: the mark that Charter sends with each page of the list. It covers the files of all packs that Charter holds, so it also changes when another pack does.
 - **Later page**: what "Load more" brings, or a further part when a long list is read again.
 
@@ -53,9 +53,11 @@ A colleague registers or changes another pack. The person presses "Load more", a
 
 - Whether the pack changed cannot be found out, because Charter does not answer or refuses that question: no row is added, the reason stands below the list, and "Load more" asks for the same page again.
 - The pack was removed: Charter refuses the page itself, as today.
-- The fingerprint is missing. The contract promises it with every page, so this takes a proxy that drops it. The revision alone then decides. Nothing is held back and nothing is said only because it is missing.
-- The pack changes again while the page finds out: if the page cannot be tied to the revision, it is not added. The sentence says "may", which is true then.
-- The pack is replaced and put back before "Load more" is pressed: it is the same revision, so the rows are added.
+- The fingerprint is missing. The contract promises it with every page, so this takes a proxy that drops it. The revision alone then decides, which is weaker by the moment between two requests. Nothing is held back and nothing is said only because it is missing.
+- The pack changes while the page finds out: the rows are not added. The sentence says "may", which is true then.
+- Something changes in the moment between the first page and the question about its revision: then the revision of the rows is not known. A later page is still added when nothing changed since. Otherwise it is not, and the sentence says "may". This is the one case in which it can be said although only other packs changed; it takes two changes, the first within that moment.
+- The pack is replaced and put back before "Load more" is pressed: it is the same revision, so the rows are added. Nobody could tell if both happened between a page and the question that follows it at once; that is accepted.
+- Another kind is chosen in the filter after the pack was replaced: a new list begins, with rows of the new revision only. That the facts above it are still the old ones is so today, and is reported on its own.
 - The filter is changed while the sentence is shown: it goes, as today.
 - The list of an activation: Charter refuses its places after a change, so nothing changes there.
 
@@ -76,7 +78,7 @@ A colleague registers or changes another pack. The person presses "Load more", a
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
 | NFR-001 | Red first | 100% of the tests for FR-001, FR-002, FR-003 and FR-005 fail on the unfixed code on the assertion they are about. Tests that pass there are guards, each proved by a break. | Quality | High | Open |
-| NFR-002 | Few requests | 0 further requests when the fingerprint did not change, at most 1 for each later page otherwise, and 0 that repeat by themselves. | Performance | High | Open |
+| NFR-002 | Few requests | 0 further requests when the fingerprint did not change. Otherwise at most 1 for each later page, at most 1 when a list is begun, and 0 that repeat by themselves. | Performance | High | Open |
 | NFR-003 | Existing tests | 0 tests skipped, weakened or deleted. | Reliability | High | Open |
 | NFR-004 | Works with the open changes | Merged with the open branches, 0 tests fail that do not fail without this branch. | Compatibility | High | Open |
 | NFR-005 | Accessible | axe finds 0 new violations with the sentence on screen, in light and dark, and the focus is never on the body after a press of the button. | Accessibility | High | Open |
@@ -94,7 +96,7 @@ A colleague registers or changes another pack. The person presses "Load more", a
 
 ### Measurable Outcomes
 
-- **SC-001**: In 0 cases does the list of a pack hold rows of two revisions. Today every later page after a replacement does that. — [fix] · no-op passable: no
+- **SC-001**: With the fingerprint that the contract promises, in 0 cases does the list of a pack hold rows of two revisions. Today every later page after a replacement does that. — [fix] · no-op passable: no
 - **SC-002**: After a replacement, 1 press below the list shows the new revision above and in the list. — [fix] · no-op passable: no
 - **SC-003**: After changes to other packs only, the sentence is shown 0 times. — [ratchet] · no-op passable: yes, paired with SC-001
 
