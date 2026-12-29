@@ -53,7 +53,7 @@ for (const address of [
   '/packs/foundation/directive/notes.js',
   '/activations/my.project/directive/notes.js/',
   '/packs/my.pack/',
-  '/packs/my.pack?from=a.b',
+  '/packs/my.pack?from=/a%2Fb',
   '/packs/a@1.0',
   '/packs/a:b.c',
   '/packs/..foo',
