@@ -20,7 +20,7 @@
   "work_packages": {
     "WP01": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": "claude::reviewer-renata",
       "agent_profile": "reviewer-renata",
       "agent_profile_version": "1.0",
       "force_count": 0,
@@ -30,7 +30,8 @@
       "last_transition_at": "2026-12-29T18:36:08.767627+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Red first on the unfixed code: 8 failed, 73 passed in registration.spec.ts, all assertion failures, e.g. expected [ 'Preview foundation', …(1) ] to deeply equal [ 'Preview foundation' ]. Green after bf0232c: web 170 of 170, host 20 of 20, build without warnings. Checked on the built page with Charter rc.10."
+        "Red first on the unfixed code: 8 failed, 73 passed in registration.spec.ts, all assertion failures, e.g. expected [ 'Preview foundation', …(1) ] to deeply equal [ 'Preview foundation' ]. Green after bf0232c: web 170 of 170, host 20 of 20, build without warnings. Checked on the built page with Charter rc.10.",
+        "Approved by a fresh reviewer: red first repeated (9 assertion failures on the old code), 170 of 170 after, nine mutations tried and none survived. Two style nits folded."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
