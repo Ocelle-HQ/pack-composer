@@ -1,0 +1,124 @@
+# Implementation Plan: Load more after a change
+
+**Branch**: `claude/mission-load-more-after-change` | **Date**: 2026-12-29 | **Spec**: [spec.md](spec.md)
+**Input**: Mission specification from `kitty-specs/load-more-after-change-01MB1SMD/spec.md`
+
+## Summary
+
+A paged list that is refused a place forgets it. The page then says that the list may have changed meanwhile, and its one button reads the list again from the start, in the way the list already has for that. On the page of an activation the button reads the rest of the page again too. Everything else stays as it is.
+
+## Technical Context
+
+**Language/Version**: TypeScript 6.0 with Angular 22.1
+**Primary Dependencies**: none added
+**Storage**: N/A
+**Testing**: Vitest 4 through `ng test` with jsdom and `TestBed`; Chromium by script against a stand-in for Charter
+**Target Platform**: browser UI
+**Project Type**: web
+**Performance Goals**: no request without a press
+**Constraints**: the explanation of a refusal is never read by the page
+**Scale/Scope**: 4 or 5 product files, 1 document, 1 new spec file, 2 existing spec files with a changed example
+
+## Charter Check
+
+- PC-001, PC-002: Charter's refusal is shown as it came. The sentence beside it is ours and stands outside it.
+- PC-003: the rows stay, and the page says why there are no more.
+- PC-004: nothing is sent again by itself.
+- PC-006: the state decides, the organism shows, the page connects them.
+- PC-009, PC-010: red-first tests; `docs/architecture.md` in the same commit.
+- PC-015: one flag in the list; no second way to read again.
+
+No violations.
+
+## Design
+
+### Decision: what counts as a refused place
+
+A later page that Charter refuses with **status 400 and no code**.
+
+| What a 400 without a code can mean here | Can it happen? | Does reading from the start help? |
+|---|---|---|
+| the activation or one of its packs has changed | yes, this is the bug | yes |
+| the filter is another one | no: a place is only used with the filter it came with | yes |
+| the place is malformed | hardly: it goes back as Charter gave it. After an update of Charter, perhaps | yes |
+| the page size is out of range | no: the page sends none | not needed |
+
+So all of them are treated alike: the place is of no use any more, and the start of the list is. The page does not need to know which it was, and says only what is true of each: Charter does not go on from here, and the list may have changed meanwhile. "May", because the contract gives the page no way to be sure.
+
+Not chosen:
+
+- *Read Charter's explanation.* It does tell the cases apart today, but the contract says that a client never goes by it. It is shown, not used.
+- *Compare the revision.* A read of the activation would show whether it changed, but not whether a pack did, costs a request, and would change nothing about what helps.
+- *Every refusal is a refused place.* A 401, 403, 404 or 500 says nothing about the place. After a new token or a passing fault the same place works, and the rows need not be read again.
+- *Only the lists of activations.* The contract gives a pack's list the same 400 for a place that it cannot use. One rule for both is less.
+
+### Decision: a button, not a silent new start
+
+The page could read the list again by itself. It does not: the rows on screen would change under the person who asked only for more, and a Charter that refuses every place would be asked for ever. One press, one attempt.
+
+### Decision: what the button reads
+
+On the page of an activation it does what "Read again" at the top does. The page has just learned that the activation may have changed. With only the list read again, the new rows would stand below the old revision and the old counts, and beside buttons that follow the old document. A write would then name the old revision, which Charter refuses, so nothing would be lost, but the page would look as if all of it were of one age.
+
+On the page of a pack it reads the list.
+
+### Parts
+
+| Point | Change |
+|---|---|
+| `paged-list.ts` | A refused place is forgotten, and `startOver()` is true until the list is read again. `loadMore()` then reads the list again, in the way of `claude/mission-list-keeps-pages`, instead of asking for a later page. The rows are replaced as a whole, so they are never mixed |
+| `activation.state.ts` | `loadMore()`: `reloadAll()` when the list must start over, otherwise the next page |
+| `later-page.ts` | an input `startOver`: the sentence above Charter's refusal, as an `app-announced-note`, and "Read the list again" on the button |
+| Pages of an activation and of a pack | hand the flag on |
+| `docs/architecture.md` | the rule for later pages |
+
+The sentence: "Charter does not go on from this place in the list. The list may have changed meanwhile." It is said to screen readers, because Charter's refusal, an alert, does not hold it.
+
+The focus needs nothing new: `app-later-page` keeps it below the list while that is read again, as it does today when the list is read anew.
+
+### The base
+
+`claude/mission-list-keeps-pages` changes how a list is read again: it keeps its number of rows, and after a re-read that was refused half-way its button starts anew. That is the same state as `startOver()`. When its code is there, this mission joins the two instead of adding a second flag, and this plan is brought up to date before any product code is written.
+
+### Expectations that change
+
+Tests that use a 400 without a code as an example of any refusal expect the same place again. That is the behaviour that is meant to change. Their example becomes a refusal that keeps it, with a code or another status; what they assert stays. New tests hold the 400 without a code. `research.md` lists them; those on other branches are listed for whoever merges.
+
+## Project Structure
+
+### Documentation (this mission)
+
+```
+kitty-specs/load-more-after-change-01MB1SMD/
+├── spec.md, plan.md, research.md, tasks.md
+├── quickstart.md, red-proof.md, landing-review.md
+└── traces/              # approach, design decisions, tooling friction
+```
+
+No interface to Charter changes, so there is no `contracts/` and no `data-model.md`.
+
+### Source Code (repository root)
+
+```
+docs/architecture.md
+web-ui/src/app/features/charter/
+├── organisms/later-page.ts
+├── pages/
+│   ├── activation.page.ts, pack.page.ts
+│   ├── later-page.spec.ts                  # example changed
+│   └── list-start-over.spec.ts             # new
+└── state/
+    ├── activation.state.ts
+    ├── paged-list.ts
+    └── paged-list-again.spec.ts            # example changed, cases added
+```
+
+## Implementation Concern Map
+
+### IC-01 — A list that lost its place starts over
+
+- **Purpose**: "Load more" after a change leads on.
+- **Relevant requirements**: FR-001 to FR-005
+- **Affected surfaces**: as above
+- **Sequencing/depends-on**: the code of `claude/mission-list-keeps-pages`
+- **Risks**: the same lines change on that branch and on `claude/explorer-fixes`; tests of open branches use the 400 as an example.
