@@ -50,6 +50,9 @@ Rules the code keeps:
   choice; an unknown word is neutral.
 - **No composition in the frontend.** The offering is shown in Charter's order; what is in force is read per
   activation from Charter. Dependencies are labelled by the names the same offering gives them, nothing more.
+- **A filter shows what the list asks for.** The states to filter by are those of Charter's summary. A chosen state
+  stays in the filter, without a count, when a later summary leaves it out or cannot be read, until the person chooses
+  another state or every state.
 - **Writes are intentions.** `state/activation-editor.ts` holds the intent table: each intention (select, unselect,
   exclude, reactivate, apply a preset, set the packs, delete) maps to exactly one Charter operation. A write names the
   entity tag the page last read (`If-Match`; a create under a chosen id sends `If-None-Match: *`). After a write the
