@@ -38,7 +38,23 @@ They use it as an example of any refusal, and expect that the same place is sent
 | the same | `pages/load-more.spec.ts`: "keeps the rows when Charter refuses, and reads the same page again" | 2 |
 | `claude/explorer-fixes` | `state/paged-list-empty.spec.ts`: "is not said when a later page is refused, and that page can be asked for again" | 1 |
 
-Each keeps its assertions and gets a refusal that leaves the place as it was. Where the same constant is used for something else, only this use changes.
+Each keeps its assertions and gets a refusal that leaves the place as it was: a 500 with a code.
+
+The tests of the two open pull requests cannot change here. Whoever merges second applies the patch, from the root of the repository, with `git apply`:
+
+| Pull request from | Patch | Tests it corrects |
+|---|---|---|
+| `claude/16-test-gaps` | `research/16-test-gaps.patch` | 3 |
+| `claude/explorer-fixes` | `research/explorer-fixes.patch` | 1 |
+
+Each patch also applies to its own branch alone, and all tests pass there: 195 and 115. The corrected tests still prove what they were written for. On each branch the handling of a refused later page was broken in four ways, with the tests as they were and as corrected:
+
+| Break | Of the 3 in `claude/16-test-gaps` fail | Of the 1 in `claude/explorer-fixes` fails |
+|---|---|---|
+| the refusal takes the rows away | 3 before, 3 after | none, before and after: its list has no rows |
+| the refusal takes the button away | 3, 3 | 1, 1 |
+| the refusal is not shown | 3, 3 | 1, 1 |
+| the refusal says that there is nothing | 3, 3 | 1, 1 |
 
 `claude/explorer-fixes` changes `paged-list.ts` where rows are added and where a list counts as empty, not where a refusal is kept.
 

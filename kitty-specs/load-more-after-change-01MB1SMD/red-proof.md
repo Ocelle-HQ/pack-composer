@@ -71,7 +71,7 @@ One more break, in a line that learnt the page size from later pages, failed no 
 
 ## With the fix
 
-231 web UI tests and 20 host tests pass; the production build has no budget warning.
+232 web UI tests and 20 host tests pass; the production build has no budget warning.
 
 In Chromium, light and dark, with a stand-in for Charter that refuses a cursor once the activation has changed:
 
