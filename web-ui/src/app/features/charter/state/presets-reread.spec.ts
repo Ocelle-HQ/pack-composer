@@ -68,4 +68,16 @@ describe('The presets of an activation that is read again', () => {
     await settle();
     expect(state.presets.view()).toMatchObject({ status: 'ready', data: [{ packId: 'python' }] });
   });
+
+  it('follow the order of its packs', async () => {
+    const { port, state } = await open();
+    port.slow = false;
+    const [first, second] = FIXTURES.offering.packs;
+    for (const packs of [[first, second], [second, first]]) {
+      port.packs = packs;
+      state.reloadAll();
+      await settle();
+      expect(state.presets.view().data?.map((group) => group.packId)).toEqual(packs.map((pack) => pack.packId));
+    }
+  });
 });
