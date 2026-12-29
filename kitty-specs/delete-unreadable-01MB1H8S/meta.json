@@ -1,4 +1,19 @@
 {
+  "acceptance_history": [
+    {
+      "acceptance_mode": "pr",
+      "accepted_at": "2026-12-29T18:54:27.529576+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "350140a47a17b37a4cbae19c687bb78c11b1aba9",
+      "path_conventions_waived": {
+        "reason": "This project keeps its code and tests in web-ui/ and host/; its approved Spec Kitty configuration is shared with open branches and is not changed here."
+      }
+    }
+  ],
+  "acceptance_mode": "pr",
+  "accepted_at": "2026-12-29T18:54:27.529576+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "350140a47a17b37a4cbae19c687bb78c11b1aba9",
   "contracts": "none",
   "contracts_rationale": "No interface to Charter or the host changes.",
   "created_at": "2026-12-29T18:33:44.245840+00:00",
