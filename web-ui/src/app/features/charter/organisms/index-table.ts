@@ -3,7 +3,7 @@ import { HlmTableImports } from '@spartan-ng/helm/table';
 
 import { ToneBadge } from '../../../ui';
 import type { IndexPack } from '../data-access/charter.models';
-import type { HeldPack } from '../state/registration.state';
+import type { HeldMatch } from '../state/registration.state';
 import { toneOf } from './tones';
 
 export interface IndexPackIntent {
@@ -14,9 +14,10 @@ export interface IndexPackIntent {
 /**
  * The packs Open Packs publishes in a release, as its registration index lists
  * them: each after the packs it depends on. Beside each, what Charter holds
- * under that id, if anything. Registering asks Charter to fetch the archive
- * the index names, checked against its digest; a held pack is replaced only
- * at the revision shown.
+ * under that id and of that identity, if anything. Registering asks Charter to
+ * fetch the archive the index names, checked against its digest; a held pack
+ * is replaced only at the revision shown. Where another pack holds the id, the
+ * row says so and Charter decides.
  */
 @Component({
   selector: 'app-index-table',
@@ -39,7 +40,7 @@ export interface IndexPackIntent {
         </thead>
         <tbody hlmTBody>
           @for (p of packs(); track p.name; let i = $index) {
-            @let h = held()?.get(p.name);
+            @let m = matches()?.get(p.name);
             <tr hlmTr>
               <td hlmTd class="text-muted-foreground font-mono text-xs">{{ i + 1 }}</td>
               <td hlmTd>
@@ -56,17 +57,47 @@ export interface IndexPackIntent {
                   <span class="text-muted-foreground">—</span>
                 }
               </td>
-              <td hlmTd class="text-xs">
-                @if (h) {
-                  <span class="font-mono">{{ h.pack.version }}</span>
-                  <app-tone-badge class="ml-1" [label]="h.pack.registrationState" [tone]="tone(h.pack.registrationState)" />
-                  @if (h.revision) {
-                    <div class="text-muted-foreground font-mono" [title]="h.revision">{{ h.revision.slice(0, 15) }}…</div>
-                  }
-                } @else if (held() === null) {
-                  <span class="text-muted-foreground">reading Charter…</span>
-                } @else {
+              <td hlmTd class="min-w-56 text-xs whitespace-normal">
+                @if (!m) {
+                  <span class="text-muted-foreground">{{ reading() ? 'reading Charter…' : 'not known' }}</span>
+                } @else if (m.kind === 'none') {
                   <span class="text-muted-foreground">not held</span>
+                } @else if (m.kind === 'elsewhere') {
+                  held as <span class="font-mono">{{ m.elsewhere.join(', ') }}</span>
+                } @else {
+                  @if (m.kind === 'other') {
+                    <div class="font-medium">another pack holds this id</div>
+                  }
+                  @if (m.held.pack.version) {
+                    <span class="font-mono">{{ m.held.pack.version }}</span>
+                  } @else {
+                    <span>held</span>
+                  }
+                  @if (m.held.pack.registrationState; as state) {
+                    <app-tone-badge class="ml-1" [label]="state" [tone]="tone(state)" />
+                  }
+                  @if (m.held.revision) {
+                    <div class="text-muted-foreground font-mono" [title]="m.held.revision">{{ m.held.revision.slice(0, 15) }}…</div>
+                  } @else {
+                    <div class="text-muted-foreground break-words">revision could not be read: {{ m.held.unreadable }}</div>
+                  }
+                  @if (m.held.refusedClosure) {
+                    <div class="break-words">Charter refuses its closure: {{ m.held.refusedClosure }}</div>
+                  }
+                  @if (m.kind === 'other') {
+                    <div>held descriptor id <span class="font-mono break-all">{{ m.held.pack.descriptorPackId }}</span></div>
+                    <div>index descriptor id <span class="font-mono break-all">{{ p.descriptor_pack_id }}</span></div>
+                    @if (m.elsewhere.length) {
+                      <div>this pack is held as <span class="font-mono">{{ m.elsewhere.join(', ') }}</span></div>
+                    }
+                  } @else {
+                    @if (!m.compared) {
+                      <div>matched by id only: a descriptor id is missing</div>
+                    }
+                    @if (m.elsewhere.length) {
+                      <div>also held as <span class="font-mono">{{ m.elsewhere.join(', ') }}</span></div>
+                    }
+                  }
                 }
               </td>
               <td hlmTd class="text-xs">
@@ -79,7 +110,8 @@ export interface IndexPackIntent {
               </td>
               <td hlmTd class="whitespace-nowrap text-right">
                 <button type="button" [class]="actionClass" [disabled]="disabled() || !assetBaseUrl()" [attr.aria-label]="'Preview ' + p.name" (click)="intent.emit({ pack: p, dryRun: true })">Preview</button>
-                <button type="button" [class]="actionClass" [disabled]="disabled() || !assetBaseUrl()" [attr.aria-label]="(h ? 'Replace held ' : 'Register ') + p.name" (click)="intent.emit({ pack: p, dryRun: false })">{{ h ? 'Replace' : 'Register' }}</button>
+                @let replaces = m?.kind === 'same' || m?.kind === 'other';
+                <button type="button" [class]="actionClass" [disabled]="disabled() || !assetBaseUrl()" [attr.aria-label]="writeLabel(p.name, m?.kind)" (click)="intent.emit({ pack: p, dryRun: false })">{{ replaces ? 'Replace' : 'Register' }}</button>
               </td>
             </tr>
           }
@@ -92,11 +124,20 @@ export class IndexTable {
   readonly packs = input.required<IndexPack[]>();
   readonly tag = input('');
   readonly assetBaseUrl = input<string | null>(null);
-  /** What Charter holds, by pack id; null while it is not known. */
-  readonly held = input<ReadonlyMap<string, HeldPack> | null>(null);
+  /** How what Charter holds matches each pack, by name; null while it is not known. */
+  readonly matches = input<ReadonlyMap<string, HeldMatch> | null>(null);
+  /** Whether what Charter holds is being read. */
+  readonly reading = input(false);
   readonly disabled = input(false);
   readonly intent = output<IndexPackIntent>();
   protected tone = toneOf;
   protected readonly actionClass =
     'border-border hover:bg-muted focus-visible:ring-ring ml-1 rounded-md border px-2 py-0.5 text-xs outline-none focus-visible:ring-2 disabled:opacity-50';
+
+  /** The accessible name of a row's write button: what it replaces, or that it registers. */
+  protected writeLabel(name: string, kind: HeldMatch['kind'] | undefined): string {
+    if (kind === 'same') return `Replace held ${name}`;
+    if (kind === 'other') return `Replace the other pack held as ${name}`;
+    return `Register ${name}`;
+  }
 }
