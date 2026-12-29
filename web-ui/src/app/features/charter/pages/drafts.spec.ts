@@ -254,6 +254,22 @@ describe('the drafts area', () => {
     expect(text()).toContain('bad.tar.gz was not opened');
   });
 
+  it('says on the page of the draft, too, that another archive was not opened, and why on the first page', async () => {
+    await open();
+    await harness.navigateByUrl('/drafts');
+    let give!: (bytes: ArrayBuffer) => void;
+    choose(Object.assign(new File(['x'], 'other.tar.gz'), { arrayBuffer: () => new Promise<ArrayBuffer>((r) => (give = r)) }));
+    await until(() => button('Discard and open'));
+    button('Discard and open').click();
+    await harness.navigateByUrl('/drafts/content');
+    type((t) => t.replace('1.0.0', '1.1.0'));
+    give((await teamRules()).buffer);
+    await until(() => text().includes('other.tar.gz was not opened, and this draft stays.'));
+    expect(field().value).toContain('1.1.0');
+    await harness.navigateByUrl('/drafts');
+    expect(text()).toContain('nothing was replaced');
+  });
+
   it('asks before another archive takes the place of the draft', async () => {
     await open();
     type((t) => t.replace('1.0.0', '1.1.0'));

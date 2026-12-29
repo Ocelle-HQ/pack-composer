@@ -56,6 +56,11 @@ describe('a draft', () => {
     expect(fileOf(change(d, 'README.md', 'Rules', 'Other'), 'README.md').now).toEqual(new TextEncoder().encode('\uFEFF# Other\n'));
   });
 
+  it('takes no character that would make a text no text', async () => {
+    const d = withText(await draft(), 'README.md', 'a\0b');
+    expect(textOf(fileOf(d, 'README.md'))).toBe('ab');
+  });
+
   it('leaves out the manifest once something changed, and only then', async () => {
     const d = await draft();
     expect(leavesOutManifest(d)).toBe(false);

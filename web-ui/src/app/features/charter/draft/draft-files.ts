@@ -90,7 +90,9 @@ export function textOf(file: DraftFile): string | null {
 }
 
 /** The draft with the text of one file as edited in a text field. The manifest and files that are not text stay. */
-export function withText(draft: Draft, path: string, edited: string): Draft {
+export function withText(draft: Draft, path: string, typed: string): Draft {
+  // With this character in it a file is no text any more, and could not be mended here.
+  const edited = typed.replaceAll('\0', '');
   return {
     ...draft,
     files: draft.files.map((file) => {

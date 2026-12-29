@@ -25,6 +25,12 @@ import { DISCARD } from './drafts.page';
         (save)="state.handOver()"
         (discard)="discard()"
       />
+      @if (state.refused(); as r) {
+        <p class="border-destructive/40 bg-destructive/5 rounded-md border p-3 text-sm">
+          <span class="font-mono break-all">{{ r.name }}</span> was not opened, and this draft stays.
+          <a class="underline underline-offset-4" routerLink="/drafts">See why</a>
+        </p>
+      }
       @if (!state.hasPackFile()) {
         <p class="border-caution-border bg-caution-surface rounded-md border p-3 text-sm">
           There is no <span class="font-mono">pack.yaml</span> at the top of this archive, so it may be no pack, or be packed one folder too deep.
@@ -110,7 +116,7 @@ export class DraftContentPage {
   private stay = false;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.state.forgetNews());
+    inject(DestroyRef).onDestroy(() => this.state.news.set(''));
     afterRenderEffect(() => {
       this.file();
       untracked(() => {
