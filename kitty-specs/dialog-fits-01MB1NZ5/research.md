@@ -30,6 +30,7 @@ Measured in Chromium only, on the fixture build of the parent branch.
 
 ## The checks
 
-- On the unfixed code 18 of the 24 checks of `e2e/confirm-dialog.spec.ts` fail in one theme (Cancel in view: 23%, 0% and 0%; the dialog ends at 581 in 500 and 300, at 333 in 200). The six that pass are those that say what stays: where it fits, Escape and the return of the focus, axe.
+- On the unfixed code 20 of the 26 checks of `e2e/confirm-dialog.spec.ts` fail in one theme (Cancel in view: 23%, 0% and 0%; the dialog ends at 581 in 500 and 300, at 333 in 200). The six that pass are those that say what stays: where it fits, Escape and the return of the focus, axe.
 - With the change all pass in both themes.
 - By hand, with the browser's own text size at 32 px: at 320 x 500, 640 x 200 and 320 x 120 the dialog opens at the title and Tab brings Cancel wholly on screen.
+- The first review found that a button with the focus ended 3 to 5 px outside a window of 390 x 400 when the text grew from 100% to 200%: the buttons take 0.15 s to grow, longer than the dialog. The parts of the dialog are observed as well now. The check for it was red on the first version (92% and 95% in view) and is green now.

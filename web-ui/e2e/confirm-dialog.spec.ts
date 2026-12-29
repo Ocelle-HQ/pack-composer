@@ -51,7 +51,7 @@ async function ask(page: Page, { width, height, text }: Look, id = 'my-project')
   await settle(page);
 }
 
-/** The dialog grows a little while it appears. */
+/** Until all that moves has come to rest. */
 const settle = (page: Page) =>
   page.evaluate(async () => {
     await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
@@ -183,6 +183,20 @@ for (const name of ['Cancel', 'Delete']) {
     await setText(page, 200);
     await expect(button(page, name)).toBeInViewport({ ratio: 1 });
     await expect(button(page, name)).toBeFocused();
+  });
+}
+
+for (const name of ['Cancel', 'Delete']) {
+  test(`${name} is wholly on screen once it has grown with the text`, async ({ page }) => {
+    await ask(page, { width: 390, height: 400, text: 100 });
+    if (name === 'Delete') await page.keyboard.press('Tab');
+
+    await setText(page, 200);
+    // The buttons take a moment to grow, longer than the dialog.
+    await settle(page);
+
+    await expect(button(page, name)).toBeFocused();
+    await expect(button(page, name)).toBeInViewport({ ratio: 1 });
   });
 }
 

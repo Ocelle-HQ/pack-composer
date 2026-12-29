@@ -115,10 +115,11 @@ export class ConfirmDialog {
       }
       if (typeof ResizeObserver === 'undefined') return;
       // Keeps a control that has the focus in sight. Not the heading: a person who reads keeps their place.
+      // The parts are observed too, because the buttons go on growing with the text after the dialog has its size.
       const observer = new ResizeObserver(() =>
         content.querySelector(':focus:not(h2)')?.scrollIntoView({ block: 'nearest' }),
       );
-      observer.observe(content);
+      for (const part of [content, ...content.children]) observer.observe(part);
       onCleanup(() => observer.disconnect());
     });
   }
