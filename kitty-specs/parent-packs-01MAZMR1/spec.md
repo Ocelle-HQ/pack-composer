@@ -156,6 +156,23 @@ Charter holds a pack the wanted one builds on, but at another version, under ano
 | C-005 | No new dependency | No runtime dependency is added. | Technical | High | Open |
 | C-006 | After the registration display | The build starts when the registration display work (issue #18) is merged, and uses its matching of held packs. | Scope | High | Open |
 
+### Rulings this design is bound by
+
+From Wayfinder, [Administering Charter through an interface](https://github.com/open-kitty/wayfinder/blob/main/docs/architecture/logical-architecture.md#administering-charter-through-an-interface) and [Questions left by Operation Front Door II](https://github.com/open-kitty/wayfinder/blob/main/docs/plans/open-decisions.md#questions-left-by-operation-front-door-ii), dispositions of 24 December 2026.
+
+| | Text | What it means here |
+|---|---|---|
+| Q-6, **decided** | "Present the information Charter actually provides. Do not reproduce composition or resolution logic in the frontend." | No version is matched with a range, no order worked out, no verdict given (C-001, C-002). See the open point below |
+| Q-5, **decided** | "Consume Open Packs' published registration index. Charter remains authoritative for registered packs." | The list is made from the index; what is held comes from Charter only |
+| Q-4, **decided** | "Ordinary unsaved frontend state suffices. No dedicated draft persistence mechanism." | A half-done run is not stored (C-003) |
+| *Candidate*, not decided | "Where Charter does not yet answer something […] the interface says so rather than computing it." | The page says that Charter has not said which version one's own pack asks for |
+
+**The open point.** The list follows `depends_on` from one index entry to the next until it meets held packs. It repeats what the index lists, but putting it together is a step the index does not take. Q-6 does not say whether that is "resolution logic", and this design does not claim that it settles it. Ruling [B3-4](https://github.com/open-kitty/wayfinder/blob/main/docs/context/architect-rulings-2026-12-12-b2-b3.md) of 12 December lets declared transitive dependencies be resolved "without manual enumeration", but it speaks of activations and not of a frontend, so it is not relied on.
+
+The question for the Architect: *Q-6 says "Do not reproduce composition or resolution logic in the frontend." May Pack Composer follow the `depends_on` entries of Open Packs' published index from pack to pack, without comparing versions and in the published order, to show a person which packs are not held before they agree to register them?*
+
+If the answer is no, the list starts with the wanted pack alone. Each row shows what its own index entry asks for, with "not held" where that is so, and the person adds those packs one by one. The page then follows nothing; agreeing, the run and everything after it stay the same.
+
 ### What it deliberately does not do
 
 - It removes nothing and takes nothing back.

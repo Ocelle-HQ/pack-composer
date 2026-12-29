@@ -18,6 +18,8 @@ They were drawn with a throwaway prototype on top of the registration display wo
 | Size | about 900 lines and tests | about a third less | about a quarter more |
 | Main risk | an account of a half-finished run that is wrong | a person gives up or loses the thread halfway | breaks when Charter rewords a sentence |
 
+None of the three matches a version with a range or works out an order. A and B follow the index's `depends_on` from pack to pack; whether ruling Q-6 ("Do not reproduce composition or resolution logic in the frontend") allows that is a question for the Architect, worded in [the spec](../spec.md#rulings-this-design-is-bound-by). If not, A stays as drawn except that the person adds the missing packs to the list one by one. C follows only what Charter answers, but has to read it out of a sentence.
+
 **Recommended: A.** The order is the tedious part, and it is settled in one look; everything that will be sent is on screen before the person agrees. **B** is the choice if no press should ever store more than one pack. **C** is the choice if Charter gets a field for the missing ids, or if knowing about bad content first is worth fetching twice: it would have shown before storing anything that Charter rc.10 refuses the latest Open Packs.
 
 ## A: one agreed list

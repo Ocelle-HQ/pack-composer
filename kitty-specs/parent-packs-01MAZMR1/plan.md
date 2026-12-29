@@ -44,6 +44,8 @@ The Register page gets a list between the press and the first registration. A pu
 
 "The index is discovery only; Charter says what is registered" stays true and stays as it is. "Only the registration in hand is shown" becomes "Only the registration or the run in hand is shown".
 
+**The rulings of 24 December 2026** (Q-4, Q-5, Q-6, quoted in the spec) are kept as they stand: nothing stored, the index for discovery, no version matching and no ordering in the page. Whether following `depends_on` from pack to pack is "resolution logic" in the sense of Q-6 is not settled by it. The spec has the question for the Architect and what is built if the answer is no: the walk in the list function is replaced by adding packs by hand, a small part of IC-02, and the architecture text above is then not changed.
+
 **Decisions deferred to the operator**
 
 [NEEDS CLARIFICATION: how much one click may do] <!-- decision_id: 01MAZMSNGZGQPDT8R050EW6SX3 -->
@@ -213,6 +215,27 @@ Each test is seen to fail first.
 | NFR-005 | all | both suites and the build | none |
 
 Story 1 scenario 7 (the list changed) and story 2 scenario 9 (the note after "no answer") are tested with IC-05 and IC-02. Not drawn: a run stopped by the person, and an index that was not read; both use the words of the spec in layouts already shown.
+
+## Build order and branches
+
+The build follows in this mission once the direction is chosen, without waiting for pull request 21.
+
+- The product work builds on `claude/18-registration-display` at `9b37023`, which rewrites the same page and state. It is merged into the mission branch once, before the first product commit; that merge has no conflicts today.
+- Our own commits stay apart from it: none mixes a change to that branch's own work with ours, so that they can be moved onto `main` once 21 is merged.
+- The clean branch `claude/8-parent-packs` is made from upstream `main` at the end and pushed once, with proof that it merges with the other open branches. The pull request opens only after 21 is merged.
+
+If review changes 21, this is what would need rework:
+
+| Changed there | Rework here |
+|---|---|
+| `HeldPack`, `HeldMatch` or how held packs are matched | IC-02: action and precondition, and their tests |
+| the `requests` stream, `RegistrationInHand`, `stale` | IC-01, and IC-03 where it uses the result |
+| columns or buttons of the index table | IC-02: button text and name, ranges, width |
+| the focus code or the live region of the page | IC-05 |
+| the form's inputs | IC-04 |
+| the fixture port | test set-up everywhere |
+
+The way a run goes, what it says and the ids of a refusal (`unheld-packs.ts`) do not depend on it.
 
 ## Rough size
 
