@@ -255,7 +255,6 @@ describe('RegistrationPage', () => {
     expect((await row.click('Preview'))?.slice(1)).toEqual([true, { ifMatch: '"sha256:p"' }]);
   });
 
-
   it("shows Charter's refusal to preview over another pack as it came", async () => {
     const row = await firstRow(holding({ foundation: 'D-X' }, { registerFromSource: ANOTHER_PACK_REFUSED }));
     await row.click('Preview');
