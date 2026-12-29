@@ -146,6 +146,43 @@ describe('RegistrationPage, with the packs a pack builds on', () => {
     expect(text(p.rowButton('event-driven'))).toBe('Replace');
   });
 
+  describe('the second click of a double click', () => {
+    /** One click as the browser counts it: 2 is the second of a double click, 0 a key. */
+    const click = async (p: Awaited<ReturnType<typeof open>>, b: HTMLButtonElement | undefined, detail: number) => {
+      b!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail }));
+      await p.pass();
+    };
+
+    it('registers, previews and opens nothing in the index, wherever the page moved it', async () => {
+      const p = await open(new HoldingFixturePort(['foundation']));
+      await click(p, p.rowButton('foundation'), 2);
+      await click(p, p.rowButton('testing'), 2);
+      await click(p, p.el.querySelector<HTMLButtonElement>('[aria-label="Preview testing"]')!, 2);
+      await click(p, p.rowButton('event-driven'), 2);
+      expect(p.sent()).toEqual([]);
+      expect(p.panel()).toBeNull();
+    });
+
+    it('agrees to nothing, asks for nothing and closes nothing in the list', async () => {
+      const p = await open(new HoldingFixturePort());
+      await click(p, p.rowButton('event-driven'), 1);
+      for (const label of ['Register these 6 packs', 'Ask Charter for event-driven alone', 'Close']) {
+        await click(p, p.button(label), 2);
+        expect(p.title()).toBe('event-driven builds on packs Charter does not hold');
+      }
+      expect(p.sent()).toEqual([]);
+    });
+
+    for (const [what, detail] of [['a single click', 1], ['a key', 0]] as const) {
+      it(`is told from ${what}, which works`, async () => {
+        const p = await open(new HoldingFixturePort());
+        await click(p, p.rowButton('event-driven'), detail);
+        await click(p, p.button('Register these 6 packs'), detail);
+        expect(p.sentNames()).toEqual(['foundation']);
+      });
+    }
+  });
+
   it('sends nothing when the list is opened and closed', async () => {
     const p = await listed();
     await p.press(p.button('Close'));

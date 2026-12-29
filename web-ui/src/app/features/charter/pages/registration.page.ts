@@ -20,6 +20,13 @@ import { RegistrationState, type RegistrationRequest } from '../state';
 /** Puts focus on one element, if it is there. */
 type MoveFocus = (options: FocusOptions) => void;
 
+/** A key counts as no click, so it always passes. */
+function ignoreSecondClick(event: MouseEvent): void {
+  if (event.detail < 2 || !(event.target as Element).closest('button')) return;
+  event.preventDefault();
+  event.stopPropagation();
+}
+
 /**
  * Register packs with Charter: from Open Packs' published index, or a pack of
  * your own. Registering makes a pack available; an activation puts it in
@@ -155,6 +162,8 @@ export class RegistrationPage {
   private opener: HTMLElement | null = null;
 
   constructor() {
+    // Before any button hears of it: what is pressed moves the page, and the second click of a double click would press whatever came under the pointer.
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.addEventListener('click', ignoreSecondClick, true);
     // The answer may take the button away that asked for it.
     effect(() => {
       const reading = this.state.holdingsView().refreshing || this.state.index.view().refreshing;
