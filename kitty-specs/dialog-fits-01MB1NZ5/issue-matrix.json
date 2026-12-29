@@ -1,7 +1,7 @@
 {
   "rows": {
     "#64": {
-      "evidence_ref": "web-ui/e2e/confirm-dialog.spec.ts",
+      "evidence_ref": "fix(web-ui): let the question before a deletion fit a small window; web-ui/e2e/confirm-dialog.spec.ts",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -9,7 +9,7 @@
       "scope": null,
       "source_file": "spec.md",
       "title": "The question before deleting an activation does not fit a small window with enlarged text",
-      "verdict": "unknown",
+      "verdict": "fixed",
       "wp": "WP01"
     }
   },
