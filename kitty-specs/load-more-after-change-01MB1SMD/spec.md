@@ -54,7 +54,7 @@ Charter cannot be reached when "Load more" is pressed, or refuses for another re
 
 - The list changes again while it is read again: what came is shown, even if that is less than before; the person is told as before, and the button starts from the start once more. Each press is one attempt.
 - A reading of the list stopped half-way for another reason: the page says nothing of a change, and the button asks for the rest.
-- Charter refuses every place, for example because of a fault: each press brings the first part of the list with the refusal below it, never a request that nobody asked for.
+- Charter refuses every place, for example because of a fault: each press is one attempt. It brings the list from its start, as far as Charter gives it in one page, and the refusal comes then or at the next "Load more". Nothing is asked for without a press.
 - The place was refused for another reason than a change: what the page says is still true, and the button still helps.
 - The filter is changed while the refusal is shown: the refusal goes, as today.
 - The artefacts of a pack use the same list. Charter does not refuse a place there because of a change. If it refuses one for another reason, that place is of no use either: the same button, and no word of a change.

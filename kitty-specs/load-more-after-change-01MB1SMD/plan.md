@@ -5,7 +5,7 @@
 
 ## Summary
 
-A paged list that is refused a place forgets it. The page then says that the list may have changed meanwhile, and its one button reads the list again from the start, in the way the list already has for that, and brings the next rows as well. On the page of an activation the button reads the rest of the page again too. Everything else stays as it is.
+A paged list that is refused a place forgets it. The page then says that Charter does not continue the list from here, on an activation also that a change may be the reason, and its one button reads the list again from the start, in the way the list already has for that, and brings the next rows as well. On the page of an activation the button reads the rest of the page again too. Everything else stays as it is.
 
 ## Technical Context
 
@@ -17,7 +17,7 @@ A paged list that is refused a place forgets it. The page then says that the lis
 **Project Type**: web
 **Performance Goals**: no request without a press
 **Constraints**: the explanation of a refusal is never read by the page
-**Scale/Scope**: 4 or 5 product files, 1 document, 2 new spec files, 2 existing spec files with a changed example
+**Scale/Scope**: 4 or 5 product files, 1 document, 2 new spec files, 4 existing spec files with a changed example, label or step
 
 ## Charter Check
 
@@ -70,7 +70,7 @@ The button says "Read the list again", because that is what it is for; that the 
 
 `claude/mission-list-keeps-pages` already starts a list anew from the button below it, when a re-read stopped half-way: `start(current, true, true)`. Old rows, reason and button stay until the new rows are in, they are replaced as a whole, and the focus goes to the first row that was not there before. This mission uses that for every later page, so there is one way.
 
-The rule when to do so becomes one as well: after a refused place, and only then. The base does it after a refused re-read, and remembers that in `inPart`; that memory goes.
+The rule when to do so becomes one as well: after a refused place, and only then. The base does it only after a re-read that stopped half-way, and remembers that in `inPart`; that memory goes.
 
 The press was made to get more. So the new reading asks for one page more than is shown, in the size in which Charter gave its pages. After a re-read that stopped half-way the list already wants more than it shows, and nothing is added. The number of rows wanted grows once for each press at most.
 
@@ -80,7 +80,7 @@ The press was made to get more. So the new reading asks for one page more than i
 |---|---|
 | `paged-list.ts` | `startsOver`, computed from the view of the later page: refused, 400, no code. `loadMore()` then starts the list anew as above. `inPart` goes. An option `startedOver` tells the owner of the list once the new rows are in |
 | `activation.state.ts` | uses that option to read the rest of the page again; `reloadAll()` is that and the list. So `loadMore()` of the list is still the only way to ask, and no page can choose the wrong one |
-| `later-page.ts` | an input `startsOver`: the sentence above Charter's refusal, as an `app-announced-note`, and "Read the list again" on the button; an input `reason` for what the page knows of the possible reason |
+| `later-page.ts` | an input `startsOver`: the sentence above Charter's refusal, as an `app-announced-note`, and "Read the list again" on the button; an input `possibleReason` for what the page knows of the possible reason |
 | Pages of an activation and of a pack | hand `startsOver` on; that of an activation gives the reason |
 | `docs/architecture.md` | the rule for later pages |
 
@@ -111,12 +111,14 @@ web-ui/src/app/features/charter/
 ├── organisms/later-page.ts
 ├── pages/
 │   ├── activation.page.ts, pack.page.ts
+│   ├── changed-row-stays.spec.ts           # label changed
 │   ├── later-page.spec.ts                  # example changed
 │   └── list-starts-over.spec.ts            # new
 └── state/
     ├── activation.state.ts
     ├── paged-list.ts
     ├── paged-list-again.spec.ts            # example changed
+    ├── paged-list-keeps-rows.spec.ts       # one step changed
     └── paged-list-starts-over.spec.ts      # new
 ```
 
