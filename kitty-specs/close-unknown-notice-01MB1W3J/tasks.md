@@ -16,7 +16,7 @@ One package with one commit.
 
 **Prompt**: [tasks/WP01-the-unknown-outcome-can-be-closed.md](tasks/WP01-the-unknown-outcome-can-be-closed.md)
 **Goal**: the notice about an unknown outcome has the "Dismiss" of the others (FR-001 to FR-003).
-**Independent test**: the three new tests fail on the unfixed code because there is no "Dismiss", and pass with it.
+**Independent test**: the four new tests fail on the unfixed code because there is no "Dismiss", and pass with it.
 **Dependencies**: none
 
 T001 The failing tests, shown red (WP01)

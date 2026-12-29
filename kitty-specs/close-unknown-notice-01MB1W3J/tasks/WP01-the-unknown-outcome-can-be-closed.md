@@ -47,11 +47,11 @@ Make the change as `plan.md` describes it, in one commit with its tests and its 
 
 ### T001 - The failing tests
 
-The three tests of `plan.md`. Run them on the unfixed code and keep the messages in `red-proof.md`.
+The four tests of `plan.md`. Run them on the unfixed code and keep the messages in `red-proof.md`.
 
 ### T002 - The change
 
-The button in the case `unavailable`, below the message and outside the alert. In `docs/architecture.md`: each notice can be closed, and none but the stale one goes by reading.
+The button in the case `unavailable`, below the message and outside the alert. In `docs/architecture.md`: the person can close each notice.
 
 ### T003 - Proof
 

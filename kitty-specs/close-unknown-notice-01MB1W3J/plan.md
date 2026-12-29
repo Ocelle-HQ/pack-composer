@@ -34,7 +34,7 @@ No violations.
 | Point | Decision | Not chosen |
 |---|---|---|
 | Place | Below the message, on the left, as for a refused change | At the right of the message, as for a done change: that has a short title beside it, this one is a long sentence, which gets no room at 320 pixels |
-| Inside or outside the alert | Outside, as for a refused change: the alert holds the message only, so a screen reader is told that and not the button | Inside: the word "Dismiss" would be read with the message |
+| Inside or outside the alert | Outside, as for a refused change: the alert, which interrupts, holds the message only. The polite live region of the page is around both, so a screen reader may still name the button, as it may there | Inside: "Dismiss" would belong to the message |
 | A button to read again in the notice, as for a stale change | No: not asked for, and "Read again" stands at the top | |
 | Closing | The output `dismiss`, which the page binds already | |
 
@@ -44,7 +44,8 @@ No violations.
 |---|---|
 | "Dismiss" closes the notice about an unknown outcome and hands the focus to the chosen tab | `pages/focus-while-changing.spec.ts`, one more row |
 | The steps of the report: not answered, "Read again", the notice stays, "Dismiss" | the same file |
-| The same for the deletion of an activation that cannot be read | `pages/delete-unreadable.spec.ts` |
+| Closed while Charter is still away: the notice goes, the section still says that Charter is unavailable | the same file |
+| The same for the deletion of an activation that cannot be read; closing sends nothing | `pages/delete-unreadable.spec.ts` |
 
 That no notice goes by itself is held by `pages/stale-notice.spec.ts` already.
 
