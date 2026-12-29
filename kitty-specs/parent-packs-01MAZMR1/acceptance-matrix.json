@@ -158,11 +158,11 @@
       "criterion_id": "FR-014",
       "description": "Verify FR-014 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "registration-list.spec.ts (organism): 'does not let a held version that differs from the range stand in the way'; 'names the id a pack is held under, and why Charter refuses its closure'; index-table ranges in registration.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:15:40.964006+00:00",
+      "notes": "Also done with the finished page, the real host, Charter rc.10 and published archives"
     },
     {
       "criterion_id": "FR-015",
