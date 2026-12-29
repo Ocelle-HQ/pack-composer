@@ -2,8 +2,8 @@
 
 **Mission Branch**: `claude/mission-mission-type-page`
 **Created**: 2026-12-29
-**Status**: Draft
-**Input**: One bug of open-kitty/pack-composer: "The page of a mission type shows an empty state, 'Required: no' and a broken pack link." The orchestrator's brief replaces the discovery interview: it states the expected behaviour, the direction of the repair, the limits and the proof wanted.
+**Status**: Ready
+**Input**: Issue #35 of open-kitty/pack-composer: "The page of a mission type shows an empty state, 'Required: no' and a broken pack link." The orchestrator's brief replaces the discovery interview: it states the expected behaviour, the direction of the repair, the limits and the proof wanted.
 
 ## Intent Summary
 
@@ -40,8 +40,8 @@ A person opens the mission type `software-dev` from the list of what is in force
 
 **Acceptance Scenarios**:
 
-1. **Given** a mission type in force, **When** its page is opened, **Then** "From pack" is the only row, and it links to `/packs/foundation/mission_type/software-dev`.
-2. **Given** the same page, **When** it is shown, **Then** the words State, Reason, Required, Policy, Enforcement, Revision and Governance fingerprint name no row, and no badge is there.
+1. **Given** a mission type in force, **When** its page is opened, **Then** "From pack" is the only row of its header, and it links to `/packs/foundation/mission_type/software-dev`.
+2. **Given** the same page, **When** it is shown, **Then** the words State, Reason, Required, Policy, Enforcement, Revision and Governance fingerprint name no row of the header, and no badge is there. (The body below shows its own members, as Charter names them.)
 3. **Given** the same page, **When** it is shown, **Then** the line above the heading names the kind and the activation, and the mission type's steps are below.
 
 ### User Story 2 - Other kinds keep what Charter answered (Priority: P1)
@@ -74,7 +74,7 @@ A person opens a directive. Every row is there as before, and "Required" says "n
 | FR-002 | Unanswered is left out | As a person on that page, I want a row for a part of the standing only when Charter answered it. | High | Open | [fix] | no |
 | FR-003 | Heading and context from the address | As a person on that page, I want the activation and, without a title, the id to be shown also when Charter's answer does not repeat them. | High | Open | [fix] | no |
 | FR-004 | Answered is shown | As a person on that page, I want every part of the standing Charter did answer shown in Charter's words, and "no" when Charter said not required. | High | Open | [ratchet] | yes, paired with FR-002 |
-| FR-005 | The stand-in answers as Charter does | As a developer, I want the fixtures and the types to describe the read of a mission type as Charter answers it, so that a page that relies on more fails its tests or does not compile. | Medium | Open | [fix] | no |
+| FR-005 | The stand-in answers as Charter does | As a developer, I want the fixtures and the types to describe the read of a mission type as Charter answers it, so that a page that relies on more fails its tests and, where the compiler can see it, does not compile. | Medium | Open | [fix] | no |
 
 ### Non-Functional Requirements
 

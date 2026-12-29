@@ -14,7 +14,7 @@ Checked on upstream `main` at `8d72e3f`, against Charter's contract at tag `serv
 | "mission_type under", without the activation (not in the report) | `e.activationId` |
 | "—" for Reason and Policy | a dash stands for an absent value |
 
-`EffectiveArtifact` and `EffectiveArtifactDetail` declare these members as always there, and the fixture port has no mission type under an activation at all: it refuses the read.
+`EffectiveArtifact` and `EffectiveArtifactDetail` declare `artifactId`, `state`, `activationId`, `revision` and `governanceFingerprint` as always there. `required`, `reason` and `policy` are optional already: "Required: no" comes only from the template, which turns "not there" into "no", and no type would catch it. It needs a test of its own. The fixture port has no mission type under an activation at all: it refuses the read.
 
 ## The other kinds, one effective read each
 
@@ -38,4 +38,29 @@ Checked on upstream `main` at `8d72e3f`, against Charter's contract at tag `serv
 
 1. The list links an `anti_pattern` (145 of 445 items) to a page Charter refuses with 404 `kind_not_found`. Charter gives such an item no link.
 2. The body of an agent profile or a skill under an activation is the whole effective read, not an envelope with one body member. `ArtifactBody` then shows every member as content, the standing a second time included, and `effectiveBody` is typed as an envelope although the answer has `artifactId` instead of `id`. Nothing shown is untrue.
-3. A mission type's and an agent profile's page read the same address twice, once for the standing and once for the body.
+3. `mission-type-definition.ts` reads the member `lifecycle`, but Charter names it `workPackageLifecycle`. A mission type with one would get the sentence "Charter's answer names no lifecycle for this mission type", which would be untrue, also on the page of the pack. No mission type of Open Packs `v0.4.0` has one, so nothing untrue is shown today. The cause is a wrong name, and an open branch tests the present one.
+4. A mission type's and an agent profile's page read the same address twice, once for the standing and once for the body.
+
+## Review of the spec and the plan
+
+| Finding | Outcome |
+|---|---|
+| The mission type's lifecycle is read under a wrong name | listed above, not repaired |
+| The type should leave out `activationId` too: the compiler then catches it | done |
+| "The only row" is true of the header, not of the body | spec corrected |
+| The test with a partial answer uses one no kind gives | kept, and the test says so |
+| The compiler does not notice extra or misspelled members in a fixture | accepted; the tests compare whole lists of rows |
+
+## Review of the tasks
+
+| Finding | Outcome |
+|---|---|
+| The obvious name for the fixture, `missionType`, exists on an open branch; the merge is clean and the merged tree does not compile | name fixed in the task: `effectiveMissionType` |
+| A repair that goes by kind and keeps the dashes would pass | test with a partial answer of a directive added |
+| "No text holds undefined" passes on the unfixed code | dropped; the link and the heading are tested themselves |
+| Rows read from the whole page would include the body's | limited to the header |
+| Several faults in one test: only the first is seen failing | one test for each; what works already is listed as a guard |
+| The spec file would not compile on the unfixed types | the answers are constants of the spec file, typed `unknown` |
+| No test for the refusal of an unknown mission type | added |
+| The compiler sees less than the plan said | plan corrected |
+| The documentation's bullet had no content | written into the task |

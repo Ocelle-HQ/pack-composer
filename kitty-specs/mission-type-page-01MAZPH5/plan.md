@@ -35,10 +35,10 @@ No violations.
 | Part | Change | Not chosen |
 |---|---|---|
 | Page | link `['/packs', e.packId, e.kind, artifactId()]`; heading and context line from `artifactId()` and `activationId()`; each row inside an `@if` on its own member, `required` by "is it there" and not by "is it true" | Follow `_links.artifact`: it is an API address, and turning it into a page address means parsing it. A special case for the kind `mission_type`: would miss the asset and the next kind |
-| Types | `EffectiveArtifactDetail` stands by itself: `kind` and `packId` always, every part of the standing optional, no `artifactId` and no index signature, so a page that uses the id of the answer or prints a missing state does not compile | A union of two shapes told apart by `kind`: Charter's kinds are an open word list here. Making `EffectiveArtifact` (the list's item) optional too: the list always answers it |
+| Types | `EffectiveArtifactDetail` stands by itself: `kind` and `packId` always, every part of the standing optional, no `artifactId`, no `activationId` and no index signature, so a page that takes either id from the answer or prints a missing state does not compile | A union of two shapes told apart by `kind`: Charter's kinds are an open word list here. Making `EffectiveArtifact` (the list's item) optional too: the list always answers it |
 | Fixture port | the effective read and the body of the mission type `software-dev` answer Charter's envelope; the list of the effective set stays as it is | Adding it to the list: other tests, also on open branches, count its rows |
 
-The compiler cannot see the third fault: `e.required ? 'yes' : 'no'` is valid for an optional boolean. A test holds it.
+The compiler then catches both ids taken from the answer and a badge without a word. It does not see the rest: a template may print an optional value, and `e.required ? 'yes' : 'no'` is valid for an optional boolean (`required` is optional on `main` already). Tests hold those.
 
 ## Project Structure
 
