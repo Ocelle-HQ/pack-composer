@@ -1,9 +1,9 @@
 diff --git a/web-ui/e2e/enlarged-text.spec.ts b/web-ui/e2e/enlarged-text.spec.ts
 new file mode 100644
-index 0000000..04c1f39
+index 0000000..0c36265
 --- /dev/null
 +++ b/web-ui/e2e/enlarged-text.spec.ts
-@@ -0,0 +1,209 @@
+@@ -0,0 +1,216 @@
 +import { expect, test, type Page } from '@playwright/test';
 +
 +/** Text at 200% on a narrow window: what does not fit side by side stands below each other (WCAG 2.2, 1.4.10). */
@@ -162,6 +162,13 @@ index 0000000..04c1f39
 +  }
 +  await enlarge(page, 100);
 +  expect(await brokenWords(page, 'main table'), 'the table at 100% and 1024').toEqual([]);
++  // Below 56rem the values stand below each other, each under its name, and it is still a table to a screen reader.
++  const names = () => page.getByRole('alert').locator('td').evaluateAll((cells) => cells.map((c) => getComputedStyle(c, '::before').content));
++  expect(await names()).toEqual(['none', 'none', 'none']);
++  await page.setViewportSize({ width: 390, height: 800 });
++  expect(await names()).toEqual(['"Pointer" / ""', '"Code" / ""', '"Detail" / ""']);
++  await expect(page.getByRole('row').filter({ has: page.getByRole('columnheader', { name: 'Pointer', exact: true }) })).toHaveCount(1);
++  await expect(page.getByRole('cell', { name: violation.pointer, exact: true })).toBeVisible();
 +});
 +
 +test('at the normal text size "Dismiss" stays beside what was done', async ({ page }) => {

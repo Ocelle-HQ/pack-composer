@@ -59,4 +59,9 @@ The relations page, its card, an activation that Charter cannot read, and the bu
 - Pictures at the normal text size, all pages and tabs with details open, 320, 390, 768 and 1280 px, light and dark: 136 pairs, the same. In some runs one pair differed, each time another one; the same tab taken 25 times at two widths was the same on both builds, so this is the moment of the picture, not the change.
 - Pictures at the normal text size of states after an action, refusals and long values, six widths: the same where the content fitted into its frame before. They differ where a value ran into or over the edge of its frame, and in the table of violations below 896 px.
 - axe (WCAG 2.2 A and AA): no violation on nine pages with all their tabs, at 320 px with text at 200% and at 1280 px at 100%, light and dark, before and after; none on a refusal with violations at 320, 390 and 1280 px.
-- Not checked: Firefox, Safari, a screen reader. In Chromium the table keeps its roles when its rows are blocks; other browsers may read it as plain text, in the same order.
+- The tree of Chromium for screen readers has the same table, rows, cells and column headers at 320, 390 and 1280 px as before, so no roles are set by hand.
+- Not checked: Firefox, Safari, a screen reader. Another browser may drop the roles when rows are blocks.
+
+## For pull request 40
+
+It lets every cell of the same table break (`break-all`, `wrap-anywhere`). Alone, that gives columns a letter wide at 200%, as our first version did. With both in, the blocks below 56rem repair it; from 56rem its codes still break where the browser gives the detail more room.
