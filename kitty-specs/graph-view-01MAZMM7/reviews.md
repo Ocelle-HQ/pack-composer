@@ -84,3 +84,31 @@ Six fresh reviewers, each with a profile loaded and without the author's conclus
 | An old title vanishing on "Read again" | Tested with promises held back |
 
 Found by the author while checking: lines drawn over text keep axe from judging the contrast below. They are now drawn only in the gaps.
+
+## Work packages, built
+
+Each package was built test first by one agent and reviewed by another that had not seen it before. All four were approved in the first round. What the reviews found was small and went into the next package.
+
+| Package | Found in review | Done |
+|---|---|---|
+| WP01 | Three guards worked but no test held them | Tests, WP02 |
+| WP02 | A sentence without a name for a wrong address; a guard that never applied; no singular | WP03 |
+| WP03 | The ends of the picture's lines held by no unit test; List and Picture alike in forced colours; an empty offering explained the picture | WP04 |
+| WP04 | Arrow heads held by no test; one phrase of the documentation inexact | After the second opinion |
+
+Two counts in the published notes are wrong: for WP03, 37 (not 38) of 46 trial breaks failed a test; for WP04, of 21 breaks 16 failed a browser test, 2 more a unit test, and 3 none. One of those three now fails a test; the other two (lines or icons made see-through) are not noticed.
+
+## Second opinion on the whole change
+
+Two fresh reviewers, before acceptance, so that the repairs belong to the mission.
+
+| Finding | Done |
+|---|---|
+| Every page loaded the new views, 43.5 kB more: the build's "initial total" does not show the chunk that all pages share | Not exported from the index files; a browser test that fails without this |
+| Licences of the copied icons incomplete | THIRD-PARTY-NOTICES.md |
+| The list does not say what to do; two phrases hard to read | Reworded |
+| Tests that repeat each other | Taken out |
+| Arrows point to what is needed on the relations page, and to what needs it in the picture | Left as the operator chose it from the pictures; the sentence above the picture says it. Passed on as a question for later |
+| A node with only a tension also says that nothing points at it | Left: a tension has no direction |
+
+Not done by anyone: a run with a real screen reader, and with a browser other than Chromium.
