@@ -94,6 +94,13 @@ streamed through to Charter.
 Its own problems carry a `host_` code and an `X-Pack-Composer-Host` header, so the page tells them apart from
 Charter's.
 
+## Reading again
+
+A person reads something again with "Read again" or a button in a section; the page does so itself after a change.
+
+- **No request to read is dropped.** One made while the same thing is still being read waits for that read, and the
+  older answer is not shown. A paged list starts anew at once instead, and a later page of it goes back to loading.
+
 ## What is deliberately not here
 
 - No registry, activation store or conflict resolution of its own.
