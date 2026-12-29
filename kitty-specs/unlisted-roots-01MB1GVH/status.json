@@ -30,7 +30,8 @@
       "last_transition_at": "2026-12-29T19:02:10.046083+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Three product commits, each green alone; red proof in red-proof.md"
+        "Three product commits, each green alone; red proof in red-proof.md",
+        "Review passed after a re-check at dff7c25: no blocker, no should-fix; the folded nits hold, one new nit reported. Checked by running: 116 web UI tests and the build, 6 probes of the restart message and the reading line, 2 breaks, both caught by the committed tests; both sides of the merge kept."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
