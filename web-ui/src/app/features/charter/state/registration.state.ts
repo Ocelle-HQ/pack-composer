@@ -64,6 +64,7 @@ export interface UnreadSource {
 }
 
 function unreadSource(what: string, view: CharterView<unknown>): UnreadSource | null {
+  if (view.refreshing) return { reason: `${what} is being read again.`, failed: false };
   switch (view.status) {
     case 'loading':
       return { reason: `${what} is being read.`, failed: false };
@@ -72,7 +73,7 @@ function unreadSource(what: string, view: CharterView<unknown>): UnreadSource | 
     case 'unavailable':
       return { reason: `${what} could not be read: ${view.problem?.detail || view.reason}`, failed: true };
     default:
-      return view.refreshing ? { reason: `${what} is being read again.`, failed: false } : null;
+      return null;
   }
 }
 

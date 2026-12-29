@@ -393,6 +393,27 @@ describe('RegistrationPage, with the packs a pack builds on', () => {
       expect(p.said.at(-1)).toBe('event-driven builds on packs Charter does not hold.');
     });
 
+    it('says again why what is held could not be read when reading it again fails too', async () => {
+      const p = await agreedTo(new HoldingFixturePort([], { testing: { request: refused(DIGEST) } }));
+      await p.pass(20_000);
+      const reason = 'What Charter holds could not be read: down';
+      const down = unavailable('charter', 'down');
+      p.port.offering = () => Promise.resolve(down) as never;
+      await p.press(p.button('Show what is still missing'));
+      let answer = (_: typeof down) => {};
+      p.port.offering = () => new Promise((resolve) => (answer = resolve)) as never;
+      await p.press(p.button('Read it again'));
+      expect(text(p.panel())).toContain('What Charter holds is being read again.');
+      expect(text(p.panel())).not.toContain(reason);
+      expect(p.button('Read it again')).toBeUndefined();
+      answer(down);
+      await p.pass();
+      expect(text(p.panel())).toContain(reason);
+      expect(p.button('Read it again')).toBeDefined();
+      expect(p.said.slice(-3)).toEqual([`${reason}.`, '', `${reason}.`]);
+      expect(document.activeElement).toBe(p.heading());
+    });
+
     it('is all that speaks while a list or a run is shown, also when reading again fails', async () => {
       const p = await agreedTo(new HoldingFixturePort([], { testing: { request: refused(DIGEST) } }));
       const read = p.port.offering.bind(p.port);
