@@ -79,6 +79,11 @@ export function isTaken(entry: ListEntry): boolean {
   return entry.action.kind === 'create' && entry.match.kind === 'other';
 }
 
+/** The other ids under which Charter holds a pack that would be registered new; it refuses a descriptor id under a second one. */
+export function heldElsewhere(entry: ListEntry): readonly string[] {
+  return entry.action.kind === 'create' && entry.match.kind !== 'none' ? entry.match.elsewhere : [];
+}
+
 /** The entry that takes the place of a held pack, if there is one: only ever a wanted pack. */
 export function replacement(list: RegistrationList): ListEntry | undefined {
   return list.entries.find((e) => e.action.kind === 'replace' || e.action.kind === 'blocked');

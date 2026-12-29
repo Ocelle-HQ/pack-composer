@@ -16,7 +16,9 @@ import {
   askingAgainMayHelp,
   counted,
   forceSentence,
+  heldElsewhere,
   isTaken,
+  namesOf,
   listHeading,
   listLead,
   noAnswerReason,
@@ -174,6 +176,9 @@ interface Row {
                           @if (taken(e)) {
                             <div class="mt-1 max-w-md text-xs">Another pack holds this id. Charter is asked to create only, so that pack is not replaced.</div>
                           }
+                          @if (elsewhere(e); as ids) {
+                            <div class="mt-1 max-w-md text-xs">Charter holds this pack as {{ ids }} and refuses it under a second id.</div>
+                          }
                         }
                         @case ('replace') {
                           would replace the held one
@@ -315,6 +320,7 @@ export class RegistrationListView {
   protected readonly tone = toneOf;
   protected readonly resultOf = resultOf;
   protected readonly taken = isTaken;
+  protected readonly elsewhere = (entry: ListEntry) => namesOf(heldElsewhere(entry));
   protected readonly notInForce = NOT_IN_FORCE;
   protected readonly noAnswer = noAnswerReason;
   protected readonly noticesTitle = FORCE_NOTICES;

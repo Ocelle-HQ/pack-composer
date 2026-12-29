@@ -133,6 +133,28 @@ describe('RegistrationListView, before the person agrees', () => {
     expect(v.button('Register these 6 packs').disabled).toBe(false);
   });
 
+  const TWICE = (ids: string) => `Charter holds this pack as ${ids} and refuses it under a second id.`;
+  const mine = held('event-driven', { packId: 'mine' });
+  const TAKEN = 'Another pack holds this id. Charter is asked to create only, so that pack is not replaced.';
+  for (const [when, packs, says] of [
+    ['another id', [mine], [TWICE('mine')]],
+    ['several other ids', [mine, held('event-driven', { packId: 'yours' })], [TWICE('mine and yours')]],
+    ['another id, and another pack holds its own', [mine, held('event-driven', { descriptorPackId: 'D-OTHER' })], [TAKEN, TWICE('mine')]],
+  ] as const) {
+    it(`says before it is agreed to that Charter refuses the wanted pack where it holds it under ${when}`, () => {
+      const v = render({ list: listOf([held('foundation'), ...packs]) });
+      expect(v.row('event-driven')[4]).toBe(['would be registered new', ...says].join(' '));
+      // Charter decides: it stays possible to agree.
+      expect(v.button('Register these 5 packs').disabled).toBe(false);
+    });
+  }
+
+  it('says no such thing of a pack that is only built on: held under another id, it is left alone', () => {
+    const v = render({ list: listOf([held('foundation', { packId: 'base' })]) });
+    expect(v.row('foundation')[4]).toBe('left as it is');
+    expect(v.text()).not.toContain('under a second id');
+  });
+
   it('shows a pack in no index as such, and says of it nothing that Charter is asked', () => {
     const index = PACKS.map((p) => (p.name === 'testing' ? { ...p, depends_on: [{ name: 'lost', descriptor_pack_id: 'D-LOST', range: '>=1' }] } : p));
     const v = render({ list: listOf([held('foundation'), held('foundation', { packId: 'lost', descriptorPackId: 'D-OTHER' })], { index }) });
