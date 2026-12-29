@@ -30,7 +30,7 @@ flowchart TB
 
 | Folder | Holds | May depend on |
 |---|---|---|
-| `ui/` | Atoms and molecules that know no domain word: the Markdown renderer, the structured-value renderer, loading, empty and error states, badges, breadcrumbs | helm primitives (`libs/ui`), the Angular CDK |
+| `ui/` | Atoms and molecules that know no domain word: the Markdown renderer, the structured-value renderer, loading, empty and error states, badges, breadcrumbs, a button that keeps the focus while it is unavailable | helm primitives (`libs/ui`), the Angular CDK |
 | `features/charter/data-access/` | The contract types, the `Result` type, the `CharterPort` abstraction and its HTTP adapter | — |
 | `features/charter/state/` | Feature-local state on signals: one injectable per page, provided by that page, plus the connection context | the port |
 | `features/charter/organisms/` | Domain organisms: the offering table, artefact body, effective table, problem view, reports. Inputs in, outputs out, no injected services | `ui/`; types only (never values) from `data-access/` and `state/` |
@@ -113,6 +113,15 @@ A person reads something again with "Read again" or a button in a section; the p
 - **A refusal is not the end.** A refused section can be read again from where it stands, as an unavailable one can.
 - **Presets need the packs.** They are read for the packs of an activation. When those could not be read, the presets
   show why, and reading them again starts with the packs.
+
+## Changing something
+
+- **The place on the page is kept.** A browser takes the focus from a button that is disabled. So the button that asked
+  for a change of an activation is not disabled while it has the focus: it says that it is unavailable, looks so, and a
+  press or a held key sends nothing (`ui/hold-focus.ts`). Nor does a press that began then and ends after the
+  answer. Every other button that changes the activation is disabled meanwhile.
+- **One change at a time, from what is shown.** The next one can be made once the page has read again what the last one
+  was made from. In between, it would name a revision already used up.
 
 ## What is deliberately not here
 
