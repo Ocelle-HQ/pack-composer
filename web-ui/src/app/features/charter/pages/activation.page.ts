@@ -169,7 +169,7 @@ import { ActivationState, type ActivationIntent } from '../state';
         <p class="text-muted-foreground mb-3 text-sm">
           A preset adds its members to what the activation selects. Which preset suits is the pack authors' call; Charter applies what you choose.
         </p>
-        <app-charter-view-frame [view]="state.presets.view()" emptyMessage="No pack of this activation declares a preset." (retry)="state.presets.reload()">
+        <app-charter-view-frame [view]="state.presets.view()" emptyMessage="No pack of this activation declares a preset." refusedContext="Charter refused to list this activation's packs" (retry)="state.presets.reload()">
           <app-preset-apply
             [groups]="state.presets.view().data ?? []"
             [disabled]="!state.canWrite()"

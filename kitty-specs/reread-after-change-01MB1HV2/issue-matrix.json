@@ -1,7 +1,7 @@
 {
   "rows": {
     "#51": {
-      "evidence_ref": "",
+      "evidence_ref": "WP01 and red-proof.md",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -9,11 +9,11 @@
       "scope": null,
       "source_file": null,
       "title": "A change made while the page is reading again leaves the old state on screen",
-      "verdict": "in-mission",
+      "verdict": "fixed",
       "wp": "WP01"
     },
     "#53": {
-      "evidence_ref": "",
+      "evidence_ref": "WP02 and red-proof.md",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -21,11 +21,11 @@
       "scope": null,
       "source_file": null,
       "title": "Try again gives no sign that Pack Composer is asking again",
-      "verdict": "in-mission",
+      "verdict": "fixed",
       "wp": "WP02"
     },
     "#54": {
-      "evidence_ref": "",
+      "evidence_ref": "WP03 and red-proof.md",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -33,11 +33,11 @@
       "scope": null,
       "source_file": null,
       "title": "Presets of an activation fall back to loading on every Read again",
-      "verdict": "in-mission",
+      "verdict": "fixed",
       "wp": "WP03"
     },
     "#55": {
-      "evidence_ref": "",
+      "evidence_ref": "WP04 and red-proof.md",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -45,11 +45,11 @@
       "scope": null,
       "source_file": null,
       "title": "A refused section offers no way to ask again",
-      "verdict": "in-mission",
+      "verdict": "fixed",
       "wp": "WP04"
     },
     "#60": {
-      "evidence_ref": "",
+      "evidence_ref": "WP05 and red-proof.md",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -57,7 +57,7 @@
       "scope": null,
       "source_file": null,
       "title": "The Presets tab says \"Loading\" as long as the packs cannot be read",
-      "verdict": "in-mission",
+      "verdict": "fixed",
       "wp": "WP05"
     }
   },

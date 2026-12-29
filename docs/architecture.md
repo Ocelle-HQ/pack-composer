@@ -30,7 +30,7 @@ flowchart TB
 
 | Folder | Holds | May depend on |
 |---|---|---|
-| `ui/` | Atoms and molecules that know no domain word: the Markdown renderer, the structured-value renderer, loading, empty and error states, badges, breadcrumbs | helm primitives (`libs/ui`) |
+| `ui/` | Atoms and molecules that know no domain word: the Markdown renderer, the structured-value renderer, loading, empty and error states, badges, breadcrumbs | helm primitives (`libs/ui`), the Angular CDK |
 | `features/charter/data-access/` | The contract types, the `Result` type, the `CharterPort` abstraction and its HTTP adapter | — |
 | `features/charter/state/` | Feature-local state on signals: one injectable per page, provided by that page, plus the connection context | the port |
 | `features/charter/organisms/` | Domain organisms: the offering table, artefact body, effective table, problem view, reports. Inputs in, outputs out, no injected services | `ui/`; types only (never values) from `data-access/` and `state/` |
@@ -44,11 +44,7 @@ Rules the code keeps:
   (Charter's problem, unchanged) or `unavailable` (the host, Charter or the network could not answer). Unavailable is
   never shown as empty.
 - **Every view has five states**: loading, ready, empty, refused, unavailable. Reading the same thing again (after a
-  write, or "Read again") keeps the previous answer on screen, marked as refreshing, until the new one is in. The
-  section says so above what it shows, in every state but loading; screen readers hear it once for the whole page. A
-  refused section offers to be read again, as an unavailable one does. A section that needs the answer of another read
-  shows why that read failed. When a new read is asked for while the same thing is still being read, one more read
-  follows that one, and the older answer is not shown. A read
+  write, or "Read again") keeps the previous answer on screen, marked as refreshing, until the new one is in; a read
   for something else starts from loading. An answer that cannot be read (cut off, not JSON) is unavailable, not empty.
 - **Words are Charter's.** States, reasons, codes and details are shown as Charter answers them. Colour is a display
   choice; an unknown word is neutral.
@@ -97,6 +93,18 @@ streamed through to Charter.
 
 Its own problems carry a `host_` code and an `X-Pack-Composer-Host` header, so the page tells them apart from
 Charter's.
+
+## Reading again
+
+A person reads something again with "Read again" or a button in a section; the page does so itself after a change.
+
+- **It is seen.** A section that is read again says so above what it shows, in every state but loading. Screen readers
+  hear it once for the whole page.
+- **No request to read is dropped.** One made while the same thing is still being read waits for that read, and the
+  older answer is not shown. A paged list starts anew at once instead, and a later page of it goes back to loading.
+- **A refusal is not the end.** A refused section can be read again from where it stands, as an unavailable one can.
+- **Presets need the packs.** They are read for the packs of an activation. When those could not be read, the presets
+  show why, and reading them again starts with the packs.
 
 ## What is deliberately not here
 
