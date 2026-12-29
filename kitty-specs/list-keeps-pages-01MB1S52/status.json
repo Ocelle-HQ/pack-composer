@@ -31,7 +31,8 @@
       "model": "__resolved_model_absent__",
       "notes": [
         "Ready for review: 194 web UI tests, 20 host tests, red proof and breaks recorded",
-        "Cycle 1 folded: starts over only after a 400 without a code; 197 web UI tests, 26 breaks caught"
+        "Cycle 1 folded: starts over only after a 400 without a code; 197 web UI tests, 26 breaks caught",
+        "Cycle 2. The list starts over only after a 400 without a code; after 403, 500, a 400 with a code or an unavailable part the same cursor is asked for and the rows stay. 197 web UI and 20 host tests and the build pass. The three new tests fail on the code before. 4000 random sequences: no mixed rows, no lost rows, no forgotten length, no extra requests. Not checked: browser, axe, merge with the open branches."
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
