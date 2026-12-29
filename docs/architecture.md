@@ -32,8 +32,8 @@ flowchart TB
 |---|---|---|
 | `ui/` | Atoms and molecules that know no domain word: the Markdown renderer, the structured-value renderer, loading, empty and error states, badges, breadcrumbs | helm primitives (`libs/ui`) |
 | `features/charter/data-access/` | The contract types, the `Result` type, the `CharterPort` abstraction and its HTTP adapter | — |
-| `features/charter/state/` | Feature-local state on signals: one injectable per page, provided by that page, plus the connection context | the port |
-| `features/charter/organisms/` | Domain organisms: the offering table, artefact body, effective table, problem view, reports. Inputs in, outputs out, no injected services | `ui/`; types only (never values) from `data-access/` and `state/` |
+| `features/charter/state/` | Feature-local state on signals: provided by the page that uses it, plus the connection context | the port |
+| `features/charter/organisms/` | Domain organisms: the offering table, the list of what is in force, the relations of one artefact, artefact body, effective table, problem view, reports. Inputs in, outputs out, no injected services | `ui/`; types only (never values) from `data-access/` and `state/` |
 | `features/charter/pages/` | Pages: read route parameters, connect organisms to feature state | organisms, state |
 | `features/charter/testing/` | A fixture adapter of the port, for tests and for work without a running Charter; `src/main.fixture.ts` starts the app with it, and production code never imports it | the port |
 | `layout/` | The shell: navigation, theme, connection status | state (connection only) |
@@ -67,6 +67,16 @@ Rules the code keeps:
   copy. The index is discovery only; Charter says what is registered.
 - **Feature boundaries.** The Charter feature owns its port and state. Pages communicate through the URL. There is no
   global store and no event bus.
+- **Relations are Charter's edges.** The relations page reads Charter's graph of an activation once per visit. For a
+  chosen artefact or step it shows every edge that starts or ends there, under Charter's own word. It joins nothing over
+  several steps. The graph holds only what is in force, and the page says so. When the graph has no link to an artefact,
+  the page says that; it does not show it as one without relations. Lines are decoration: headings and lists say the
+  same.
+- **Titles of directives are a second read, and may be missing.** The graph gives ids only. The page reads the titles
+  after the graph. If all or some cannot be read, the page says so and why, and offers to read them again. Everything
+  else works by id.
+- **Every page loads what an `index.ts` exports.** So what only one page needs, and is large, is imported from its own
+  file and not exported there: the relations.
 - **Every page and tab is checked with axe, in both themes,** once its data is shown. So are a write that is done or
   refused, a refused create, a refused page, a finished registration, the filled registration form and a mission type.
   Not checked: the theme menu, the delete dialog, loading, empty, unavailable and re-reading states, other refusals,
