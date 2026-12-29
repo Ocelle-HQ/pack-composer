@@ -33,9 +33,20 @@ The problem view shows title, status, code, detail, violations and packs of each
 
 **Found on the way, not repaired here**: such an activation cannot be deleted or repaired in Pack Composer, while Charter takes a `DELETE` at the revision of the list (`204`). Reported to the orchestrator.
 
-## R4 Reading the offering again
+## R4 Reading again
 
-`chosen` depends on the stored roots alone, so an unsaved choice survives a new offering. A pack ticked but not stored that leaves the offering loses its box, and `ordered()` leaves it out: count, boxes and what is sent agree. When the activation is read again with the same roots the choice survives too (`rootPackIds` compares by content); with other roots it starts anew.
+`ActivationState.reloadAll()` reads seven things again, but not `offering` (nor `kinds`, which another mission does). It is called by the button "Read again", after a stale revision, and by `perform()` after every write that may have changed something. Only the first two are the person asking for a new look.
+
+What becomes of a choice that is not saved, on main:
+
+| What the new answers say | The choice |
+|---|---|
+| the same stored roots | stays: `chosen` depends on the stored roots alone, and `rootPackIds` compares by content |
+| other stored roots | starts again from them, without a word. Pull request 23 pins that it starts again |
+| the offering cannot be read | stays: the frame hides the chooser, but the page keeps it |
+| a pack ticked but not stored left the offering | its box goes, and it is neither counted nor sent; without a word |
+
+The second and the fourth are losses the person does not see. Before #47 is repaired the fourth cannot happen by "Read again".
 
 ## R5 "New activation"
 
@@ -44,4 +55,5 @@ It passes no stored roots, so no box can be unlisted there. `ordered()` is uncha
 ## R6 The other open work
 
 - Pull request 23 pins that an unlisted stored pack keeps its place. Its tests find a box by the first `span` of its label, which must stay the pack's id.
+- The mission on the filters works on `kinds` in the same state.
 - The mission on refused packs hides the chooser when the offering has no packs. With stored roots the chooser has boxes to show, so that condition has to look at them too.
