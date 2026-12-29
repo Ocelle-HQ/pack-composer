@@ -1,6 +1,6 @@
 # Research: The answer to a change stays with its activation
 
-Read and tried on `claude/delete-unreadable` (`95c426d`), which stands on `main` (`8d72e3f`).
+Read and tried on `claude/delete-unreadable` (`95c426d`, later `62a703e`), which stands on `main` (`8d72e3f`).
 
 ## R1 - The cause
 
@@ -14,6 +14,8 @@ Read and tried on `claude/delete-unreadable` (`95c426d`), which stands on `main`
 
 The id of the state does not change when the page is left, so comparing it finds nothing. A done delete then takes the person away from whatever page they went to. This is the same fault in the same lines: the page acts without asking whether it still shows the activation. It holds for `deleteListed()` too. Angular's `DestroyRef.destroyed` tells it.
 
+Before it is left, the page is still there while the next one is loaded. A done delete that is answered then cancels the way the person has chosen. `Router.currentNavigation()` tells it.
+
 It also matters for the report's own steps: going forward twice, one step at a time, passes the list, so the page of "two" is a new one.
 
 ## R3 - What is read when
@@ -24,13 +26,13 @@ It also matters for the report's own steps: going forward twice, one step at a t
 | is back on "one" after the answer | the reads of "one" start anew, so they show what the change left |
 | is back on "one" before the answer | the reads start, and again after an answer that may have changed something |
 
-In the last case the reads after the answer are dropped if the first ones are still under way; that is older than this change, holds for every change, and `claude/mission-reread-after-change` repairs it. Until then the page may show the old revision, and Charter refuses a change that names it.
+In the last case the reads after the answer are dropped if the first ones are still under way. The detour makes this likely: without it, the activation was read before the change could be sent. `claude/mission-reread-after-change` repairs it for every read. Until then the page may show the old revision, and Charter refuses a change that names it.
 
 ## R4 - The same shape elsewhere
 
 | Where | Finding |
 |---|---|
-| `NewActivationPage.create()` | has it: a created activation takes the person away from the page they went to. Shown with a component test. Reported, not repaired here (C-003) |
+| `NewActivationPage.create()` | has it: a created activation takes the person away from the page they went to. Shown with a component test. Reported as #59 and repaired here |
 | `RegistrationState` | has not: its stream ends with the page, the page has no id in its address and never leaves by itself |
 | `pagedList` | has not: it counts its reads and drops the answers of older ones |
 | `charterResource` | has not: Angular drops the answer to earlier parameters |
@@ -41,4 +43,20 @@ In the last case the reads after the answer are dropped if the first ones are st
 
 ## Review of the specification and the plan
 
-PENDING
+A fresh reviewer tried to break the design with tests of their own.
+
+| Finding | Severity | Outcome |
+|---|---|---|
+| A done delete takes the person back while the page they asked for is still loading | must fix | folded: the page asks the router; story 1.4, with a test |
+| The usual way through the list closes the page, so there the answer and the lock are lost, and the spec promised more | should fix | the words are limited to a page that goes on; the orchestrator decided to leave the rest to an issue of its own (C-003) |
+| Back before the answer, the second read may not start | should fix | said in the spec, R3 and the plan |
+| Some words ask on return for what the page has just done | should fix | kept; said in the plan |
+| Two notices with the same words are not said by a screen reader | nit | said in the plan |
+| No test for a done change that is no delete, for the other order of two answers, and for an activation that is gone | nit | tests added |
+| The words "after a write the page reads again" need the condition | nit | in the document |
+| An answer was kept for a page that is gone | nit | corrected |
+| `busy` holds a label that nobody reads | nit | left: lines that open branches touch depend on it |
+
+A second reviewer looks at the tests and the documents; what they found is below.
+
+PENDING-B
