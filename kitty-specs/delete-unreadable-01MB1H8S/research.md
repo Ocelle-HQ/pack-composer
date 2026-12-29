@@ -1,0 +1,48 @@
+# Research: Delete an activation Charter cannot read
+
+Measured on 2026-12-29 against the released jar of `service-v0.1.0-rc.10` (contract `0.2.0-rc.10`) on Java 25, with the 19 packs of Open Packs `v0.4.0` placed in a configuration root of its own.
+
+## R1 The fault is real on the current main (8d72e3f)
+
+| What was done to the packs | Read of the activation | In the list |
+|---|---|---|
+| the pack it names was taken away | `500 pack_unreadable` | with its revision |
+| a pack its pack depends on was taken away | `500 pack_dependency_unknown` | with its revision |
+| a pack its pack depends on got a version out of range | `500 pack_dependency_out_of_range` | with its revision |
+| nothing, but the stored document was damaged | `500 internal_error` | under `unreadable`, no revision |
+| nothing, but the stored document has a retired member or an unknown schema version | `500 internal_error` | under `unreadable`, no revision |
+
+`/packs`, `/tensions` and `/skipped` of such an activation answer the same `500`. No answer carries an entity tag. None carries the member `retryable`.
+
+## R2 The delete
+
+| `If-Match` | Answer |
+|---|---|
+| the list's revision in double quotes | `204` |
+| the same again, the activation being gone | `412` |
+| another revision | `412` |
+| the revision without quotes | `400` |
+| the entity tag read before the pack went | `412` |
+| any revision, on an activation under `unreadable` | `412` |
+
+The contract says the same (`activations_activationId.yaml`): the delete "reads no packs for a quoted revision", and a document that does not decode is deleted only without `If-Match` or with `*`. Both are ruled out here (C-001), so such an activation stays.
+
+The revision is a digest of the stored document: two activations with the same content have the same revision. A revision shown for one activation must never be sent for another.
+
+## R3 When the path applies
+
+**Decision**: the read was refused with `500` or `422`, and then the list decides. Charter answers `401`, `403`, `404` and `400` before it looks at the document, `503` when it is busy, and an answer that never came is no refusal. The contract names `422` beside `500` for a document that does not decode; it was not seen from this release.
+
+**Not chosen**: a list of codes. The contract names more than ten for this read; the damaged documents answer `internal_error`, which says nothing about packs.
+
+## R4 Where the code decides today
+
+| Place | Today | Here |
+|---|---|---|
+| `activation.state.ts` `etag`, `canWrite` | only from the read | unchanged; they decide every other write |
+| `activation.state.ts` `perform()` | needs the tag and the document | unchanged for a readable activation |
+| `activation.state.ts` `reloadAll()` | reads each section again | also the list, when it was read |
+| `activation-editor.ts` | one intention, one operation; maps the answer to an outcome | the same mapping for the delete at the list's revision |
+| `write-outcome.ts` | "changed since this page read it" on `412` | other words when the page read the list |
+| `activation.page.ts` | "Delete" and its confirmation | which revision, and the words |
+| host, port, adapter | the list and the delete with `If-Match` are there | unchanged |
