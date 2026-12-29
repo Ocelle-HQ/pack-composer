@@ -179,7 +179,7 @@ Sizes are estimates, in lines, without generated files. The parent-packs work wa
 FR-013, FR-026, NFR-001 to 004 and NFR-009 hold for every one. By hand with a screen reader: 3 and 7. Tried by people: 4 and 7.
 
 - **Before 1 can start**: the direction and the maintainer's word on the text. **Before 2**: the `yaml` package. **Before 4**: the copies of the schemas. **Before 5**: the exception. **Before 7**: relations beside references.
-- **After 1 and 2** there are no Check and Register tabs. After saving, the page says what to do next: put the file in the repository, or register it on the Register page. It says there that the whole pack is replaced, and that changes made in Charter are lost, because that page does not say it. These two are for people who know the format, and the page says that forms are to come.
+- **After 1 and 2** there are no Check and Register tabs. After saving, the page says what to do next: put the file in the repository, or register it on the Register page. It says there that the whole pack is replaced, and that changes made in Charter are lost, because the form for one's own file there does not say the latter (the list from the index does). These two are for people who know the format, and the page says that forms are to come.
 - **2** brings the function that changes one text value of a YAML file; 4 extends it to lists and nested values.
 - **3** names files too large for Charter before sending, and has the shared reading of held packs.
 - **6** also makes the relation file and names it in `pack.yaml` when a pack has none, and names the files that still mention a removed item. It can wait. **7** needs 4 and the writing part of 6; if it comes first, it brings that.
