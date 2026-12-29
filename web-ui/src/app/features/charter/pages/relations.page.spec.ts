@@ -178,6 +178,12 @@ describe('RelationsPage, its address', () => {
     expect(visit.text).toContain('tension with DIRECTIVE_024');
   });
 
+  it('goes by the node when both are given, also when the graph does not list it', async () => {
+    const visit = await open(`${LIST}?artifact=tactic/lane-recovery&node=tactic:not-in-force`);
+    expect(visit.text).toContain('does not list tactic:not-in-force.');
+    expect(visit.link('Back to the artefact')).toBeUndefined();
+  });
+
   it('reads the graph and the titles once, and at most twice for a chosen node', async () => {
     const visit = await open(LIST);
     const { port } = visit;
@@ -422,6 +428,34 @@ describe('RelationsPage, its states', () => {
     );
   });
 
+  it('counts a single node and a single relation as one', async () => {
+    const graph = smallGraph('my-project');
+    const own = { source: 'tactic:own', relation: 'refines', target: 'tactic:own' };
+    const [one, two] = ['tactic:own', 'tactic:other'].map((urn) => ({ urn, kind: 'tactic' }));
+    const said = async (answer: object) => {
+      TestBed.resetTestingModule();
+      const port = new HeldCharterPort({ effectiveGraph: ok({ ...graph, ...answer }) });
+      return (await open(LIST, port)).text;
+    };
+    expect(await said({ nodes: [one], edges: [own] })).toContain(
+      '1 artefact or step in force under my-project, with 1 relation.',
+    );
+    expect(await said({ nodes: [one, two], edges: [own] })).toContain(
+      '2 artefacts and steps in force under my-project, with 1 relation among them.',
+    );
+  });
+
+  it.each(['foo', 'tactic/'])(
+    'names what the address holds when it is no kind and id: %s',
+    async (artifact) => {
+      const visit = await open(`${LIST}?artifact=${artifact}`);
+      expect(visit.text).toContain(`Charter's graph of this activation does not list ${artifact}.`);
+      expect(text(visit.h1)).toBe(`Relations of ${artifact}`);
+      expect(visit.link('Back to the artefact')).toBeUndefined();
+      expect(visit.link('All in force')).toBeDefined();
+    },
+  );
+
   it('says that the graph does not list an artefact, and leads back to it and to the list', async () => {
     const visit = await open(`${LIST}?artifact=tactic/not-in-force`);
     expect(visit.text).toContain(
@@ -462,6 +496,13 @@ describe('RelationsPage, its states', () => {
     expect(visit.text).toContain('Charter refused to read its body: Forbidden');
     // The title is known from the titles of directives.
     expect(text(visit.page.querySelector('app-node-card h2'))).toBe('Architectural Integrity');
+  });
+
+  it('names an artefact that is no directive by the title of its body', async () => {
+    const visit = await open(`${LIST}?artifact=tactic/lane-recovery`);
+    expect(visit.port.count('packArtifact')).toBe(1);
+    expect(text(visit.page.querySelector('app-node-card h2'))).toBe('Architectural Integrity');
+    expect(text(visit.page.querySelector('app-node-card h2 + p'))).toBe('lane-recovery');
   });
 
   it('leaves out what the answer about a mission type lacks', async () => {
@@ -516,6 +557,18 @@ describe('RelationsPage, the titles of directives', () => {
     );
     expect(text(visit.live)).toContain('Charter could not answer: ECONNRESET');
     expect(visit.status).toBe('1 of 29 match');
+  });
+
+  it.each([
+    [unavailable('host', 'ETIMEDOUT'), 'The local host could not answer: ETIMEDOUT'],
+    [unavailable('charter', ''), 'Charter could not answer.'],
+    [
+      refused({ title: 'Not offered', status: 405, code: 'host_operation_not_offered' }),
+      'The local host refused: Not offered (405 host_operation_not_offered).',
+    ],
+  ])('are said to be missing because of the one who did not answer', async (answer, words) => {
+    const visit = await open(LIST, new HeldCharterPort({ effectiveArtifacts: answer }));
+    expect(text(visit.live)).toContain(`by id only. ${words} Read titles again`);
   });
 
   it('are read again alone; the button stays meanwhile, and hands the focus on when it goes', async () => {

@@ -81,9 +81,11 @@ interface MissingTitles {
         @if (graph(); as g) {
           @if (g.nodes.length) {
             <p class="text-muted-foreground mt-1 text-sm [overflow-wrap:anywhere]">
-              {{ g.nodes.length }} artefacts and steps in force under
+              {{ g.nodes.length }}
+              {{ g.nodes.length === 1 ? 'artefact or step' : 'artefacts and steps' }} in force under
               <span class="font-mono text-xs">{{ activationId() }}</span
-              >, with {{ g.edges.length }} relations among them.
+              >, with {{ g.edges.length }} {{ g.edges.length === 1 ? 'relation' : 'relations'
+              }}{{ g.nodes.length === 1 ? '' : ' among them' }}.
               @if (state.titlesStatus() === 'reading') {
                 The titles of directives are being read.
               }
@@ -153,10 +155,10 @@ interface MissingTitles {
           (findChange)="keep({ find: $event })"
           (openKind)="keep({ opened: [...opened(), $event] })"
         />
-      } @else if (relations()) {
+      } @else if (relations(); as related) {
         <app-node-relations
           [activationId]="activationId()"
-          [relations]="relations()!"
+          [relations]="related"
           [title]="artifactTitle()"
           [artifact]="artifact.effective.view().data"
           [reading]="artifactReading()"
@@ -166,7 +168,7 @@ interface MissingTitles {
         <div class="border-border flex flex-col items-center gap-2 rounded-md border p-6 text-sm">
           <p class="text-center [overflow-wrap:anywhere]">
             Charter's graph of this activation does not list
-            <span class="font-mono">{{ node() || named().join(' ') }}</span
+            <span class="font-mono">{{ node() || named().join(' ') || address() }}</span
             >.
           </p>
           @if (!node() && named().length === 2) {
@@ -261,12 +263,12 @@ export class RelationsPage {
         filter((event) => event instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
-      .subscribe(({ id }) => {
+      .subscribe(() => {
         this.readList();
-        // The first load of the document leaves the focus where the browser puts it.
-        if (id > 1) afterNextRender(() => this.focusHeading(), { injector: this.injector });
+        afterNextRender(() => this.focusHeading(), { injector: this.injector });
       });
-    // The shell makes the page after the first navigation has ended.
+    // On the first load of the document the shell makes the page after the navigation has ended.
+    // So nothing above runs, and the focus stays where the browser puts it.
     this.readList();
   }
 

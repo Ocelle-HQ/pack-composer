@@ -134,6 +134,16 @@ describe('NodeList', () => {
     expect(text(showAll('tactic'))).toBe('Show all 19 matching tactic');
   });
 
+  it('does not look for the spaces around a text', async () => {
+    const { type, status } = await render();
+    await type('  test-1 ');
+    expect(status()).toBe('10 of 40 match');
+    await type(' zzz ');
+    expect(status()).toContain('contains “zzz”.');
+    await type('  ');
+    expect(status()).toBe('40 listed');
+  });
+
   it('finds a directive by its title, in any case, and also once the title comes late', async () => {
     const { type, rows, set, status, settled } = await render();
     set('groups', [GROUPS[0], group('directive', ['DIRECTIVE_001'])]);

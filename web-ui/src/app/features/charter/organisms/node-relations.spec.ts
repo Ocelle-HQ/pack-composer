@@ -103,17 +103,17 @@ describe('NodeRelationsView, what points where', () => {
   it('gives no two headings of a page the same name, and every list a name of its own', async () => {
     const answer = await graphOf('java-project');
     const graph = answer.kind === 'ok' ? answer.data : small;
-    for (const urn of [...graph.nodes.slice(0, 40).map((n) => n.urn)]) {
-      const { el, headings } = await render(urn, { graph });
+    const { el, fixture, headings, set } = await render(graph.nodes[0].urn, { graph });
+    for (const { urn } of graph.nodes) {
+      set('relations', relationsOf(graph, urn, TITLES));
+      await fixture.whenStable();
       const names = [...headings('h2'), ...headings('h3')];
       expect(names.length).toBeGreaterThan(0);
       expect(new Set(names).size, urn).toBe(names.length);
       const lists = [...el.querySelectorAll('ul')].map((ul) => ul.getAttribute('aria-labelledby'));
-      expect(lists.every((id) => id && el.querySelectorAll(`[id="${id}"]`).length === 1)).toBe(
-        true,
-      );
+      const ids = [...el.querySelectorAll('[id]')].map((named) => named.id);
+      expect(lists.every((list) => ids.filter((id) => id === list).length === 1)).toBe(true);
       expect(new Set(lists).size).toBe(lists.length);
-      TestBed.resetTestingModule();
     }
   });
 
@@ -273,6 +273,17 @@ describe('NodeRelationsView, the card', () => {
     expect(text(el)).toContain('Charter refused to read this artefact: Forbidden');
     expect(list('DIRECTIVE_001 rejects')).toBeDefined();
     expect(text(el)).toContain('Only relations between things in force are here.');
+  });
+
+  it('links the page in the pack only once the artefact is read', async () => {
+    const { link, set, fixture } = await render('directive:DIRECTIVE_001', {
+      artifact: DETAIL,
+      reading: { status: 'loading' },
+    });
+    expect(link('All it refers to, in its pack')).toBeUndefined();
+    set('reading', ready);
+    await fixture.whenStable();
+    expect(link('All it refers to, in its pack')).toBeDefined();
   });
 
   it('asks to read the artefact again when Charter was unavailable', async () => {

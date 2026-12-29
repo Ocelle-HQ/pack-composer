@@ -10,6 +10,6 @@ export function idOf(urn: string): string {
  */
 export function relationsTitle({ node, artifact }: { node?: string; artifact?: string }): string {
   if (node) return `Relations of ${idOf(node)}`;
-  if (artifact) return `Relations of ${artifact.slice(artifact.indexOf('/') + 1)}`;
+  if (artifact) return `Relations of ${artifact.slice(artifact.indexOf('/') + 1) || artifact}`;
   return 'Relations';
 }

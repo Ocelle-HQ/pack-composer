@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   ElementRef,
@@ -25,7 +26,7 @@ const FIRST = 12;
  */
 @Component({
   selector: 'app-node-rows',
-  imports: [KindIcon, RouterLink],
+  imports: [KindIcon, NgTemplateOutlet, RouterLink],
   host: { class: 'block' },
   template: `
     <ul role="list" class="p-1" [attr.aria-labelledby]="labelledBy()">
@@ -33,16 +34,7 @@ const FIRST = 12;
         <li>
           @if (node.urn === chosen()) {
             <span #row tabindex="-1" class="flex min-h-6 items-start gap-2 px-2 py-1 text-xs">
-              @if (withKind()) {
-                <app-kind-icon class="text-muted-foreground" [kind]="node.kind" />
-              }
-              <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                <span class="font-mono">{{ node.id }}</span
-                >&ngsp;<span class="text-muted-foreground block">itself</span>
-              </span>
-              @if (withKind()) {
-                &ngsp;<span class="text-muted-foreground shrink-0">{{ node.kind }}</span>
-              }
+              <ng-container [ngTemplateOutlet]="words" [ngTemplateOutletContext]="{ node }" />
             </span>
           } @else {
             <a
@@ -51,25 +43,27 @@ const FIRST = 12;
               [queryParams]="{ node: node.urn }"
               class="group hover:bg-muted flex min-h-6 items-start gap-2 rounded px-2 py-1 text-xs"
             >
-              @if (withKind()) {
-                <app-kind-icon class="text-muted-foreground" [kind]="node.kind" />
-              }
-              <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                <span class="font-mono underline-offset-4 group-hover:underline">{{
-                  node.id
-                }}</span>
-                @if (node.title) {
-                  &ngsp;<span class="text-muted-foreground block">{{ node.title }}</span>
-                }
-              </span>
-              @if (withKind()) {
-                &ngsp;<span class="text-muted-foreground shrink-0">{{ node.kind }}</span>
-              }
+              <ng-container [ngTemplateOutlet]="words" [ngTemplateOutletContext]="{ node }" />
             </a>
           }
         </li>
       }
     </ul>
+    <ng-template #words let-node="node">
+      @let below = node.urn === chosen() ? 'itself' : node.title;
+      @if (withKind()) {
+        <app-kind-icon class="text-muted-foreground" [kind]="node.kind" />
+      }
+      <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">
+        <span class="font-mono underline-offset-4 group-hover:underline">{{ node.id }}</span>
+        @if (below) {
+          &ngsp;<span class="text-muted-foreground block">{{ below }}</span>
+        }
+      </span>
+      @if (withKind()) {
+        &ngsp;<span class="text-muted-foreground shrink-0">{{ node.kind }}</span>
+      }
+    </ng-template>
     @if (cut()) {
       <button
         type="button"
