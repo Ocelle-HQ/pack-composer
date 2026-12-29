@@ -42,9 +42,9 @@ import type { Problem } from '../data-access/charter.models';
             <tbody>
               @for (v of p.violations; track $index) {
                 <tr class="border-border border-t align-top">
-                  <td class="py-1 pr-3 font-mono">{{ v.pointer || '(whole body)' }}</td>
-                  <td class="py-1 pr-3 font-mono">{{ v.code }}</td>
-                  <td class="py-1">{{ v.detail }}</td>
+                  <td class="py-1 pr-3 font-mono break-all">{{ v.pointer || '(whole body)' }}</td>
+                  <td class="py-1 pr-3 font-mono break-all">{{ v.code }}</td>
+                  <td class="py-1 wrap-anywhere">{{ v.detail }}</td>
                 </tr>
               }
             </tbody>

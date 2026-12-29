@@ -61,7 +61,7 @@ interface Row {
       </div>
 
       @if (l) {
-        <div hlmTableContainer>
+        <div hlmTableContainer role="group" aria-label="Table of the packs" tabindex="0">
           <table hlmTable>
             <caption class="sr-only">{{ title() }}</caption>
             <thead hlmTHead>
@@ -78,7 +78,7 @@ interface Row {
                 @let e = row.entry;
                 <tr hlmTr [class.bg-muted]="row.current">
                   <td hlmTd class="text-muted-foreground align-top font-mono text-xs">{{ row.position ?? '–' }}</td>
-                  <td hlmTd class="align-top text-xs whitespace-normal">
+                  <th scope="row" class="p-2 text-start align-top text-xs font-normal">
                     @if (e.pack; as p) {
                       <span class="font-mono text-sm font-medium">{{ p.name }}</span>&ngsp;
                       <span class="ml-0.5 font-mono">{{ p.version }}</span>
@@ -97,7 +97,7 @@ interface Row {
                       }
                       <div>not in this index</div>
                     }
-                  </td>
+                  </th>
                   <td hlmTd class="align-top font-mono text-xs whitespace-normal">
                     @if (!e.pack) {
                       <span class="text-muted-foreground font-sans">not known</span>

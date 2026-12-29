@@ -28,11 +28,11 @@ function render(inputs: Record<string, unknown>) {
     text: () => text(el),
     heading: () => text(el.querySelector('h2')),
     lead: () => text(el.querySelector('h2 + p')),
-    columns: () => Array.from(el.querySelectorAll('th')).map(text),
+    columns: () => Array.from(el.querySelectorAll('thead th')).map(text),
     /** The cells of the row for this pack. */
     row: (name: string) => {
-      const row = Array.from(el.querySelectorAll('tbody tr')).find((r) => text(r.querySelector('td:nth-child(2) span')) === name);
-      return Array.from(row?.querySelectorAll('td') ?? []).map(text);
+      const row = Array.from(el.querySelectorAll('tbody tr')).find((r) => text(r.querySelector('th span')) === name);
+      return Array.from(row?.querySelectorAll('td, th') ?? []).map(text);
     },
     last: () => Array.from(el.querySelectorAll('tbody tr')).map((r) => text(r.querySelector('td:last-child'))),
     badges: () => Array.from(el.querySelectorAll('app-tone-badge')).map(text),
@@ -76,6 +76,14 @@ describe('RegistrationListView, before the person agrees', () => {
     ]);
     expect(v.buttons()).toEqual(['Register these 5 packs', 'Ask Charter for event-driven alone', 'Close']);
     expect(v.described('Ask Charter for event-driven alone')).toBe('Alone, event-driven is refused if Charter misses a pack it builds on.');
+  });
+
+  it('can be scrolled with the keyboard, by a name, and names each row by its pack', () => {
+    const v = render({ list: listOf([held('foundation')]) });
+    const scrolled = v.el.querySelector('table')!.parentElement!;
+    expect([scrolled.tabIndex, scrolled.getAttribute('role'), scrolled.getAttribute('aria-label')]).toEqual([0, 'group', 'Table of the packs']);
+    const names = Array.from(v.el.querySelectorAll('tbody th'));
+    expect(names.map((n) => [n.getAttribute('scope'), n.querySelector('span')?.textContent])).toEqual(PACKS.map((p) => ['row', p.name]));
   });
 
   it('says what stays, what leaving does and that held packs are left alone', () => {
