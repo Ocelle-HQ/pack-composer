@@ -21,7 +21,7 @@ jsdom leaves the focus on a disabled button, which a browser does not. So these 
 
 'Answer' is the name of the section, which took the focus when the button went.
 
-Guards: after a refusal and after no answer the button can be pressed again (14 tests), "Apply" after it is done, and the buttons can be pressed while the person reads again after a change. The 10 tests of the directive itself (`hold-focus.spec.ts`) have no code before it; the breaks below show what they notice.
+Guards: after a refusal and after no answer the button can be pressed again (14 tests), "Apply" after it is done, and the buttons can be pressed while the person reads again after a change. The 13 tests of the directive itself (`hold-focus.spec.ts`) have no code before it; the breaks below show what they notice.
 
 ### A row leaves the list (T002)
 
@@ -55,13 +55,13 @@ Guards: focus elsewhere stays, and the tab does not take focus that nothing had.
 
 | Code | Theme | Result |
 |---|---|---|
-| not repaired | light and dark | 22 of 23 fail in each |
-| repaired | light and dark | 46 of 46 pass |
+| not repaired | light and dark | 25 of 26 fail in each |
+| repaired | light and dark | 52 of 52 pass |
 | repaired, with the other open branches and all their checks | light and dark | see `landing-review.md` |
 
-The one that passes on the code that is not repaired is a guard: Enter held with Shift. Today the lost focus prevents that fault. Two reviews found cases that the check did not have at first. They were red on the code of that moment: the space bar held across the answer, with and without Shift, and Enter held with Shift (3); and a row that moves before the activation is read (1). jsdom does not show the last one, so only this check notices when that part is broken.
+The one that passes on the code that is not repaired is a guard: Enter held with Shift. Today the lost focus prevents that fault. Three reviews found cases that the check did not have at first. They were red on the code of that moment: the space bar held across the answer, with and without Shift, and Enter held with Shift (3); a row that moves before the activation is read (1); and a mouse button that goes down while Charter is asked and up after the answer, also on a scrolled page (2). The same with a finger passed before that repair too, and guards it. jsdom does not show the row that moves, so only this check notices when that part is broken.
 
-In each theme, 21 of the 22 fail with "expect(locator).toBeFocused() failed … Received: inactive", at the pressed button or at what should take its place. "Create activation" fails with "expect(locator).toHaveAttribute(expected) failed", as nothing said that it is unavailable.
+In each theme, 24 of the 25 fail with "expect(locator).toBeFocused() failed … Received: inactive", at the pressed button or at what should take its place. "Create activation" fails with "expect(locator).toHaveAttribute(expected) failed", as nothing said that it is unavailable.
 
 One run of the repaired code failed for "Create activation" in the light theme. The check asked for the focus before the browser had drawn the button as available, and a disabled button does not take it. Forcing that order gave the same message; the check now waits for the button.
 
@@ -69,7 +69,7 @@ axe finds no fault in the page while a change is awaited, in both themes.
 
 ## Breaks
 
-Each part of the repair was broken alone, and the whole web suite was run (288 tests).
+Each part of the repair was broken alone, and the whole web suite was run (288 tests; 291 for the three about the start of a press).
 
 | Break | Tests that fail |
 |---|---|
@@ -82,6 +82,9 @@ Each part of the repair was broken alone, and the whole web suite was run (288 t
 | Space released late presses | 2 |
 | Space held across the answer presses | 2 |
 | Space never presses | 2 |
+| a press that began too early counts | 1 |
+| an early press also blocks the next key | 1 |
+| the start of a press is prevented | 1 |
 | a dialog takes the focus for good | 3 |
 | another window takes the focus for good | 1 |
 | no hand-over in the list | 6 |
@@ -114,5 +117,6 @@ Each commit alone:
 | Buttons | 275 pass | 20 pass | no warning |
 | List | 283 pass | 20 pass | no warning |
 | Notice | 288 pass | 20 pass | no warning |
+| The start of a press | 291 pass | 20 pass | no warning |
 
 The host is not changed by any commit. Before the repair the suite had 234 tests.

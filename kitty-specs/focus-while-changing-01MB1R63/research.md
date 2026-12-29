@@ -66,3 +66,14 @@ A base test (`pages/change-while-reading.spec.ts`) asks that a change is possibl
 | "Every other button is disabled meanwhile" and a comment in the state were not exact | corrected |
 
 The landing review is in `landing-review.md`.
+
+## R11 - What the orchestrator's landing review found
+
+| Finding | Outcome |
+|---|---|
+| A mouse button that goes down on the button while Charter is asked and up after the answer sends the opposite change (run). New with this mission: before, the button was replaced | repaired: the directive remembers where the press began; tests |
+| The plan named that case without saying what it can do | the case is gone from the known limits |
+| While the read after a change hangs, the buttons stay unavailable, also after "Read again" | a known limit, named in the plan |
+| In a low window a line above the list moves the button | a known limit, named in the plan |
+
+A listener whose expression gives `false` makes Angular prevent the event. The first form of the repair did that, and a click no longer gave the button the focus. Only the check in Chromium noticed; a unit test asks for it now.

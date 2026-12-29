@@ -45,6 +45,7 @@ A small directive for buttons: unavailable **with** the focus is `aria-disabled`
 | Never moved twice | the table acts in the `write` phase of the drawing and the frame in `read`, and each only while the focus is on the body | |
 | "Dismiss" and "Read it again" in the notice | the page puts the focus on the chosen tab, the first control below the notice, which names the section. Without scrolling, and only if the focus went with the notice | `focusPart()` on what is below: that would give the tabs a second role and name, where a real control stands |
 | A key held down | on these buttons the repeated `keydown` of Enter is ignored, and the space bar while the button is unavailable and each repeat of it; in the table, whose links can receive the focus meanwhile, the repeated Enter is ignored too | |
+| A mouse button, finger or pen that goes down while the button is unavailable | its press is ignored, whenever it ends: by then the button may do the opposite. The next press counts | |
 | The fieldset of the packs and the field "Id" | stay `disabled` while Charter is asked, since a choice made then would be overwritten. The focus is on the button then | |
 
 The base is `claude/mission-late-answers` merged with `claude/mission-focus-after-retry`. The first changes the same lines of the state; from the second the frame and the presets that stay are needed (R3). Copying them would put about 80 lines twice into open pull requests.
@@ -62,9 +63,11 @@ Three product commits: buttons that hold the focus, the table that hands it on (
 ## Known limits
 
 - Software that presses a button without moving the focus to it, such as voice control, can leave the focus in a box of the packs or in "Id"; that is disabled while Charter is asked, and the focus is lost as today.
-- When the activation cannot be read after "Save packs", the whole section of the packs goes, outside any frame, and the focus with it. `claude/unlisted-roots` puts that section into a frame, which then takes the focus.
+- When the activation cannot be read after "Save packs", the whole section of the packs goes, outside any frame, and the focus with it, as before. `claude/unlisted-roots` puts that section into a frame, which then takes the focus.
 - Pressing Enter again once the page has read the activation again undoes the change: the button says so by then.
-- A mouse button that is pressed while Charter is asked and released after the answer presses the button.
+- While the page reads the activation again after a change, the buttons stay unavailable. When that read hangs, "Read again" does not free them, where before this mission they stayed usable. The host ends such a read after 60 seconds. Freeing them would only let through a change that names an old revision.
+- A mouse button held down on a button from before a change that is then made with Enter on the same button, and released after the answer, presses it.
+- In a low and narrow window (320 by 600), "Asking Charter…" moves the page down by a line, and a button at the lower edge can be almost out of sight.
 - Focus on a button of an older notice is lost when the next answer replaces that notice by one of another kind. For that the person has to press again and then go back to the older notice, all before Charter answers.
 - A change made in a row that came with "Load more": the list starts again with its first page, as before (open-kitty/pack-composer#72), and the focus goes to its last row.
 

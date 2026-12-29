@@ -12,6 +12,8 @@ A fresh reviewer read the whole change as a maintainer would. Their verdict was 
 
 The same reviewer read these corrections: land, once five statements in this record were exact. They are corrected, and the code without the repair was run in the dark theme too.
 
+The orchestrator's own landing review came after that, with the verdict "land after folds". It found that a mouse button that goes down while Charter is asked and up after the answer sent the opposite change. That is repaired; its findings are in `research.md` R11. A fresh reviewer read the repair: land. They tried mouse, finger, pen, the right button, dragging off and back, double clicks and releases elsewhere. One case is left, with mouse and keyboard at once on the same button; it is named in the plan.
+
 ## In the browser
 
 What Chromium does is in `red-proof.md`. The landing review also ran, without a fault: leaving for another activation while Charter is asked and coming back, the same with a confirmed "Delete", Enter held on "Delete", a second click with the mouse, and "Dismiss" with the mouse.
@@ -45,6 +47,6 @@ In a separate clone, with the final code. These branches, all merged together wi
 | `claude/dialog-fits` | `de91d72` |
 | `claude/6-drafts-open-edit-save` | `29293a9` |
 
-All 1478 web UI tests and 39 host tests pass there. Of the 226 checks in a browser, 200 pass, 19 are skipped because they run in one theme only, and 7 fail. Six of those fail without this change too, because two of the branches disagree about `activations/new`; the seventh, the relations on a narrow window, is known with `claude/narrow-top-bar`. All checks of this mission pass there.
+All 1481 web UI tests and 39 host tests pass there. Of the 232 checks in a browser, 206 pass, 19 are skipped because they run in one theme only, and 7 fail. Six of those fail without this change too, because two of the branches disagree about `activations/new`; the seventh, the relations on a narrow window, is known with `claude/narrow-top-bar`. All checks of this mission pass there.
 
 For the merge with `claude/unlisted-roots`: `readAfterWrite()` calls that branch's `reloadActivation()`. The other conflicts with this change are imports and neighbouring lines.
