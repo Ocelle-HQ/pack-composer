@@ -31,7 +31,8 @@
       "model": "__resolved_model_absent__",
       "notes": [
         "Three product commits and one with tests, with red proof and the check in Chromium",
-        "Held keys are ignored across the answer and with Shift; the other findings are folded"
+        "Held keys are ignored across the answer and with Shift; the other findings are folded",
+        "Second review passed. F1 and F2 are repaired: in Chromium a space bar held across the answer, and Enter or space with Shift, send nothing more, and undoing each repair fails a test. N1 is accepted as a named known limit; N2 to N4 are done. 288 web UI tests and 44 checks in Chromium pass, and the build has no warning."
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
