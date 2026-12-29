@@ -668,7 +668,7 @@ describe('RegistrationPage, on what Charter holds', () => {
     const CHANGED = 'What Charter holds under this id changed since this page read it. Nothing was registered.';
     const ASKS = `${CHANGED} Read what Charter holds, then decide.`;
     const READ =
-      'Nothing was registered, because what Charter holds under this id had changed. This page has read it again since: check what it shows now, then decide.';
+      'What Charter holds under this id had changed, and nothing was registered. This page has read it again since: check what it shows now, then decide.';
     type Offering = Parameters<typeof scripted>[0];
     const stale = refused({ title: 'Precondition Failed', status: 412, detail: 'foundation is not at that revision' });
     const none = ok({ packs: [] });
@@ -697,7 +697,7 @@ describe('RegistrationPage, on what Charter holds', () => {
         return port.calls.filter((c) => c.method === 'registerFromSource').at(-1)?.args[2];
       };
       await send(press);
-      const notice = () => Array.from(p.el.querySelectorAll('app-registration-status [role="alert"]')).find((a) => a.textContent?.includes('Nothing was registered'));
+      const notice = () => Array.from(p.el.querySelectorAll('app-registration-status [role="alert"]')).find((a) => /nothing was registered/i.test(a.textContent ?? ''));
       return {
         p,
         port,

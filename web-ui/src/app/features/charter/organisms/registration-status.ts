@@ -46,7 +46,7 @@ import { toneOf } from './tones';
               <span>What Charter holds under this id changed since this page read it. Nothing was registered.</span>
             }
             @case ('read') {
-              <span>Nothing was registered, because what Charter holds under this id had changed. This page has read it again since: check what it shows now, then decide.</span>
+              <span>What Charter holds under this id had changed, and nothing was registered. This page has read it again since: check what it shows now, then decide.</span>
             }
           }
         </div>
