@@ -147,8 +147,7 @@ export class RegistrationState {
       )
       .subscribe((inHand) => {
         this.inHand.set(inHand);
-        const finished = !inHand.following && inHand.result?.kind === 'ok' && inHand.result.data.state === 'succeeded';
-        if ((finished && !inHand.dryRun) || inHand.stale) this.holdings.reload();
+        if ((inHand.end === 'succeeded' && !inHand.dryRun) || inHand.stale) this.holdings.reload();
       });
   }
 

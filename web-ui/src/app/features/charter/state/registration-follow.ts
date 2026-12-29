@@ -9,6 +9,9 @@ export type RegistrationRequest =
   | { via: 'source'; source: PackSource; dryRun: boolean }
   | { via: 'archive'; packId: string; archive: Blob; contentType: string; fileName: string; dryRun: boolean };
 
+/** How following a registration ended. `noAnswer`: it is not known whether the pack was registered. */
+export type RegistrationEnd = 'succeeded' | 'refused' | 'noAnswer';
+
 /** The registration in hand: what was asked, and the latest answer about it. */
 export interface RegistrationInHand {
   readonly label: string;
@@ -18,7 +21,11 @@ export interface RegistrationInHand {
   readonly result: Result<PackRegistrationStatus> | null;
   /** Whether the page is still following the status. */
   readonly following: boolean;
-  /** Charter refused the request because its copy changed since the page read it (412). */
+  /** How it ended, once it is no longer followed; absent when nothing was sent. */
+  readonly end?: RegistrationEnd;
+  /** Whether Charter accepted the request; any later answer is about its status. */
+  readonly accepted?: boolean;
+  /** Charter refused the registration because its copy changed since the page read it (412). */
   readonly stale?: boolean;
   /** Nothing was sent to Charter; the result's reason says why. */
   readonly unsent?: boolean;
@@ -30,21 +37,29 @@ const POLL_MS = 1000;
 const MAX_POLLS = 600;
 /** Status reads in a row that may go unanswered before the page stops following. */
 const MAX_MISSES = 5;
-const TERMINAL = new Set(['succeeded', 'refused']);
 
-/** Whether an answer at acceptance ends the registration in hand. */
-export function isTerminal(result: Result<PackRegistrationStatus>): boolean {
-  return result.kind !== 'ok' || TERMINAL.has(result.data.state);
+/** How a registration in this state ended; undefined while it runs. */
+function endOfState(state: string): RegistrationEnd | undefined {
+  return state === 'succeeded' || state === 'refused' ? state : undefined;
 }
 
-/** Whether a status read ends following: a final state, a refusal, or too many unanswered reads. */
-function endsFollowing(result: Result<PackRegistrationStatus>, misses: number): boolean {
-  if (result.kind === 'ok') return TERMINAL.has(result.data.state);
-  if (result.kind === 'refused') return true;
-  return misses >= MAX_MISSES;
+/**
+ * How the answer to the request ends the registration. Charter refuses with
+ * 4xx or its own 503; any other 5xx does not say whether it accepted it.
+ */
+function endAtRequest(result: Result<PackRegistrationStatus>): RegistrationEnd | undefined {
+  if (result.kind === 'ok') return endOfState(result.data.state);
+  if (result.kind === 'refused' && (result.status < 500 || result.status === 503)) return 'refused';
+  return 'noAnswer';
 }
 
-/** Whether Charter refused because its copy changed since the page read it (412): at the request, or once accepted. */
+/** How a status read ends following. A refused read says nothing of the registration itself. */
+function endAtStatusRead(result: Result<PackRegistrationStatus>, misses: number): RegistrationEnd | undefined {
+  if (result.kind === 'ok') return endOfState(result.data.state);
+  return result.kind === 'refused' || misses >= MAX_MISSES ? 'noAnswer' : undefined;
+}
+
+/** Whether Charter refused because its copy changed since the page read it (412): at the request, or in a refused status. */
 function isStale(result: Result<PackRegistrationStatus>): boolean {
   if (result.kind === 'refused') return result.status === 412;
   return result.kind === 'ok' && result.data.state === 'refused' && result.data.problem?.status === 412;
@@ -72,43 +87,46 @@ export function followRegistration(
   precondition: RegistrationPrecondition,
 ): Observable<RegistrationInHand> {
   const base = { label: registrationLabel(request), dryRun: request.dryRun, packId: packIdOf(request) };
-  return from(send(port, request, precondition)).pipe(
-    switchMap((accepted) => {
-      const first = of<RegistrationInHand>({ ...base, result: accepted, following: !isTerminal(accepted), stale: isStale(accepted) });
-      if (isTerminal(accepted) || accepted.kind !== 'ok') return first;
-      const id = accepted.data.registrationId;
-      let last: RegistrationInHand | null = { ...base, result: accepted, following: true };
+  return defer(() => send(port, request, precondition)).pipe(
+    switchMap((answer) => {
+      const end = endAtRequest(answer);
+      const first: RegistrationInHand = { ...base, result: answer, following: !end, end, accepted: answer.kind === 'ok', stale: isStale(answer) };
+      if (end || answer.kind !== 'ok') return of(first);
+      const id = answer.data.registrationId;
+      let last = first;
       const polls = defer(() => timer(POLL_MS).pipe(switchMap(() => from(port.registration(id))))).pipe(
         repeat(MAX_POLLS),
         scan((acc, result) => ({ result, misses: result.kind === 'unavailable' ? acc.misses + 1 : 0 }), {
-          result: accepted as Result<PackRegistrationStatus>,
+          result: answer as Result<PackRegistrationStatus>,
           misses: 0,
         }),
-        takeWhile(({ result, misses }) => !endsFollowing(result, misses), true),
         map(({ result, misses }): RegistrationInHand => {
-          const done = endsFollowing(result, misses);
+          const end = endAtStatusRead(result, misses);
           // A status read that goes unanswered is not the end: the job runs on in Charter.
-          const keep = result.kind === 'unavailable' && !done && last?.result ? last.result : result;
+          const keep = result.kind === 'unavailable' && !end ? last.result : result;
           const note =
             result.kind === 'unavailable'
-              ? done
+              ? end
                 ? `Charter did not answer ${misses} status reads in a row; this page stopped following. The registration may still finish: read the offering.`
                 : 'Charter did not answer the last status read; still following.'
               : undefined;
-          return { ...base, result: keep, following: !done, note, stale: isStale(keep) };
+          // A 412 to the status read itself is not about the pack.
+          return { ...first, result: keep, following: !end, end, note, stale: result.kind === 'ok' && isStale(result) };
         }),
+        takeWhile((inHand) => inHand.following, true),
         tap((inHand) => (last = inHand)),
       );
       const giveUp = defer(() =>
-        last?.following
+        last.following
           ? of<RegistrationInHand>({
               ...last,
               following: false,
+              end: 'noAnswer',
               note: 'This page stopped following after ten minutes; the registration may still finish. Read the offering.',
             })
           : EMPTY,
       );
-      return concat(first, polls, giveUp);
+      return concat(of(first), polls, giveUp);
     }),
   );
 }
