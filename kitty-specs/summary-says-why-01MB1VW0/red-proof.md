@@ -13,7 +13,7 @@ Nothing else of the old code was touched.
 | Refused or unavailable, on opening and after "Read again" (4) | expected 'my-projectRead againDelete' to contain 'Charter refused to read the revision,…' / 'Charter is unavailable.' |
 | The reason, the button and the focus stay while they are read again | Try again: expected undefined to be defined |
 | They say that they are being read, the first time | expected null not to be null |
-| The whole activation fails for the same reason (2) | the top does not point to the Document section |
+| The whole activation fails for the same reason (2) | expected undefined to be 'The revision, the governance fingerpr…' |
 | The activation fails for another reason; the same and different reasons (6) | expected 'my-projectRead againDelete' to contain 'It needs activation:effective.' / 'The local host did not answer.' / 'No token.' / 'The Document section says why.' |
 | The focus when the next answer leaves the reason to the sections | Try again: expected undefined to be defined |
 | No reason that is taken back when the activation is answered last | expected null not to be null |
@@ -26,8 +26,11 @@ activation either.
 Three pass on the old code as well. They guard what must stay as it is, among them that the page does not move by a note
 while the facts are there and are read again.
 
-## Each part of the change is held by a test
+## Each part of the change but one is held by a test
 
 15 changes were made to the finished code, one at a time. Each made at least one of these tests fail: among them no
 waiting for the activation, no comparing of the reasons, comparing the address of the read as well, "Try again" that
 reads everything again, no line that points to the Document section, the counts taken from the summary again.
+
+The reviewer found the part that is not: the layout class that keeps the buttons beside a long reason. These tests run
+without a layout, so it was checked in Chromium.
