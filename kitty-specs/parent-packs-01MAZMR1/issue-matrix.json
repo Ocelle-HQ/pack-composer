@@ -9,7 +9,7 @@
       "scope": "Design only; the build follows the operator's choice.",
       "source_file": null,
       "title": "Automatic parent pack resolution and download",
-      "verdict": null,
+      "verdict": "in-mission",
       "wp": null
     }
   },

@@ -17,7 +17,7 @@ Recorded on 2026-12-29 against the released `service-v0.1.0-rc.10` jar (contract
 
 The sentence, unchanged: "In the closure rooted at event-driven: pack `event-driven` (01M6MF4FV4FEBPHD67V9PECGTD) depends on pack `01M75PCTDT75M19ZMXHRES4CSJ`, which no configured pack declares".
 
-- The missing pack is named by descriptor id only, and only inside `detail`. `packs` names the pack that depends, never the missing one, and `pointer` is empty. There is no field to read it from.
+- The missing pack is named by descriptor id only, and only inside `detail`. `packs` names the pack that depends, never the missing one, and `pointer` is empty. There is no field to read it from. Charter's contract (`Problem.yaml`) says of `detail`: "it is for a person to read; a client branches on the status, never on the detail". So a page that looks ids up in it goes against the letter of the contract unless it only labels.
 - Only direct dependencies are named. What a missing pack itself needs is unknown to Charter until it sees that pack.
 - A dry run therefore cannot preview a whole list: every pack but the first is refused until the ones before it are held.
 
@@ -75,8 +75,37 @@ Each entry has `name`, `asset`, `sha256`, `descriptor_pack_id`, `version`, `leve
 ## Decisions
 
 - **Order.** Decision: use the published order. Rationale: Open Packs states it and the page already shows it; the page then sorts nothing. Rejected: a topological sort in the page, which is resolving.
-- **Which packs.** Decision: follow the names in `depends_on` until a held pack. Rationale: it is reading a published list, and gives no verdict. Rejected: following refusals with dry runs (R2), which fetches every archive twice and has to read ids out of a sentence for the main path; kept as direction C for the operator.
+- **Which packs.** Decision: follow the descriptor ids in `depends_on`, as Charter does, until a held pack. Rationale: it is reading a published list, and gives no verdict. Rejected: following refusals with dry runs (R2), which fetches every archive twice and has to read ids out of a sentence for the main path; kept as direction C for the operator.
 - **Versions.** Decision: show held version and asked range side by side. Rationale: comparing them is Charter's work and its rule on prereleases is its own.
 - **Going on after a stop.** Decision: a new list from what is held now. Rationale: resuming would send, unseen, something the person agreed to under other circumstances.
 - **Following order after acceptance.** Decision: wait for `succeeded` before the next. Rationale: a pack is refused while the one before it is not held.
 - **Dry run of the whole list.** Decision: later. Rationale: R1 shows it would answer `pack_dependency_unknown` for all but the first. It would find faulty content early (content is judged first), but a stopped run harms nothing: registered packs are valid alone and no activation takes them up.
+
+## Reviews of the specification
+
+Two fresh reviewers, architecture boundary and user/accessibility, 20 findings.
+
+| Finding | Disposition |
+|---|---|
+| Preconditions must be fixed at the press; the present code derives them from the latest reading and would replace a pack unseen | accepted: FR-004a, story 2 scenario 3 |
+| "No activation has taken them up" is false when the wanted pack is replaced; notices dropped | accepted: story 2 scenarios 7 and 8, FR-006 |
+| A refused status read is not a refused registration | accepted: story 2 scenario 2 |
+| Reading ids from the sentence is against the contract's advice and can pick the wrong ids | accepted: decision text, FR-012 |
+| Blocking a run because another pack holds an id judges in Charter's place | accepted: the block is gone, FR-015 |
+| C-002 was not true as worded; follow the descriptor id | accepted |
+| A held pack's own missing packs are not in the list | accepted as a stated limit |
+| The claim about exact pins was too broad | accepted: narrowed |
+| One's own pack may need another version than the index offers | accepted: story 3 scenario 5 |
+| `modified` packs lose edits when replaced | accepted: story 2 scenario 8 |
+| When the list opens, and what the short path shows | accepted: the list opens only when a pack is not held; the range is shown in the index table |
+| The end of a run was never announced; nested live regions | accepted: NFR-002 |
+| Focus rule untestable | accepted: NFR-001 |
+| Refusals that lead back to themselves | accepted: story 4 scenario 1, FR-009, FR-016 |
+| "Not in the index" when the index was not read | accepted: story 3 scenario 6 |
+| One button, two behaviours | accepted: story 1 scenarios 1 and 5 |
+| Cut "only this pack" | declined, relabelled: without it the index, not Charter, would have the last word |
+| List states and silent change | accepted |
+| Leaving had no requirement | accepted: FR-008a |
+| Wording: "not known", "asked", "waiting" | accepted: Domain Language, FR-006 |
+
+Found while drawing: the index table is 1432 px wide in a container of at most 1248 px, so "Preview" and "Register" are off screen at every window width (measured on the registration display branch with v0.4.0; `main` has the same column markup, not measured) (FR-017).
