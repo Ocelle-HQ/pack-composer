@@ -57,7 +57,7 @@ export function registeredPacks(run: RegistrationRun): RegisteredPack[] {
 
 /** Why asking for a pack whose id another pack holds comes to nothing. */
 export function takenId(name: string): string {
-  return `Another pack holds the id ${name} and was not replaced. Asking again gives the same refusal while it does.`;
+  return `Another pack holds the id ${name} and was not replaced. Asking again gives the same refusal while it does. To put this one in its place, use Replace in its row of the index table; that replaces the other pack. The button is there once Charter holds the packs it builds on.`;
 }
 
 function itOrThem(names: readonly string[]): string {

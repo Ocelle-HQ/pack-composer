@@ -162,8 +162,8 @@ describe('the words of a run', () => {
       'Stopped at event-driven: 4 of 5 packs registered', `testing, writing, refactoring and architecture stay registered; nothing is removed here. ${FORCE} event-driven was changed in Charter after the list was made, and was not replaced. ${GO_ON}`,
       `Charter refused event-driven, 5 of 5: Precondition Failed. 4 of 5 packs registered. event-driven was changed in Charter after the list was made, and was not replaced. ${GO_ON}`],
     ['another pack holds the id', run(taken, 'writing', 'refused', changed),
-      'Stopped at writing: 1 of 5 packs registered', `testing stays registered; nothing is removed here. ${LAST_THREE} ${FORCE} Another pack holds the id writing and was not replaced. Asking again gives the same refusal while it does.`,
-      'Charter refused writing, 2 of 5: Precondition Failed. 1 of 5 packs registered, 3 not sent. Another pack holds the id writing and was not replaced. Asking again gives the same refusal while it does.'],
+      'Stopped at writing: 1 of 5 packs registered', `testing stays registered; nothing is removed here. ${LAST_THREE} ${FORCE} Another pack holds the id writing and was not replaced. Asking again gives the same refusal while it does. To put this one in its place, use Replace in its row of the index table; that replaces the other pack. The button is there once Charter holds the packs it builds on.`,
+      'Charter refused writing, 2 of 5: Precondition Failed. 1 of 5 packs registered, 3 not sent. Another pack holds the id writing and was not replaced. Asking again gives the same refusal while it does. To put this one in its place, use Replace in its row of the index table; that replaces the other pack. The button is there once Charter holds the packs it builds on.'],
     ...(['pack_dependency_out_of_range', null] as const).map((own): [string, ReturnType<typeof run>, string, string, string] => {
       const title = own ? 'Refused' : 'Several faults';
       const next = 'Held packs are left as they are, also the one Charter names: asking again helps only once that one has changed. The README says what remains, under "Running locally".';

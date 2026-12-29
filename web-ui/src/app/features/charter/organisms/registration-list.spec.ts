@@ -368,7 +368,7 @@ describe('RegistrationListView, in a run', () => {
   const outOfRange = { pointer: '', code: 'pack_dependency_out_of_range', detail: 'd' };
   const nexts: [string, [string, HeldPack][], string, Result<PackRegistrationStatus>, string][] = [
     ['somebody registered the pack meanwhile', [held('foundation')], 'writing', changed, `writing was registered after the list was made, and was not replaced. ${GO_ON}`],
-    ['another pack held the id', [held('foundation'), held('writing', { descriptorPackId: 'D-OTHER' })], 'writing', changed, 'Another pack holds the id writing and was not replaced. Asking again gives the same refusal while it does.'],
+    ['another pack held the id', [held('foundation'), held('writing', { descriptorPackId: 'D-OTHER' })], 'writing', changed, 'Another pack holds the id writing and was not replaced. Asking again gives the same refusal while it does. To put this one in its place, use Replace in its row of the index table; that replaces the other pack. The button is there once Charter holds the packs it builds on.'],
     ['the pack to replace changed', [held('foundation'), held('event-driven')], 'event-driven', changed, `event-driven was changed in Charter after the list was made, and was not replaced. ${GO_ON}`],
     [
       'a held pack is out of range',
