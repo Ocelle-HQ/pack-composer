@@ -21,14 +21,17 @@
     "WP01": {
       "actor": "claude",
       "agent": "claude",
-      "agent_profile": "frontend-freddy",
-      "agent_profile_version": "1.0",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "for_review",
       "last_event_id": "01MB1HKFB0ENMSKPTJE5GE5FM0",
       "last_transition_at": "2026-12-29T18:39:33.728577+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Two commits: the bar (#43), the focus (#49). Browser checks in a trial merge with pull request 22, light and dark, 36 in all: 30 red on the old code; with only the bar repaired the 6 focus and 6 tab checks stay red; all 36 green with everything. Red example: 'width of the page at 320 px: expected 320, received 615'. Build without warnings, 77 web UI and 20 host tests pass, axe finds nothing at 320 and 1280 px."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 1924,
