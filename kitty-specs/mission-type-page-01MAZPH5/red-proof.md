@@ -1,7 +1,8 @@
 # Red proof
 
 `web-ui/src/app/features/charter/pages/effective-artifact.page.spec.ts` was written before the fix and run on the code
-without it: 9 tests failed, 3 passed. The same file passes with the fix, 12 of 12. Messages are shortened with "…".
+without it: 9 tests failed, 3 passed. The landing review added a fourth guard, so the final file has 13 tests: 9 fail on
+the unfixed code and 4 pass, and all 13 pass with the fix. Messages are shortened with "…".
 
 ## Red on the unfixed code
 
@@ -28,10 +29,11 @@ without it: 9 tests failed, 3 passed. The same file passes with the fix, 12 of 1
 | the same | Enforcement always shown | expected [ [ 'State', 'active' ], …(7) ] to deeply equal [ [ 'State', 'active' ], …(6) ] |
 | Headed by its title, with its steps | the heading ignores the title | expected 'software-dev' to be 'Software Development' |
 | the same | the steps are not laid out | the list of steps is not there |
+| The answer for one artefact is never paired with the address of another (added by the landing review) | the previous answer shown while the next one is read | expected <header …(1)>…(3)</header> to be null |
 
 ## Each row by itself
 
-Showing one row always again, in the fixed page, fails this many of the 12 tests: State 4, Reason (with its dash) 4,
+Showing one row always again, in the fixed page, fails this many of the 12 tests there were then: State 4, Reason (with its dash) 4,
 Required 3, Policy 3, Enforcement 5, Revision 2, Governance fingerprint 3.
 
 ## What the compiler says
@@ -46,5 +48,5 @@ It says nothing of "Required: no", the dashes, and the empty revision and finger
 
 ## Suites
 
-89 web UI tests pass (77 before, unedited, and 12 new), 20 host tests pass, and the production build passes without a
+90 web UI tests pass (77 before, unedited, and 13 new), 20 host tests pass, and the production build passes without a
 budget warning.
