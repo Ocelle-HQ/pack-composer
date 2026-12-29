@@ -135,7 +135,8 @@ export class CharterHttpAdapter extends CharterPort {
         // An answer that cannot be read is not an empty one.
         return unavailable('charter', `Charter answered ${response.status}, but ${unreadable ?? 'the answer is empty'}.`);
       }
-      return ok(body as T, response.status, response.headers.get('etag') ?? undefined);
+      const header = (name: string) => response.headers.get(name) ?? undefined;
+      return ok(body as T, response.status, header('etag'), header('charter-source-fingerprint'));
     }
     if (isProblem(body)) {
       return refused(body);
