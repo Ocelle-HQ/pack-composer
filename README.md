@@ -156,8 +156,9 @@ while another pack, an activation or another pack's artefact still depends on th
 first.
 
 **Packs in an older descriptor format.** While Charter holds one, it does not say what it holds, and the Register page
-can send nothing: it shows Charter's refusal, which names the pack. Register a release with a newer version over
-each such pack, one by one, a pack before those that build on it, as the refusal says. That too is done through Charter:
+can send nothing: it shows Charter's refusal, which names the pack. As that refusal says, register
+a release with a newer version over each such pack. Do it one by one, a pack before those that build on it. That too is
+done through Charter:
 
 ```bash
 curl -X PUT -H "Authorization: Bearer $(cat charter.token)" -H 'Content-Type: application/gzip' \
