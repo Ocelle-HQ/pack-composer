@@ -52,7 +52,7 @@ Chosen: the third. The delay is shown in every state once the sign (#53) is in, 
 | The sign | `app-announced-note` in `ui/`: shows its words and says them through the CDK's one live announcer, which joins equal moments into one. The frame shows it beside its states, so the state below is not built again and keeps the focus |
 | `reload()` | takes in the present answer first. Signals are lazy: without it, an answer nobody had looked at yet could not be kept |
 | Presets | the ids of the packs become a computed value that is equal when the ids are, as `heldIds` in `RegistrationState` |
-| Button | in the frame, below the refusal and outside it, because the refusal is an alert that is read out whole. The words are those the page uses already where something refused is read again. They do not say "try", so they stand beside "not retryable" and beside a delay without contradicting them |
+| Button | in the frame, below the refusal and outside it, because the refusal is an alert that is read out whole. The words are those the page uses already where something refused is read again. They do not say "try", so they stand beside "not retryable" without contradicting it |
 
 The older answer is not shown even marked as refreshing: what depends on it would be read once more, and what is on screen would change twice.
 
@@ -124,3 +124,11 @@ web-ui/src/app/features/charter/
 - **Affected surfaces**: `organisms/charter-view-frame.ts`, `docs/architecture.md`
 - **Sequencing/depends-on**: IC-02
 - **Risks**: a caller without a `(retry)` would show a dead button. On `main` every caller has one that reads again.
+
+### IC-05 — The presets say why they are not there
+
+- **Purpose**: what cannot be read does not look as if it were still being read.
+- **Relevant requirements**: FR-012
+- **Affected surfaces**: `state/activation.state.ts` (`presets` only), `docs/architecture.md`
+- **Sequencing/depends-on**: IC-03, IC-04
+- **Risks**: the button there must read the packs, not presets of no packs. The other reads that depend on another were checked: the body of an effective artefact stands on the page only once the artefact is read, and an open branch repairs the holdings on Register.

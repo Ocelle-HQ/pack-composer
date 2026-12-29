@@ -1,13 +1,13 @@
 {
-  "event_count": 28,
-  "last_event_id": "01MB1M4MTE33NGP8NPE723CYN3",
-  "materialized_at": "2026-12-29T19:23:53.550816+00:00",
+  "event_count": 34,
+  "last_event_id": "01MB1MG20CYPZC50SF4Y3YTZFF",
+  "materialized_at": "2026-12-29T19:30:07.500333+00:00",
   "mission_number": "",
   "mission_slug": "reread-after-change-01MB1HV2",
   "mission_type": "software-dev",
   "schema_version": 2,
   "summary": {
-    "approved": 3,
+    "approved": 4,
     "blocked": 0,
     "canceled": 0,
     "claimed": 0,
@@ -115,25 +115,55 @@
     },
     "WP04": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": "claude::reviewer-renata",
       "agent_profile": "reviewer-renata",
       "agent_profile_version": "1.0",
       "force_count": 0,
       "implementer_of_record": "claude",
-      "lane": "in_review",
-      "last_event_id": "01MB1M4MTE33NGP8NPE723CYN3",
-      "last_transition_at": "2026-12-29T19:23:53.550816+00:00",
+      "lane": "approved",
+      "last_event_id": "01MB1MDK9DJP59R4J7AVP0YQKR",
+      "last_transition_at": "2026-12-29T19:28:46.893815+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "A refused section offers to be read again; 101 web UI and 20 host tests and the build pass"
+        "A refused section offers to be read again; 101 web UI and 20 host tests and the build pass",
+        "Approved by a fresh reviewer. No dead button here or on the merge with the open branches. The delay of a read and the later pages of a list are named as limits in the specification and reported; the sentence of the document is clearer."
       ],
       "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "kitty-specs/reread-after-change-01MB1HV2/tasks/WP04-ask-again-after-a-refusal/review-cycle-1.md",
+        "reference": "review-cycle://reread-after-change-01MB1HV2/WP04-ask-again-after-a-refusal/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
       "role": "reviewer",
       "shell_pid": 26056,
       "shell_pid_created_at": "1798572220.83",
       "subtasks": {
         "T009": "done",
         "T010": "done"
+      }
+    },
+    "WP05": {
+      "actor": "claude",
+      "agent": "claude",
+      "agent_profile": "reviewer-renata",
+      "agent_profile_version": "1.0",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "in_review",
+      "last_event_id": "01MB1MG20CYPZC50SF4Y3YTZFF",
+      "last_transition_at": "2026-12-29T19:30:07.500333+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "The Presets tab says why the packs could not be read; 103 web UI and 20 host tests and the build pass"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "role": "reviewer",
+      "shell_pid": 30244,
+      "shell_pid_created_at": "1798572595.96",
+      "subtasks": {
+        "T011": "done",
+        "T012": "done"
       }
     }
   }

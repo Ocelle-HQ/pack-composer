@@ -47,6 +47,18 @@
       "title": "A refused section offers no way to ask again",
       "verdict": "in-mission",
       "wp": "WP04"
+    },
+    "#60": {
+      "evidence_ref": "",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "The Presets tab says \"Loading\" as long as the packs cannot be read",
+      "verdict": "in-mission",
+      "wp": "WP05"
     }
   },
   "schema_version": 1

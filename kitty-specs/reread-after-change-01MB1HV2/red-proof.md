@@ -92,6 +92,22 @@ With the fix: 99 web UI tests, 20 host tests and the production build pass (674 
 | 2 | the button does nothing | 2 |
 | 3 | the reason goes away while it is read | 2 |
 
-Breaks 1 and 3 also fail the test of WP02 for the note beside a refused section.
+In breaks 1 and 3, one of the two is the test of WP02 for the note beside a refused section.
 
 With the fix: 101 web UI tests, 20 host tests and the production build pass (674 kB at the start, no budget warning).
+
+## WP05, the presets without packs
+
+| Test | Red on | Message seen |
+|---|---|---|
+| When the packs were refused, the Presets tab says why, and "Read it again" there reads the packs, then their presets | unfixed, breaks 1, 3 | expected ' A preset adds its members to what th…' to contain '403 scope_missing' |
+| The same for packs that were unavailable, with "Try again" | unfixed, breaks 1, 2 | expected ' A preset adds its members to what th…' to contain 'Charter is unavailable.' |
+
+| | Break | Tests that fail |
+|---|---|---|
+| 1 | the button reads only the presets | 2 |
+| 2 | only a refusal of the packs is shown | 1 |
+| 3 | only packs that are unavailable are shown | 1 |
+| 4 | the presets always read the packs instead of themselves | 1, of WP03 |
+
+With the fix: 103 web UI tests, 20 host tests and the production build pass (674 kB at the start, no budget warning).

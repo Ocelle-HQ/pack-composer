@@ -16,6 +16,8 @@
 | T008 | The same packs are the same choice, with its proof | WP03 | |
 | T009 | Tests of the button, seen failing on the unfixed code | WP04 | |
 | T010 | A refused section can be read again, with its proof | WP04 | |
+| T011 | Tests of the presets without packs, seen failing on the unfixed code | WP05 | |
+| T012 | The presets say why the packs could not be read, with its proof | WP05 | |
 
 ## Work Package WP01: A request to read is never dropped (Priority: P1)
 
@@ -66,3 +68,15 @@ T009 Tests of the button, seen failing on the unfixed code (WP04)
 T010 A refused section can be read again, with its proof (WP04)
 
 **Risks**: a dead button where a caller has no `(retry)`.
+
+## Work Package WP05: The presets say why they are not there (Priority: P2)
+
+**Prompt**: [tasks/WP05-presets-say-why.md](tasks/WP05-presets-say-why.md)
+**Goal**: without the packs, the Presets tab says why, and its button reads the packs (FR-012).
+**Independent test**: the new spec file fails on the unfixed code and passes with the fix.
+**Dependencies**: WP04
+
+T011 Tests of the presets without packs, seen failing on the unfixed code (WP05)
+T012 The presets say why the packs could not be read, with its proof (WP05)
+
+**Risks**: the packs read twice for one press.

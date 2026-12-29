@@ -3,7 +3,7 @@
 **Mission Branch**: `claude/mission-reread-after-change`
 **Created**: 2026-12-29
 **Status**: Draft
-**Input**: "A change made while the page is reading again leaves the old state on screen" (open-kitty/pack-composer#51), and its other half, "Try again gives no sign that Pack Composer is asking again" (open-kitty/pack-composer#53), added by the orchestrator after the plan was reviewed. Two more of the same promise followed: "Presets of an activation fall back to loading on every Read again" (open-kitty/pack-composer#54), found here, and "a refused section offers no way to ask again" (open-kitty/pack-composer#55). With these the scope is closed. The orchestrator's brief replaces the discovery interview: it states the defect, the expected behaviour, the limits and the proof wanted.
+**Input**: "A change made while the page is reading again leaves the old state on screen" (open-kitty/pack-composer#51), and its other half, "Try again gives no sign that Pack Composer is asking again" (open-kitty/pack-composer#53), added by the orchestrator after the plan was reviewed. Two more of the same promise followed: "Presets of an activation fall back to loading on every Read again" (open-kitty/pack-composer#54), found here, and "a refused section offers no way to ask again" (open-kitty/pack-composer#55). A review found the last: the Presets tab says "Loading" for as long as the packs of the activation cannot be read (open-kitty/pack-composer#60). It sits in the lines #54 changes. With these the scope is closed. The orchestrator's brief replaces the discovery interview: it states the defect, the expected behaviour, the limits and the proof wanted.
 
 ## Intent Summary
 
@@ -84,6 +84,17 @@ Charter refuses to show a pack because the token lacks a scope. The person gives
 2. **Given** a refused section, **When** nobody presses anything, **Then** nothing is asked.
 3. **Given** the focus on that button, **When** Charter refuses again, **Then** the focus is still there.
 
+### User Story 6 - The presets say why they are not there (Priority: P2)
+
+Charter refuses the packs of an activation, or cannot be reached for them. The Presets tab says why and offers to ask again. Today it says "Loading" without end.
+
+**Independent Test**: refuse the packs, open the Presets tab, let Charter answer them, and press the button there.
+
+**Acceptance Scenarios**:
+
+1. **Given** the packs were refused or could not be read, **When** the person looks at Presets, **Then** the tab says why, and no presets are asked for.
+2. **Given** the same, **When** the person presses the button there, **Then** the packs are read again, and once they are in, their presets.
+
 ### Edge Cases
 
 - The choice changes (another activation, another pack) while a read waits: the new choice is read at once and starts empty, and the waiting read is never sent. The same when nothing is chosen any more.
@@ -108,13 +119,14 @@ Charter refuses to show a pack because the token lacks a scope. The person gives
 | FR-008 | The focus stays | As a person who uses the keyboard, I want the focus to stay on "Try again" when the answer is an error again. | High | Open | [ratchet] | yes, paired with FR-006 |
 | FR-009 | Presets stay | As a person, I want the presets of an activation to stay on screen, marked as refreshing, while the same packs are read again, and to be read once. | Medium | Open | [fix] | no |
 | FR-010 | A refusal can be asked about again | As a person, I want a refused section to offer to read it again. | Medium | Open | [fix] | no |
-| FR-011 | The refusal is not talked over | As a person, I want Charter's reason, and a delay it names, to stay readable beside the button, and nothing to be asked without me. | Medium | Open | [ratchet] | yes, paired with FR-010 |
+| FR-011 | The refusal is not talked over | As a person, I want Charter's reason to stay readable beside the button, and nothing to be asked without me. | Medium | Open | [ratchet] | yes, paired with FR-010 |
+| FR-012 | Presets say why they are missing | As a person, I want the Presets tab to say why the packs could not be read, and to read them again when I ask there. | Medium | Open | [fix] | no |
 
 ### Non-Functional Requirements
 
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
-| NFR-001 | Red first | 100% of the tests for FR-001, FR-002, FR-006, FR-007, FR-009 and FR-010 fail on the unfixed code on the assertion they are about. Tests that pass there are guards, each proved by a break. | Quality | High | Open |
+| NFR-001 | Red first | 100% of the tests for FR-001, FR-002, FR-006, FR-007, FR-009, FR-010 and FR-012 fail on the unfixed code on the assertion they are about. Tests that pass there are guards, each proved by a break. | Quality | High | Open |
 | NFR-002 | Existing suites pass | All 77 web UI tests and all 20 host tests still pass unedited. | Reliability | High | Open |
 | NFR-003 | Same number of requests | 0 more requests than before when nothing was under way; at most 1 more per read otherwise. The presets of an activation are read once for one "Read again", not twice. | Performance | High | Open |
 | NFR-004 | Merges with the open changes | The branch merges with the open pull request branches together with 0 conflicts of its own, and no test fails there that does not fail without it. | Compatibility | High | Open |
@@ -124,7 +136,7 @@ Charter refuses to show a pack because the token lacks a scope. The person gives
 
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
-| C-001 | Few places | The reads are repaired in `charterResource`, the sign and the button in the frame of the sections; no page changes, and in the states only which packs the presets of an activation are read for. | Technical | High | Open |
+| C-001 | Few places | The reads are repaired in `charterResource`, the sign and the button in the frame of the sections; no page changes, and in the states only the presets of an activation: for which packs they are read, and what stands there without packs. | Technical | High | Open |
 | C-002 | Documentation follows | `docs/architecture.md` changes in the same commit. | Documentation | High | Open |
 | C-003 | No new dependency | None is added. | Technical | High | Open |
 
@@ -141,4 +153,5 @@ Charter refuses to show a pack because the token lacks a scope. The person gives
 - A Charter that does not answer holds the next read back until the host gives up on it (60 seconds without traffic). The page shows that it is reading meanwhile.
 - Someone who presses again during every read sees no new answer until they stop. If the older read succeeds and the newer one fails, the failure is shown: it is the newest answer.
 - While the page reads after a change, another change still names the older revision, and Charter refuses it as stale. That is safe, and as before.
-- Out of scope: the paged lists (`pagedList`), which start anew at once already, and stopping a request on its way.
+- Out of scope: the paged lists (`pagedList`), which start anew at once already, and stopping a request on its way. So a refused later page of a list loses its reason, its button and the focus while it is read again, as an unavailable one did before.
+- A delay Charter names (`Retry-After`) for a read is shown nowhere: `main` does not read it, and the open branch that does shows it only for writes. The button therefore neither shows nor contradicts it. To show it beside the button is work for after that branch.
