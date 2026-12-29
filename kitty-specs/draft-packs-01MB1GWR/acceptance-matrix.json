@@ -8,10 +8,10 @@
       "criterion_id": "FR-001",
       "description": "Open an archive",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "web-ui/src/app/features/charter/draft/archive.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T20:06:43.833905+00:00",
       "notes": "Red proof: see red-proof.md. Empty folders, and files macOS puts beside the folder, are named and not kept."
     },
     {
