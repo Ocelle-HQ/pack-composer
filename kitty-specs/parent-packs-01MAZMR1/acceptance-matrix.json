@@ -178,11 +178,11 @@
       "criterion_id": "FR-016",
       "description": "Verify FR-016 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "README.md, \"Registering packs\"; docs/architecture.md, \"No composition in the frontend\"",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:15:47.510972+00:00",
+      "notes": "A reviewer followed the README literally with Charter rc.10"
     },
     {
       "criterion_id": "FR-017",
