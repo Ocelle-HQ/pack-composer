@@ -20,7 +20,7 @@
   "work_packages": {
     "WP01": {
       "actor": "claude",
-      "agent": "claude::reviewer-renata",
+      "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
@@ -33,6 +33,7 @@
         "Both commits are in, each green by itself; red-proof.md holds the proof."
       ],
       "provider": "__resolved_provider_absent__",
+      "review": null,
       "review_result": {
         "feedback_path": "kitty-specs/focus-after-retry-01MB1MMP/tasks/WP01-focus-after-asking-again/review-cycle-1.md",
         "reference": "review-cycle://focus-after-retry-01MB1MMP/WP01-focus-after-asking-again/review-cycle-1.md",
@@ -40,12 +41,12 @@
         "verdict": "changes_requested"
       },
       "role": "reviewer",
-      "shell_pid": 24395,
-      "shell_pid_created_at": "1798574528.19",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
       "subtasks": {
-        "T001": "done",
-        "T002": "done",
-        "T003": "done"
+        "T001": "planned",
+        "T002": "planned",
+        "T003": "planned"
       }
     }
   }
