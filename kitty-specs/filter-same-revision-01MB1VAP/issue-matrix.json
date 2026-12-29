@@ -8,9 +8,9 @@
       "sc": null,
       "scope": null,
       "source_file": "spec.md",
-      "title": "<fill at WP-implementation time>",
-      "verdict": "unknown",
-      "wp": null
+      "title": "After a filter, a list can be newer than the page around it",
+      "verdict": "in-mission",
+      "wp": "WP01"
     }
   },
   "schema_version": 1
