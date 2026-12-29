@@ -89,7 +89,7 @@ A file is a query parameter, so no address needs a new shape in the host. After 
 ### Archives
 
 - **Reading**: `DecompressionStream`, counted while it runs, stops at 32 MiB; then a tar reader. It takes files, folders, GNU long names and pax headers, also the global one `git archive` writes. Any link, device or other type, path outside the archive, `\`, absolute path, character Charter does not take (each such file is named), second path that is equal or differs only in case, or more than 10,000 entries: no draft, with the entry named. One top folder is taken off if all files share it.
-- **Writing**: tar with fixed time, owner and order, long paths split as ustar has it (five in Open Packs are over 100 bytes) and a pax header where that is not enough, then `CompressionStream`. The same files give the same tar bytes. About 100 lines for both, tested against archives from GNU tar, macOS tar, `git archive` and Open Packs' own.
+- **Writing**: tar with fixed time, owner and order, whether a file can be executed kept (five scripts in Open Packs are), long paths split as ustar has it (five in Open Packs are over 100 bytes) and a pax header where that is not enough, then `CompressionStream`. The same files give the same tar bytes. About 100 lines for both, tested against archives from GNU tar, macOS tar, `git archive` and Open Packs' own.
 - No package: the two in question bring more than is used here. Zip and folders come later if asked for.
 - `pack-manifest.yaml` is left out when anything changed, and kept when nothing did.
 - These limits are Charter's, copied as a safety limit for this browser. They are not a judgement: a draft over them can be saved.

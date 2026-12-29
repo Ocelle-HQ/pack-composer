@@ -42,6 +42,7 @@ agent_profile: frontend-freddy
 authoritative_surface: web-ui/src/app/features/charter/
 create_intent:
 - web-ui/src/app/features/charter/draft/archive.spec.ts
+- web-ui/src/app/features/charter/drafts.routes.ts
 - web-ui/src/app/features/charter/draft/archive.ts
 - web-ui/src/app/features/charter/draft/draft-files.spec.ts
 - web-ui/src/app/features/charter/draft/draft-files.ts
@@ -63,6 +64,9 @@ owned_files:
 - README.md
 - docs/architecture.md
 - web-ui/src/app/features/charter/charter.routes.ts
+- web-ui/src/app/features/charter/drafts.routes.ts
+- web-ui/src/app/features/charter/testing/index.ts
+- web-ui/src/app/app.spec.ts
 - web-ui/src/app/features/charter/draft/archive.spec.ts
 - web-ui/src/app/features/charter/draft/archive.ts
 - web-ui/src/app/features/charter/draft/draft-files.spec.ts
@@ -74,14 +78,12 @@ owned_files:
 - web-ui/src/app/features/charter/organisms/draft-bar.ts
 - web-ui/src/app/features/charter/organisms/draft-file-list.ts
 - web-ui/src/app/features/charter/organisms/draft-text-field.ts
-- web-ui/src/app/features/charter/organisms/index.ts
 - web-ui/src/app/features/charter/pages/draft-content.page.ts
 - web-ui/src/app/features/charter/pages/drafts.page.ts
 - web-ui/src/app/features/charter/pages/drafts.spec.ts
 - web-ui/src/app/features/charter/pages/registration.page.ts
 - web-ui/src/app/features/charter/state/draft.state.spec.ts
 - web-ui/src/app/features/charter/state/draft.state.ts
-- web-ui/src/app/features/charter/state/index.ts
 - web-ui/src/app/features/charter/testing/archives.ts
 - web-ui/src/app/layout/app-shell.ts
 role: implementer
@@ -117,7 +119,7 @@ Work in the workspace that `spec-kitty agent action implement WP01 --mission dra
 - Refused, with the entry and the reason in plain words: a link, a device or any other type; an absolute path, `..`, `\`; a path with a character other than `A-Z a-z 0-9 . _ - /`; two paths that are equal or differ only in case; a file where another path needs a folder; more than 10,000 entries; a header whose checksum is wrong; an archive that ends too early; one that is no gzip; one without files. All unusable paths are named, up to ten, with the number of the rest.
 - One top folder is taken off if every file is in it and `pack.yaml` is not at the top.
 - An empty folder cannot be kept. The answer names it, and the page says so.
-- Writing: sorted by code point, fixed time, owner and mode, ustar prefix for paths over 100 bytes, a pax header where that is not enough. The same files give the same tar bytes.
+- Writing: sorted by code point, fixed time and owner, and of the mode only whether a file can be executed, ustar prefix for paths over 100 bytes, a pax header where that is not enough. The same files give the same tar bytes.
 - Tests: archives made by hand in `testing/archives.ts`, each refusal, and a round trip. Break each limit in turn and see its test fail.
 
 ### T002 - Hold a draft: what was opened, what is there now, what was handed out
@@ -158,7 +160,7 @@ Red first for each test, on the assertion it is about. Then by hand in a browser
 
 ## Rules
 
-- Only `owned_files` change; anything else needs one line of reason in the record. Existing specs stay as they are.
+- Only `owned_files` change; anything else needs one line of reason in the record. Existing specs stay as they are, but for the list of links in `app.spec.ts`, which gets "Drafts".
 - Tests first: Vitest globals, `TestBed`, `FixtureCharterPort`, plain sentence titles that say the behaviour. Strict types, no `any`, no real waiting. Every "nothing happens" check has a positive control.
 - Names and text of an archive are shown as text.
 - No personal data, machine paths, issue numbers, AI model names or mission names in product or test files.
