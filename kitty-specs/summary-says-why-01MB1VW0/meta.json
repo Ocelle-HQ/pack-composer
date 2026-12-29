@@ -1,0 +1,16 @@
+{
+  "created_at": "2026-12-29T21:38:59.588662+00:00",
+  "flattened": false,
+  "friendly_name": "An activation says why its facts are missing",
+  "mid8": "01MB1VW0",
+  "mission_id": "01MB1VW07JA1S3DFJNH9VSTNZJ",
+  "mission_number": null,
+  "mission_slug": "summary-says-why-01MB1VW0",
+  "mission_type": "software-dev",
+  "purpose_context": "At the top of an activation stand its revision, its governance fingerprint and how many artefacts are in each state. When Charter does not give them, they are missing without a word. This mission puts the reason and a way to ask again in their place.",
+  "purpose_tldr": "When the revision, fingerprint and counts of an activation cannot be read, the page says why and offers to ask again.",
+  "slug": "summary-says-why-01MB1VW0",
+  "target_branch": "claude/mission-summary-says-why",
+  "topology": "single_branch",
+  "topology_source": "explicit"
+}
