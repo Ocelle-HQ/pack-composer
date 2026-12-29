@@ -114,8 +114,9 @@ Each commit alone:
 
 | Commit | Web UI tests | Host tests | Build |
 |---|---|---|---|
-| Buttons | 278 pass | 20 pass | no warning |
-| List | 286 pass | 20 pass | no warning |
-| Notice | 291 pass | 20 pass | no warning |
+| Buttons | 275 pass | 20 pass | no warning |
+| List | 283 pass | 20 pass | no warning |
+| Notice | 288 pass | 20 pass | no warning |
+| The start of a press | 291 pass | 20 pass | no warning |
 
 The host is not changed by any commit. Before the repair the suite had 234 tests.
