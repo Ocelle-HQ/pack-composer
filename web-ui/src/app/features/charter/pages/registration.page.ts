@@ -269,7 +269,7 @@ export class RegistrationPage {
     this.state.openList([keyOf(pack)]);
   }
 
-  /** Opens the list from below the refusal of a pack of the person's own. That refusal is drawn anew once the list is closed, perhaps without the button. */
+  /** Opens the list from below the refusal of a pack of the person's own. That refusal is drawn anew once the list is closed, without the button while what is held is being read. */
   protected openUnheld(): void {
     this.toOpener = (options) => {
       this.toStatus(options);
@@ -291,8 +291,6 @@ export class RegistrationPage {
 
   protected closeList(): void {
     this.moveFocus(this.toOpener, { scroll: true });
-    // What is held is still being read after a run, and may take that button away.
-    if (this.state.own() && this.state.holdingsView().refreshing) this.asked = this.toStatus;
     this.state.closeList();
   }
 

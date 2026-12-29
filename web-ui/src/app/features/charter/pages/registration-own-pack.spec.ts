@@ -239,6 +239,54 @@ describe("RegistrationPage, with a pack of one's own that Charter refuses", () =
     expect(text(q.status())).toContain(HELD_NOW);
   });
 
+  describe('when a pack it builds on was removed after the page read what Charter holds', () => {
+    /** Refused for a pack that the page still takes for held; reading again waits for `answer`. */
+    const gone = async (label = 'Register') => {
+      const p = await filled(acmeMisses(idOf('testing')), { holds: ['foundation', 'testing'] });
+      p.port.held.delete('testing');
+      const read = p.port.offering.bind(p.port);
+      let answer: (with_?: ReturnType<typeof unavailable>) => void = () => {};
+      p.port.offering = () => new Promise((resolve) => (answer = (failed) => resolve(failed ? (failed as never) : read())));
+      await p.send(label);
+      return { ...p, answer: async (failed?: ReturnType<typeof unavailable>) => (answer(failed), p.pass(500)) };
+    };
+    const reading = (el: Element) => Array.from(el.querySelectorAll('[role="status"]')).map(text).filter((t) => t.startsWith('Reading what'));
+
+    for (const label of ['Register', 'Preview (dry run)']) {
+      it(`says what is missing only from what is read after the refusal (${label})`, async () => {
+        const p = await gone(label);
+        expect(text(p.status())).toContain('Pack dependency unknown');
+        expect(text(p.status())).not.toContain('Charter now holds');
+        expect(p.help()).toBeNull();
+        expect(reading(p.el)).toEqual(['Reading what Charter holds again…']);
+        const focused = document.activeElement;
+        expect(focused).toBe(p.status()!.querySelector('h2'));
+        await p.answer();
+        expect(p.rows()).toEqual([[idOf('testing'), 'testing 4.0.0']]);
+        expect(text(p.status())).not.toContain('Charter now holds');
+        expect(document.activeElement).toBe(focused);
+      });
+    }
+
+    it('says nothing of what is held when that reading fails, and offers to read it again', async () => {
+      const p = await gone();
+      await p.answer(unavailable('charter', 'down'));
+      expect(text(p.status())).not.toContain('Charter now holds');
+      expect(p.help()).toBeNull();
+      await p.press(p.button('Read it again'));
+      await p.answer();
+      expect(p.rows()).toEqual([[idOf('testing'), 'testing 4.0.0']]);
+    });
+  });
+
+  it('does not read what is held again for a refusal that names no missing pack', async () => {
+    const p = await filled(DIGEST);
+    const reads = () => p.port.calls.filter((c) => c.method === 'offering').length;
+    const before = reads();
+    await p.send();
+    expect(reads()).toBe(before);
+  });
+
   it('is told of in the list again after a run that ended early', async () => {
     const p = await filled(acmeMisses(idOf('testing'), idOf('writing')), { answers: { writing: { request: refused(DIGEST) } } });
     await p.send();
@@ -326,7 +374,7 @@ describe("RegistrationPage, with a pack of one's own that Charter refuses", () =
       expect(document.activeElement).toBe(document.body);
     });
 
-    it("to the refusal's heading when that button goes with reading what is held", async () => {
+    it("to the refusal's heading while what is held is read again, and leaves it there", async () => {
       const p = await opened();
       const read = p.port.offering.bind(p.port);
       let answer = () => {};
@@ -334,7 +382,8 @@ describe("RegistrationPage, with a pack of one's own that Charter refuses", () =
       await p.press(p.button('Register these 2 packs'));
       await p.pass(20_000);
       await p.press(p.button('Close'));
-      expect(document.activeElement).toBe(p.button('Show what testing needs'));
+      expect(p.help()).toBeNull();
+      expect(document.activeElement).toBe(heading(p.status()));
       answer();
       await p.pass(500);
       expect(p.help()).toBeNull();

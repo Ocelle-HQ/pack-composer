@@ -160,15 +160,22 @@ export class RegistrationState {
     const problem = inHand?.own && inHand.end === 'refused' ? problemIn(inHand) : null;
     return inHand && problem ? { name: inHand.packId, problem } : null;
   });
-  /** The packs that refusal says are not held, see `unheldPacks`. */
+  /**
+   * What Charter holds, for what is said beside that refusal: known only from a
+   * reading made after it. The refusal itself starts one, so once none is under
+   * way, it is in.
+   */
+  private readonly heldSince = computed(() => (this.holdings.view().refreshing ? null : this.held()));
+  /** The packs that refusal says are not held and that are not held now, see `unheldPacks`; none while that is not known. */
   readonly unheld = computed<readonly UnheldPack[]>(() => {
     const own = this.ownRefused();
-    return own ? unheldPacks(own.problem, this.index.view().data?.index.packs ?? null, this.held()) : [];
+    const held = this.heldSince();
+    return own && held ? unheldPacks(own.problem, this.index.view().data?.index.packs ?? null, held) : [];
   });
   /** The refused pack of the person's own once Charter holds every pack that refusal says is not held; null before, and where it names none. */
   readonly ownToSend = computed<OwnPackToSend | null>(() => {
     const own = this.ownRefused();
-    const held = this.held();
+    const held = this.heldSince();
     if (!own || !held || this.unheld().length || !unheldPacks(own.problem, null, null).length) return null;
     return { name: own.name, dryRun: !!this.inHand()?.dryRun, replaces: held.has(own.name) };
   });
@@ -292,7 +299,10 @@ export class RegistrationState {
         if (listed && inHand.end && !inHand.dryRun) this.noteAnswer(inHand.end, keyOf(listed), precondition);
         // Without an answer Charter may hold the pack by now.
         const mayBeStored = !inHand.dryRun && (inHand.end === 'succeeded' || inHand.end === 'noAnswer');
-        if (mayBeStored || inHand.stale) this.holdings.reload();
+        // A pack that Charter says is missing may still read as held here.
+        const own = this.ownRefused();
+        const misses = !!own && unheldPacks(own.problem, null, null).length > 0;
+        if (mayBeStored || inHand.stale || misses) this.holdings.reload();
       });
     // A run has a stream of its own: no single registration can cancel it. Leaving the page ends it.
     this.runs
