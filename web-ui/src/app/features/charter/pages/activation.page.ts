@@ -39,17 +39,17 @@ import { ActivationState, type ActivationIntent } from '../state';
   template: `
     <app-breadcrumb [items]="[{ label: 'Activations', routerLink: ['/activations'] }, { label: activationId() }]" />
 
-    <header class="flex flex-wrap items-start justify-between gap-3">
+    <header class="flex flex-wrap items-start justify-between gap-3 wrap-anywhere">
       <div>
         <h1 class="font-mono text-2xl font-semibold tracking-tight">{{ activationId() }}</h1>
         @if (state.summary.view().data; as s) {
-          <dl class="text-muted-foreground mt-1 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-0.5 text-xs">
+          <dl class="text-muted-foreground mt-1 fact-list gap-y-0.5 text-xs">
             <dt>Revision</dt><dd class="font-mono break-all">{{ s.revision }}</dd>
             <dt>Governance fingerprint</dt><dd class="font-mono break-all">{{ s.governanceFingerprint }}</dd>
           </dl>
         }
       </div>
-      <div class="flex gap-2">
+      <div class="flex flex-wrap gap-2">
         <button hlmBtn variant="outline" size="sm" type="button" (click)="state.reloadAll()">Read again</button>
         <button hlmBtn variant="destructive" size="sm" type="button" [disabled]="!state.canWrite()" (click)="confirmDelete.set(true)">Delete</button>
       </div>

@@ -22,10 +22,10 @@ import { titleOf } from './artifact.page';
     />
     <app-charter-view-frame [view]="state.effective.view()" refusedContext="Charter refused to read this artefact under the activation" (retry)="state.effective.reload()">
       @if (state.effective.view().data; as e) {
-        <header class="flex flex-col gap-2">
+        <header class="flex flex-col gap-2 wrap-anywhere">
           <p class="text-muted-foreground font-mono text-xs">{{ e.kind }} under {{ e.activationId }}</p>
           <h1 class="text-2xl font-semibold tracking-tight">{{ title() ?? e.artifactId }}</h1>
-          <dl class="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+          <dl class="fact-list gap-y-1 text-sm">
             <dt class="text-muted-foreground">State</dt>
             <dd><app-tone-badge [label]="e.state" [tone]="tone(e.state)" /></dd>
             <dt class="text-muted-foreground">Reason</dt>

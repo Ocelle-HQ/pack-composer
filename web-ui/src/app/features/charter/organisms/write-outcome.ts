@@ -18,7 +18,7 @@ import { ProblemView } from './problem-view';
     @let o = outcome();
     @switch (o.kind) {
       @case ('changed') {
-        <div class="flex flex-col gap-2 rounded-md border border-positive-border bg-positive-surface p-4">
+        <div class="flex flex-col gap-2 rounded-md border border-positive-border bg-positive-surface p-4 wrap-anywhere [&_button]:wrap-normal @max-[20rem]:*:first:flex-wrap">
           <div class="flex items-baseline justify-between gap-2">
             <h3 class="text-sm font-semibold">{{ o.label }}: done</h3>
             <button type="button" class="text-muted-foreground text-xs underline" (click)="dismiss.emit()">Dismiss</button>
