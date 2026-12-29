@@ -2,7 +2,7 @@
   "mission_slug": "summary-says-why-01MB1VW0",
   "mission_number": "",
   "mission_type": "software-dev",
-  "overall_verdict": "pending",
+  "overall_verdict": "pass",
   "criteria": [
     {
       "criterion_id": "FR-001",
@@ -58,10 +58,10 @@
       "criterion_id": "FR-006",
       "description": "The page does not move because the facts are read again",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "web-ui/src/app/features/charter/pages/activation-facts.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T22:24:09.648696+00:00",
       "notes": "Red proof or break: see red-proof.md; positions in Chromium: see landing-review.md"
     }
   ],
