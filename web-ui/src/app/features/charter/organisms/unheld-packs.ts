@@ -33,7 +33,7 @@ import { showNeedsLabel, showNeedsNote } from './registration-list-words';
                   <span class="font-mono font-medium wrap-anywhere">{{ listed.name }}</span>&ngsp;<span class="ml-1 font-mono text-xs">{{ listed.version }}</span>
                 } @else if (tag()) {
                   Not in Open Packs {{ tag() }}. Only the pack whose <span class="font-mono">pack.yaml</span> has this
-                  <span class="font-mono">pack_id</span> will do. Ask whoever wrote the pack that builds on it, and
+                  <span class="font-mono">pack_id</span> will do. Ask whoever wrote the pack that builds on it for this one, and
                   register it under “A pack of your own”; <span class="font-mono wrap-anywhere">{{ own() }}</span> comes after it.
                 } @else {
                   <span class="text-muted-foreground">not known</span>

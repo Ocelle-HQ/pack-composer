@@ -36,7 +36,7 @@ describe('UnheldPacksView', () => {
     expect(Array.from(v.el.querySelectorAll('thead th')).map(text)).toEqual(['Descriptor id', 'In Open Packs v0.4.0']);
     expect(v.rows()).toEqual([
       [listed('testing').id, 'testing 4.0.0'],
-      [LOST_ID, 'Not in Open Packs v0.4.0. Only the pack whose pack.yaml has this pack_id will do. Ask whoever wrote the pack that builds on it, and register it under “A pack of your own”; acme comes after it.'],
+      [LOST_ID, 'Not in Open Packs v0.4.0. Only the pack whose pack.yaml has this pack_id will do. Ask whoever wrote the pack that builds on it for this one, and register it under “A pack of your own”; acme comes after it.'],
     ]);
   });
 
