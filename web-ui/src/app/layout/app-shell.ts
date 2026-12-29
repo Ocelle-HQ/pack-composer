@@ -9,8 +9,8 @@ const NAV_LINK =
   'text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring rounded-md px-2 py-1.5 text-sm font-medium outline-none focus-visible:ring-2 @min-[46rem]:px-3';
 
 // From 46rem the bar is one row and stays: the longest status needs 45.2rem, and a 768px window with a scrollbar
-// has 47rem. Below, it wraps and scrolls away. Change every 46rem together.
-// Measured with @container, because its rem follows enlarged text.
+// has 47rem. Below, it wraps and scrolls away. Change every 46rem together, and scroll-padding-top in styles.css
+// with the height (h-14). Measured with @container, because its rem follows enlarged text.
 @Component({
   selector: 'app-shell',
   imports: [RouterLink, RouterLinkActive, RouterOutlet, ThemeSelector, ToneBadge],
