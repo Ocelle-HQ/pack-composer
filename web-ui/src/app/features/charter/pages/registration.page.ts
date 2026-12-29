@@ -1,4 +1,4 @@
-import { DOCUMENT, Component, ElementRef, Injector, afterNextRender, effect, inject, untracked, viewChild } from '@angular/core';
+import { DOCUMENT, Component, ElementRef, Injector, afterNextRender, computed, effect, inject, untracked, viewChild } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 
@@ -9,19 +9,27 @@ import {
   IndexTable,
   ProblemView,
   RegistrationForm,
+  RegistrationListView,
   RegistrationStatusView,
+  runAnnouncement,
   type IndexPackIntent,
+  type OpenListIntent,
 } from '../organisms';
 import { RegistrationState, type RegistrationRequest } from '../state';
+
+/** Puts focus on one element, if it is there. */
+type MoveFocus = (options: FocusOptions) => void;
 
 /**
  * Register packs with Charter: from Open Packs' published index, or a pack of
  * your own. Registering makes a pack available; an activation puts it in
- * force; its files are written in its own repository.
+ * force; its files are written in its own repository. A pack that builds on
+ * packs Charter does not hold is registered with them, from a list the person
+ * agrees to.
  */
 @Component({
   selector: 'app-registration-page',
-  imports: [CharterViewFrame, IndexTable, LoadingIndicator, ProblemView, RegistrationForm, RegistrationStatusView, HlmButtonImports, HlmTabsImports],
+  imports: [CharterViewFrame, IndexTable, LoadingIndicator, ProblemView, RegistrationForm, RegistrationListView, RegistrationStatusView, HlmButtonImports, HlmTabsImports],
   providers: [RegistrationState],
   host: { class: 'flex flex-col gap-4' },
   template: `
@@ -34,29 +42,49 @@ import { RegistrationState, type RegistrationRequest } from '../state';
       </p>
     </header>
 
+    <p class="sr-only" role="status">{{ announcement() }}</p>
+    @if (listOrRun()) {
+      <app-registration-list
+        [list]="state.list()"
+        [run]="state.run()"
+        [stopAsked]="state.stopAsked()"
+        [unread]="state.unread()"
+        [changed]="state.listChanged()"
+        [again]="state.again()"
+        (agree)="agree()"
+        (askAlone)="askAlone()"
+        (closed)="closeList()"
+        (stop)="stop()"
+        (showMissing)="showMissing()"
+        (reread)="readListAgain()"
+      />
+    }
     <div aria-live="polite">
-      @if (state.inHand(); as h) {
-        <app-registration-status [inHand]="h" (reread)="state.reread()" />
+      @if (state.stage() === 'single') {
+        <app-registration-status [inHand]="state.inHand()!" (reread)="state.reread()" />
       }
     </div>
 
     @let holdings = state.holdingsView();
-    @if (holdings.refreshing) {
-      <p class="text-muted-foreground text-sm" role="status">Reading what Charter holds again…</p>
-    }
-    @switch (holdings.status) {
-      @case ('loading') {
-        <app-loading-indicator label="Reading what Charter holds…" />
+    <!-- A list or a run says itself how reading what Charter holds stands. -->
+    @if (!listOrRun()) {
+      @if (holdings.refreshing) {
+        <p class="text-muted-foreground text-sm" role="status">Reading what Charter holds again…</p>
       }
-      @case ('refused') {
-        <div class="flex flex-col items-start gap-2">
-          <h2 class="sr-only">What Charter holds</h2>
-          <app-problem-view class="self-stretch" [problem]="holdings.problem!" context="Charter refused to say what it holds" />
-          <button hlmBtn size="sm" variant="outline" type="button" (click)="readAgain()">Read it again</button>
-        </div>
-      }
-      @case ('unavailable') {
-        <app-charter-view-frame [view]="holdings" retryLabel="Read it again" (retry)="readAgain()" />
+      @switch (holdings.status) {
+        @case ('loading') {
+          <app-loading-indicator label="Reading what Charter holds…" />
+        }
+        @case ('refused') {
+          <div class="flex flex-col items-start gap-2">
+            <h2 class="sr-only">What Charter holds</h2>
+            <app-problem-view class="self-stretch" [problem]="holdings.problem!" context="Charter refused to say what it holds" />
+            <button hlmBtn size="sm" variant="outline" type="button" (click)="readAgain()">Read it again</button>
+          </div>
+        }
+        @case ('unavailable') {
+          <app-charter-view-frame [view]="holdings" retryLabel="Read it again" (retry)="readAgain()" />
+        }
       }
     }
 
@@ -85,9 +113,11 @@ import { RegistrationState, type RegistrationRequest } from '../state';
               [tag]="answer.index.tag"
               [assetBaseUrl]="answer.assetBaseUrl"
               [matches]="state.matches()"
+              [lists]="state.lists()"
               [reading]="holdings.status === 'loading' || !!holdings.refreshing"
               [disabled]="!state.canSubmit()"
               (intent)="registerFromIndex($event, answer.assetBaseUrl)"
+              (openList)="openList($event)"
             />
             <p class="text-muted-foreground text-xs">
               If Charter cannot fetch from the archive's host, download the archive, check its digest, and upload it under
@@ -109,47 +139,108 @@ export class RegistrationPage {
   private readonly injector = inject(Injector);
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
   private readonly status = viewChild(RegistrationStatusView);
-  /** Whether the holdings are being read because the person pressed "Read it again". */
-  private asked = false;
+  private readonly panel = viewChild(RegistrationListView);
+
+  protected readonly listOrRun = computed(() => this.state.stage() === 'list' || this.state.stage() === 'run');
+  /** All that is said aloud of a list or a run. Everything else about them is silent. */
+  protected readonly announcement = computed(() => {
+    const [list, run] = [this.state.list(), this.state.run()];
+    if (list && run) return runAnnouncement(list, run, this.state.stopAsked());
+    return this.state.listChanged() ? 'The list changed: Charter holds something else by now.' : '';
+  });
+
+  /** Moves focus once the answer to a "Read it again" the person pressed is in; null when they pressed none. */
+  private asked: MoveFocus | null = null;
+  /** The button that opened the list. */
+  private opener: HTMLElement | null = null;
 
   constructor() {
-    // The answer may take that button away: focus that fell to the body with it moves to the heading.
+    // The answer may take the button away that asked for it.
     effect(() => {
-      const { refreshing } = this.state.holdingsView();
-      if (!this.asked || refreshing) return;
-      this.asked = false;
-      untracked(() =>
-        afterNextRender(
-          () => {
-            if (this.document.activeElement === this.document.body) this.heading().nativeElement.focus({ preventScroll: true });
-          },
-          { injector: this.injector },
-        ),
-      );
+      const reading = this.state.holdingsView().refreshing || this.state.index.view().refreshing;
+      const move = this.asked;
+      if (!move || reading) return;
+      this.asked = null;
+      untracked(() => this.moveFocus(move, { onlyIfLost: true, scroll: false }));
+    });
+    // The end of a run takes the button to stop it away.
+    effect(() => {
+      if (this.state.run()?.end) untracked(() => this.moveFocus(this.toPanel, { onlyIfLost: true }));
     });
   }
 
-  protected readAgain(): void {
-    this.asked = true;
-    this.state.reread();
+  private readonly toHeading: MoveFocus = (options) => this.heading().nativeElement.focus(options);
+  private readonly toPanel: MoveFocus = (options) => this.panel()?.focusHeading(options);
+
+  /** Whether focus is nowhere. Some browsers clear a disabled button's focus only at the next frame. */
+  private focusIsLost(): boolean {
+    const active = this.document.activeElement;
+    return active === this.document.body || !!active?.matches(':disabled');
   }
 
   /**
-   * Sends a registration. That disables the button pressed, and the browser
-   * drops its focus: it moves to the registration's heading, unless the person
-   * is elsewhere. Only a keyboard user is scrolled there.
+   * Moves focus once the page shows what just happened: always, or only if it
+   * was lost with a control that is disabled or gone. Where the target is gone
+   * or disabled itself, focus goes to the page's heading. Only a keyboard user
+   * is scrolled there.
    */
-  protected register(request: RegistrationRequest): void {
-    const keyboard = !!this.document.activeElement?.matches(':focus-visible');
-    this.state.submit(request);
+  private moveFocus(move: MoveFocus, { onlyIfLost = false, scroll = !!this.document.activeElement?.matches(':focus-visible') } = {}): void {
     afterNextRender(
       () => {
-        const active = this.document.activeElement;
-        // Some browsers clear a disabled button's focus only at the next frame.
-        if (active === this.document.body || active?.matches(':disabled')) this.status()?.focusHeading({ preventScroll: !keyboard });
+        if (onlyIfLost && !this.focusIsLost()) return;
+        const options = { preventScroll: !scroll };
+        move(options);
+        if (this.focusIsLost()) this.toHeading(options);
       },
       { injector: this.injector },
     );
+  }
+
+  protected readAgain(): void {
+    this.asked = this.toHeading;
+    this.state.reread();
+  }
+
+  protected readListAgain(): void {
+    this.asked = this.toPanel;
+    this.state.rereadUnread();
+  }
+
+  /** Sends a registration, which disables the button pressed: focus lost with it moves to the registration's heading. */
+  protected register(request: RegistrationRequest): void {
+    this.moveFocus((options) => this.status()?.focusHeading(options), { onlyIfLost: true });
+    this.state.submit(request);
+  }
+
+  protected openList({ pack, opener }: OpenListIntent): void {
+    this.opener = opener;
+    this.moveFocus(this.toPanel);
+    this.state.openList([pack.descriptor_pack_id || pack.name]);
+  }
+
+  protected agree(): void {
+    this.moveFocus(this.toPanel);
+    this.state.agree();
+  }
+
+  protected askAlone(): void {
+    this.moveFocus((options) => this.status()?.focusHeading(options), { onlyIfLost: true });
+    this.state.askAlone();
+  }
+
+  protected closeList(): void {
+    this.moveFocus((options) => this.opener?.focus(options));
+    this.state.closeList();
+  }
+
+  protected stop(): void {
+    this.moveFocus(this.toPanel, { onlyIfLost: true });
+    this.state.stop();
+  }
+
+  protected showMissing(): void {
+    this.moveFocus(this.toPanel);
+    this.state.showMissing();
   }
 
   protected registerFromIndex(intent: IndexPackIntent, assetBaseUrl: string | null): void {

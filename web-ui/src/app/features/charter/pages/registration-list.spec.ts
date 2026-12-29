@@ -1,0 +1,422 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { provideSpartanHlm } from '@spartan-ng/helm/utils';
+
+import { CharterPort } from '../data-access/charter-port';
+import { refused, unavailable } from '../data-access/result';
+import { RegistrationState } from '../state/registration.state';
+import { EVENT_DRIVEN_INDEX, HoldingFixturePort } from '../testing';
+import { RegistrationPage } from './registration.page';
+
+const PACKS = EVENT_DRIVEN_INDEX.index.packs;
+const NAMES = PACKS.map((p) => p.name);
+/** Longer than any registration is followed. */
+const LONG = 700_000;
+const CREATE = { ifNoneMatch: '*' };
+const DIGEST = { title: 'Pack source refused', status: 422, code: 'pack_source_refused', detail: 'digest_mismatch' };
+
+/** The text as it is read: a block starts a new word. */
+const text = (node: Element | null | undefined) => {
+  const read = node?.cloneNode(true) as Element | undefined;
+  read?.querySelectorAll('div, p, li, h2, h3, h4').forEach((block) => block.before(' '));
+  return read?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+};
+
+/** The page over this port, once the index and what is held are shown. */
+async function open(port: HoldingFixturePort) {
+  TestBed.configureTestingModule({
+    providers: [provideRouter([]), provideSpartanHlm(), { provide: CharterPort, useValue: port }],
+  });
+  const fixture = TestBed.createComponent(RegistrationPage);
+  const el = fixture.nativeElement as HTMLElement;
+  const announcer = () => el.querySelector(':scope > [role="status"].sr-only');
+  const said: string[] = [];
+  /** Lets time go by in steps, so that every sentence said in between is noted. */
+  const pass = async (ms = 0) => {
+    for (let t = 0; t <= ms; t += 250) {
+      for (const step of [0, 0, 0, t ? 250 : 0]) {
+        TestBed.tick();
+        await vi.advanceTimersByTimeAsync(step);
+      }
+      TestBed.tick();
+      const now = text(announcer());
+      if (now !== (said.at(-1) ?? '')) said.push(now);
+    }
+  };
+  fixture.detectChanges();
+  await pass();
+  const panel = () => el.querySelector('app-registration-list');
+  const button = (label: string) => Array.from(el.querySelectorAll('button')).find((b) => text(b) === label);
+  const rowButton = (name: string) => {
+    const row = Array.from(el.querySelectorAll('app-index-table tbody tr')).find((r) => text(r.querySelector('td:nth-child(2) span')) === name);
+    return row!.querySelector<HTMLButtonElement>('button:last-of-type')!;
+  };
+  return {
+    el,
+    port,
+    said,
+    pass,
+    announcer,
+    panel,
+    button,
+    rowButton,
+    state: fixture.debugElement.injector.get(RegistrationState),
+    h1: () => el.querySelector('h1'),
+    heading: () => panel()?.querySelector('h2'),
+    title: () => text(panel()?.querySelector('h2')),
+    lead: () => text(panel()?.querySelector('h2 + p')),
+    stands: () => Array.from(panel()?.querySelectorAll('tbody tr') ?? []).map((r) => text(r.querySelector('td:last-child'))),
+    /** Presses it as the keyboard does: focused first. */
+    press: async (b: HTMLButtonElement | undefined) => {
+      b!.focus();
+      b!.click();
+      await pass();
+    },
+    sent: () => port.calls.filter((c) => c.method === 'registerFromSource').map((c) => c.args),
+    sentNames: () => port.calls.filter((c) => c.method === 'registerFromSource').map((c) => (c.args[0] as { packId: string }).packId),
+  };
+}
+
+/** What is sent for a pack of the index, under this precondition. */
+const request = (name: string, precondition: object) => {
+  const { asset, sha256 } = PACKS.find((p) => p.name === name)!;
+  return [{ kind: 'https_archive', packId: name, url: `https://example.test/download/v0.4.0/${asset}`, sha256 }, false, precondition];
+};
+
+/** The page with the list for `event-driven` open. */
+async function listed(port = new HoldingFixturePort()) {
+  const p = await open(port);
+  await p.press(p.rowButton('event-driven'));
+  return p;
+}
+
+/** The page with that list agreed to. */
+async function agreedTo(port = new HoldingFixturePort()) {
+  const p = await listed(port);
+  await p.press(p.panel()!.querySelector<HTMLButtonElement>('button')!);
+  return p;
+}
+
+describe('RegistrationPage, with the packs a pack builds on', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    TestBed.resetTestingModule();
+  });
+
+  describe('the buttons of the index', () => {
+    it('say how many others would be registered, by the words they show', async () => {
+      const p = await open(new HoldingFixturePort());
+      expect(NAMES.map((n) => text(p.rowButton(n)))).toEqual([
+        'Register',
+        'Register with 1 other…',
+        'Register with 1 other…',
+        'Register with 2 others…',
+        'Register with 4 others…',
+        'Register with 5 others…',
+      ]);
+      expect(p.rowButton('event-driven').getAttribute('aria-label')).toBe('Register with 5 others… event-driven');
+      expect(p.rowButton('foundation').getAttribute('aria-label')).toBe('Register foundation');
+    });
+
+    it('say that the wanted pack would be replaced', async () => {
+      const p = await open(new HoldingFixturePort(['foundation', 'event-driven']));
+      expect(text(p.rowButton('event-driven'))).toBe('Replace with 4 others…');
+      expect(text(p.rowButton('foundation'))).toBe('Replace');
+    });
+
+    it('register at once, without a list, where nothing is missing', async () => {
+      const p = await open(new HoldingFixturePort(NAMES.slice(0, -1)));
+      expect(text(p.rowButton('event-driven'))).toBe('Register');
+      await p.press(p.rowButton('event-driven'));
+      expect(p.panel()).toBeNull();
+      expect(p.sent()).toEqual([request('event-driven', CREATE)]);
+    });
+  });
+
+  it('registers six packs with two presses, as the list showed them', async () => {
+    const p = await listed();
+    expect(p.sent()).toEqual([]);
+    await p.press(p.button('Register these 6 packs'));
+    await p.pass(20_000);
+    expect(p.sent()).toEqual(NAMES.map((n) => request(n, CREATE)));
+    expect(p.title()).toBe('All 6 packs are registered');
+    expect(p.stands()).toEqual(NAMES.map(() => 'succeeded created'));
+    expect(text(p.rowButton('event-driven'))).toBe('Replace');
+  });
+
+  it('sends nothing when the list is opened and closed', async () => {
+    const p = await listed();
+    await p.press(p.button('Close'));
+    await p.pass(5000);
+    expect(p.panel()).toBeNull();
+    expect(p.sent()).toEqual([]);
+  });
+
+  it('asks for the wanted pack alone, once', async () => {
+    const p = await listed();
+    await p.press(p.button('Ask Charter for event-driven alone'));
+    await p.pass(5000);
+    expect(p.sent()).toEqual([request('event-driven', CREATE)]);
+    expect(p.panel()).toBeNull();
+    expect(p.el.querySelector('app-registration-status')).not.toBeNull();
+  });
+
+  it('says once that the open list changed, and sends what stands there at the press', async () => {
+    const p = await listed(new HoldingFixturePort(['foundation']));
+    p.port.hold('writing', { version: '3.0.0' });
+    p.state.reread();
+    await p.pass(1000);
+    p.port.hold('testing');
+    p.state.reread();
+    await p.pass(1000);
+    expect(p.said).toEqual(['The list changed: Charter holds something else by now.']);
+    await p.press(p.button('Register these 3 packs'));
+    // Registered by somebody else during the run, and read by the page: it is still only created.
+    p.port.hold('architecture');
+    p.state.reread();
+    await p.pass(10_000);
+    expect(p.sent()).toEqual(['refactoring', 'architecture', 'event-driven'].map((n) => request(n, CREATE)));
+  });
+
+  it('disables everything that would send while a run is going', async () => {
+    const p = await agreedTo();
+    await p.pass(2000);
+    const all = Array.from(p.el.querySelectorAll('app-index-table button, app-registration-form input, app-registration-form button'));
+    expect(all.length).toBeGreaterThan(12);
+    expect(all.every((c) => c.matches(':disabled'))).toBe(true);
+    await p.pass(20_000);
+    expect(all.some((c) => c.matches(':disabled') && c.isConnected && c.closest('app-index-table'))).toBe(false);
+  });
+
+  describe('a run that ends early', () => {
+    it('stops when asked, and the next list holds what is still missing', async () => {
+      const p = await agreedTo();
+      await p.press(p.button('Stop after foundation'));
+      expect(text(p.panel())).toContain('Stopping after foundation: no other pack is sent.');
+      await p.pass(20_000);
+      expect(p.sentNames()).toEqual(['foundation']);
+      expect(p.title()).toBe('Stopped after foundation: 1 of 6 packs registered');
+      expect(p.stands()).toEqual(['succeeded created', ...NAMES.slice(1).map(() => 'not sent')]);
+      await p.press(p.button('Show what is still missing'));
+      expect(p.stands()).toEqual(['left as it is', ...NAMES.slice(1).map(() => 'would be registered new')]);
+      expect(p.sentNames()).toEqual(['foundation']);
+    });
+
+    it('shows a refusal, and sends only what a second agreement says', async () => {
+      const p = await agreedTo(new HoldingFixturePort([], { testing: { request: refused(DIGEST) } }));
+      await p.pass(20_000);
+      expect(p.sentNames()).toEqual(['foundation', 'testing']);
+      expect(p.title()).toBe('Stopped at testing: 1 of 6 packs registered');
+      expect(p.stands()).toEqual(['succeeded created', 'refused reason below', 'not sent', 'not sent', 'not sent', 'not sent']);
+      expect(text(p.panel()!.querySelector('app-problem-view'))).toContain('digest_mismatch');
+      // The wanted pack is held by the time the list is made again: it was to be created, so it is left alone.
+      p.port.hold('event-driven');
+      await p.press(p.button('Show what is still missing'));
+      expect(p.title()).toBe('Nothing is left to send');
+      expect(p.button('Close')).toBeDefined();
+      expect(p.panel()!.querySelectorAll('button')).toHaveLength(1);
+      expect(p.sentNames()).toEqual(['foundation', 'testing']);
+    });
+
+    it('says that there was no answer, also in the next list', async () => {
+      const p = await agreedTo(new HoldingFixturePort([], { testing: { reads: [unavailable('charter', 'down')] } }));
+      await p.pass(20_000);
+      expect(p.title()).toBe('No answer about testing: 1 of 6 packs registered');
+      expect(text(p.panel())).toContain('Charter did not answer 5 status reads in a row; this page stopped following testing. Charter may still finish it.');
+      await p.press(p.button('Show what is still missing'));
+      expect(p.stands()[1]).toBe('would be registered new There was no answer about it in the run before: Charter may still be finishing it.');
+      expect(p.stands()[2]).toBe('would be registered new');
+    });
+  });
+
+  it('warns before it replaces a modified pack, and shows what Charter says each registration changes', async () => {
+    const port = new HoldingFixturePort(NAMES.slice(0, -2));
+    port.hold('event-driven', { registrationState: 'modified', revision: 'sha256:shown' });
+    const read = port.registration.bind(port);
+    port.registration = async (id) => {
+      const answer = await read(id);
+      if (answer.kind === 'ok' && answer.data.result) answer.data.result.notices = { note: `notice for ${answer.data.packId}` };
+      return answer;
+    };
+    const p = await listed(port);
+    expect(text(p.panel())).toContain('changes made to it in Charter are lost: it reads “modified”.');
+    await p.press(p.button('Register 1 pack and replace event-driven'));
+    await p.pass(10_000);
+    expect(p.sent()).toEqual([request('architecture', CREATE), request('event-driven', { ifMatch: '"sha256:shown"' })]);
+    expect(text(p.panel())).toContain('notice for architecture');
+    expect(text(p.panel())).toContain('notice for event-driven');
+  });
+
+  describe('what is announced', () => {
+    const started = 'Registering 6 packs, one after the other, starting with foundation.';
+
+    it('has one polite announcer, always there and empty at first, outside the live region of a single registration', async () => {
+      const p = await open(new HoldingFixturePort());
+      expect(p.announcer()).not.toBeNull();
+      expect(text(p.announcer())).toBe('');
+      expect(p.announcer()!.closest('[aria-live]')).toBeNull();
+      const same = p.announcer();
+      await p.press(p.rowButton('event-driven'));
+      await p.press(p.button('Register these 6 packs'));
+      expect(p.announcer()).toBe(same);
+      expect(p.panel()!.closest('[aria-live]')).toBeNull();
+    });
+
+    it('is the start, each pack and the end of a full run', async () => {
+      const p = await agreedTo();
+      await p.pass(20_000);
+      expect(p.said).toEqual([
+        started,
+        'foundation is registered, 1 of 6.',
+        'testing is registered, 2 of 6.',
+        'writing is registered, 3 of 6.',
+        'refactoring is registered, 4 of 6.',
+        'architecture is registered, 5 of 6.',
+        'event-driven is registered, 6 of 6. All 6 packs are registered. Browse event-driven, or create an activation with it.',
+      ]);
+    });
+
+    it('is one sentence for the pack that was refused and the end', async () => {
+      const p = await agreedTo(new HoldingFixturePort([], { testing: { reads: [{ state: 'refused', problem: DIGEST }] } }));
+      await p.pass(20_000);
+      expect(p.said).toEqual([
+        started,
+        'foundation is registered, 1 of 6.',
+        'Charter refused testing, 2 of 6: Pack source refused. 1 of 6 packs registered, 4 not sent. To go on, look at what is still missing and agree again.',
+      ]);
+    });
+
+    it('is one sentence for the pack without an answer and the end', async () => {
+      const p = await agreedTo(new HoldingFixturePort([], { testing: { reads: [unavailable('charter', 'down')] } }));
+      await p.pass(20_000);
+      expect(p.said).toEqual([
+        started,
+        'foundation is registered, 1 of 6.',
+        'No answer about testing, 2 of 6. Charter did not answer 5 status reads in a row; this page stopped following testing. Charter may still finish it. 1 of 6 packs registered, 4 not sent. Show what is still missing to read again what Charter holds.',
+      ]);
+    });
+
+    it('says that a stop was asked for, and then that it stopped', async () => {
+      const p = await agreedTo();
+      await p.pass(1500);
+      await p.press(p.button('Stop after testing'));
+      await p.pass(20_000);
+      expect(p.said).toEqual([
+        started,
+        'foundation is registered, 1 of 6.',
+        'Stopping after testing: no other pack is sent.',
+        'testing is registered, 2 of 6. Stopped as you asked. 2 of 6 packs registered, 4 not sent. To go on, look at what is still missing and agree again.',
+      ]);
+    });
+
+    it('is all that speaks while a list or a run is shown, also when reading again fails', async () => {
+      const p = await agreedTo(new HoldingFixturePort([], { testing: { request: refused(DIGEST) } }));
+      const read = p.port.offering.bind(p.port);
+      const speaking = () =>
+        Array.from(p.el.querySelectorAll('[role="alert"], [role="status"], [aria-live]')).filter((s) => !s.closest('[aria-hidden="true"]') && s !== p.announcer() && text(s));
+      p.port.offering = () => Promise.resolve(refused({ title: 'Forbidden', status: 403 })) as never;
+      for (let i = 0; i < 12; i++) {
+        await p.pass(250);
+        expect(speaking()).toEqual([]);
+      }
+      expect(p.title()).toContain('Stopped at testing');
+      expect(text(p.panel())).toContain('What Charter holds could not be read; it was refused: Forbidden');
+      p.port.offering = read;
+      await p.press(p.button('Read it again'));
+      expect(text(p.panel())).not.toContain('could not be read');
+      expect(document.activeElement).toBe(p.heading());
+    });
+  });
+
+  describe('where focus goes', () => {
+    it('to the heading of the list when it is opened, to that of the run when it is agreed to', async () => {
+      const p = await open(new HoldingFixturePort());
+      const opener = p.rowButton('event-driven');
+      await p.press(opener);
+      expect(document.activeElement).toBe(p.heading());
+      // Agreeing moves focus also when it is elsewhere.
+      p.el.querySelector<HTMLButtonElement>('hlm-tabs button')!.focus();
+      p.button('Register these 6 packs')!.click();
+      await p.pass();
+      expect(p.title()).toContain('Registering 6 packs');
+      expect(document.activeElement).toBe(p.heading());
+    });
+
+    it('back to the button that opened the list when it is closed', async () => {
+      const p = await open(new HoldingFixturePort());
+      const opener = p.rowButton('event-driven');
+      await p.press(opener);
+      await p.press(p.button('Close'));
+      expect(document.activeElement).toBe(opener);
+    });
+
+    it("to the page's heading when that button is gone", async () => {
+      const p = await agreedTo();
+      await p.pass(20_000);
+      await p.press(p.button('Close'));
+      expect(p.panel()).toBeNull();
+      expect(document.activeElement).toBe(p.h1());
+    });
+
+    it("to the page's heading when that button is disabled", async () => {
+      const p = await listed();
+      p.port.offering = () => new Promise(() => {});
+      p.state.reread();
+      await p.press(p.button('Close'));
+      expect(document.activeElement).toBe(p.h1());
+    });
+
+    it('nowhere when a pack finishes', async () => {
+      const p = await agreedTo();
+      const stop = p.button('Stop after foundation')!;
+      stop.focus();
+      await p.pass(1500);
+      expect(text(stop)).toBe('Stop after testing');
+      expect(document.activeElement).toBe(stop);
+    });
+
+    it('to the heading of the run when "Stop after" is pressed, or goes with the end', async () => {
+      const p = await agreedTo();
+      await p.press(p.button('Stop after foundation'));
+      expect(document.activeElement).toBe(p.heading());
+      TestBed.resetTestingModule();
+
+      const q = await agreedTo(new HoldingFixturePort([], { testing: { request: refused(DIGEST) } }));
+      q.button('Stop after foundation')!.focus();
+      await q.pass(20_000);
+      expect(document.activeElement).toBe(q.heading());
+    });
+
+    it('nowhere at the end when the person is elsewhere', async () => {
+      const p = await agreedTo();
+      const tab = p.el.querySelector<HTMLButtonElement>('hlm-tabs button')!;
+      tab.focus();
+      await p.pass(20_000);
+      expect(p.title()).toContain('All 6');
+      expect(document.activeElement).toBe(tab);
+    });
+
+    it('to the heading of the next list, and to that of a single registration', async () => {
+      const p = await agreedTo(new HoldingFixturePort([], { testing: { request: refused(DIGEST) } }));
+      await p.pass(20_000);
+      await p.press(p.button('Show what is still missing'));
+      expect(document.activeElement).toBe(p.heading());
+      await p.press(p.button('Ask Charter for event-driven alone'));
+      expect(document.activeElement).toBe(p.el.querySelector('app-registration-status h2'));
+    });
+
+    for (const keyboard of [true, false]) {
+      it(`${keyboard ? 'and scrolls there for a keyboard user' : 'without scrolling for a pointer user'}`, async () => {
+        const p = await open(new HoldingFixturePort());
+        const opener = p.rowButton('event-driven');
+        const matches = opener.matches.bind(opener);
+        vi.spyOn(opener, 'matches').mockImplementation((s: string) => (s === ':focus-visible' ? keyboard : matches(s)));
+        const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+        await p.press(opener);
+        expect(focus.mock.calls[focus.mock.contexts.indexOf(p.heading() as HTMLElement)]).toEqual([{ preventScroll: !keyboard }]);
+      });
+    }
+  });
+});

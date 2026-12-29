@@ -110,6 +110,20 @@ Registering from the index asks Charter to fetch the archive itself, which needs
 the archive's host (`charter.pack-sources.https.enabled`, `charter.pack-sources.https.allowed-hosts`); otherwise
 Charter refuses and says so, and an uploaded archive works instead.
 
+Where the index says that a pack builds on packs Charter does not hold, its button reads "Register with n others…" and
+opens a list: those packs in the index's order, beside what Charter holds. Nothing is sent until you agree to the list.
+Then Charter is asked for one pack at a time, and the first that does not succeed ends the run.
+
+- The list shows what the index names and what Charter holds. It does not judge whether a version fits a range, and it
+  leaves every held pack as it is, except the one you asked for. Charter decides on each pack.
+- A run that ends early is not undone: the packs registered by then stay, and Pack Composer does not remove them. To go
+  on, ask for the list again. Leaving the page also ends a run; Charter finishes the pack it has accepted.
+- Some packs ask for each other's exact version, as those of Open Packs' foundation family do. Once Charter holds two of
+  them, it refuses a new version of either, in any order, and the list does not offer one. What remains is
+  outside Pack Composer: remove the packs through Charter, those that build on others first, and register the
+  new versions; or place the files of the new versions yourself. Packs stored in an older descriptor format are
+  different: register the new release over them, one by one, as Charter says.
+
 ### Working on the web UI
 
 Start the host as above, then run `npm start` in `web-ui`. The development server on `http://localhost:4200/`

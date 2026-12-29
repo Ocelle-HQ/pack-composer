@@ -51,7 +51,11 @@ Rules the code keeps:
   (a job refused after acceptance carries none) and the value is whole seconds or an HTTP date; the page never acts
   on it.
 - **No composition in the frontend.** The offering is shown in Charter's order; what is in force is read per
-  activation from Charter. Dependencies are labelled by the names the same offering gives them, nothing more.
+  activation from Charter. Dependencies are labelled by the names the same offering gives them. One list goes further,
+  and only this far: before a registration from the index, the page follows the descriptor ids in the index's
+  `depends_on` to the packs Charter does not hold, stops at each held one, and shows them in the order the index
+  publishes. It compares no version with a range, sorts nothing and chooses no version. The person agrees to the list;
+  Charter decides on each pack.
 - **Writes are intentions.** `state/activation-editor.ts` holds the intent table: each intention (select, unselect,
   exclude, reactivate, apply a preset, set the packs, delete) maps to exactly one Charter operation. A write names the
   entity tag the page last read (`If-Match`; a create under a chosen id sends `If-None-Match: *`). After a write the
@@ -77,9 +81,16 @@ Rules the code keeps:
   unanswered reads in a row are tolerated; a new request cancels the old). It ends as succeeded, as refused, or without
   an answer: the request got none or a `5xx` other than Charter's `503`, the status could not be read, or ten minutes
   passed. Then the page says that the pack may or may not be registered (for a dry run, only that the preview's result
-  is not known), and does not call it a refusal. Only the registration in hand is shown. The Open Packs index is read
-  through the host (`/host/open-packs-index`), which reads it from the configured release, URL or file on every request
-  and keeps no copy. The index is discovery only; Charter says what is registered.
+  is not known), and does not call it a refusal. Only the registration or the run in hand is shown. The Open Packs index
+  is read through the host (`/host/open-packs-index`), which reads it from the configured release, URL or file on every
+  request and keeps no copy. The index is discovery only; Charter says what is registered.
+- **A run sends what was agreed to, and stops at the first pack that does not succeed.** Packs, order, archive, digest
+  and precondition are copied when the person agrees. A pack that is not held is only ever created
+  (`If-None-Match: *`); only the wanted pack, when Charter holds it, is replaced, at the revision shown (`If-Match`).
+  `state/registration-run.ts` sends the next pack once Charter says that the one before succeeded. A refusal, a missing
+  answer or the person's stop ends it, and so does leaving the page. Nothing is taken back or sent again by itself:
+  going on is a new list, made from what Charter holds then. While a list or a run is shown the page speaks through one
+  polite announcer, and everything else in it is silent.
 - **Feature boundaries.** The Charter feature owns its port and state. Pages communicate through the URL. There is no
   global store and no event bus.
 
