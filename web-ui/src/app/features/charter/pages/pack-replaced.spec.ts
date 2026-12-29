@@ -449,16 +449,37 @@ describe('The list of a pack that did not change', () => {
     expectWentOn(rows('one', 6));
   });
 
-  it('goes on after a change of another pack when the facts could be read only later, but before that change', async () => {
-    const charter = new Charter();
-    charter.failure = (path) => (path === FACTS ? DOWN : undefined);
-    const { press, settle, expectWentOn } = await open(charter);
-    charter.failure = () => undefined;
-    Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Try again')!.click();
-    await settle();
-    charter.revisions['extra'] = 'two';
-    expect(await press()).toEqual([from(2), FACTS]);
-    expectWentOn(rows('one', 4));
+  describe('and whose facts could be read only later, but before another pack changed', () => {
+    async function readLater() {
+      const charter = new Charter();
+      charter.failure = (path) => (path === FACTS ? DOWN : undefined);
+      const view = await open(charter);
+      charter.failure = () => undefined;
+      Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Try again')!.click();
+      await view.settle();
+      charter.revisions['extra'] = 'two';
+      return view;
+    }
+
+    it('goes on, also after the next change', async () => {
+      const { charter, press, expectWentOn } = await readLater();
+      expect(await press()).toEqual([from(2), FACTS]);
+      expectWentOn(rows('one', 4));
+      charter.revisions['extra'] = 'three';
+      expect(await press()).toEqual([from(4), FACTS]);
+      expectWentOn(rows('one', 6));
+    });
+
+    it('goes on once the question about its revision is answered', async () => {
+      const { charter, press, ids, labels, expectWentOn } = await readLater();
+      charter.failure = (path) => (path === FACTS ? DOWN : undefined);
+      await press();
+      expect(ids()).toEqual(rows('one', 2));
+      expect(labels()).toEqual(['Try again']);
+      charter.failure = () => undefined;
+      expect(await press()).toEqual([from(2), FACTS]);
+      expectWentOn(rows('one', 4));
+    });
   });
 
   it('goes on when its revision could not be found out, as long as nothing changed', async () => {

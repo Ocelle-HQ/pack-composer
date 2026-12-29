@@ -62,10 +62,11 @@ export class PackState {
   private sameRevision(packId: string, first: Ok<ArtifactPage>): (later: Ok<ArtifactPage>) => Promise<Result<boolean>> {
     const begunWith = this.revisionOf(packId, first);
     let { fingerprint } = first;
+    let revision: string | undefined;
     return async (later) => {
       if (fingerprint && later.fingerprint === fingerprint) return ok(true);
       // Facts read since then can still be of the state that the first page is of.
-      const revision = (await begunWith) ?? (await this.revisionAt(packId, first));
+      revision ??= (await begunWith) ?? (await this.revisionAt(packId, first));
       if (revision === undefined) return ok(false);
       const now = await this.readPack(packId);
       if (now.kind !== 'ok') return now;
