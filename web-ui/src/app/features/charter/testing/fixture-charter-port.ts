@@ -75,6 +75,7 @@ export const FIXTURES = {
 const EFFECTIVE_WITH_UNREADABLE: EffectiveArtifactPage = {
   ...FIXTURES.effective,
   summary: { active: 2, inactive: 1 },
+  pageInfo: { hasNextPage: true, nextPageCursor: 'c1', pageSize: 3 },
   items: [
     ...FIXTURES.effective.items,
     { kind: 'anti_pattern', artifactId: 'anemic-domain-model', packId: 'architecture', state: 'inactive', reason: 'not_selected', required: false, policy: 'open' },
