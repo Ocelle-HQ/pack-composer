@@ -94,13 +94,18 @@ import { toneOf } from './tones';
       }
 
       @if (h.end === 'noAnswer') {
-        <p class="text-destructive text-sm" role="alert">
-          @if (h.dryRun) {
-            No answer: the result of this preview is not known.
-          } @else {
-            No answer: it is not known how the registration stands; it may or may not be registered. Read what Charter holds before trying again.
+        <div class="flex flex-wrap items-center gap-2">
+          <p class="text-destructive text-sm" role="alert">
+            @if (h.dryRun) {
+              No answer: the result of this preview is not known.
+            } @else {
+              No answer: it is not known how the registration stands; it may or may not be registered. Read what Charter holds before trying again.
+            }
+          </p>
+          @if (!h.dryRun) {
+            <button hlmBtn size="sm" variant="outline" type="button" (click)="reread.emit()">Read it again</button>
           }
-        </p>
+        </div>
       }
       @if (refusal(); as r) {
         <app-problem-view [problem]="r.problem" [retryAfter]="r.retryAfter" [context]="refusalContext()" />

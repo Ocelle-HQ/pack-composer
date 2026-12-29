@@ -25,7 +25,7 @@ describe('following a registration in the page state', () => {
   });
 
   /** The state after an upload was sent to a Charter that gives this answer to every status read. */
-  async function sent(registration: Answer, answers: ConstructorParameters<typeof FixtureCharterPort>[0] = {}) {
+  async function sent(registration: Answer, answers: ConstructorParameters<typeof FixtureCharterPort>[0] = {}, dryRun = false) {
     const port = new FixtureCharterPort({ registration, ...answers });
     TestBed.configureTestingModule({ providers: [RegistrationState, { provide: CharterPort, useValue: port }] });
     const state = TestBed.inject(RegistrationState);
@@ -34,7 +34,7 @@ describe('following a registration in the page state', () => {
       TestBed.tick();
       await vi.advanceTimersByTimeAsync(0);
     }
-    state.submit(UPLOAD);
+    state.submit({ ...UPLOAD, dryRun });
     await vi.advanceTimersByTimeAsync(0);
     return { port, state };
   }
@@ -82,7 +82,8 @@ describe('following a registration in the page state', () => {
   });
 
   it('does not take a 412 to a status read for a changed pack', async () => {
-    const { port, state } = await sent(refused({ title: 'Precondition Failed', status: 412 }));
+    // Of a preview, since what is held is read again after any other registration without an answer.
+    const { port, state } = await sent(refused({ title: 'Precondition Failed', status: 412 }), {}, true);
     const before = port.calls.filter((c) => c.method === 'offering').length;
     await vi.advanceTimersByTimeAsync(1000);
     TestBed.tick();

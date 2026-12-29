@@ -280,6 +280,19 @@ describe('RegistrationState, with a list or a run in hand', () => {
     expect(await noted(false)).toBe(true);
   });
 
+  it('reads what is held again after a single registration without an answer, but not after a preview', async () => {
+    const s = await stateOf(new HoldingFixturePort(['foundation']));
+    s.port.registerFromArchive = () => (s.port.hold('acme'), Promise.resolve(unavailable('charter', 'connection reset')));
+    const reads = s.offeringReads();
+    s.state.submit({ ...UPLOAD, dryRun: true });
+    await pass();
+    expect(s.offeringReads()).toBe(reads);
+    s.state.submit(UPLOAD);
+    await pass();
+    expect(s.offeringReads()).toBe(reads + 1);
+    expect(s.state.held()?.has('acme')).toBe(true);
+  });
+
   it('keeps the note when an upload under the same id is refused later', async () => {
     const s = await listed(new HoldingFixturePort(['foundation'], { testing: { request: unavailable('charter', 'connection reset') } }));
     s.state.agree();

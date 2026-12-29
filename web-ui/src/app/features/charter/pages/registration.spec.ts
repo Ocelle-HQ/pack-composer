@@ -273,6 +273,37 @@ describe('RegistrationPage', () => {
     expect(reads(port, 'offering')).toBe(before + 1);
   });
 
+  for (const [press, offered] of [['Replace held foundation', 1], ['Preview foundation', 0]] as const) {
+    it(`${offered ? 'offers' : 'does not offer'} to read what Charter holds again when "${press}" got no answer`, async () => {
+      const port = holding({ foundation: 'D-F' }, { registerFromSource: unavailable('charter', 'blip') });
+      const fixture = setup(port);
+      document.body.append(fixture.nativeElement);
+      const el = fixture.nativeElement as HTMLElement;
+      const update = async () => {
+        await settle();
+        fixture.detectChanges();
+      };
+      fixture.detectChanges();
+      await update();
+      el.querySelector<HTMLButtonElement>(`[aria-label="${press}"]`)!.click();
+      await update();
+      const status = el.querySelector('app-registration-status')!;
+      expect(status.textContent).toContain('No answer');
+      const buttons = Array.from(status.querySelectorAll('button'));
+      expect(buttons.map((b) => b.textContent?.trim())).toEqual(Array(offered).fill('Read it again'));
+      const before = reads(port, 'offering');
+      for (const button of buttons) {
+        // Said aloud is the sentence, not the button.
+        expect(button.closest('[role="alert"]')).toBeNull();
+        button.focus();
+        button.click();
+        await update();
+        expect(reads(port, 'offering')).toBe(before + 1);
+        expect(document.activeElement).toBe(button);
+      }
+    });
+  }
+
   it('says when the identity could not be compared', async () => {
     const answer = await new FixtureCharterPort().openPacksIndex();
     if (answer.kind !== 'ok') throw new Error('fixture index');

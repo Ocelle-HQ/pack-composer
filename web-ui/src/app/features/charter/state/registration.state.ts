@@ -265,7 +265,9 @@ export class RegistrationState {
         this.inHand.set(inHand);
         const listed = this.index.view().data?.index.packs.find((p) => p.name === inHand.packId);
         if (listed && inHand.end && !inHand.dryRun) this.noteAnswer(inHand.end, keyOf(listed), precondition);
-        if ((inHand.end === 'succeeded' && !inHand.dryRun) || inHand.stale) this.holdings.reload();
+        // Without an answer Charter may hold the pack by now.
+        const mayBeStored = !inHand.dryRun && (inHand.end === 'succeeded' || inHand.end === 'noAnswer');
+        if (mayBeStored || inHand.stale) this.holdings.reload();
       });
     // A run has a stream of its own: no single registration can cancel it. Leaving the page ends it.
     this.runs
@@ -405,7 +407,7 @@ export class RegistrationState {
     this.requests.next({ request, precondition, ...as });
   }
 
-  /** Reads what Charter holds again, at the person's request: after a stale refusal, or when it could not be read. */
+  /** Reads what Charter holds again, at the person's request: after a stale refusal or a missing answer, or when it could not be read. */
   reread(): void {
     this.holdings.reload();
   }
