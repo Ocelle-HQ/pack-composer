@@ -1,6 +1,8 @@
 {
+  "accept_commit": "0ada9a0b255ff34f7c9e4881d9378491f70fad43",
   "acceptance_history": [
     {
+      "accept_commit": "0ada9a0b255ff34f7c9e4881d9378491f70fad43",
       "acceptance_mode": "pr",
       "accepted_at": "2026-12-29T18:58:04.261205+00:00",
       "accepted_by": "claude::implementer-ivan",
