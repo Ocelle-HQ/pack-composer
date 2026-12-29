@@ -4,7 +4,7 @@ import type { HeldPack } from '../state/held-match';
 import { agreed, type RegistrationList } from '../state/registration-list';
 import type { RegistrationRun } from '../state/registration-run';
 import { DIGEST, EVENT_DRIVEN_INDEX, answered, held, listOf, runOf } from '../testing';
-import { agreeLabel, listHeading, listLead, runAnnouncement, runHeading, runLead } from './registration-list-words';
+import { agreeLabel, listHeading, listLead, runAnnouncement, runHeading, runLead, showNeedsLabel, showNeedsNote } from './registration-list-words';
 
 /*
  * Every text in full, so that it can be read as the person reads it: the
@@ -180,5 +180,71 @@ describe('the words of a run', () => {
     expect(runAnnouncement(list, broken, false)).toBe(
       `No answer about writing, 2 of 5. This page lost track of writing. Charter may still finish it. 1 of 5 packs registered, 3 not sent. ${READ}`,
     );
+  });
+});
+
+describe("the words of a list for a pack of one's own", () => {
+  const NOT_SENT = 'acme was not sent, and its form is still filled in as you left it: send it once Charter holds every pack it builds on.';
+  const LEAVING = 'Leaving this page ends it; Charter finishes the pack it has accepted. The table under “From Open Packs” still shows what was held before; it is read again at the end.';
+  const FORCE = 'Registering puts a new pack in force nowhere; an activation does. Nothing is sent again by itself.';
+  const own = (names: string[], holds: [string, HeldPack][] = []) => listOf(holds, { wanted: wanting(...names), keepHeld: true });
+  const one = own(['testing']);
+  const several = own(['testing', 'writing']);
+
+  it('says what Charter has not said, and what the index offers', () => {
+    expect(listLead(one, false, 'acme')).toBe(
+      `${REFUSES} ${ORDER} acme itself is not among them. Charter has not said which version of testing it asks for; the index offers 4.0.0. Nothing has been sent yet.`,
+    );
+    expect(listLead(several, false, 'acme')).toBe(
+      `${REFUSES} ${ORDER} acme itself is not among them. Charter has not said which versions of testing and writing it asks for; the index offers testing 4.0.0 and writing 4.0.0. Nothing has been sent yet.`,
+    );
+    expect(listLead(several, true, 'acme')).toBe(
+      `${REFUSES} ${ORDER} acme itself is not among them. Charter has not said which versions of testing and writing it asks for; the index offers testing 4.0.0 and writing 4.0.0. ${NEW_LIST}`,
+    );
+  });
+
+  it('says that it was not sent when nothing is left', () => {
+    expect(listLead(own(['testing', 'writing'], [held('testing'), held('writing')]), true, 'acme')).toBe(`Charter holds testing and writing. There is nothing to agree to. ${NOT_SENT}`);
+  });
+
+  it('points to the table where it is while the run goes', () => {
+    expect(runLead(one, runOf(one, 1, 'inHand', null, null), false, 'acme')).toBe(LEAVING);
+  });
+
+  const F = 'foundation is registered, 1 of 3.';
+  const ends: [string, RegistrationList, RegistrationRun, string, string][] = [
+    ['every pack is registered, for one', one, runOf(one, 1, 'succeeded', answered('succeeded'), 'completed'),
+      'Charter holds testing and every pack the index says it builds on.',
+      'testing is registered, 2 of 2. All 2 packs are registered. Browse testing, or create an activation with it.'],
+    ['every pack is registered, for several', several, runOf(several, 2, 'succeeded', answered('succeeded'), 'completed'),
+      'Charter holds testing and writing and every pack the index says they build on.',
+      'writing is registered, 3 of 3. All 3 packs are registered. Browse testing and writing, or create an activation with them.'],
+    ['Charter refused one', several, runOf(several, 1, 'refused', refused(DIGEST), 'refused'),
+      `foundation stays registered; nothing is removed here. writing was not sent. ${FORCE} To go on, look at what is still missing and agree again.`,
+      'Charter refused testing, 2 of 3: Pack source refused. 1 of 3 packs registered, 1 not sent. To go on, look at what is still missing and agree again.'],
+    ['there was no answer', several, runOf(several, 1, 'noAnswer', unavailable('charter', 'down'), 'noAnswer', false),
+      `foundation stays registered; nothing is removed here. testing may or may not be. writing was not sent. ${FORCE} Show what is still missing to read again what Charter holds.`,
+      'No answer about testing, 2 of 3. The request for testing got no answer: down. Charter may still have accepted it. 1 of 3 packs registered, 1 not sent. Show what is still missing to read again what Charter holds.'],
+    ['it was stopped', several, runOf(several, 0, 'succeeded', answered('succeeded'), 'stopped'),
+      `foundation stays registered; nothing is removed here. testing and writing were not sent. ${FORCE} To go on, look at what is still missing and agree again.`,
+      `${F} Stopped as you asked. 1 of 3 packs registered, 2 not sent. To go on, look at what is still missing and agree again.`],
+  ];
+  for (const [when, list, run, lead, said] of ends) {
+    it(`ends by saying that it was not sent, when ${when}`, () => {
+      expect(runLead(list, run, false, 'acme')).toBe(`${lead} ${NOT_SENT}`);
+      expect(runAnnouncement(list, run, false, 'acme')).toBe(`${said} ${NOT_SENT}`);
+    });
+  }
+
+  it('does not say what a wanted pack that was held before builds on', () => {
+    const list = own(['testing', 'writing'], [held('testing')]);
+    expect(runLead(list, runOf(list, 1, 'succeeded', answered('succeeded'), 'completed'), false, 'acme')).toBe(`Charter holds testing and writing. ${NOT_SENT}`);
+  });
+
+  it('labels the help below its refusal', () => {
+    expect(showNeedsLabel(['testing'])).toBe('Show what testing needs');
+    expect(showNeedsLabel(['testing', 'writing'])).toBe('Show what these 2 packs need');
+    expect(showNeedsNote('acme', 1)).toBe('Charter has not said which version of it acme asks for. Nothing is sent yet, and your form stays filled in: send acme again once every pack it builds on is held.');
+    expect(showNeedsNote('acme', 2)).toBe('Charter has not said which versions of them acme asks for. Nothing is sent yet, and your form stays filled in: send acme again once every pack it builds on is held.');
   });
 });

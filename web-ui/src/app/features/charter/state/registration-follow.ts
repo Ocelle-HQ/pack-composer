@@ -1,7 +1,7 @@
 import { EMPTY, concat, defer, from, map, of, repeat, scan, switchMap, takeWhile, tap, timer, type Observable } from 'rxjs';
 
 import type { CharterPort } from '../data-access/charter-port';
-import type { PackRegistrationStatus, PackSource, RegistrationPrecondition } from '../data-access/charter.models';
+import type { PackRegistrationStatus, PackSource, Problem, RegistrationPrecondition } from '../data-access/charter.models';
 import type { Result } from '../data-access/result';
 
 /** What the person asks Charter to register. */
@@ -33,6 +33,13 @@ export interface RegistrationInHand {
   readonly unsent?: boolean;
   /** A word on how following stands, when it is not plain. */
   readonly note?: string;
+}
+
+/** Charter's problem about a registration, wherever it gave it: its answer to a request, or in the status of the registration. */
+export function problemIn(inHand: RegistrationInHand | null): Problem | null {
+  const result = inHand?.result;
+  if (result?.kind === 'refused') return result.problem;
+  return (result?.kind === 'ok' && result.data.problem) || null;
 }
 
 const POLL_MS = 1000;
