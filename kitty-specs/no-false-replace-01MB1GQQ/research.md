@@ -25,7 +25,7 @@ All in `web-ui/src/app/features/charter/pages/registration.spec.ts`. None is del
 | "shows Charter's refusal to replace another pack as it came" | presses Preview | Preview is what the row still sends; Charter gives the same refusal to a dry run. |
 | "says both when another pack holds the id and this pack is held under another" | expects only Preview | As the first. |
 
-The notice of the form keeps the words "Registering replaces it whole", which the browser check of the branches `claude/15-axe-checks` and `claude/5-graph-view` looks for, and "only if it is still at revision", which tests here look for. A first wording without them failed that browser check in the trial merge. "If Charter accepts your pack" keeps the sentence from being a promise.
+The notice of the form keeps the words "Registering replaces it whole", which the browser check of the branches `claude/15-axe-checks` and `claude/5-graph-view` looks for, and "only if it is still at revision", which tests here look for. A first wording without the former failed that browser check in the trial merge. "If Charter accepts your pack" keeps the sentence from being a promise.
 
 ## Squad after the plan (contract lens, person lens): dispositions
 
@@ -68,7 +68,7 @@ A throwaway merge of this branch with the newest heads: 18-registration-display 
 |---|---|
 | Conflict from this change | `index-table.ts` only, with 8-parent-packs |
 | Host tests | 39 of 39 |
-| Web tests | 1042 of 1047; the 5 others pin the old offer in 8-parent-packs (below) |
+| Web tests | 1043 of 1048; the 5 others pin the old offer in 8-parent-packs (below) |
 | Build | without warnings |
 | Browser checks | 93 passed, 19 skipped, 6 failed; the 6 are the known clash of 15-axe-checks and explorer-fixes over `activations/new` and fail without this change |
 
@@ -80,7 +80,7 @@ Its list of packs to register still replaces nothing, but promises "Register" fo
 2. **List state**: `ListAction` gains `{ kind: 'taken' }`. `actionFor` returns it for `match.kind === 'other'`, after the check that the index has the pack and before `create`. `isTaken` reads that kind.
 3. **List as a whole**: `blocked` is "Another pack holds the id <name>" while any entry is taken, so nothing is sent.
 4. **List view**: the case `taken` says "not sent" and "Another pack holds this id, and is not replaced from here."; the text about it under `create` goes.
-5. **What then serves nothing**: `takenId` and the `isTaken` branch in `nextStep`, the `!isTaken` condition in `entry-holdings.ts`, and the `taken` flag of `askAlone` were for a taken pack that was sent. `heldElsewhere` looks only at `create`, so a pack both taken and held under another id needs `taken` there too.
+5. **What then serves nothing**: `takenId` and the `isTaken` branch in `nextStep`, the `!isTaken` condition in `entry-holdings.ts`, and the `taken` flag of `askAlone` were for a taken pack that was sent. `heldElsewhere` looks only at `create`, so a pack both taken and held under another id needs `taken` there too, and the line that shows it stands under `create`. Then `isTaken` itself can go.
 6. **README and architecture**: in the README, "Register with n others…, or Replace with n others…" needs the exception for a row over another pack. In `docs/architecture.md`, "A run sends what was agreed to" should say that a list with a taken id cannot be agreed to. "Still leaves the decision to Charter" changes by itself in the merge.
 7. **Tests that pin the old behaviour**: 5 for the row (`registration.spec.ts`, "with one name twice in the index, sends for each row what that row says", 4 cases; `registration-list.spec.ts`, "says that another pack holds the id when the wanted pack is asked for alone and refused") and 12 for the list (`registration-list-words` 2, `organisms/registration-list` 3, `state/registration-list` 6, `registration.state` 1). With steps 1 to 4 done, no other test fails.
 
@@ -89,7 +89,7 @@ Its list of packs to register still replaces nothing, but promises "Register" fo
 | Finding | Disposition |
 |---|---|
 | This change reverses an operator decision that is not decided again yet | Open: decision `01MB1GTT2PAB9V4B6XARZWG7B9` holds back the pull request branch |
-| With one name twice in the index, every row of that name shows the match of the last one, so a row can lose a true "Replace" | Left: older than this change, and pull request 40 already matches by entry; reported |
+| With one name twice in the index, every row of that name shows the match of the last one, so a row can lose a true "Replace" | Left: the wrong match is older than this change, but until now such a row kept a button that worked, wrongly labelled; now it can lose it. Pull request 40 matches by entry, which corrects it |
 | "Yours" and "Preview asks Charter about it" have nothing to refer to | Folded: "your pack", "how it would answer a replacement" |
 | "Nothing on the page becomes untrue" claims too much: the row relies on Charter offering removal | Folded: Charter Check |
 | The record still described the first wording of the notice | Folded: spec, plan, tasks |
