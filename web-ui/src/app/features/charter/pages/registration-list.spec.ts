@@ -206,24 +206,9 @@ describe('RegistrationPage, with the packs a pack builds on', () => {
     const p = await listed(port);
     await p.press(p.button('Ask Charter for event-driven alone'));
     const status = p.el.querySelector('app-registration-status');
-    expect(text(status)).toContain('Another pack holds the id event-driven and was not replaced. Asking again gives the same refusal while it does. To put this one in its place, use Replace in its row of the index table; that replaces the other pack. The button is there once Charter holds the packs it builds on.');
+    expect(text(status)).toContain('Another pack holds the id event-driven and was not replaced. Asking again gives the same refusal while it does. To register this one, first remove the other pack through Charter; the README says how, under "Registering packs".');
     expect(text(status)).not.toContain('changed since this page read it');
     expect(status!.querySelectorAll('button')).toHaveLength(0);
-  });
-
-  it('says where another pack that holds the id can be replaced, and the button is there', async () => {
-    const port = new HoldingFixturePort(['foundation'], { writing: { request: refused({ title: 'Precondition Failed', status: 412 }) } });
-    port.hold('writing', { descriptorPackId: 'D-OTHER' });
-    const p = await listed(port);
-    expect(text(p.rowButton('architecture'))).toContain('with 3 others');
-    await p.press(p.button('Register these 5 packs'));
-    await p.pass(10_000);
-    expect(p.lead()).toContain('use Replace in its row of the index table; that replaces the other pack.');
-    const replace = p.rowButton('writing');
-    expect([text(replace), replace.getAttribute('aria-label'), replace.disabled]).toEqual(['Replace', 'Replace the other pack held as writing', false]);
-    port.calls.length = 0;
-    await p.press(replace);
-    expect(p.sent()).toEqual([request('writing', { ifMatch: '"sha256:held-writing"' })]);
   });
 
   it('forgets that there was no answer about a new pack once Charter holds it', async () => {
