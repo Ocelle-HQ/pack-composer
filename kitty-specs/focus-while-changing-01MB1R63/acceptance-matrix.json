@@ -6,7 +6,7 @@
   "criteria": [
     {
       "criterion_id": "FR-001",
-      "description": "Verify FR-001 is satisfied",
+      "description": "The focus stays on the pressed button while Charter is asked",
       "proof_type": "automated_test",
       "evidence": null,
       "pass_fail": "pending",
@@ -16,7 +16,7 @@
     },
     {
       "criterion_id": "FR-002",
-      "description": "Verify FR-002 is satisfied",
+      "description": "Meanwhile the button says that it is unavailable, and looks so",
       "proof_type": "automated_test",
       "evidence": null,
       "pass_fail": "pending",
@@ -26,7 +26,7 @@
     },
     {
       "criterion_id": "FR-003",
-      "description": "Verify FR-003 is satisfied",
+      "description": "A second press, or a key held down, sends nothing",
       "proof_type": "automated_test",
       "evidence": null,
       "pass_fail": "pending",
@@ -36,7 +36,7 @@
     },
     {
       "criterion_id": "FR-004",
-      "description": "Verify FR-004 is satisfied",
+      "description": "After the answer the focus is on the same button, also when it now does the opposite or has nothing to send",
       "proof_type": "automated_test",
       "evidence": null,
       "pass_fail": "pending",
@@ -46,7 +46,7 @@
     },
     {
       "criterion_id": "FR-005",
-      "description": "Verify FR-005 is satisfied",
+      "description": "The focus goes, once, to what took the place of a row or a button that is gone",
       "proof_type": "automated_test",
       "evidence": null,
       "pass_fail": "pending",
@@ -56,7 +56,7 @@
     },
     {
       "criterion_id": "FR-006",
-      "description": "Verify FR-006 is satisfied",
+      "description": "Focus that the person moved elsewhere stays there",
       "proof_type": "automated_test",
       "evidence": null,
       "pass_fail": "pending",
@@ -66,7 +66,7 @@
     },
     {
       "criterion_id": "FR-007",
-      "description": "Verify FR-007 is satisfied",
+      "description": "Closing the notice of a change hands the focus to the chosen tab",
       "proof_type": "automated_test",
       "evidence": null,
       "pass_fail": "pending",
