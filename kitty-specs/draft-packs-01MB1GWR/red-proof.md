@@ -30,6 +30,10 @@ Each line of behaviour was broken in a copy of the code, one at a time, and the 
 | A folder with contents; two line ends at a seam; a character that makes a text no text | refuses a folder with contents ...; keeps two line ends two ...; takes no character ... |
 | Extra headers do not count as entries; paths that differ in case; pax size; prefix of GNU's format; checksum; end of the archive | the specs of `readTar` and `writeTar` |
 | One thing at a time, for opening ** and saving | does one thing at a time |
+| A failed save is said, each time anew, on both pages; the draft stays unsaved | says so when a save fails ...; shows and announces on ... each time a save failed ... |
+| Nothing is said of a failed save once the draft is discarded | says nothing of a failed save once the draft is discarded ... |
+| An unforeseen failure while opening is said; the open draft stays | says so when opening fails for an unforeseen reason ... |
+| Nothing is saved beyond the limits of opening, unpacked or packed | does not save what no page could open again; writes up to the limit that opening has ... |
 | Very large texts by size only | shows a very large text by its size only ... |
 
 Against the first version of `tar.ts`, the test of deep paths takes 10 seconds and that of a large header 3.5; now 0.3 and 0.02. The limits in the test are 4 and 1.5 seconds.

@@ -6,7 +6,7 @@ Waiting for the maintainer: the text in `docs/architecture.md` is the proposal f
 
 | Check | Result |
 |---|---|
-| Web suite, host suite, production build | 175 and 20 tests pass; no budget warning; first load 676.3 kB (it warns at 700), and no other page loads the drafts' code |
+| Web suite, host suite, production build | 182 and 20 tests pass; no budget warning; first load 676.3 kB (it warns at 700), and no other page loads the drafts' code |
 | All 19 archives of Open Packs, opened, `pack_version` changed, saved, read with another tar program | in each, `pack.yaml` differs in that value only, the manifest is left out, all else is the same, the executable bit too |
 | Time to open and save | about 0.2 seconds each for the largest pack |
 | A saved `java` with a new version, dry run on Charter 0.2.0-rc.10 | accepted as a replacement |
@@ -14,6 +14,7 @@ Waiting for the maintainer: the text in `docs/architecture.md` is the proposal f
 | axe, both themes, 320 and 1280 px: start, refusal, draft, saved, dialog | nothing on these pages; the badge in the top bar is known and mended on another branch |
 | 320 px | the pages do not scroll sideways; the top bar of `main` does, which another branch mends |
 | Reload with unsaved changes | the browser asks |
+| Packing or unpacking made to fail in the browser | said on the page and in the status line, each time anew; the draft stays |
 
 ## What the reviews found
 
@@ -27,6 +28,16 @@ Two fresh reviewers looked at correctness and at accessibility, three times each
 - Smaller ones: history filled by the arrow keys, news that stayed, long lists of empty folders, a sentence on the Register page.
 
 Own finding: Charter minds the manifest only when a file it lists changed, not for `pack.yaml`. The page said more than that; page, spec and research are corrected.
+
+A fresh landing reviewer then read the whole step and found what the two had not. This is folded, too:
+
+- A save that failed in the browser was silent, and so was an unforeseen failure while opening. Both are said now, with the time for a save, so that a second failure is announced as well.
+- A draft that had grown past 32 MiB was saved, though neither this page nor Charter would open the result. It is refused before saving, by the limits that opening has.
+- The record said "twice each" in one place and "three times each" in another, and the acceptance matrix held only placeholders.
+
+The first of the two reviewers read the code of these folds, asked for the time in the message and for tests of four lines that had none, and approves the result.
+
+The trial merges below were made before these folds. They touch only files that step 1 adds.
 
 Accepted, both rare and small: in a file with two kinds of line ends, a deleted line with the unusual one gets the usual one when it is undone after another change; a text of nothing but line ends just under 1 MiB takes long to show.
 
