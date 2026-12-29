@@ -9,9 +9,9 @@
       "description": "With text at 200% no page, tab or state after an action is wider than the window at nine widths from 320 to 1280 px.",
       "proof_type": "automated_test",
       "evidence": "research/browser-checks.patch: e2e/enlarged-text.spec.ts",
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "pass_fail": "pass",
+      "verified_by": "claude::implementer-ivan",
+      "verified_at": "2026-12-29T20:22:20.105008+00:00",
       "notes": "Red before and green with the change, in light and dark, in Chromium."
     },
     {
