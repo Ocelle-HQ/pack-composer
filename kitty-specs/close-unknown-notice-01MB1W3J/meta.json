@@ -1,0 +1,39 @@
+{
+  "accept_commit": "2d8e649d5de3b336639a36513cf632bdee033f7b",
+  "acceptance_history": [
+    {
+      "accept_commit": "2d8e649d5de3b336639a36513cf632bdee033f7b",
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-29T22:18:54.381070+00:00",
+      "accepted_by": "system",
+      "accepted_from_commit": "661f711b362963113765130b9a65b24cb03af54f",
+      "path_conventions_waived": {
+        "reason": "The code is in web-ui/src and host/src, with the tests beside it."
+      }
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-29T22:18:54.381070+00:00",
+  "accepted_by": "system",
+  "accepted_from_commit": "661f711b362963113765130b9a65b24cb03af54f",
+  "baseline_merge_commit": "6147802a1d37884dcc25aef8791dac4639a26cf9",
+  "contracts": "none",
+  "contracts_rationale": "No interface to Charter or the host changes.",
+  "created_at": "2026-12-29T21:43:08.013501+00:00",
+  "flattened": false,
+  "friendly_name": "The notice about an unknown outcome can be closed",
+  "merged_at": "2026-12-29T22:19:07.459808+00:00",
+  "merged_commit": "6147802a1d37884dcc25aef8791dac4639a26cf9",
+  "mid8": "01MB1W3J",
+  "mission_id": "01MB1W3JTAZW4NZ54CXN5VMFBG",
+  "mission_number": 5,
+  "mission_slug": "close-unknown-notice-01MB1W3J",
+  "mission_type": "software-dev",
+  "purpose_context": "When Charter does not answer a change of an activation, the page says that it is not known whether the change happened. Unlike the notices of a done and of a refused change, this one has no button to close it, so it stays beside the new state until another change or until the page is left. This mission gives it the same button.",
+  "purpose_tldr": "A person can close the notice that a change may not have happened.",
+  "slug": "close-unknown-notice-01MB1W3J",
+  "status_phase": "1",
+  "target_branch": "claude/mission-close-unknown-notice",
+  "topology": "single_branch",
+  "topology_source": "explicit"
+}
