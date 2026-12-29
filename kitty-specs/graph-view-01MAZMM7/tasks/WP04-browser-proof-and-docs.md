@@ -31,6 +31,7 @@ create_intent:
 - web-ui/e2e/relations.spec.ts
 execution_mode: code_change
 owned_files:
+- web-ui/e2e/accessibility.spec.ts
 - web-ui/e2e/relations.spec.ts
 - docs/architecture.md
 - README.md
@@ -51,13 +52,15 @@ Run `spec-kitty agent profile show frontend-freddy` and `spec-kitty charter cont
 
 What only a browser can show is shown, and the documentation says what is now true.
 
-`main` has no browser tests yet; pull request 22 brings the runner, the fixture build and `accessibility.spec.ts`. So `relations.spec.ts` is written for that runner, committed here, and run in a throwaway merge of this branch with 22. The orchestrating session gives the place of the merge. Nothing from 22 is committed here.
+Pull request 22, which brings the runner, the fixture build and `accessibility.spec.ts`, is merged into this branch, because this mission's pull request is stacked on it. The browser tests run here. `accessibility.spec.ts` fails until the new route is in its `PAGES`; plan.md has the entry.
 
 ## Subtasks
 
 ### T019 - `web-ui/e2e/relations.spec.ts`
 
-Uses the runner's two projects (light and dark) and aborts `/api/charter` and `/host`, as `accessibility.spec.ts` does.
+First `accessibility.spec.ts`: the entry for `activations/:activationId/relations` in `PAGES`, nothing else.
+
+Then `relations.spec.ts`. It uses the runner's two projects (light and dark) and aborts `/api/charter` and `/host`, as `accessibility.spec.ts` does.
 
 - Every check of the picture uses the recorded 19 packs, by the fixture port's switch in `localStorage` (WP01 T002), and first asserts that 19 packs are there.
 - axe, no violation **and nothing undecided**: list, list narrowed, one node, tension, long group opened, step, not listed, titles missing, titles partly missing, two moments, nothing in force, refused, unavailable, picture, picture with a chosen pack.
@@ -79,9 +82,18 @@ Stories 1 to 3 by keys alone, in the same file: Tab to the field, type, Tab to a
 
 ### T022 - Looking at it
 
-Screenshots of the finished views from the merge, light and dark, looked at and handed to the orchestrating session.
+Screenshots of the finished views, light and dark, looked at and handed to the orchestrating session.
 
 A fault found here is repaired here, in the file it is in, with a line in the report on why.
+
+### From the reviews of WP02 and WP03
+
+- The ends of the picture's lines are held by no unit test: swapped ends, or every pack in one place, stay green. The browser check above must fail for both.
+- A unit test for the lane a line takes in `pack-layout.ts`: the nearest one, from where it last ran.
+- Forced colours: the current one of List and Picture is told apart by more than background and shadow.
+- An offering without packs does not explain how to read the picture.
+- `pack-picture.spec.ts`: the comment about circles of two says what the test does, one large circle.
+- `pack-panel.ts`: choosing a pack logs Angular's warning NG0956; avoid it if it takes no more code.
 
 ## Reviewer guidance
 

@@ -87,7 +87,7 @@ If both are given, `node` counts. The filter's text is kept in the address as `f
 - Kind is shown by an icon **and** the word. `suggests` is drawn dashed, and the word stands at the group.
 - Lines are drawn only in the two gaps between the columns, never over text. The first prototype laid one drawing over everything: axe could then not judge the contrast of the text below, and the project's axe test counts "cannot decide" as a fault. With the lines in the gaps axe has nothing left undecided.
 - Lines are measured from the laid-out boxes after rendering and again on resize, and only on wide windows. Without them nothing is lost.
-- Focus goes to the page's heading, "Relations of …", after every navigation inside the application: choosing a neighbour, Back between nodes, and Back from an artefact's page, which builds the page anew. Only the first load of the document leaves focus alone; it is told by the router's navigation number, which is 1 then. Changing the filter is not a navigation, so it never moves the focus. The heading is a new element for each address, never for a late answer, so that a screen reader announces it even when the old heading had the focus.
+- Focus goes to the page's heading, "Relations of …", after every navigation inside the application: choosing a neighbour, Back between nodes, and Back from an artefact's page, which builds the page anew. Only the first load of the document leaves focus alone: the shell makes the page after that navigation has ended, so the page does not hear of it. Changing the filter is not a navigation, so it never moves the focus. The heading is a new element for each address, never for a late answer, so that a screen reader announces it even when the old heading had the focus.
 - The application's header is fixed and 57 pixels high. The page's own headings, links and buttons get a scroll margin of that height, so that neither the heading nor a link reached backwards with Tab is hidden behind it.
 - The document's title names the node. It is a title function of the route, which reads the address alone, and the route is told to run it again when only the query changes. So no page code competes with the router for the title.
 - The list to start from has rows of at least 24 pixels, cuts a kind above 15 to 12, and has a line with the number of matches, or "No id in this activation contains …", announced politely.
@@ -201,12 +201,12 @@ The recorded graphs are Charter's answers for Open Packs, which is MIT. The one 
 
 ## Building beside the open branches
 
-The build starts from upstream `main`, not from the open branches.
+The build starts from upstream `main`, not from the open branches; pull request 22 joins before the last package.
 
 - **New files first.** New types, state, organisms, page, fixtures and every test are new files. These shared files get small additions: `charter.routes.ts`, `charter-port.ts`, `charter-http.adapter.ts`, `fixture-charter-port.ts`, the `index.ts` files, `offering-table.ts`, the three pages, `docs/architecture.md`, `README.md`.
 - **Where open branches change the same files:** `charter.routes.ts`, `activation.page.ts` and `docs/architecture.md` (explorer fixes, filter and dotted ids), `effective-artifact.page.ts` and the fixture port (axe checks), the adapter and the fixture port (registration display), `README.md` (axe checks, registration display, https allow list).
 - **Proof that it merges.** A throwaway branch merges `main`, every open branch and this one; there the unit, host and browser tests run. Conflicts and how they were joined are written into the landing notes. Issue 8's branch joins this proof once it has code. This is done in the landing check, by the session that leads the mission.
-- **The pull request branch** `claude/5-graph-view` is made at the end from the latest upstream `main` and pushed once.
+- **The pull request branch** `claude/5-graph-view` is made at the end from the branch of pull request 22 and pushed once. Its tree is the tree of the mission's branch.
 
 ### The entry for the browser accessibility checks
 
@@ -220,7 +220,7 @@ The build starts from upstream `main`, not from the open branches.
 },
 ```
 
-Upstream `main` has no browser tests at all; pull request 22 brings them. So the pull request of this mission should be opened after 22 is merged. It then carries the entry and `relations.spec.ts`. The operator chose this order. `relations.spec.ts` is committed with this mission; until 22 is merged it runs in the throwaway merge, and its results are in the landing notes. The entry above changes a file that only 22 has, so it is added when this branch is brought onto a `main` that holds 22.
+Upstream `main` has no browser tests at all; pull request 22 brings them. The pull request of this mission is stacked on 22: its branch starts from the branch of 22, and 22 is merged into the mission's branch before WP04. So the entry above and `relations.spec.ts` are written and run here. When 22 is merged as one commit, the commits of this mission are moved onto `main` alone (`git rebase --onto`); this is tried before the hand-over.
 
 Pull request 29 moves `activations/new` to `activations/-/new`, which 22 still lists by its old name. Both pull requests say so, and whichever is merged second joins them; this mission leaves it alone. The route of this mission works with either. The offering's entry stays as it is, because the list stays the default. One node, a tension, an opened group, "not listed", a refusal and the picture are checked in the new `relations.spec.ts`, which uses the same rule: no violation and nothing undecided.
 
