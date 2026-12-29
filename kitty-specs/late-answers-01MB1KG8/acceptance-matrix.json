@@ -49,9 +49,9 @@
       "description": "Back before the answer, the page does what it does without the detour, and no second change can be sent",
       "proof_type": "automated_test",
       "evidence": "web-ui/src/app/features/charter/pages/late-answers.spec.ts",
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T20:55:21.821604+00:00",
       "notes": "Guards: each is proved by a break, see red-proof.md. One of the four tests is also red on the unfixed code"
     },
     {
