@@ -48,11 +48,11 @@
       "criterion_id": "FR-005",
       "description": "A filter reads the list alone: the facts, an unsaved choice of packs and the revision that a write names stay",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": ""
+      "evidence": "web-ui/src/app/features/charter/pages/filter-after-change.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T22:27:06.057033+00:00",
+      "notes": "Red proof or break: see red-proof.md"
     },
     {
       "criterion_id": "FR-006",
