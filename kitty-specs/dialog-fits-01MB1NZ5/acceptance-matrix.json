@@ -38,11 +38,11 @@
       "criterion_id": "FR-004",
       "description": "Where the dialog fits it does not scroll, starts on Cancel and looks as before.",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": ""
+      "evidence": "web-ui/e2e/confirm-dialog.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude::frontend-freddy",
+      "verified_at": "2026-12-29T20:44:42.544521+00:00",
+      "notes": "Green before and after; pictures compared at four sizes in light and dark: only a trace at the two lower corners differs."
     },
     {
       "criterion_id": "FR-005",
