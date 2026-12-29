@@ -147,6 +147,7 @@ export class ActivationState {
     this.summary.reload();
     this.effective.reload();
     this.presets.reload();
+    if (!this.kinds.view().data) this.kinds.reload();
   }
 }
 
