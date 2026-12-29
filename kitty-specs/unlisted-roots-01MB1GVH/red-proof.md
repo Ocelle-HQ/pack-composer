@@ -71,4 +71,4 @@ Its reviewer made 11 breaks of their own; 10 were caught, and the last one touch
 | #52 | 111 | passes |
 | the second landing pass of the mission on refused packs merged, and the review folded | 116 | passes |
 
-The 20 host tests pass at the end. The 77 web UI tests of main are among those that pass, unedited.
+These are the commits as they were made. For those of the clean branch, with the findings folded in, see `landing-review.md`. The 20 host tests pass at the end. The 77 web UI tests of main are among those that pass, unedited.
