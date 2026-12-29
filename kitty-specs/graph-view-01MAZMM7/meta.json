@@ -1,4 +1,6 @@
 {
+  "contracts": "none",
+  "contracts_rationale": "The mission reads Charter's published contract and adds no interface of its own.",
   "created_at": "2026-12-29T00:53:55.697105+00:00",
   "flattened": false,
   "friendly_name": "See how artefacts and packs relate",
@@ -7,7 +9,7 @@
   "mission_number": null,
   "mission_slug": "graph-view-01MAZMM7",
   "mission_type": "software-dev",
-  "purpose_context": "People infer from flat lists how directives, tactics, procedures, mission steps and profiles relate and how packs build on each other. This mission designs a read-only view that shows it from Charter's own answers, equally usable by keyboard and screen reader. It covers the design; the operator chooses the direction before anything is built.",
+  "purpose_context": "People infer from flat lists how directives, tactics, procedures, mission steps and profiles relate and how packs build on each other. This mission adds a read-only view that shows it from Charter's own answers, equally usable by keyboard and screen reader. The operator chose the direction from pictures before anything was built.",
   "purpose_tldr": "A read-only picture of how artefacts in force relate and how packs build on each other.",
   "slug": "graph-view-01MAZMM7",
   "target_branch": "claude/mission-5-graph-view",
