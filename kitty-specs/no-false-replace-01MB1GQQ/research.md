@@ -41,3 +41,20 @@ All in `web-ui/src/app/features/charter/pages/registration.spec.ts`. None is del
 | A screen reader user on Preview does not hear why the other button is missing | Folded: `aria-describedby` |
 | Missing tests: unreadable revision, refused closure, held pack gone after a new read | Folded: WP01, T001 |
 | The paragraph above the table says "replaced only if it is still at the revision shown" | Left: it names a condition, promises no replacement, and pull request 40 has the same paragraph |
+
+## Check after the tasks: dispositions
+
+| Finding | Disposition |
+|---|---|
+| No test where the index names no address for archives | Folded: WP01, T001 |
+| WP01 names no owner for axe and the running Charter | Folded: Definition of Done |
+| The description would pass with duplicate ids | Folded: a test with two such rows |
+
+## The built page against Charter rc.10 (Open Packs v0.4.0, another pack placed as `foundation`)
+
+| Step | Before | After |
+|---|---|---|
+| Buttons of the row | Preview, "Replace the other pack held as foundation" | Preview |
+| Preview | Charter's 422, shown as it came | the same |
+| Removing the other pack through Charter's API, then reading the page again | not tried | 409 while an activation names it; then 204; the row says "not held" and offers "Register", which succeeds |
+| axe on the page, both tabs | 1 `color-contrast` | the same 1 |

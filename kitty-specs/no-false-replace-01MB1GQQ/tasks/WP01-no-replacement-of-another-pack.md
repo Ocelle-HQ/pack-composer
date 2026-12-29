@@ -54,7 +54,7 @@ A row of the index over another pack (match `other`) offers Preview only and say
 
 ### T001 - Tests first
 
-In `pages/registration.spec.ts`. Change the pinned tests exactly as the table in `research.md` says. Add: the row's words and that they describe Preview; another pack whose revision could not be read, or whose closure Charter refuses, has no write button, and in the first case no word about Preview; once the held pack is gone after a new read, the row offers Register; the notice says how to compare, only where a held id is known. Run them against the unchanged code and keep the assertion failures.
+In `pages/registration.spec.ts`. Change the pinned tests exactly as the table in `research.md` says. Add: the row's words and that they describe Preview; another pack whose revision could not be read, or whose closure Charter refuses, has no write button, and in the first case no word about Preview; once the held pack is gone after a new read, the row offers Register; the notice says how to compare, only where a held id is known; no word about Preview where the index names no address for archives; two such rows each describe their own Preview. Run them against the unchanged code and keep the assertion failures.
 
 ### T002 - The row
 
@@ -77,4 +77,4 @@ In `organisms/registration-form.ts`: the changed words of the plan. The button s
 
 ## Definition of Done
 
-`cd web-ui && npm run build && npm test -- --watch=false` and `cd host && npm test` pass; the red output is quoted in the handoff note.
+`cd web-ui && npm run build && npm test -- --watch=false` and `cd host && npm test` pass; the red output is quoted in the handoff note. The orchestrator runs axe and the running Charter rc.10 on the built page; do not claim either.
