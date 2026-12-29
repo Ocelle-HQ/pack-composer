@@ -10,29 +10,6 @@ import type { Problem } from '../data-access/charter.models';
 @Component({
   selector: 'app-problem-view',
   host: { class: 'block', role: 'alert' },
-  // Three columns of long codes need room. On a narrower page each violation is a block: pointer, code and detail
-  // below each other. The names of the columns are then only read out.
-  styles: `
-    table {
-      overflow-wrap: break-word;
-    }
-    @container (width < 56rem) {
-      table,
-      tbody,
-      tr,
-      td {
-        display: block;
-        overflow-wrap: anywhere;
-      }
-      thead {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-      }
-    }
-  `,
   template: `
     @let p = problem();
     <div class="border-destructive/40 bg-destructive/5 flex flex-col gap-3 rounded-md border p-4 wrap-anywhere">
@@ -93,6 +70,29 @@ import type { Problem } from '../data-access/charter.models';
         <p class="text-muted-foreground text-xs">Answered by the local host, not by Charter.</p>
       }
     </div>
+  `,
+  // Three columns of long codes need room. On a narrower page each violation is a block: pointer, code and detail
+  // below each other. The names of the columns are then only read out.
+  styles: `
+    table {
+      overflow-wrap: break-word;
+    }
+    @container (width < 56rem) {
+      table,
+      tbody,
+      tr,
+      td {
+        display: block;
+        overflow-wrap: anywhere;
+      }
+      thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+    }
   `,
 })
 export class ProblemView {
