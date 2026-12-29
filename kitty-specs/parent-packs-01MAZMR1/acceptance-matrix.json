@@ -128,11 +128,11 @@
       "criterion_id": "FR-011",
       "description": "Verify FR-011 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "registration-list.spec.ts (page): 'register at once, without a list, where nothing is missing'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:15:31.357970+00:00",
+      "notes": "Paired with FR-001 on the same fixture"
     },
     {
       "criterion_id": "FR-012",
