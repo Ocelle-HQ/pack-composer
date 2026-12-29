@@ -54,7 +54,7 @@ Two fresh reviewers looked at the finished tree as a maintainer would. What is s
 | A wanted pack that Charter holds under another id was offered as new, though rc.10 always refuses a second id | The row says so before agreeing; Charter still decides |
 | No test held the note about a replacement without an answer | Test added |
 | "Ask Charter for ... alone", in a list for a pack of one's own, dropped that pack's refusal without a word | Not offered there |
-| A descriptor id listed twice in the index opened the first entry's list from the second row | See the commit, or the note below |
+| A descriptor id listed twice in the index opened the first entry's list from the second row | Row, count and opened list are all made from that very entry |
 | After agreeing, the run was out of view for a pointer user | Agreeing scrolls everybody to the run |
 | The README gave Charter's refusal words it does not say | The order is now the README's own advice |
 | The decision on the ids said "as a label only", while the approved picture has a button that uses them | Noted in the decision, the spec and the plan |

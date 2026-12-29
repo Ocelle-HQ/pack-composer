@@ -27,7 +27,7 @@ The Register page gets a list between the press and the first registration. A pu
 
 | Rule | How the plan keeps it |
 |---|---|
-| PC-001 Charter decides | The list says what the index names; no version is compared, no order worked out, no run blocked on a guess. "Ask Charter for this pack alone" always stays |
+| PC-001 Charter decides | The list says what the index names; no version is compared, no order worked out, no run blocked on a guess. "Ask Charter for this pack alone" always stays, except in a list for a pack of one's own |
 | PC-002 Words are Charter's | State, outcome, notices and problems are shown as they came; the page's own words are never put in a badge |
 | PC-003 Unavailable is never empty | The list has loading, ready, refused and unavailable; an index that was not read is never "not in the index" |
 | PC-004 Never write unseen, never retry | The entries and their preconditions are fixed at the press; a stop ends the run; going on is a new list |
