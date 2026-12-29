@@ -27,7 +27,7 @@ export function actionFor(match: HeldMatch, sendHeld: boolean, inIndex: boolean)
   return { kind: 'blocked', reason: `The revision of the held pack could not be read${unreadable ? `: ${unreadable}` : ''}` };
 }
 
-/** A pack the walk came to: an entry of the index, or a pack that is in no index. */
+/** A pack of the list: an entry of the index, or a pack that is in no index. */
 export interface ReachedPack {
   /** Its descriptor id, else its name. */
   readonly key: string;
@@ -62,28 +62,35 @@ export function keyOf(pack: IndexPack): string {
 }
 
 /**
- * The walk: the wanted packs and what the index's `depends_on` names, from pack
- * to pack until one that is left alone because Charter holds it. Each occurs
- * once, in the order of the index; a pack in no index stands before the first
- * that asks for it. No version is compared.
+ * The wanted packs and those of the index they build on: `depends_on` followed
+ * from pack to pack, until one that is left alone because Charter holds it. No
+ * version is compared, and nothing is put in order.
  *
  * Whether the page may do this is an open question to the Architect: Q-6 says
  * "Do not reproduce composition or resolution logic in the frontend", and
  * following `depends_on` from pack to pack is a step the index does not take.
- * If the answer is no, this function goes and the person adds the packs by
- * hand. Nothing else follows `depends_on`.
+ * If the answer is no, this function goes, the person adds the packs by hand,
+ * and the count on the button that opens the list goes with it: how many others
+ * are missing is known only from here. Nothing else follows `depends_on`.
  */
-export function packsReached(wanted: readonly IndexPack[], index: readonly IndexPack[], leftAlone: (pack: IndexPack) => boolean): readonly ReachedPack[] {
+export function followed(wanted: readonly IndexPack[], index: readonly IndexPack[], leftAlone: (pack: IndexPack) => boolean): ReadonlySet<IndexPack> {
   const packs = new Set(wanted);
-  const inNoIndex = new Set<string>();
   // The loop also visits what is added while it runs, each pack once: it ends whatever the index says.
   for (const pack of packs) {
     if (leftAlone(pack)) continue;
-    for (const { key, found } of asksOf(pack, index)) {
-      if (found) packs.add(found);
-      else inNoIndex.add(key);
-    }
+    for (const { found } of asksOf(pack, index)) if (found) packs.add(found);
   }
+  return packs;
+}
+
+/**
+ * These packs, each once and in the order of the index, with who asks for each.
+ * A pack in no index stands before the first that asks for it; what a pack that
+ * is left alone asks for is not looked for.
+ */
+export function packsReached(packs: ReadonlySet<IndexPack>, index: readonly IndexPack[], leftAlone: (pack: IndexPack) => boolean): readonly ReachedPack[] {
+  const asking = [...packs].filter((pack) => !leftAlone(pack));
+  const inNoIndex = new Set(asking.flatMap((pack) => asksOf(pack, index).flatMap(({ key, found }) => (found ? [] : [key]))));
 
   const reached: Omit<ReachedPack, 'askedBy'>[] = [];
   const askedBy = new Map<string, { name: string; range?: string }[]>();
@@ -152,7 +159,7 @@ export function registrationList({ wanted, index, held, assetBaseUrl, keepHeld, 
   const sendHeld = (pack: IndexPack) => wantedPacks.has(pack) && !keepHeld;
   const leftAlone = (pack: IndexPack) => actionFor(matchHeld(pack, held), sendHeld(pack), true).kind === 'leave';
 
-  const entries = packsReached([...wantedPacks], index, leftAlone).map(({ key, descriptorId, name, pack, askedBy }): ListEntry => {
+  const entries = packsReached(followed([...wantedPacks], index, leftAlone), index, leftAlone).map(({ key, descriptorId, name, pack, askedBy }): ListEntry => {
     const match = matchHeld({ name, descriptor_pack_id: descriptorId }, held);
     return {
       key,

@@ -1,6 +1,6 @@
 import type { IndexPack, RegistrationPrecondition } from '../data-access/charter.models';
 import type { HeldMatch, HeldPack } from './held-match';
-import { actionFor, agreed, packsReached, registrationList, type ListAction, type ListInput } from './registration-list';
+import { actionFor, agreed, followed, packsReached, registrationList, type ListAction, type ListInput } from './registration-list';
 
 const HELD: HeldPack = { pack: { packId: 'a', descriptorPackId: 'D-A', version: '1.0.0' }, revision: 'sha256:p' };
 const UNREADABLE: HeldPack = { ...HELD, revision: null, unreadable: 'Pack unreadable' };
@@ -56,10 +56,25 @@ function entry(name: string, ...dependsOn: string[]): IndexPack {
   };
 }
 
+describe('followed', () => {
+  const index = [entry('top', 'middle', 'gone'), entry('other'), entry('middle', 'base'), entry('base', 'top')];
+  const [top, , middle, base] = index;
+
+  it('gives the packs of the index that the wanted ones build on, from pack to pack, and nothing else', () => {
+    expect(followed([top], index, () => false)).toEqual(new Set([top, middle, base]));
+  });
+
+  it('does not look behind a pack that is left alone', () => {
+    expect(followed([top], index, (p) => p === middle)).toEqual(new Set([top, middle]));
+  });
+});
+
 describe('packsReached', () => {
+  const reach = (wanted: readonly IndexPack[], index: readonly IndexPack[], leftAlone: (pack: IndexPack) => boolean) =>
+    packsReached(followed(wanted, index, leftAlone), index, leftAlone);
   /** The keys reached from these packs of the index, when these are left alone because they are held. */
   const keys = (index: IndexPack[], wanted: string[], leftAlone: string[] = []) =>
-    packsReached(index.filter((p) => wanted.includes(p.name)), index, (p) => leftAlone.includes(p.name)).map((r) => r.key);
+    reach(index.filter((p) => wanted.includes(p.name)), index, (p) => leftAlone.includes(p.name)).map((r) => r.key);
 
   it('reaches what a pack builds on, each once and in the order of the index', () => {
     const index = [entry('base'), entry('other'), entry('left', 'base'), entry('right', 'base'), entry('top', 'right', 'left')];
@@ -104,7 +119,7 @@ describe('packsReached', () => {
   it('puts a pack that is in no index before the first that asks for it, once', () => {
     const index = [entry('base'), entry('left', 'gone'), entry('top', 'left', 'gone', 'base')];
     expect(keys(index, ['top'])).toEqual(['D-base', 'D-gone', 'D-left', 'D-top']);
-    expect(packsReached([index[2]], index, () => false)[1]).toEqual({
+    expect(reach([index[2]], index, () => false)[1]).toEqual({
       key: 'D-gone',
       descriptorId: 'D-gone',
       name: 'gone',
@@ -118,7 +133,7 @@ describe('packsReached', () => {
 
   it('says for every pack who asks for it, also a pack that is left alone', () => {
     const index = [entry('base', 'gone'), entry('middle', 'base', 'unlisted'), entry('unlisted'), entry('top', 'middle', 'base')];
-    const reached = packsReached([index[3]], index, (p) => p.name === 'middle' || p.name === 'base');
+    const reached = reach([index[3]], index, (p) => p.name === 'middle' || p.name === 'base');
     expect(reached.map((r) => [r.key, r.askedBy.map((a) => a.name)])).toEqual([
       ['D-base', ['middle', 'top']],
       ['D-middle', ['top']],
