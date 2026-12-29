@@ -2,7 +2,7 @@
 
 **Mission Branch**: `claude/mission-filter-and-dot-ids`
 **Created**: 2026-12-29
-**Status**: Draft
+**Status**: Implemented
 **Input**: Two issues of open-kitty/pack-composer: #31 "The State filter shows 'every state' while the list is still filtered" and #32 "Pages for ids with a dot give a 404 when loaded or reloaded". The orchestrator's brief replaces the discovery interview: it states the goals, the limits and the proof wanted, and leaves the look of the repairs to this mission.
 
 ## Intent Summary
@@ -66,29 +66,29 @@ A person reloads the page of the activation `my.project`, or opens a link to the
 
 | ID | Title | User Story | Priority | Status | Delivery | No-op passable? |
 |----|-------|------------|----------|--------|----------|-----------------|
-| FR-001 | The filter keeps the chosen state | As a person filtering an activation, I want the State filter to show the state the list asks for, whatever the summary says now. | High | Open | [fix] #31 | no |
-| FR-002 | Back to every state | As a person filtering an activation, I want "every state" to be there to choose whenever a state is chosen, and to lift the filter. | High | Open | [fix] #31 | no |
-| FR-003 | Page addresses with a dot load | As a person, I want the address of an activation, a pack or an artefact to load whatever dots its id holds. | High | Open | [fix] #32 | no |
-| FR-004 | A missing asset is missing | As a person using the interface, I want a missing file of the build answered with 404, never with the page, so that a broken build shows as such. | High | Open | [ratchet] #32 | yes, paired with FR-003 |
-| FR-005 | Paths stay strict | As the operator of the host, I want its refusals of climbing paths, encoded separators and paths outside its folder unchanged. | High | Open | [ratchet] #32 | yes, paired with FR-003 |
+| FR-001 | The filter keeps the chosen state | As a person filtering an activation, I want the State filter to show the state the list asks for, whatever the summary says now. | High | Done | [fix] #31 | no |
+| FR-002 | Back to every state | As a person filtering an activation, I want "every state" to be there to choose whenever a state is chosen, and to lift the filter. | High | Done | [fix] #31 | no |
+| FR-003 | Page addresses with a dot load | As a person, I want the address of an activation, a pack or an artefact to load whatever dots its id holds. | High | Done | [fix] #32 | no |
+| FR-004 | A missing asset is missing | As a person using the interface, I want a missing file of the build answered with 404, never with the page, so that a broken build shows as such. | High | Done | [ratchet] #32 | yes, paired with FR-003 |
+| FR-005 | Paths stay strict | As the operator of the host, I want its refusals of climbing paths, encoded separators and paths outside its folder unchanged. | High | Done | [ratchet] #32 | yes, paired with FR-003 |
 
 ### Non-Functional Requirements
 
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
-| NFR-001 | Red first | 100% of the tests of a defect fail on the unfixed code on the assertion they are about. Tests that pin what already works are guards, listed as such and each proved by a break. | Quality | High | Open |
-| NFR-002 | Existing suites pass | All 77 web UI tests and all 20 host tests still pass unedited. | Reliability | High | Open |
-| NFR-003 | Merges with the open changes | The branch merges with the five open pull request branches together with 0 conflicts, and web UI tests, host tests and browser accessibility checks pass on the merged tree, with the known edit of the create page's address. | Compatibility | High | Open |
-| NFR-004 | Seen in a browser | Both repairs are seen working in Chromium: #31 with fixture answers, #32 through the host over a production build. | Quality | High | Open |
+| NFR-001 | Red first | 100% of the tests of a defect fail on the unfixed code on the assertion they are about. Tests that pin what already works are guards, listed as such and each proved by a break. | Quality | High | Done |
+| NFR-002 | Existing suites pass | All 77 web UI tests and all 20 host tests still pass unedited. | Reliability | High | Done |
+| NFR-003 | Merges with the open changes | The branch merges with the five open pull request branches together with 0 conflicts, and web UI tests, host tests and browser accessibility checks pass on the merged tree, with the known edit of the create page's address. | Compatibility | High | Done |
+| NFR-004 | Seen in a browser | Both repairs are seen working in Chromium: #31 with fixture answers, #32 through the host over a production build. | Quality | High | Done |
 
 ### Constraints
 
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
-| C-001 | New test files | Tests go into new spec files whose names the open branches do not use. | Compatibility | High | Open |
-| C-002 | One commit per issue | One product commit for each issue, each green by itself. | Process | High | Open |
-| C-003 | Documentation follows | `docs/architecture.md` changes in the commit that changes the behaviour, at places no open branch changes. | Documentation | High | Open |
-| C-004 | No new dependency | None is added. | Technical | High | Open |
+| C-001 | New test files | Tests go into new spec files whose names the open branches do not use. | Compatibility | High | Done |
+| C-002 | One commit per issue | One product commit for each issue, each green by itself. | Process | High | Done |
+| C-003 | Documentation follows | `docs/architecture.md` changes in the commit that changes the behaviour, at places no open branch changes. | Documentation | High | Done |
+| C-004 | No new dependency | None is added. | Technical | High | Done |
 
 ## Success Criteria
 
