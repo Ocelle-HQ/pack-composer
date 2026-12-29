@@ -70,7 +70,7 @@ A person moves to "Exclude" in the fourth row and presses Enter.
 
 - A key that is held down: the button now stays, so the key would press it again and again, and each press would be a new change. It counts as one press. So does the space bar that is pressed while Charter is asked and released after the answer: it does nothing.
 - A second press just after a row has left the list: it opens the page of the artefact that has the focus, and changes nothing. Hence story 2.3 names the artefact and not its button.
-- A row that came with "Load more": after every change the list starts again with its first page, as before this mission, so the focus goes to the last row that is left.
+- A row that came with "Load more": after every change the list starts again with its first page, as before this mission (a known limit, open-kitty/pack-composer#72), so the focus goes to the last row that is left.
 - The activation cannot be read after "Save packs": the section of the packs is removed and the focus is lost. See the plan's known limits.
 - Another window: when the person comes back while Charter is still asked, the focus is where it was.
 - A button without the focus is disabled as before.
@@ -104,7 +104,7 @@ A person moves to "Exclude" in the fourth row and presses Enter.
 |----|-------|------------|----------|----------|--------|
 | C-001 | Activation pages only | Register is not touched. | Scope | High | Open |
 | C-002 | One way to hand the focus on | The section frame that already takes the focus over is used, not doubled. | Product | High | Open |
-| C-003 | Browser check outside the suite | The project has no browser runner until open-kitty/pack-composer#22. The check is kept as `research/browser-checks.patch`. This is an exception to PC-009, which only the operator grants: **asked on 2026-12-29, not answered yet**. | Governance | High | Open |
+| C-003 | Browser check outside the suite | The project has no browser runner until open-kitty/pack-composer#22. The check is kept as `research/browser-checks.patch`. This is an exception to PC-009, which only the operator grants. It was asked on 2026-12-29 and **granted the same day**, for open-kitty/pack-composer#65 and #66; the orchestrator passed the answer on. The check is added to the project once #22 is merged. | Governance | High | Granted |
 | C-004 | Documentation follows | `docs/architecture.md` changes in the commit that changes the behaviour. | Documentation | High | Open |
 
 ## Success Criteria

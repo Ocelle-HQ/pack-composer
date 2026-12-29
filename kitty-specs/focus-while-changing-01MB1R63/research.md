@@ -51,6 +51,6 @@ A base test (`pages/change-while-reading.spec.ts`) asks that a change is possibl
 | Three parts to wire at each button, one of them easily forgotten | the directive sets `disabled` itself |
 | Half opacity takes the focus ring below 3:1 | 60 percent while the button has the focus |
 | "Dismiss" and "Read it again" lose the focus (run) | taken in, #66 |
-| A row from "Load more" is gone after a change (run) | not part of this: reported, and named in the edge cases |
+| A row from "Load more" is gone after a change (run) | not part of this: open-kitty/pack-composer#72, and named in the edge cases |
 | On `claude/readable-links` some names are no links, so the focus goes to the link of the pack | named in the plan for whoever merges second |
 | SC-001, SC-002, the second known limit and the conflicts with open branches | corrected |

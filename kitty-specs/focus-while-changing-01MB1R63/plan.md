@@ -25,7 +25,7 @@ A small directive for buttons: unavailable **with** the focus is `aria-disabled`
 - PC-004: a second press and a held key send nothing; after a row is gone, no button of another artefact has the focus.
 - PC-006: the directive knows no domain word and stands in `ui/`; the state knows no element.
 - PC-007: this is what the mission is for.
-- PC-009: red-first tests. What only a browser shows is checked in Chromium and kept as a patch: an exception, asked and not answered yet (C-003).
+- PC-009: red-first tests. What only a browser shows is checked in Chromium and kept as a patch: an exception, granted on 2026-12-29 (C-003).
 - PC-010, PC-015: the document in the same commit; one mechanism for all five places.
 
 ## Design
@@ -64,7 +64,7 @@ Three product commits: buttons that hold the focus, the table that hands it on (
 - When the activation cannot be read after "Save packs", the whole section of the packs goes, outside any frame, and the focus with it. `claude/unlisted-roots` puts that section into a frame, which then takes the focus.
 - Pressing Enter again once the page has read the activation again undoes the change: the button says so by then.
 - A mouse button that is pressed while Charter is asked and released after the answer presses the button.
-- A change made in a row that came with "Load more": the list starts again with its first page, as before, and the focus goes to its last row.
+- A change made in a row that came with "Load more": the list starts again with its first page, as before (open-kitty/pack-composer#72), and the focus goes to its last row.
 
 ## Project Structure
 
