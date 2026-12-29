@@ -1,0 +1,16 @@
+{
+  "created_at": "2026-12-29T18:33:44.245840+00:00",
+  "flattened": false,
+  "friendly_name": "Delete an activation Charter cannot read",
+  "mid8": "01MB1H8S",
+  "mission_id": "01MB1H8SDXGE53Y568GT582WJ6",
+  "mission_number": null,
+  "mission_slug": "delete-unreadable-01MB1H8S",
+  "mission_type": "software-dev",
+  "purpose_context": "When Charter no longer holds a pack that an activation builds on, it refuses to read the activation, and Pack Composer then offers no way to remove it. This mission lets a person delete it at the revision that Charter's list gives, after a confirmation that says so. Everything else about such an activation stays as it is.",
+  "purpose_tldr": "An activation whose pack is gone can be deleted in Pack Composer.",
+  "slug": "delete-unreadable-01MB1H8S",
+  "target_branch": "claude/mission-delete-unreadable",
+  "topology": "single_branch",
+  "topology_source": "explicit"
+}
