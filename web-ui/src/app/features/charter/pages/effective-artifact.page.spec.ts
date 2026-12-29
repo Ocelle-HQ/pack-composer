@@ -16,6 +16,7 @@ const MISSION_TYPE: unknown = {
   missionType: { id: 'software-dev', title: 'Software Development', steps: [{ id: 'specify', title: 'Specify' }] },
   _links: { artifact: { href: '/api/v1/packs/foundation/artifacts/mission_type/software-dev' } },
 };
+/** Charter's contract gives every mission type a title; the page must not depend on it. */
 const UNTITLED_MISSION_TYPE: unknown = {
   kind: 'mission_type',
   id: 'software-dev',
@@ -117,6 +118,7 @@ describe('EffectiveArtifactPage', () => {
       ['Revision', 'sha256:aaa'],
       ['Governance fingerprint', 'sha256:fff'],
     ]);
+    expect(packLink(el)).toBe('/packs/writing/asset/structural-lint');
   });
 
   it('goes by what the answer holds, whatever the kind', async () => {
