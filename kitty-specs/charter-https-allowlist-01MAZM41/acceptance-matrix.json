@@ -16,13 +16,13 @@
     },
     {
       "criterion_id": "FR-002",
-      "description": "Verify FR-002 is satisfied",
+      "description": "One Charter command to copy, in place of step 1's and with the same token",
       "proof_type": "manual_review",
-      "evidence": "README.md in bbbd544; its command was run unchanged (T002)",
+      "evidence": "README.md in bbbd544; T002 in research/evidence.md",
       "pass_fail": "pass",
       "verified_by": "claude",
-      "verified_at": "2026-12-29T00:53:04.194435+00:00",
-      "notes": "TODO: replace with a real acceptance criterion"
+      "verified_at": "2026-12-29T00:53:21.894226+00:00",
+      "notes": "Followed from the README by a script; both packs were registered in a browser"
     },
     {
       "criterion_id": "FR-003",
