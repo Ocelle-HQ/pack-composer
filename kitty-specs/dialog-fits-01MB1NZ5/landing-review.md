@@ -21,3 +21,15 @@ All open branches were merged into one tree with this one. This change itself ha
 ## Not verified
 
 Firefox and Safari, real phones and screen readers, scroll bars that always take room, right-to-left. Firefox may make the scrolling part a stop for Tab of its own.
+
+## The late change
+
+The reviewer of the work package read the change that came out of the landing pass (the place of a person with a mouse, and the ring around a button). Approved; nothing blocks.
+
+- Correct. With the keyboard, Cancel and Delete keep the focus in sight with room for the ring when the text grows to 200% and when the window shrinks to 120 px, from four starting sizes. The same holds after opening with the mouse and then pressing Tab. No observer error.
+- With the mouse alone nothing scrolls, also when the text grows. Cancel can then be below the edge until the person scrolls. The specification says so now.
+- Each new check fails without its part: the mouse check with `:focus` (scrolled by 79 px), the ring check without `scroll-py-2` (400 where at most 397 is allowed), "Delete deletes" when the answer is not passed on, the touch checks in all three windows when the dialog cannot scroll, and the theme check when the dark run is light. Every part was put back exactly.
+- All 62 checks of the dialog pass, in light and dark.
+- Scenario 4, the edge cases and the plan agree with the code.
+
+Chromium only. The unit tests, the build and the tests of the host were not run again for this change by this reviewer.

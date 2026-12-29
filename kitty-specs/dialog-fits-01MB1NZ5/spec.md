@@ -2,7 +2,7 @@
 
 **Mission Branch**: `claude/mission-dialog-fits`
 **Created**: 2026-12-29
-**Status**: Draft
+**Status**: Implemented
 **Input**: Upstream issue #64, "The question before deleting an activation does not fit a small window with enlarged text". Found by the mission enlarged-text, which left the dialog out.
 
 ## User Scenarios & Testing *(mandatory)*
