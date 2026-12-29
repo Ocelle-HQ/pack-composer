@@ -85,3 +85,18 @@ Tried in memory with `git merge-tree` on commit `bbbd544`:
 | `claude/explorer-fixes` | 29 | `4686a20` | no conflict |
 | `claude/markdown-fixes` | 30 | `b806dec` | no conflict |
 | all five, one after the other | | | no conflict |
+
+## Landing check
+
+After the review of WP01 only the README's prose changed, not its commands. On the final text, commit `ba737c6`, T002 and
+T003 were repeated with the same results: both packs registered, no conflict.
+
+- Upstream `main` is still `8d72e3f`. The issue is still open, and no open pull request covers it.
+- From a clean `npm ci`: the web UI builds without a budget warning, 77 web UI tests and 20 host tests pass. This was
+  run on `bbbd544`; only `README.md` and this record changed after it.
+- No page changed, so axe was not run.
+- A fresh reviewer (architect-alphonso) approved the final text. One minor finding was left: a person who gave the host
+  a scoped token finds `<path to charter.token>` in the new host command. It is the placeholder of step 3, and
+  registering needs a token with `offering:publish`, as the paragraph says first.
+
+The commit ids in this record are those of the mission branch.
