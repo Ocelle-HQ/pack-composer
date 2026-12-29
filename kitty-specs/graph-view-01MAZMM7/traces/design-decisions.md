@@ -9,3 +9,5 @@ One entry per finding: `YYYY-MM-DD · actor · <text>`.
 2026-12-29 · claude · The artefact page passes kind and id, and the relations page finds the node by Charter's link, because the glossary's kind differs between graph and page.
 
 2026-12-29 · claude · No relations for a pack that no activation holds: 167 requests for foundation, and everything steps point at would still be missing.
+
+2026-12-29 · claude · Titles only for directives: measured 1 or 2 requests against 4 to 15 for all, and most other ids say what their title says. The operator decides.
