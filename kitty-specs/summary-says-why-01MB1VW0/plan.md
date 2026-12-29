@@ -56,9 +56,9 @@ Not chosen: a frame below the header, across the page. Either the facts move out
 
 ### Decision: when the reason is not repeated
 
-When the read of the activation, which the Document section shows, failed too and all that is shown of the reason is equal. The section always exists, so the sentence is true whichever section is open. `failedAlike()` in `charter-view.ts` compares status, source, and the problem without `type` and `instance`, which are not shown; the reason of an unavailable view counts only from the host, because only then the frame shows it.
+When the read of the activation, which the Document section shows, failed too and all that is shown of the reason is equal. The section always exists, so the words help whichever section is open. Accepted: after an outage, when the activation is answered before the facts, they stand there until the facts are answered too. `failedAlike()` in `charter-view.ts` compares status, source, and the problem without `type` and `instance`, which are not shown; the reason of an unavailable view counts only from the host, because only then the frame shows it.
 
-The view for the top, `facts`, is a `linkedSignal` over both reads, as the view of each read is one over its answers. While it waits it keeps what it had. So no order of answers makes a reason appear and go: not when the activation is answered last, and not when it recovers first. The counts come from the same view, so they do not go before the reason is there.
+The view for the top, `facts`, is a `linkedSignal` over both reads, as the view of each read is one over its answers. While it waits it keeps what it had for this activation, also when the activation was never answered yet. So no order of answers makes a reason appear and go: not when the activation is answered last, and not when it recovers first. The counts come from the same view, so they do not go before the reason is there. The note that something is read again stands at the top only when the facts themselves are.
 
 In the case of the same reason the view is ready without data, and the words that point to the Document section are the content of the frame. So the focus lands on words.
 

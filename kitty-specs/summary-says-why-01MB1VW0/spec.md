@@ -3,7 +3,7 @@
 **Mission Branch**: `claude/mission-summary-says-why`
 **Created**: 2026-12-29
 **Status**: Draft
-**Input**: "An activation's revision and counts vanish without a reason when they cannot be read". The orchestrator's brief replaces the discovery interview: it states the bug, its cause, the expected behaviour, the limits and the proof wanted. The issue is being filed on open-kitty/pack-composer.
+**Input**: "An activation's revision and counts vanish without a reason when they cannot be read", open-kitty/pack-composer#84. The orchestrator's brief replaces the discovery interview: it states the bug, its cause, the expected behaviour, the limits and the proof wanted.
 
 ## Intent Summary
 

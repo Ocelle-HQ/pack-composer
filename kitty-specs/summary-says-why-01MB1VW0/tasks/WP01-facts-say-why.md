@@ -34,6 +34,8 @@ owned_files:
 role: implementer
 tags: []
 task_type: implement
+tracker_refs:
+- '#84'
 ---
 
 # Work Package Prompt: WP01 - The facts say why
@@ -57,7 +59,7 @@ Work in the workspace that `spec-kitty agent action implement WP01` names. Plann
 `pages/activation-facts.spec.ts`, on the whole page, with a port that fails only the read without a query.
 
 - Red: refused and unavailable, on opening and after "Read again": heading, reason and button stand at the top, and the list below stays; the button reads only the facts, once; reason, button and focus stay meanwhile, and the focus is then on the facts; "Loading" the first time; when the activation failed for the same reason, the top points to the Document section without reason and button; when it failed for another, both are said; the focus is not lost when the button goes for that reason.
-- Red too: two refusals that differ in nothing that is shown are the same reason, two that differ in Charter's detail are not; when the activation is answered last, the reason does not come and go.
+- Red too: two refusals that differ in nothing that is shown are the same reason, two that differ in Charter's detail are not; when the activation is answered last, the reason does not come and go; facts that are there stay, counts too, until both are answered, also when the activation never was; no note at the top when only the Document section is read again; never the facts of another activation.
 - Guards: while facts that are there are read again, the top does not change by a letter; when all failed and the facts are answered last, it does not change before they are.
 
 ### T002 - The change

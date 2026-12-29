@@ -28,7 +28,7 @@ On the base, `b71230f`, in jsdom and in Chromium with made-up answers:
 
 ## Prototype
 
-The change as planned, in a copy of the tree: 170 tests of the base and 15 new ones pass. In Chromium at 1280 and 390 pixels, light and dark: with the facts there, the header is as high as before (70 and 174 pixels) and the tabs stand where they stood (277 and 381). While the facts are read for the first time the header is 56 pixels high, before it was 32, so it grows less when they come. axe reports what it reported before.
+The change as planned, in a copy of the tree: 170 tests of the base and 21 new ones pass. In Chromium at 1280 and 390 pixels, light and dark: with the facts there, the header is as high as before (70 and 174 pixels) and the tabs stand where they stood (277 and 381). While the facts are read for the first time the header is 56 pixels high, before it was 32, so it grows less when they come. axe reports what it reported before.
 
 ## Review of the spec and the plan
 
@@ -48,3 +48,19 @@ Two fresh reviewers, one for behaviour and accessibility, one for architecture a
 | When only the unfiltered read fails on opening, the reason stands at the top and in the Effective section | kept: two parts, two buttons, and the other sections do not say it |
 
 Not proved by them or here: that a running Charter refuses both reads with the same words. When the words differ, both are shown.
+
+## Review of the task
+
+A fresh reviewer, who changed the prototype line by line and looked which changes no test noticed. Changes needed, all small and all made.
+
+| Finding | Outcome |
+|---|---|
+| The facts came, the activation was never answered yet, "Read again" and the facts fail: they turn into "Loading" | they stay until both are answered; a test |
+| The heading "could not be read" could stand there while it loads, and no test would fail | tested |
+| That the counts stay as long as the revision is not tested | tested |
+| "Reading Charter again…" at the top when only the Document section is read again | only when the facts are; a test |
+| Read by nobody in between, the view could keep the facts of another activation. The page always reads it | it knows whose facts it has; a test |
+| Not tested: who could not answer, the reason of the host, what the refusal names | tested |
+| The words that point to the Document section stand a moment too long after an outage | accepted, written in the plan |
+
+Then 15 changes were made to the prototype, one at a time. Each is noticed by a test.
