@@ -3,7 +3,7 @@
 **Mission Branch**: `claude/mission-delete-unreadable`
 **Created**: 2026-12-29
 **Status**: Ready
-**Input**: "An activation whose pack is gone cannot be deleted in Pack Composer" (issue of open-kitty/pack-composer, being filed; the number follows). The orchestrator's brief replaces the discovery interview: it states the scope, the limits and the proof wanted.
+**Input**: "An activation whose pack is gone cannot be deleted in Pack Composer" (issue of open-kitty/pack-composer, filed apart from this record; its number was not known when this was written). The orchestrator's brief replaces the discovery interview: it states the scope, the limits and the proof wanted.
 
 ## Intent Summary
 
