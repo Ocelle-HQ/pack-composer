@@ -17,12 +17,13 @@ The shared list remembers how many rows it has shown of the present choice. Read
 **Project Type**: web
 **Performance Goals**: 1 request for each 200 rows
 **Constraints**: the repair is in the shared list, not in a page
-**Scale/Scope**: 6 product files changed, 1 document, 3 new spec files
+**Scale/Scope**: 5 product files changed, 1 document, 3 new spec files
 
 ## Charter Check
 
 - PC-003: what could not be read is said, below what could be.
-- PC-004: nothing is asked for that the person had not asked for before.
+- PC-001: nothing is judged here; Charter says what the list holds.
+- PC-007: the focus rules of the parent hold; a reason is announced as before.
 - PC-006: the state asks the port; no page and no organism changes.
 - PC-009, PC-010: red-first tests; `docs/architecture.md` in the same commit.
 - PC-015: one repair for both lists.
@@ -41,6 +42,8 @@ A re-read asks for all rows shown with one `pageSize`, at most 200, and for the 
 
 A list of which only the first page was shown is read as before, without a size: how large a first page is stays Charter's choice.
 
+Only the list of an activation names a size, because only that can be read again with more than one page. For a pack the same code would go page by page.
+
 Not chosen: all pages at the same time. Each needs the cursor of the one before.
 
 ### Decision: no limit for very long lists
@@ -51,11 +54,11 @@ This also ends the re-read when Charter gives fewer rows than asked for, or page
 
 ### Decision: how many rows
 
-The most rows this choice has shown so far, not those of the last answer. So a re-read that fails, or fails in part, does not make the list forget how far the person had come. Another choice starts at nothing.
+The most rows this choice has shown so far, not those of the last answer; and as many pages as the person asked for, not as many as the last re-read took. So a re-read that fails, or fails in part, does not make the list forget how far the person had come. Another choice starts at nothing.
 
 ### Decision: what is shown meanwhile
 
-The old rows stay, marked as being read again. New rows are collected beside them and take their place together. When a later part fails, those collected take their place, with the reason and the button below, as for any later page. The button asks for the page that failed.
+The old rows stay, marked as being read again. New rows are collected beside them and take their place together. When a later part fails, those collected take their place, with the reason and the button below, as for any later page. If that part was unavailable, the button asks for it, in Charter's own page size. If it was refused, the button reads the whole list again: a cursor is refused for good once somebody else changed the activation.
 
 When the first part fails, the section shows why, as before.
 
@@ -73,8 +76,8 @@ Charter's last page ends the re-read, whatever number was asked for. All that is
 | Point | Change |
 |---|---|
 | `paged-list.ts` | reads until as many rows are in as were shown; `load` gets the size |
-| `activation.state.ts`, `pack.state.ts` | hand the size to the port |
-| `charter-port.ts`, `charter-http.adapter.ts` | `pageSize` for both lists, sent only when given |
+| `activation.state.ts` | hands the size to the port |
+| `charter-port.ts`, `charter-http.adapter.ts` | `pageSize` for the list of an activation, sent only when given |
 | `charter.models.ts` | the largest page Charter answers |
 
 ## Project Structure
@@ -102,7 +105,7 @@ web-ui/src/app/features/charter/
 │   ├── changed-row-stays.spec.ts           # new
 │   └── later-page.spec.ts                  # one test corrected
 └── state/
-    ├── paged-list.ts, activation.state.ts, pack.state.ts
+    ├── paged-list.ts, activation.state.ts
     └── paged-list-keeps-rows.spec.ts       # new
 ```
 
@@ -114,6 +117,6 @@ web-ui/src/app/features/charter/
 
 - **Purpose**: a change or a re-read does not take the person back to the first page.
 - **Relevant requirements**: FR-001 to FR-004
-- **Affected surfaces**: `state/paged-list.ts`, both states that use it, the port and its adapter, `docs/architecture.md`
+- **Affected surfaces**: `state/paged-list.ts`, the state of an activation, the port and its adapter, `docs/architecture.md`
 - **Sequencing/depends-on**: none
-- **Risks**: `claude/explorer-fixes` changes lines next to these; both sides are kept. One test of the base demands the bug (`pages/later-page.spec.ts`, "keeps the focus below the list when that is read anew meanwhile": the row of the later page must be gone). It keeps what it says of the focus and gets the new rows.
+- **Risks**: `claude/explorer-fixes` changes lines next to these; both sides are kept. One test of the base demands the bug (`pages/later-page.spec.ts`, "keeps the focus below the list when that is read anew meanwhile": the row of the later page must be gone with the first answer). It keeps every assertion and gets the answers that the re-read now waits for.
