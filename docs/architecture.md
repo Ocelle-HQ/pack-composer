@@ -83,10 +83,14 @@ Rules the code keeps:
   file and not exported there: the relations and the picture of the packs.
 - **Every page and tab is checked with axe, in both themes,** once its data is shown. So are a write that is done or
   refused, a refused create, a refused page, a finished registration, the filled registration form and a mission type.
-  Not checked: the theme menu, the delete dialog, loading, empty, unavailable and re-reading states, other refusals,
-  failed or stale outcomes, dry runs, a file that is no archive, and whatever the fixtures do not hold (such as refused
-  closures, linked governance, write warnings or the violations in a refusal). A new page or tab must be added to
-  `web-ui/e2e/accessibility.spec.ts`.
+  A new page or tab must be added to `web-ui/e2e/accessibility.spec.ts`.
+- **The relations and the picture of the packs are checked further,** in `web-ui/e2e/relations.spec.ts`: more states,
+  narrow windows, lines, the keyboard and the time to draw. In a narrow window the top bar is left out, because it does
+  not fit there on any page.
+- **Not checked with axe:** the theme menu, the delete dialog, loading and re-reading states, empty and unavailable
+  states and narrow windows of the other pages, other refusals, failed or stale outcomes, dry runs, a file that is no
+  archive, and whatever the fixtures do not hold (such as refused closures, linked governance, write warnings or the
+  violations in a refusal).
 
 ### Host (`host/`)
 

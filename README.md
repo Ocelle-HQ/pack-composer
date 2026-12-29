@@ -117,7 +117,8 @@ Start the host as above, then run `npm start` in `web-ui`. The development serve
 forwards `/api/charter` and `/host` to the host on port 4310.
 
 Tests: `npm test` in `web-ui` (Vitest) and `npm test` in `host` (Node's test runner). `npm run test:a11y` in `web-ui`
-checks every page and tab with axe in a browser, in light and dark, without a Charter;
+checks every page and tab with axe in a browser, in light and dark, without a Charter, and more closely the relations
+and the picture of the packs;
 [docs/architecture.md](docs/architecture.md) says what it covers.
 
 ## Notes
