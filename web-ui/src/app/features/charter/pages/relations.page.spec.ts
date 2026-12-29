@@ -1,7 +1,13 @@
 import { Location } from '@angular/common';
-import { ApplicationRef } from '@angular/core';
+import { ApplicationRef, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NavigationEnd, Router, provideRouter, withComponentInputBinding } from '@angular/router';
+import {
+  NavigationEnd,
+  Router,
+  RouterOutlet,
+  provideRouter,
+  withComponentInputBinding,
+} from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 import { filter, firstValueFrom } from 'rxjs';
@@ -14,6 +20,13 @@ import { HeldCharterPort, smallGraph } from '../testing';
 const LIST = '/activations/my-project/relations';
 const text = (el: Element | null | undefined) =>
   (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
+
+/**
+ * The pages stand in a shell, as in the application: on the first load of the
+ * document it is made first, and the page only after the navigation has ended.
+ */
+@Component({ selector: 'app-test-shell', imports: [RouterOutlet], template: `<router-outlet />` })
+class Shell {}
 
 /** The application's routes, driven as a person does: by links, buttons, the field and Back. */
 class Visit {
@@ -100,7 +113,10 @@ class Visit {
 async function start(first: string, port = new HeldCharterPort()): Promise<Visit> {
   TestBed.configureTestingModule({
     providers: [
-      provideRouter(CHARTER_ROUTES, withComponentInputBinding()),
+      provideRouter(
+        [{ path: '', component: Shell, children: CHARTER_ROUTES }],
+        withComponentInputBinding(),
+      ),
       provideSpartanHlm(),
       { provide: CharterPort, useValue: port },
     ],
@@ -243,6 +259,16 @@ describe('RelationsPage, the list', () => {
     const visit = await start(`${LIST}?find=scout`);
     expect(visit.field.value).toBe('scout');
     expect(visit.status).toBe('1 of 29 match');
+  });
+
+  it('keeps text and opened kinds when the document is loaded again', async () => {
+    // What the browser still holds for this entry.
+    vi.spyOn(Location.prototype, 'getState').mockReturnValue({ opened: ['tactic'] });
+    const visit = await start(`${LIST}?find=e`);
+    expect(visit.field.value).toBe('e');
+    await visit.type('');
+    expect(visit.button('Show all 16 tactic')).toBeUndefined();
+    vi.restoreAllMocks();
   });
 
   it('changes the number of matches when titles arrive late', async () => {

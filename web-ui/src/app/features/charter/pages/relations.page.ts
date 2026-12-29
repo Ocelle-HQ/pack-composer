@@ -261,7 +261,13 @@ export class RelationsPage {
         filter((event) => event instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
-      .subscribe((end) => this.arrive(end));
+      .subscribe(({ id }) => {
+        this.readList();
+        // The first load of the document leaves the focus where the browser puts it.
+        if (id > 1) afterNextRender(() => this.focusHeading(), { injector: this.injector });
+      });
+    // The shell makes the page after the first navigation has ended.
+    this.readList();
   }
 
   /**
@@ -286,12 +292,10 @@ export class RelationsPage {
    * the router does not know the typed text, so it sees no change when a link
    * leads to the list without it.
    */
-  private arrive(end: NavigationEnd): void {
-    this.find.set(this.router.parseUrl(end.urlAfterRedirects).queryParamMap.get('find') ?? '');
-    const opened: unknown = this.router.currentNavigation()?.extras.state?.['opened'];
+  private readList(): void {
+    this.find.set(this.router.parseUrl(this.location.path()).queryParamMap.get('find') ?? '');
+    const { opened } = (this.location.getState() ?? {}) as { opened?: unknown };
     this.opened.set(Array.isArray(opened) ? opened : []);
-    // The first load of the document leaves the focus where the browser puts it.
-    if (end.id > 1) afterNextRender(() => this.focusHeading(), { injector: this.injector });
   }
 
   /**
