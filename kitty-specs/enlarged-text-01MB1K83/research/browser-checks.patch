@@ -1,13 +1,14 @@
 diff --git a/web-ui/e2e/enlarged-text.spec.ts b/web-ui/e2e/enlarged-text.spec.ts
 new file mode 100644
-index 0000000..9ce215b
+index 0000000..04c1f39
 --- /dev/null
 +++ b/web-ui/e2e/enlarged-text.spec.ts
-@@ -0,0 +1,162 @@
+@@ -0,0 +1,209 @@
 +import { expect, test, type Page } from '@playwright/test';
 +
 +/** Text at 200% on a narrow window: what does not fit side by side stands below each other (WCAG 2.2, 1.4.10). */
 +
++const NEW = '/activations/new';
 +const PAGES = [
 +  '/',
 +  '/packs',
@@ -15,7 +16,7 @@ index 0000000..9ce215b
 +  '/packs/foundation/directive/DIRECTIVE_001',
 +  '/register',
 +  '/activations',
-+  '/activations/new',
++  NEW,
 +  '/activations/my-project',
 +  '/activations/my-project/directive/DIRECTIVE_001',
 +];
@@ -24,9 +25,16 @@ index 0000000..9ce215b
 +const LONG = 'a_name_of_forty_characters_without_space';
 +
 +async function open(page: Page, url: string): Promise<void> {
-+  await page.goto(url);
++  // By its link, because open work moves the address of this page.
++  if (url === NEW) {
++    await page.goto('/activations');
++    await page.getByRole('link', { name: 'New activation' }).click();
++    await expect(page.getByRole('heading', { level: 1, name: 'New activation' })).toBeVisible();
++  } else {
++    await page.goto(url);
++  }
 +  await expect(page.locator('h1')).toBeVisible();
-+  await expect(page.getByRole('main').getByRole('status')).toHaveCount(0);
++  await expect(page.locator('main app-loading-indicator')).toHaveCount(0);
 +  await page.addStyleTag({ content: '* { transition: none !important; }' });
 +}
 +
@@ -52,12 +60,12 @@ index 0000000..9ce215b
 +  return found;
 +}
 +
-+/** Buttons with a word of theirs broken onto another line: names may break, controls may not. */
-+const brokenLabels = (page: Page) =>
-+  page.evaluate(() => {
++/** Words broken onto another line: names and codes may break, controls and sentences may not. */
++const brokenWords = (page: Page, where = 'main button') =>
++  page.evaluate((selector) => {
 +    const broken: string[] = [];
-+    for (const button of document.querySelectorAll('main button')) {
-+      const walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
++    for (const part of document.querySelectorAll(selector)) {
++      const walker = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
 +      while (walker.nextNode()) {
 +        const node = walker.currentNode as Text;
 +        for (const word of node.data.matchAll(/[\p{L}]+/gu)) {
@@ -69,7 +77,7 @@ index 0000000..9ce215b
 +      }
 +    }
 +    return broken;
-+  });
++  }, where);
 +
 +for (const url of PAGES) {
 +  test(`with text at 200% nothing widens ${url}`, async ({ page }) => {
@@ -94,7 +102,7 @@ index 0000000..9ce215b
 +/** What only shows after an action: where, what to do, and what is then on screen. */
 +const STATES: Record<string, { url: string; act: (page: Page) => Promise<void>; shows: RegExp }> = {
 +  'a chosen pack': {
-+    url: '/activations/new',
++    url: NEW,
 +    act: (page) => page.getByRole('checkbox', { name: /^foundation / }).check(),
 +    shows: /1 pack\(s\) chosen/,
 +  },
@@ -124,9 +132,48 @@ index 0000000..9ce215b
 +    await enlarge(page, 200);
 +    expect(await tooWide(page, name)).toEqual([]);
 +    await page.setViewportSize({ width: 320, height: 800 });
-+    expect(await brokenLabels(page)).toEqual([]);
++    expect(await brokenWords(page)).toEqual([]);
 +  });
 +}
++
++test('a refusal with violations can be read and does not widen the page', async ({ page }) => {
++  // The fixtures refuse without violations, so the script gets some on its way to the page.
++  const violation = {
++    pointer: '/directives/0/integrityRules/2/validationCriteria',
++    code: 'artifact_reference_unresolved',
++    detail: 'The directive names a tactic which no pack holds.',
++  };
++  await page.route('**/*.js', async (route) => {
++    const response = await route.fetch();
++    const body = (await response.text()).replace(/status: ?409,/, `status: 409, violations: [${JSON.stringify(violation)}],`);
++    await route.fulfill({ response, body });
++  });
++  const refused = STATES['a change that is refused'];
++  await open(page, refused.url);
++  await refused.act(page);
++  await expect(page.getByRole('cell', { name: violation.code })).toBeVisible();
++  for (const percent of [100, 200]) {
++    await enlarge(page, percent);
++    expect(await tooWide(page, `at ${percent}%`)).toEqual([]);
++    for (const width of [320, 390, 768, 1024]) {
++      await page.setViewportSize({ width, height: 800 });
++      expect(await brokenWords(page, 'main td:last-child'), `the detail at ${percent}% and ${width}`).toEqual([]);
++    }
++  }
++  await enlarge(page, 100);
++  expect(await brokenWords(page, 'main table'), 'the table at 100% and 1024').toEqual([]);
++});
++
++test('at the normal text size "Dismiss" stays beside what was done', async ({ page }) => {
++  const done = STATES['a change that is done'];
++  await open(page, done.url);
++  await page.setViewportSize({ width: 320, height: 800 });
++  await done.act(page);
++  const heading = (await page.getByRole('heading', { name: done.shows }).boundingBox())!;
++  const dismiss = (await page.getByRole('button', { name: 'Dismiss' }).boundingBox())!;
++  expect(dismiss.x).toBeGreaterThanOrEqual(heading.x + heading.width);
++  expect(dismiss.y).toBeLessThan(heading.y + heading.height);
++});
 +
 +for (const url of LISTS) {
 +  test(`the facts of ${url} have two columns, and one where two do not fit`, async ({ page }) => {
@@ -148,7 +195,7 @@ index 0000000..9ce215b
 +  });
 +}
 +
-+for (const url of ['/', `/packs/${LONG}`, '/activations/new', `/activations/${LONG}`]) {
++for (const url of ['/', `/packs/${LONG}`, NEW, `/activations/${LONG}`]) {
 +  test(`a long name does not widen ${url}`, async ({ page }) => {
 +    await open(page, url);
 +    const changed = await page.evaluate((long) => {

@@ -42,8 +42,8 @@ kitty-specs/<mission>/design/                         # pictures before and afte
 
 - **Lists of facts** (`dl`, seven of them): `@utility fact-list` in `styles.css`. Two columns from 20rem of the shell; below, each value under its name, with a little more room before the next name. Long values break.
 - **Long names**: `wrap-anywhere`, which is inherited, on the heads of the pages, the path at the top, the list of packs, presets, references, a registration, a refusal and the result of a change. In the document view as well, but Markdown there gets `break-word`, which leaves tables as they are.
-- **Rows**: `flex-wrap` on a pack in the chooser and its last row, on the head of a skipped group, on the two register buttons, and on the first row of a change that is done. For that one the class stands on the frame (`*:first:flex-wrap`), because pull request 22 changes the line below the row. In the chooser the name leaves room for the box, so that the two stay together.
-- **A refusal**: `wrap-anywhere` on the whole, so that the table of violations fits too. The branch 8-parent-packs breaks the cells of that table in the same way.
+- **Rows**: `flex-wrap` on a pack in the chooser and its last row, on the head of a skipped group, on the two register buttons, and on the first row of a change that is done, below 20rem. For that one the class stands on the frame (`@max-[20rem]:*:first:flex-wrap`), because pull request 22 changes the line below the row. In the chooser the name leaves room for the box, so that the two stay together.
+- **A refusal**: `wrap-anywhere` on the whole. Its table keeps `break-word` and its look from 56rem of the shell; below, each violation is a block and the names of the columns are only read out. These rules stand in `styles` of the component, because they are about four kinds of elements at once.
 - **Document view**: `sm:` becomes `@min-[40rem]:`, the same 640 px at 100%.
 
 | Alternative | Why not |
@@ -52,7 +52,7 @@ kitty-specs/<mission>/design/                         # pictures before and afte
 | A shared component for lists of facts | More code; its rows differ; open work changes several of them |
 | `fit-content(40%)` for the first column | At 320 px and 200% it leaves some 100 px for a revision or an address |
 | `wrap-anywhere` on the whole page | Every table would squeeze its columns in place of scrolling |
-| A frame that scrolls for the table of violations | Needs a stop for the keyboard; scrolling sideways is what the person wants to avoid |
+| A frame that scrolls for the table of violations | Tried: axe reports `scrollable-region-focusable`, and at 320 px and 200% it shows a table of 1551 px through 124 px |
 
 ## Implementation Concern Map
 

@@ -45,17 +45,19 @@ A person with text at the normal size sees every page as before, on a phone and 
 **Acceptance Scenarios**:
 
 1. **Given** text at 100% and values that fitted before, **When** any page or tab is open at 320, 390, 768 or 1280 px, **Then** it looks as before, pixel for pixel.
+2. **Given** text at 100% and a change that is done, **When** its message is on screen at 320 px, **Then** "Dismiss" stands beside its heading as before.
+3. **Given** text at 100% and a refusal with violations, **When** the window is 1024 px or wider, **Then** the table looks as before.
 
 ### Edge Cases
 
 - With enlarged text a list of facts is one column as soon as the page is narrower than 20 times the size of the text (640 px at 200%, 400 px at 125%), also where two columns would just have fitted. One rule for all lists is easier to know than one for each.
 - The document view has two columns from 640 px at the normal text size. At 200% it now has them from 1280 px. Beside a scrollbar that takes room it switches some 15 px later than before.
 - A window of exactly 320 px beside a scrollbar that takes room leaves less than 320 px: the lists are then one column at the normal text size too.
-- The table of violations in a refusal had no frame and widened the page, at the normal text size as well. Its long codes and pointers now break. Where it did not fit before, its columns share the width differently.
+- The table of violations in a refusal had no frame and widened the page, at the normal text size as well. From 56 times the size of the text (896 px at 100%) it looks as before. On a narrower page pointer, code and detail of a violation stand below each other. That is a visible change at the normal text size too, also for a short violation that fitted before: no rule of styles alone keeps those and makes room for long codes.
 - At the normal text size a name that is too long for its row in the list of packs now breaks beside its box; the version goes below.
 - Not covered: the button "Apply" with a preset name of 40 characters without a break, and the filter by kind if a kind had a name of 21 characters or more (none is known).
 - The dialog that asks before deleting is not covered: in a low window its buttons can be out of reach. It is reported on its own.
-- Open work brings more lists of the same kind (the relations page and its card). They are measured in the trial merge and, if too wide, get a patch in this folder.
+- Open work brings three more lists of the same kind and a third button on the head of an activation, which widen the page again. `research/open-work.patch` has the four lines; it applies once that work is in.
 
 ## Requirements *(mandatory)*
 
@@ -66,7 +68,7 @@ A person with text at the normal size sees every page as before, on a phone and 
 | FR-001 | Pages fit | As a person with text at 200%, I want every page and tab, and what an action brings, no wider than the window from 320 to 1280 px, so that I read without scrolling sideways. | High | Open | [build] | no |
 | FR-002 | Facts below each other | As the same person, I want each value below its name where two columns do not fit, so that I can read both. | High | Open | [build] | no |
 | FR-003 | Long names break | As a person with long names, I want them to break inside the window, so that they widen no page. Labels of buttons do not break. | Medium | Open | [build] | no |
-| FR-004 | Same at the normal size | As a person with text at the normal size, I want every page whose values fitted before unchanged from 320 px, so that nothing changes for me. | High | Open | [ratchet] | yes; paired with FR-001 on the same pages |
+| FR-004 | Same at the normal size | As a person with text at the normal size, I want every page whose values fitted before unchanged from 320 px, but for the table of violations below 896 px, so that nothing changes for me. | High | Open | [ratchet] | yes; paired with FR-001 on the same pages |
 | FR-005 | Same order and meaning | As a screen reader user, I want names and values in the same order and the same lists, so that I hear what I heard before. | High | Open | [ratchet] | yes; paired with FR-002 on the same lists |
 
 ### Non-Functional Requirements

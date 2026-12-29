@@ -66,7 +66,7 @@ With text at 200% no page, tab or state after an action is wider than the window
 
 ### T001 - Browser checks, red first
 
-`web-ui/e2e/enlarged-text.spec.ts` in `research/browser-checks.patch`: every page and tab with all details open at nine widths; a chosen pack, a change that is done or refused, a registration; one column or two; a name of 40 characters; no broken button label.
+`web-ui/e2e/enlarged-text.spec.ts` in `research/browser-checks.patch`: every page and tab with all details open at nine widths; a chosen pack, a change that is done or refused, a registration; one column or two; a name of 40 characters; no broken button label; a refusal with violations that can be read; "Dismiss" in its row at 100%.
 
 ### T002 - Lists of facts (#57)
 

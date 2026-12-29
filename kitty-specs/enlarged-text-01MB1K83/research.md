@@ -44,13 +44,19 @@ No conflict with pull request 22 or most other open branches. Three rewrite the 
 - `effective-artifact.page.ts` with 5-graph-view and mission-type-page (they conflict with each other there as well): take their lines, and give the `<header>` `wrap-anywhere` and the `<dl>` `fact-list gap-y-1 text-sm`.
 - `pack-chooser.ts` with unlisted-roots: take its lines, and give the `<label>`, the name and the last row the classes of this mission.
 
+The relations page, its card, an activation that Charter cannot read, and the button "Relations" in the head of an activation: `open-work.patch`. Without it the head of an activation is 478 px wide at 320 and 390 px with text at 200%.
+
 ## Tried and dropped
 
 - Letting the heading beside "Dismiss" shrink in place of wrapping the row: the page fits, but "Dismiss" breaks into pieces. A check for broken button labels was added and caught it.
 - A rule for every `select`: no known kind has a name long enough to need it.
+- Breaking long codes in the three columns of the violations: the page fits, but at 200% on a phone the columns are a letter wide, and at 100% short words break on a wide window too. Found by the reviewer of the work package.
+- A frame that scrolls for that table: see `plan.md`.
 
 ## Results
 
-- Browser checks: 42 (21, each in light and dark). On the branch of the mission before 36 fail and 6 pass; with the change all pass.
+- Browser checks: 46 (23, each in light and dark). On the branch of the mission before 38 fail and 8 pass; with the change all pass. On the first version of the change 4 fail: the table of violations and "Dismiss", the two things its reviewer found.
 - Pictures at the normal text size, all pages and tabs with details open, 320, 390, 768 and 1280 px, light and dark: 136 pairs, the same. In some runs one pair differed, each time another one; the same tab taken 25 times at two widths was the same on both builds, so this is the moment of the picture, not the change.
-- axe (WCAG 2.2 A and AA): no violation on nine pages with all their tabs, at 320 px with text at 200% and at 1280 px at 100%, light and dark, before and after.
+- Pictures at the normal text size of states after an action, refusals and long values, six widths: the same where the content fitted into its frame before. They differ where a value ran into or over the edge of its frame, and in the table of violations below 896 px.
+- axe (WCAG 2.2 A and AA): no violation on nine pages with all their tabs, at 320 px with text at 200% and at 1280 px at 100%, light and dark, before and after; none on a refusal with violations at 320, 390 and 1280 px.
+- Not checked: Firefox, Safari, a screen reader. In Chromium the table keeps its roles when its rows are blocks; other browsers may read it as plain text, in the same order.
