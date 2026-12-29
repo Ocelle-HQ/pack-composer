@@ -1,7 +1,7 @@
 {
-  "event_count": 6,
-  "last_event_id": "01MB1QQ06ET8CWM9VWM6N31GQB",
-  "materialized_at": "2026-12-29T20:26:20.750183+00:00",
+  "event_count": 8,
+  "last_event_id": "01MB1QR6S0KTM0RN94JQGNZXAY",
+  "materialized_at": "2026-12-29T20:27:00.251099+00:00",
   "mission_number": "",
   "mission_slug": "dialog-fits-01MB1NZ5",
   "mission_type": "software-dev",
@@ -13,21 +13,21 @@
     "claimed": 0,
     "done": 0,
     "for_review": 0,
-    "in_progress": 0,
+    "in_progress": 1,
     "in_review": 0,
-    "planned": 1
+    "planned": 0
   },
   "work_packages": {
     "WP01": {
       "actor": "claude",
-      "agent": null,
+      "agent": "claude::frontend-freddy",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
-      "implementer_of_record": "claude",
-      "lane": "planned",
-      "last_event_id": "01MB1QQ06ET8CWM9VWM6N31GQB",
-      "last_transition_at": "2026-12-29T20:26:20.750183+00:00",
+      "implementer_of_record": "claude::frontend-freddy",
+      "lane": "in_progress",
+      "last_event_id": "01MB1QR6S0KTM0RN94JQGNZXAY",
+      "last_transition_at": "2026-12-29T20:27:00.251099+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Ready for review"
@@ -40,9 +40,9 @@
         "reviewer": "claude::reviewer-renata",
         "verdict": "changes_requested"
       },
-      "role": "reviewer",
-      "shell_pid": null,
-      "shell_pid_created_at": null,
+      "role": "implementer",
+      "shell_pid": 22900,
+      "shell_pid_created_at": "1798576017.45",
       "subtasks": {
         "T001": "planned",
         "T002": "planned",
