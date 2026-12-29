@@ -69,12 +69,13 @@ export class ActivationState {
   /** The states Charter's summary counts, in its order. */
   readonly summaryEntries = computed(() => Object.entries(this.summary.view().data?.summary ?? {}));
 
+  /** The packs of the closure; the same ids read again are the same packs. */
+  private readonly closureIds = computed(() => this.packs.view().data?.packs.map((p) => p.packId), {
+    equal: (a, b) => a === b || (!!a && !!b && a.length === b.length && a.every((id, i) => id === b[i])),
+  });
   /** The presets of each pack of the activation's closure, as Charter lists them. */
   readonly presets = charterResource({
-    params: () => {
-      const packs = this.packs.view().data?.packs;
-      return packs ? packs.map((p) => p.packId) : undefined;
-    },
+    params: () => this.closureIds(),
     load: (packIds) => this.loadPresets(packIds),
     isEmpty: (groups) => groups.every((g) => g.result.kind === 'ok' && g.result.data.items.length === 0),
   });
