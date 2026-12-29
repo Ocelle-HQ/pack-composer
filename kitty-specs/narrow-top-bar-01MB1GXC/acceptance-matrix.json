@@ -16,13 +16,13 @@
     },
     {
       "criterion_id": "FR-002",
-      "description": "Verify FR-002 is satisfied",
+      "description": "With text at 200% nothing in the bar passes a window of 320 to 1280 px.",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "research/browser-checks.patch: e2e/top-bar.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-29T18:56:58.104871+00:00",
+      "notes": "Red on main and green with the change, in light and dark, in Chromium."
     },
     {
       "criterion_id": "FR-003",
