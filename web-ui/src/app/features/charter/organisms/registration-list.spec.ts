@@ -223,7 +223,7 @@ describe('RegistrationListView, in a run', () => {
     const v = render({ list, run: runOf(list, 1, 'inHand', answered('running'), null) });
     expect(v.heading()).toBe('Registering 5 packs: 2 of 5, writing');
     expect(v.lead()).toBe(
-      'The next pack is sent when Charter says this one succeeded. Leaving this page ends it; Charter finishes the pack it has accepted. The table below still shows what was held before; it is read again at the end.',
+      'The next pack is sent when Charter says this one succeeded. Leaving this page ends it; Charter finishes the pack it has accepted. The index table still shows what was held before; it is read again at the end.',
     );
     expect(v.columns()[4]).toBe('How it stands');
     expect(v.last()).toEqual(['left as it is', 'succeeded created', 'running', 'not sent yet', 'not sent yet', 'not sent yet']);

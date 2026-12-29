@@ -10,7 +10,7 @@ import { ACME_ID, DIGEST, EVENT_DRIVEN_INDEX, HoldingFixturePort, LOST_ID, acmeM
 import { RegistrationPage } from './registration.page';
 
 const idOf = (name: string) => EVENT_DRIVEN_INDEX.index.packs.find((p) => p.name === name)!.descriptor_pack_id!;
-const NOT_SENT = 'acme was not sent, and its form is still filled in as you left it: send it once the missing packs are held.';
+const NOT_SENT = 'acme was not sent. Its form is still filled in: send it once the missing packs are held.';
 const FILE = new File(['x'], 'acme-1.0.0.tar.gz');
 
 /** The text as it is read: a block starts a new word. */
@@ -85,7 +85,7 @@ async function filled(problem: Problem, { holds = [], answers = {}, index }: { h
 }
 
 const HELD_NOW = 'Charter now holds the packs named here. Press Register to send acme again.';
-const SEND_AGAIN = 'acme was not sent, and its form is still filled in as you left it. Charter now holds the packs its refusal named. Press Register to send acme again.';
+const SEND_AGAIN = 'acme was not sent. Its form is still filled in. Charter now holds the packs its refusal named. Press Register to send acme again.';
 
 describe("RegistrationPage, with a pack of one's own that Charter refuses", () => {
   beforeEach(() => vi.useFakeTimers());
@@ -178,7 +178,7 @@ describe("RegistrationPage, with a pack of one's own that Charter refuses", () =
     await p.press(p.button('Register these 2 packs'));
     await p.pass(20_000);
     expect(p.sent()).toEqual(['testing', 'writing']);
-    expect(p.title()).toBe('All 2 packs are registered');
+    expect(p.title()).toBe('Both packs are registered');
     expect(p.lead().endsWith(SEND_AGAIN)).toBe(true);
     expect(Array.from(p.panel()!.querySelectorAll('nav a')).map(text)).toEqual(['Browse testing', 'Browse writing', 'Create an activation with them']);
     expect(p.uploads()).toHaveLength(1);
@@ -275,7 +275,7 @@ describe("RegistrationPage, with a pack of one's own that Charter refuses", () =
     expect(p.said).toEqual([
       'Registering 2 packs, one after the other, starting with foundation.',
       'foundation is registered, 1 of 2.',
-      `testing is registered, 2 of 2. All 2 packs are registered. Browse testing, or create an activation with it. ${NOT_SENT}`,
+      `testing is registered, 2 of 2. Both packs are registered. Browse testing, or create an activation with it. ${NOT_SENT}`,
     ]);
     expect([...p.spoke]).toEqual([]);
   });

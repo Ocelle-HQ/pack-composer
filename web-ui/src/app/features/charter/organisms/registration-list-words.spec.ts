@@ -77,7 +77,7 @@ describe('the words of a list', () => {
 
 describe('the words of a run', () => {
   const F: [string, HeldPack] = held('foundation');
-  const LEAVING = 'Leaving this page ends it; Charter finishes the pack it has accepted. The table below still shows what was held before; it is read again at the end.';
+  const LEAVING = 'Leaving this page ends it; Charter finishes the pack it has accepted. The index table still shows what was held before; it is read again at the end.';
   const FORCE = 'Registering puts a new pack in force nowhere; an activation does. Nothing is sent again by itself.';
   const GO_ON = 'To go on, look at what is still missing and agree again.';
   const CHANGED = 'Asking again helps only once what Charter names below has changed.';
@@ -127,8 +127,8 @@ describe('the words of a run', () => {
       'event-driven is registered', 'Charter holds event-driven and every pack the index says it builds on.',
       'event-driven is registered. Browse event-driven, or create an activation with it.'],
     ['every pack is registered, for several wanted', run(two, 'testing', 'succeeded'),
-      'All 2 packs are registered', 'Charter holds foundation and testing and every pack the index says they build on.',
-      'testing is registered, 2 of 2. All 2 packs are registered. Browse foundation and testing, or create an activation with them.'],
+      'Both packs are registered', 'Charter holds foundation and testing and every pack the index says they build on.',
+      'testing is registered, 2 of 2. Both packs are registered. Browse foundation and testing, or create an activation with them.'],
     ['every pack is registered, but one it builds on is in no index', run(listOf([F], { index: lacking('lost') }), 'event-driven', 'succeeded'),
       'All 5 packs are registered', 'Charter holds event-driven.',
       'event-driven is registered, 5 of 5. All 5 packs are registered. Browse event-driven, or create an activation with it.'],
@@ -225,8 +225,8 @@ describe('the words of a run', () => {
 });
 
 describe("the words of a list for a pack of one's own", () => {
-  const NOT_SENT = 'acme was not sent, and its form is still filled in as you left it: send it once the missing packs are held.';
-  const LEAVING = 'Leaving this page ends it; Charter finishes the pack it has accepted. The table under “From Open Packs” still shows what was held before; it is read again at the end.';
+  const NOT_SENT = 'acme was not sent. Its form is still filled in: send it once the missing packs are held.';
+  const LEAVING = 'Leaving this page ends it; Charter finishes the pack it has accepted. The index table still shows what was held before; it is read again at the end.';
   const FORCE = 'Registering puts a new pack in force nowhere; an activation does. Nothing is sent again by itself.';
   const own = (names: string[], holds: [string, HeldPack][] = []) => listOf(holds, { wanted: wanting(...names), keepHeld: true });
   const one = own(['testing']);
@@ -248,7 +248,7 @@ describe("the words of a list for a pack of one's own", () => {
     expect(listLead(own(['testing', 'writing'], [held('testing'), held('writing')]), true, 'acme')).toBe(`Charter holds testing and writing. There is nothing to agree to. ${NOT_SENT}`);
   });
 
-  it('points to the table where it is while the run goes', () => {
+  it('does not point below for a table that is on the other tab', () => {
     expect(runLead(one, runOf(one, 1, 'inHand', null, null), false, 'acme')).toBe(LEAVING);
   });
 
@@ -256,7 +256,7 @@ describe("the words of a list for a pack of one's own", () => {
   const ends: [string, RegistrationList, RegistrationRun, string, string][] = [
     ['every pack is registered, for one', one, runOf(one, 1, 'succeeded', answered('succeeded'), 'completed'),
       'Charter holds testing and every pack the index says it builds on.',
-      'testing is registered, 2 of 2. All 2 packs are registered. Browse testing, or create an activation with it.'],
+      'testing is registered, 2 of 2. Both packs are registered. Browse testing, or create an activation with it.'],
     ['every pack is registered, for several', several, runOf(several, 2, 'succeeded', answered('succeeded'), 'completed'),
       'Charter holds testing and writing and every pack the index says they build on.',
       'writing is registered, 3 of 3. All 3 packs are registered. Browse testing and writing, or create an activation with them.'],
@@ -278,7 +278,7 @@ describe("the words of a list for a pack of one's own", () => {
   }
 
   it('says that it can be sent again, and how, once all its refusal named is held', () => {
-    const again = 'acme was not sent, and its form is still filled in as you left it. Charter now holds the packs its refusal named. Press Register to send acme again.';
+    const again = 'acme was not sent. Its form is still filled in. Charter now holds the packs its refusal named. Press Register to send acme again.';
     const resend = sendAgain({ name: 'acme', dryRun: false, replaces: false });
     expect(runLead(one, runOf(one, 1, 'succeeded', answered('succeeded'), 'completed'), false, 'acme', resend)).toBe(`Charter holds testing and every pack the index says it builds on. ${again}`);
     expect(listLead(own(['testing'], [held('testing')]), true, 'acme', resend)).toBe(`Charter holds testing. There is nothing to agree to. ${again}`);

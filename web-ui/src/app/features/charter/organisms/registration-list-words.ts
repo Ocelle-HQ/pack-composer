@@ -124,7 +124,7 @@ export function sendAgain({ name, dryRun, replaces }: OwnPackToSend): string {
  */
 function ownNotSent(own: string | null, again: string | null = null): string[] {
   if (!own) return [];
-  const stands = `${own} was not sent, and its form is still filled in as you left it`;
+  const stands = `${own} was not sent. Its form is still filled in`;
   return [again ? `${stands}. Charter now holds the packs its refusal named. ${again}` : `${stands}: send it once the missing packs are held.`];
 }
 
@@ -175,7 +175,8 @@ function registeredCount(run: RegistrationRun): string | null {
 }
 
 function allRegistered(run: RegistrationRun): string {
-  return run.packs.length === 1 ? `${run.packs[0].agreed.name} is registered` : `All ${run.packs.length} packs are registered`;
+  if (run.packs.length === 1) return `${run.packs[0].agreed.name} is registered`;
+  return run.packs.length === 2 ? 'Both packs are registered' : `All ${run.packs.length} packs are registered`;
 }
 
 export function runHeading(run: RegistrationRun): string {
@@ -255,9 +256,7 @@ function nextStep(list: RegistrationList, run: RegistrationRun): string {
 export function runLead(list: RegistrationList, run: RegistrationRun, stopAsked: boolean, own: string | null = null, toSend: string | null = null): string {
   if (run.end === null) {
     const next = !stopAsked && run.at + 1 < run.packs.length ? 'The next pack is sent when Charter says this one succeeded. ' : '';
-    // The form of a pack of one's own is on the other tab than the table.
-    const table = own ? 'The table under “From Open Packs”' : 'The table below';
-    return `${next}Leaving this page ends it; Charter finishes the pack it has accepted. ${table} still shows what was held before; it is read again at the end.`;
+    return `${next}Leaving this page ends it; Charter finishes the pack it has accepted. The index table still shows what was held before; it is read again at the end.`;
   }
   if (run.end === 'completed') {
     const wanted = wantedNames(list);
