@@ -33,7 +33,7 @@ export interface RegistrationInHand {
   readonly own?: boolean;
   /** Nothing was sent to Charter; the result's reason says why. */
   readonly unsent?: boolean;
-  /** A word on how following stands, when it is not plain. */
+  /** A word on how following stands, when it is not plain; at its end, why the page stopped. */
   readonly note?: string;
 }
 
@@ -45,7 +45,7 @@ export function problemIn(inHand: RegistrationInHand | null): Problem | null {
 }
 
 const POLL_MS = 1000;
-/** How long a registration is followed after Charter accepted it, by the clock. */
+/** How long a registration is followed after Charter accepted it. The browser's timer stands still while the machine sleeps. */
 const FOLLOW_MS = 600_000;
 /** Status reads in a row that may go unanswered before the page stops following. */
 const MAX_MISSES = 5;
@@ -120,7 +120,7 @@ export function followRegistration(
           const note =
             result.kind === 'unavailable'
               ? end
-                ? `Charter did not answer ${misses} status reads in a row; this page stopped following${request.dryRun ? '.' : '. The registration may still finish: read the offering.'}`
+                ? `Charter did not answer ${misses} status reads in a row; this page stopped following.`
                 : 'Charter did not answer the last status read; still following.'
               : undefined;
           // A 412 to the status read itself is not about the pack.
@@ -137,7 +137,7 @@ export function followRegistration(
               ...last,
               following: false,
               end: 'noAnswer',
-              note: `This page stopped following after ten minutes${request.dryRun ? '.' : '; the registration may still finish. Read the offering.'}`,
+              note: 'This page stopped following after ten minutes.',
             })
           : EMPTY,
       );

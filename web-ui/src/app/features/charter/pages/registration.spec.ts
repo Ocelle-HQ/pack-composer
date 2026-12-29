@@ -252,7 +252,7 @@ describe('RegistrationPage', () => {
   it('says it is not known how a registration stands when a sent one gets no answer', async () => {
     const row = await firstRow(holding({ foundation: 'D-F' }, { registerFromSource: unavailable('charter', 'blip') }));
     await row.click('Replace');
-    expect(await row.page()).toContain('it is not known how the registration stands');
+    expect(await row.page()).toContain('Charter has not said how this ended. The pack may be registered all the same: check what Charter holds before trying again.');
   });
 
   it('reads what Charter holds once more from the "Read it again" of a stale refusal', async () => {
@@ -288,7 +288,7 @@ describe('RegistrationPage', () => {
       el.querySelector<HTMLButtonElement>(`[aria-label="${press}"]`)!.click();
       await update();
       const status = el.querySelector('app-registration-status')!;
-      expect(status.textContent).toContain('No answer');
+      expect(status.textContent).toContain('Charter has not said how this ended.');
       const buttons = Array.from(status.querySelectorAll('button'));
       expect(buttons.map((b) => b.textContent?.trim())).toEqual(Array(offered).fill('Read it again'));
       const before = reads(port, 'offering');

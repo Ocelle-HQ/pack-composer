@@ -12,8 +12,8 @@ import { toneOf } from './tones';
 /**
  * The registration in hand, followed from Charter's 202 to its end: its state,
  * then Charter's result (outcome, version, notices, diagnostics) or its
- * refusal (code, violations by pointer). Without an answer it says that it is
- * not known how the registration stands. A dry run says it stored nothing. What
+ * refusal (code, violations by pointer). Without an answer it says why, and
+ * that the pack may be registered. A dry run says it stored nothing. What
  * the page adds to Charter's answer stands below it.
  */
 @Component({
@@ -36,7 +36,7 @@ import { toneOf } from './tones';
         }
       </div>
 
-      @if (h.note) {
+      @if (h.note && h.end !== 'noAnswer') {
         <p class="text-muted-foreground text-sm">{{ h.note }}</p>
       }
       @if (h.stale && h.taken) {
@@ -97,11 +97,8 @@ import { toneOf } from './tones';
       @if (h.end === 'noAnswer') {
         <div class="flex flex-wrap items-center gap-2">
           <p class="text-destructive text-sm" role="alert">
-            @if (h.dryRun) {
-              No answer: the result of this preview is not known.
-            } @else {
-              No answer: it is not known how the registration stands; it may or may not be registered. Read what Charter holds before trying again.
-            }
+            {{ h.note ?? 'Charter has not said how this ended.' }}
+            {{ h.dryRun ? 'The result of this preview is not known.' : 'The pack may be registered all the same: check what Charter holds before trying again.' }}
           </p>
           @if (!h.dryRun) {
             <button hlmBtn size="sm" variant="outline" type="button" (click)="reread.emit()">Read it again</button>

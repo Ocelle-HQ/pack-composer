@@ -141,7 +141,7 @@ describe("RegistrationPage, with a pack of one's own that Charter refuses", () =
   it('gives no help where Charter did not say whether it accepted the pack', async () => {
     const p = await filled(DIGEST, { answers: { acme: { request: refused({ ...acmeMisses(idOf('testing')), status: 500 }) } } });
     await p.send();
-    expect(text(p.status())).toContain('No answer');
+    expect(text(p.status())).toContain('Charter has not said how this ended.');
     expect(p.help()).toBeNull();
   });
 

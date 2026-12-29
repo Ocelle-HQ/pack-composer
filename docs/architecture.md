@@ -83,12 +83,13 @@ Rules the code keeps:
   follows it with an RxJS stream (one request, then one status read at a time, a second after each answer; a few
   unanswered reads in a row are tolerated; a new request cancels the old). It ends as succeeded, as refused, or without
   an answer: the request got none or a `5xx` other than Charter's `503`, the status could not be read, or ten minutes
-  passed by the clock. Then the page says that the pack may or may not be registered (for a dry run, only that the
-  preview's result is not known), does not call it a refusal, and reads again what Charter holds, unless it was a dry
-  run. It also reads that again when Charter refuses a pack of one's own because packs are missing: which of them are
-  still missing is said only from a reading made after the refusal. Only the registration or the run in hand is shown.
-  The Open Packs index is read through the host (`/host/open-packs-index`), which reads it from the configured release,
-  URL or file on every request and keeps no copy. The index is discovery only; Charter says what is registered.
+  passed. (The browser's timer stands still while the machine sleeps, so by the clock it can be longer.) Then the page
+  says why, and that the pack may be registered (for a dry run, only that the preview's result is not known), does not
+  call it a refusal, and reads again what Charter holds, unless it was a dry run. It also reads that again when Charter
+  refuses a pack of one's own because packs are missing: which of them are still missing is said only from a reading
+  made after the refusal. Only the registration or the run in hand is shown. The Open Packs index is read through the
+  host (`/host/open-packs-index`), which reads it from the configured release, URL or file on every request and keeps no
+  copy. The index is discovery only; Charter says what is registered.
 - **A run sends what was agreed to, and stops at the first pack that does not succeed.** Packs, order, archive, digest
   and precondition are copied when the person agrees. A pack that is not held is only ever created (`If-None-Match: *`);
   only the wanted pack, when Charter holds it, is replaced, at the revision shown (`If-Match`).
