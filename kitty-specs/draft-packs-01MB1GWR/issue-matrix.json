@@ -35,6 +35,18 @@
       "title": "Agent profile creation from doctrine pack contents",
       "verdict": "in-mission",
       "wp": null
+    },
+    "#918": {
+      "evidence_ref": "An issue of Charter, not of this repository. Until it is built, the dry run of the whole pack stands in.",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Charter: checking a single item",
+      "verdict": "not-applicable",
+      "wp": null
     }
   },
   "schema_version": 1
