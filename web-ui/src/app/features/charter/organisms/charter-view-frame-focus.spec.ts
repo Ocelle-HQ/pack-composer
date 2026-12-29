@@ -10,12 +10,27 @@ const DOWN: View = { status: 'unavailable', source: 'charter', reason: 'down' };
 const FORBIDDEN: View = { status: 'refused', problem: { title: 'Forbidden', status: 403 } };
 const READY: View = { status: 'ready', data: {} };
 
-/** A section whose content holds a button. */
+/** A section whose content holds a button that is always in the page's template. */
 @Component({
   imports: [CharterViewFrame],
   template: `<app-charter-view-frame [view]="view()"><button type="button" class="mine">Mine</button></app-charter-view-frame>`,
 })
 class Section {
+  readonly view = signal<View>(READY);
+}
+
+/** The same with a button that the page removes itself when there is no answer. */
+@Component({
+  imports: [CharterViewFrame],
+  template: `
+    <app-charter-view-frame [view]="view()">
+      @if (view().data) {
+        <button type="button" class="mine">Mine</button>
+      }
+    </app-charter-view-frame>
+  `,
+})
+class SectionOfAnAnswer {
   readonly view = signal<View>(READY);
 }
 
@@ -101,12 +116,15 @@ describe('CharterViewFrame, when the button that asks again goes', () => {
   });
 });
 
-describe('CharterViewFrame, when its content goes', () => {
+describe.each([
+  { content: 'its content', section: Section },
+  { content: 'content that the page removes itself', section: SectionOfAnAnswer },
+])('CharterViewFrame, when $content goes', ({ section }) => {
   afterEach(() => TestBed.resetTestingModule());
 
   /** A section that is read again, with the focus on the button in its content. */
   function reading() {
-    const fixture = TestBed.createComponent(Section);
+    const fixture = TestBed.createComponent<Section>(section);
     const answer = (view: View) => {
       fixture.componentInstance.view.set(view);
       fixture.detectChanges();
