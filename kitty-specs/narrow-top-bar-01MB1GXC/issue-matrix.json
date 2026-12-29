@@ -13,7 +13,7 @@
       "wp": "WP01"
     },
     "#48": {
-      "evidence_ref": "",
+      "evidence_ref": "WP02, tasks/WP02-the-tabs-wrap.md",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -21,7 +21,7 @@
       "scope": null,
       "source_file": "spec.md",
       "title": "The row of tabs of an activation is too wide for a phone",
-      "verdict": "unknown",
+      "verdict": "in-mission",
       "wp": "WP02"
     },
     "#49": {
