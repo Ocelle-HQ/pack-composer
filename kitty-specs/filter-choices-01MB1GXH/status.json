@@ -20,7 +20,7 @@
   "work_packages": {
     "WP01": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": "claude::reviewer-renata",
       "agent_profile": "reviewer-renata",
       "agent_profile_version": "1.0",
       "force_count": 0,
@@ -30,7 +30,8 @@
       "last_transition_at": "2026-12-29T18:52:26.838217+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Two product commits, one per issue. 123 web UI tests, 39 host tests and the production build pass. Red proof in red-proof.md."
+        "Two product commits, one per issue. 123 web UI tests, 39 host tests and the production build pass. Red proof in red-proof.md.",
+        "Review passed: FR-001 to FR-006 met. 124 web UI tests, 39 host tests and the build pass; on the unfixed code 2 and 25 tests fail. The findings are folded."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
