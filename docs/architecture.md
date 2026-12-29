@@ -55,7 +55,7 @@ Rules the code keeps:
   entity tag the page last read (`If-Match`; a create under a chosen id sends `If-None-Match: *`). After a write the
   page reads again; a `412` is reported as stale and never retried. An answer is told only on the page of the activation
   it is about. If the page has gone on to another one, it keeps the answer until it shows the first again; once the page
-  is left, the answer is lost. A done delete leads only a person who is still there to the list.
+  is left, the answer is lost. A done delete or create leads only a person who is still there to the next page.
   The page offers select or unselect, exclude or
   reactivate, by what the stored document lists; it does not predict whether Charter will allow it.
 - **Registration names a precondition too.** The page reads the revision of each pack Charter holds. A registration

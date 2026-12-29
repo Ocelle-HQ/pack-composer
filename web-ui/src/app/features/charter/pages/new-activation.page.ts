@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { AppBreadcrumb } from '../../../ui';
@@ -60,11 +60,13 @@ import { NewActivationState } from '../state';
 export class NewActivationPage {
   protected readonly state = inject(NewActivationState);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly activationId = signal('');
 
+  /** Creates the activation and goes to its page, unless the person has gone, or is on their way, to another page. */
   protected async create(packIds: string[]): Promise<void> {
     const result = await this.state.create(this.activationId(), packIds);
-    if (result.kind === 'ok') {
+    if (result.kind === 'ok' && !this.destroyRef.destroyed && !this.router.currentNavigation()) {
       await this.router.navigate(['/activations', result.data.activationId]);
     }
   }
