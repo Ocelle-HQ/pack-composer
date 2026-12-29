@@ -31,6 +31,10 @@ export class HlmTabsList {
   public readonly variant = input<ListVariants['variant']>('default');
 
   constructor() {
-    classes(() => listVariants({ variant: this.variant() }));
+    // Tabs that do not fit wrap. One row stays as high as before: 2rem, and each tab 1px less than the room in it.
+    classes(() => [
+      listVariants({ variant: this.variant() }),
+      'group-data-horizontal/tabs:h-auto group-data-horizontal/tabs:min-h-8 group-data-horizontal/tabs:flex-wrap group-data-horizontal/tabs:*:h-[calc(--spacing(8)-7px)]',
+    ]);
   }
 }
