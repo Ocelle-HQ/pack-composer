@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { CharterPort } from '../data-access/charter-port';
 import { ok, refused, unavailable } from '../data-access/result';
-import { EVENT_DRIVEN_INDEX, HoldingFixturePort } from '../testing';
+import { EVENT_DRIVEN_INDEX, HoldingFixturePort, type PackAnswers } from '../testing';
 import { RegistrationState, type RegistrationRequest } from './registration.state';
 
 const NAMES = ['foundation', 'testing', 'writing', 'refactoring', 'architecture', 'event-driven'];
@@ -96,6 +96,7 @@ describe('RegistrationState, with a list or a run in hand', () => {
     s.state.askAlone();
     s.state.openList([idOf('testing')]);
     s.state.closeList();
+    s.state.showMissing();
     await pass(LONG);
     expect(s.sent()).toEqual(['foundation']);
     expect(s.state.stage()).toBe('run');
@@ -145,12 +146,32 @@ describe('RegistrationState, with a list or a run in hand', () => {
     expect(s.state.listChanged()).toBe(false);
   });
 
+  it('says so too when the index could not be read, and reads only the index again', async () => {
+    const s = await listed();
+    const read = s.port.openPacksIndex.bind(s.port);
+    const reads = s.offeringReads();
+    s.port.openPacksIndex = () => Promise.resolve(unavailable('host', 'no index'));
+    s.state.index.reload();
+    await pass();
+    expect(s.state.unread()).toEqual({ reason: 'The Open Packs index could not be read: no index', failed: true });
+    expect(s.state.list()).toBeNull();
+    s.port.openPacksIndex = read;
+    s.state.rereadUnread();
+    await pass();
+    expect(s.state.unread()).toBeNull();
+    expect(s.rows()).toHaveLength(6);
+    expect(s.offeringReads()).toBe(reads);
+  });
+
   it('says that the open list came out different, and only then', async () => {
     const s = await listed();
     s.state.reread();
     await pass();
     expect(s.state.listChanged()).toBe(false);
     s.port.hold('writing');
+    s.state.reread();
+    await pass();
+    expect(s.state.listChanged()).toBe(true);
     s.state.reread();
     await pass();
     expect(s.state.listChanged()).toBe(true);
@@ -228,6 +249,42 @@ describe('RegistrationState, with a list or a run in hand', () => {
     expect(s.state.list()?.entries.filter((e) => e.unanswered).map((e) => e.name)).toEqual(['writing']);
   });
 
+  it('remembers a pack without an answer until it succeeds or is refused, whatever else is sent', async () => {
+    const lost = unavailable('charter', 'connection reset');
+    const answers = { testing: { request: lost }, writing: { request: lost } } as Record<string, PackAnswers>;
+    const s = await stateOf(new HoldingFixturePort(['foundation'], answers));
+    const run = async (name: string) => {
+      s.state.openList([idOf(name)]);
+      s.state.agree();
+      await pass(LONG);
+      s.state.openList([idOf('event-driven')]);
+      return s.state.list()?.entries.filter((e) => e.unanswered).map((e) => e.name);
+    };
+    expect(await run('testing')).toEqual(['testing']);
+    expect(await run('writing')).toEqual(['testing', 'writing']);
+    answers['writing'] = { request: refused(PROBLEM) };
+    expect(await run('writing')).toEqual(['testing']);
+    delete answers['testing'];
+    expect(await run('testing')).toEqual([]);
+  });
+
+  it('forgets it too when a single registration of that pack is refused, but not at a preview', async () => {
+    const answers = { testing: { request: unavailable('charter', 'connection reset') } } as Record<string, PackAnswers>;
+    const s = await stateOf(new HoldingFixturePort(['foundation'], answers));
+    const ask = async (dryRun: boolean) => {
+      s.state.submit({ via: 'source', source: { kind: 'https_archive', packId: 'testing' }, dryRun });
+      await pass(LONG);
+      s.state.openList([idOf('testing')]);
+      return s.state.list()?.entries[1].unanswered;
+    };
+    s.state.openList([idOf('testing')]);
+    s.state.agree();
+    await pass(LONG);
+    answers['testing'] = { request: refused(PROBLEM) };
+    expect(await ask(true)).toBe(true);
+    expect(await ask(false)).toBe(false);
+  });
+
   it('offers the agreed replacement again until it is done', async () => {
     const s = await listed(new HoldingFixturePort(['foundation', 'event-driven'], { writing: { request: refused({ title: 'No', status: 422 }) } }));
     s.state.agree();
@@ -273,6 +330,16 @@ describe('RegistrationState, with a list or a run in hand', () => {
     expect(s.rows()).toEqual([['testing', 'leave']]);
     s.state.closeList();
     expect(s.state.inHand()).toBe(refusal);
+  });
+
+  it('takes a list in place of a single registration, which is not shown again', async () => {
+    const s = await stateOf(new HoldingFixturePort());
+    s.state.submit(UPLOAD);
+    await pass(LONG);
+    s.state.openList([idOf('testing')]);
+    s.state.closeList();
+    expect(s.state.inHand()).toBeNull();
+    expect(s.state.stage()).toBe('none');
   });
 
   it('takes a single registration in place of an open list', async () => {

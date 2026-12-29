@@ -200,6 +200,17 @@ describe('RegistrationPage, with the packs a pack builds on', () => {
     expect(p.el.querySelector('app-registration-status')).not.toBeNull();
   });
 
+  it('says that another pack holds the id when the wanted pack is asked for alone and refused', async () => {
+    const port = new HoldingFixturePort(['foundation'], { 'event-driven': { request: refused({ title: 'Precondition Failed', status: 412 }) } });
+    port.hold('event-driven', { descriptorPackId: 'D-OTHER' });
+    const p = await listed(port);
+    await p.press(p.button('Ask Charter for event-driven alone'));
+    const status = p.el.querySelector('app-registration-status');
+    expect(text(status)).toContain('Another pack holds the id event-driven and was not replaced. Asking again gives the same refusal while it does.');
+    expect(text(status)).not.toContain('changed since this page read it');
+    expect(status!.querySelectorAll('button')).toHaveLength(0);
+  });
+
   it('says once that the open list changed, and sends what stands there at the press', async () => {
     const p = await listed(new HoldingFixturePort(['foundation']));
     p.port.hold('writing', { version: '3.0.0' });

@@ -56,7 +56,8 @@ function asksOf(pack: IndexPack, index: readonly IndexPack[]) {
   });
 }
 
-function keyOf(pack: IndexPack): string {
+/** What a pack of the index is told from others by: its descriptor id, else its name. */
+export function keyOf(pack: IndexPack): string {
   return pack.descriptor_pack_id || pack.name;
 }
 
@@ -110,7 +111,7 @@ export interface ListEntry {
   readonly action: ListAction;
   /** Where the archive is; null when the index names no address for archives. */
   readonly url: string | null;
-  /** It read "no answer" in the run before. */
+  /** There was no answer about it earlier, and none since. */
   readonly unanswered: boolean;
 }
 
@@ -131,7 +132,7 @@ export interface ListInput {
   readonly assetBaseUrl: string | null;
   /** After a run, or for one's own pack: a wanted pack that is held is left alone. */
   readonly keepHeld?: boolean;
-  /** Keys of the packs that read "no answer" in the run before. */
+  /** Keys of the packs that there was no answer about. */
   readonly unanswered?: ReadonlySet<string>;
 }
 

@@ -1,6 +1,6 @@
 import { DestroyRef, Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subject, exhaustMap, switchMap, tap } from 'rxjs';
+import { Subject, exhaustMap, map, switchMap, tap } from 'rxjs';
 
 import { CharterPort } from '../data-access/charter-port';
 import type { IndexPack, OfferingPack, Problem, RegistrationPrecondition } from '../data-access/charter.models';
@@ -8,8 +8,8 @@ import { ok, unavailable } from '../data-access/result';
 import { charterResource, type CharterView } from './charter-view';
 import { matchHeld, type HeldMatch, type HeldPack } from './held-match';
 import { followRegistration, packIdOf, registrationLabel, type RegistrationInHand, type RegistrationRequest } from './registration-follow';
-import { agreed, registrationList, type AgreedPack, type RegistrationList } from './registration-list';
-import { registrationRun, type RegistrationRun } from './registration-run';
+import { agreed, keyOf, registrationList, type AgreedPack, type RegistrationList } from './registration-list';
+import { registrationRun, type RegistrationRun, type RunPackState } from './registration-run';
 
 export type { HeldMatch, HeldPack } from './held-match';
 export type { ListEntry, RegistrationList } from './registration-list';
@@ -86,7 +86,7 @@ function unreadSource(what: string, view: CharterView<unknown>): UnreadSource | 
 @Injectable()
 export class RegistrationState {
   private readonly port = inject(CharterPort);
-  private readonly requests = new Subject<{ request: RegistrationRequest; precondition: RegistrationPrecondition }>();
+  private readonly requests = new Subject<{ request: RegistrationRequest; precondition: RegistrationPrecondition; taken?: boolean }>();
 
   private readonly runs = new Subject<{ asked: ListAsked; list: RegistrationList; packs: readonly AgreedPack[] }>();
 
@@ -156,7 +156,7 @@ export class RegistrationState {
   readonly own = computed(() => this.opened()?.asked.own ?? null);
   /** Whether the open list was asked for after a run. */
   readonly again = computed(() => this.opened()?.asked.again ?? false);
-  /** Keys of the packs that read "no answer" in the last run. */
+  /** Keys of the packs of the index that there was no answer about, until one succeeds or is refused. */
   private readonly unanswered = signal<ReadonlySet<string>>(new Set());
 
   readonly busy = computed(() => this.running() || (this.inHand()?.following ?? false));
@@ -226,11 +226,13 @@ export class RegistrationState {
     // A stream is warranted here: a new request cancels following the previous one.
     this.requests
       .pipe(
-        switchMap(({ request, precondition }) => followRegistration(this.port, request, precondition)),
+        switchMap(({ request, precondition, taken }) => followRegistration(this.port, request, precondition).pipe(map((inHand) => ({ ...inHand, taken })))),
         takeUntilDestroyed(inject(DestroyRef)),
       )
       .subscribe((inHand) => {
         this.inHand.set(inHand);
+        const listed = this.index.view().data?.index.packs.find((p) => p.name === inHand.packId);
+        if (listed && inHand.end && !inHand.dryRun) this.noteAnswer(inHand.end, keyOf(listed));
         if ((inHand.end === 'succeeded' && !inHand.dryRun) || inHand.stale) this.holdings.reload();
       });
     // A run has a stream of its own: no single registration can cancel it. Leaving the page ends it.
@@ -247,9 +249,19 @@ export class RegistrationState {
       )
       .subscribe((run) => {
         if (!run.end) return;
-        this.unanswered.set(new Set(run.packs.filter((p) => p.state === 'noAnswer').map((p) => p.agreed.key)));
+        for (const { agreed, state } of run.packs) this.noteAnswer(state, agreed.key);
         this.holdings.reload();
       });
+  }
+
+  /** Notes that there was no answer about this pack, or that by now there was one. */
+  private noteAnswer(state: RunPackState, key: string): void {
+    this.unanswered.update((before) => {
+      const keys = new Set(before);
+      if (state === 'noAnswer') keys.add(key);
+      if (state === 'succeeded' || state === 'refused') keys.delete(key);
+      return keys;
+    });
   }
 
   /** The list for these packs from what the page knows now; null while the index or what is held is not known. */
@@ -296,7 +308,7 @@ export class RegistrationState {
     const alone = wanted.length === 1 ? agreed(list).find((p) => p.key === wanted[0].key) : undefined;
     if (!alone) return;
     this.opened.set(null);
-    this.send(alone.request, alone.precondition);
+    this.send(alone.request, alone.precondition, wanted[0].match.kind === 'other');
   }
 
   /** Lets the run end after the pack in hand. */
@@ -345,9 +357,9 @@ export class RegistrationState {
     this.send(request, precondition);
   }
 
-  private send(request: RegistrationRequest, precondition: RegistrationPrecondition): void {
+  private send(request: RegistrationRequest, precondition: RegistrationPrecondition, taken?: boolean): void {
     this.inHand.set({ label: registrationLabel(request), dryRun: request.dryRun, packId: packIdOf(request), result: null, following: true });
-    this.requests.next({ request, precondition });
+    this.requests.next({ request, precondition, taken });
   }
 
   /** Reads what Charter holds again, at the person's request: after a stale refusal, or when it could not be read. */

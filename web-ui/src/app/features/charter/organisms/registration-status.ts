@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { LoadingIndicator, StructuredValue, ToneBadge, isBlank } from '../../../ui';
 import type { RegistrationInHand } from '../state/registration.state';
 import { ProblemView } from './problem-view';
+import { takenId } from './registration-list-words';
 import { toneOf } from './tones';
 
 /**
@@ -36,7 +37,9 @@ import { toneOf } from './tones';
       @if (h.note) {
         <p class="text-muted-foreground text-sm">{{ h.note }}</p>
       }
-      @if (h.stale) {
+      @if (h.stale && h.taken) {
+        <p class="rounded-md border border-caution-border bg-caution-surface p-3 text-sm" role="alert">{{ takenId(h.packId) }}</p>
+      } @else if (h.stale) {
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-caution-border bg-caution-surface p-3 text-sm" role="alert">
           <span>Charter's copy of this pack changed since this page read it. Nothing was registered. Read what Charter holds, then decide.</span>
           <button hlmBtn size="sm" type="button" (click)="reread.emit()">Read it again</button>
@@ -113,6 +116,7 @@ export class RegistrationStatusView {
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
   protected tone = toneOf;
   protected blank = isBlank;
+  protected takenId = takenId;
   protected readonly status = computed(() => {
     const r = this.inHand().result;
     return r?.kind === 'ok' ? r.data : null;
