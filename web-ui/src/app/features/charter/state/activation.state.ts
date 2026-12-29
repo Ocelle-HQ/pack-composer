@@ -209,10 +209,10 @@ export function mayHaveChanged(outcome: WriteOutcome): boolean {
 }
 
 /**
- * Whether Charter's refusal of the read means that it could not serve the
- * activation: its document does not decode or its packs do not compose. The
- * other refusals (401, 403, 404, 503) say nothing of the kind. The status
- * tells them apart; the codes are many and Charter's.
+ * Whether Charter's refusal of the read says that it could not serve the
+ * activation, for example because its packs do not compose. The other refusals
+ * (such as 401, 403, 404 and 503) do not say that. The status tells them apart;
+ * the codes are many, and Charter's.
  */
 function isUnserved(problem: Problem): boolean {
   return problem.status === 500 || problem.status === 422;

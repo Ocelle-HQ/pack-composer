@@ -230,6 +230,18 @@ describe('Deleting an activation Charter cannot read', () => {
       });
     }
 
+    it('is asked for once while the answer is awaited', async () => {
+      await open({ ...unread(PACK_GONE), activations: listed() });
+      const write = vi.spyOn(port, 'deleteActivation').mockReturnValue(new Promise(() => undefined));
+      await press(deleteButton());
+      buttonIn(dialog()!, 'Delete')!.click();
+      await settle();
+      expect(deleteButton().disabled).toBe(true);
+      const state = fixture.debugElement.injector.get(ActivationState);
+      void state.deleteListed({ activationId: ID, revision: REVISION });
+      expect(write).toHaveBeenCalledTimes(1);
+    });
+
     for (const late of [refused(NOT_CURRENT), ok(null)]) {
       it(`says and does nothing on the page of another activation when the answer comes late (${late.kind})`, async () => {
         await open({ ...unread(PACK_GONE), activations: listed() });
