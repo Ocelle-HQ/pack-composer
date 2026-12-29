@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 
 import {
@@ -17,7 +18,7 @@ import { RegistrationState } from '../state';
  */
 @Component({
   selector: 'app-registration-page',
-  imports: [CharterViewFrame, IndexTable, RegistrationForm, RegistrationStatusView, HlmTabsImports],
+  imports: [CharterViewFrame, IndexTable, RegistrationForm, RegistrationStatusView, HlmTabsImports, RouterLink],
   providers: [RegistrationState],
   host: { class: 'flex flex-col gap-4' },
   template: `
@@ -25,7 +26,7 @@ import { RegistrationState } from '../state';
       <h1 class="text-2xl font-semibold tracking-tight">Register packs</h1>
       <p class="text-muted-foreground text-sm">
         Registering hands Charter a whole pack, which it validates and then holds. It adopts the pack nowhere: an
-        activation puts it in force. A pack's files are written and versioned in its own repository, not here.
+        activation puts it in force. A pack's files are versioned in its own repository; a <a class="underline underline-offset-4" routerLink="/drafts">draft</a> changes a copy of them.
         Registration needs a token with offering:publish, and Charter started with registration on.
       </p>
     </header>
