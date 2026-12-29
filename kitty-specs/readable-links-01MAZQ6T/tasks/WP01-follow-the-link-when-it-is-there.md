@@ -72,7 +72,7 @@ Red on the unfixed code:
 - An anti-pattern without `_links`: its name is in the row, and no `a` in the row holds it. The row's only link is the pack's.
 - An item whose `_links` is there without `effective-artifact` (only `artifact`): the same. No kind of today's Charter answers so, and the test says it.
 - The name that is no link has nothing of a control: no `href`, `role`, `tabindex` or `hover:underline`.
-- On the page (`ActivationPage`) with the fixture port without overrides: read the items from the port itself; every item with the link is a link, every other is not, and there is at least one of each.
+- On the page (`ActivationPage`) with the fixture port without overrides: read the items from the port itself; every item with the link is a link, every other is not, and there is at least one of each. Take its red with the fixture port already changed and `effective-table.ts` not: it must fail because the anti-pattern's name is a link, not on "at least one of each".
 
 - The name that is a link has the class `underline`; the plain name has not. jsdom sees no style sheet, so the look itself is checked in Chromium later.
 
@@ -92,9 +92,13 @@ Commit: `fix(web-ui): link an item only when Charter can show it`.
 
 ### T002 - Kinds of a pack (FR-004, FR-005)
 
-First `pages/pack-kinds.spec.ts`, on `PackPage` and `ActivationPage`, with the kinds as Charter answers them (all 19 rows of `/offering/kinds`, with `kind`, `artifact`, `activatable`, `_links`) as a constant of the spec file.
+First `pages/pack-kinds.spec.ts`, on `PackPage` and `ActivationPage`, with the kinds as Charter answers them (all 19 rows of `/offering/kinds`, recorded in `research/charter-kinds.json`, with `artifactKind` where it is there) as a constant of the spec file. In every test here, leave the glossary's option (`glossary_context` or `glossary`) out of the comparison: `kind-filter-word.spec.ts` pins it.
 
-Red: the pack's filter offers "every kind" and exactly the kinds whose row carries `artifacts`, in Charter's order.
+Red:
+
+- The pack's filter offers "every kind" and exactly the kinds whose row carries `artifacts`, in Charter's order.
+- With two rows altered, an `anti_pattern` that carries `artifacts` is offered and a `directive` without it is not. This fails a repair that lists kinds.
+- With the fixture port without overrides: read the kinds from the port; the filter offers exactly those with `artifacts`, and there is at least one row with `artifact: true` with the link and one without. Take its red with the port changed and `pack.state.ts` not.
 
 Guard: the activation's filter offers exactly the activatable kinds, `anti_pattern` and `step_enhancement` among them (proved by asking for the link there too).
 
@@ -106,7 +110,7 @@ Commit: `fix(web-ui): offer only the kinds Charter lists in a pack`.
 
 This commit must be able to be taken out alone, so its tests are in a file of their own, `pages/kind-filter-word.spec.ts`, on both pages, with a glossary row as Charter answers it (`kind: glossary_context`, `artifactKind: glossary`).
 
-Red, on each page: the filter offers `glossary` and not `glossary_context`; choosing it asks Charter's port for the kind `glossary`.
+Red, on each page: the filter offers `glossary` and not `glossary_context`; choosing it asks Charter's port for the kind `glossary`. A row of an invented kind with another `artifactKind` is offered under that word, which fails a repair that translates the one name.
 
 Guard: a row without `artifactKind` is offered under its `kind`.
 
@@ -116,7 +120,7 @@ Commit: `fix(web-ui): filter by the kind word Charter's lists take`.
 
 ### T003 - Proof
 
-Write `red-proof.md` in the mission's folder: each test, red on what (unfixed code, or the break for a guard), and the message. Then run the whole suite, the host tests and the build.
+Write `red-proof.md` in the mission's folder: each test, red on what (unfixed code, or the break for a guard), and the message. Run the whole web suite and the build at each of the three commits, and once more with the third reverted in a throwaway worktree (remove it afterwards); run the host tests at the end.
 
 ## Rules
 

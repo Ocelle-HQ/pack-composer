@@ -67,3 +67,5 @@ A difference that stays: the stand-in refuses the read of an anti-pattern as `ar
 | The State filter offers three choices Charter refuses | should fix | another cause: reported |
 | The pack's name in the same row is a link without an underline at rest | nit | said in the assumptions |
 | The one member added is that of a kind, not of an item | nit | said in the pull request text |
+
+Review of the work package: four should-fix and two nits, all folded into its prompt. A list of kinds would have passed the tests of the filters; a test on the fixture port would have been red for the fixture only; the fixture's kinds had no test; the glossary row of one file would have broken the removal of the last commit.
