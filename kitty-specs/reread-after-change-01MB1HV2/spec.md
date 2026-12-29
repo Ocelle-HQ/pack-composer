@@ -136,7 +136,7 @@ Charter refuses the packs of an activation, or cannot be reached for them. The P
 
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
-| C-001 | Few places | The reads are repaired in `charterResource`, the sign and the button in the frame of the sections; no page changes, and in the states only the presets of an activation: for which packs they are read, and what stands there without packs. | Technical | High | Open |
+| C-001 | Few places | The reads are repaired in `charterResource`, the sign and the button in the frame of the sections; no page changes but for one line that names what was refused on Presets, and in the states only the presets of an activation: for which packs they are read, and what stands there without packs. | Technical | High | Open |
 | C-002 | Documentation follows | `docs/architecture.md` changes in the same commit. | Documentation | High | Open |
 | C-003 | No new dependency | None is added. | Technical | High | Open |
 

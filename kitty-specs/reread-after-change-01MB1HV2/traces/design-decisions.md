@@ -10,4 +10,4 @@ One entry per finding: `YYYY-MM-DD · actor · <text>`.
 
 2026-12-29 · orchestrator · The note moves what stands below it by one line while a section is read. Ready sections did so before. Keeping the line free all the time would cost space in every section, so the move stays.
 
-2026-12-29 · orchestrator · The Presets tab shows Charter's refusal of the packs without saying that it was the packs. A line for that would change the page, which this mission leaves alone; Charter's detail names what it refused when it has one.
+2026-12-29 · orchestrator · The Presets tab names the packs as what was refused. Two reviewers missed it; it is one line of the page, and Presets can be refused for no other reason.

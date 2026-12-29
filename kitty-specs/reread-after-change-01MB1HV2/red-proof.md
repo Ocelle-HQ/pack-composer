@@ -100,7 +100,7 @@ With the fix: 101 web UI tests, 20 host tests and the production build pass (674
 
 | Test | Red on | Message seen |
 |---|---|---|
-| When the packs were refused, the Presets tab says why, and "Read it again" there reads the packs, then their presets | unfixed, break 3; break 1 with "expected 1 to be 2" | expected ' A preset adds its members to what th…' to contain '403 scope_missing' |
+| When the packs were refused, the Presets tab says why, and "Read it again" there reads the packs, then their presets | unfixed, break 3; break 1 with "expected 1 to be 2" | expected ' A preset adds its members to what th…' to contain '403 scope_missing'; since the landing pass the test looks for "Charter refused to list this activation's packs: Forbidden" |
 | The same for packs that were unavailable, with "Try again" | unfixed, break 2; break 1 with "expected 1 to be 2" | expected ' A preset adds its members to what th…' to contain 'Charter is unavailable.' |
 | The tab says it also after the presets were shown, and "Read again" for the page brings them back with one read of each (added after the review) | unfixed, break 2 | the same |
 
@@ -112,3 +112,11 @@ With the fix: 101 web UI tests, 20 host tests and the production build pass (674
 | 4 | the presets always read the packs instead of themselves | 1, of WP03 |
 
 With the fix: 104 web UI tests, 20 host tests and the production build pass (674 kB at the start, no budget warning).
+
+## Landing pass
+
+| Test | Red on | Message seen |
+|---|---|---|
+| A section is only loading when a choice left before its answer is made again | the code of WP01 | expected { status: 'loading', refreshing: true } to deeply equal { status: 'loading' } |
+
+With it: 105 web UI tests.
