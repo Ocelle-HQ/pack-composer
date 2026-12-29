@@ -75,3 +75,15 @@ It passes no stored roots, so no box can be unlisted there. `ordered()` is uncha
 | The message may not be announced | should fix | folded: the status element is always there |
 | The message goes beyond the titles of the issues | nit | kept: the orchestrator asked that no choice is lost unseen |
 | A stored root named twice would be counted twice | nit | Charter refuses such a document |
+
+## R8 Review of the work package
+
+No blocker and nothing that should be fixed before approval; five nits.
+
+| Finding | Outcome |
+|---|---|
+| The message that the choice started again vanished when the stored packs changed once more before a tick | folded, with a test (#47) |
+| "Reading Charter again…" stood twice in the section | folded, with a test (#52) |
+| After a failed read the message comes back together with its element, and may then not be announced | kept: the message is on the screen; the frame that shows the failure takes its content off the page |
+| No page test for a failed read followed by other stored packs | folded: a test |
+| A comment could be read in two ways | folded |

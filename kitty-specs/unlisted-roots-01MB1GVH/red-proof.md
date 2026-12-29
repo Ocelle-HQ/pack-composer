@@ -51,6 +51,16 @@ Each test was written before the repair it belongs to and run on the code withou
 | the same when the read is not answered | unfixed | expected '' to contain 'The local host did not answer.' |
 | guard: starts from what is stored when it is another activation | break: the roots of another activation are kept | the test fails |
 
+## The review of the work package
+
+Its reviewer made 11 breaks of their own; 10 were caught, and the last one touches no requirement. Tests added for its findings:
+
+| Test | Red on | Message seen |
+|---|---|---|
+| #47: is still said to have started again when they change once more before the next tick | before the finding was folded | expected 'Packsfoundation4.0.0…' to contain 'The stored packs changed, so your cho…' |
+| #52: says once in the section that Charter is being read again | before the finding was folded | expected 2 to be 1 |
+| guard, #52: says that the choice starts again when other packs are stored after a read that failed | the code before #52 | the section is gone |
+
 ## Green
 
 | Commit | Web UI tests | Build |
@@ -59,5 +69,6 @@ Each test was written before the repair it belongs to and run on the code withou
 | #46 | 100 | passes |
 | #47 | 108 | passes |
 | #52 | 111 | passes |
+| the second landing pass of the mission on refused packs merged, and the review folded | 116 | passes |
 
 The 20 host tests pass at the end. The 77 web UI tests of main are among those that pass, unedited.
