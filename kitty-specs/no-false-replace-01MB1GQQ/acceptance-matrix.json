@@ -28,10 +28,10 @@
       "criterion_id": "FR-003",
       "description": "Verify FR-003 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "web-ui/src/app/features/charter/pages/registration.spec.ts: Preview is sent at the held revision and Charter's refusal is shown as it came. Charter rc.10 answers 422 to it on the built page.",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T18:50:06.531603+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
