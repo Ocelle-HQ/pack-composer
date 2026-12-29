@@ -52,7 +52,12 @@ export interface IndexPackIntent {
               <td hlmTd class="font-mono text-xs">{{ p.version }}</td>
               <td hlmTd class="text-xs">
                 @for (d of p.depends_on ?? []; track $index) {
-                  <span class="mr-2 inline-block font-mono">{{ d.name ?? d.descriptor_pack_id }}</span>
+                  <div class="font-mono">
+                    {{ d.name ?? d.descriptor_pack_id }}
+                    @if (d.range) {
+                      <span class="text-muted-foreground">{{ d.range }}</span>
+                    }
+                  </div>
                 } @empty {
                   <span class="text-muted-foreground">—</span>
                 }
