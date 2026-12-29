@@ -1,7 +1,7 @@
 {
   "rows": {
     "#35": {
-      "evidence_ref": "<link or commit>",
+      "evidence_ref": "WP01 and red-proof.md",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -9,7 +9,7 @@
       "scope": null,
       "source_file": "spec.md",
       "title": "The page of a mission type shows an empty state, 'Required: no' and a broken pack link",
-      "verdict": "in-mission",
+      "verdict": "fixed",
       "wp": "WP01"
     }
   },
