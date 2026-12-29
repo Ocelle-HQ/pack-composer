@@ -1,5 +1,5 @@
-import type { IndexPack } from '../data-access/charter.models';
-import type { HeldMatch, HeldPack } from './registration.state';
+import type { IndexPack, PackSource, RegistrationPrecondition } from '../data-access/charter.models';
+import type { HeldMatch, HeldPack, RegistrationRequest } from './registration.state';
 
 /** What agreeing to the list does with one pack. What is sent and under which precondition is one value. */
 export type ListAction =
@@ -189,4 +189,22 @@ export function registrationList({ wanted, index, matches, held, assetBaseUrl, k
     othersMissing: entries.filter((e) => !e.wanted && e.action.kind !== 'leave').length,
     blocked: blocked?.reason ?? (sent.some((e) => !e.url) ? 'The index names no address for its archives' : null),
   };
+}
+
+/** One registration the person agreed to, with everything that is sent for it. */
+export interface AgreedPack {
+  readonly key: string;
+  readonly name: string;
+  readonly request: RegistrationRequest;
+  readonly precondition: RegistrationPrecondition;
+}
+
+/** What is sent when the person agrees, in order; nothing when the list cannot be agreed to. */
+export function agreed(list: RegistrationList): readonly AgreedPack[] {
+  if (list.blocked) return [];
+  return list.entries.flatMap(({ key, pack, url, action }): AgreedPack[] => {
+    if (!pack || !url || (action.kind !== 'create' && action.kind !== 'replace')) return [];
+    const source: PackSource = { kind: 'https_archive', packId: pack.name, url, sha256: pack.sha256 };
+    return [{ key, name: pack.name, request: { via: 'source', source, dryRun: false }, precondition: action.precondition }];
+  });
 }

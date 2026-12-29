@@ -1,5 +1,5 @@
-import type { IndexPack } from '../data-access/charter.models';
-import { actionFor, packsReached, registrationList, type ListAction, type ListInput } from './registration-list';
+import type { IndexPack, RegistrationPrecondition } from '../data-access/charter.models';
+import { actionFor, agreed, packsReached, registrationList, type ListAction, type ListInput } from './registration-list';
 import type { HeldMatch, HeldPack } from './registration.state';
 
 const HELD: HeldPack = { pack: { packId: 'a', descriptorPackId: 'D-A', version: '1.0.0' }, revision: 'sha256:p' };
@@ -286,5 +286,48 @@ describe('registrationList', () => {
 
   it('marks the packs that had no answer in the run before', () => {
     expect(listFor(INDEX, [], { unanswered: new Set(['D-middle']) }).entries.map((e) => e.unanswered)).toEqual([false, true, false]);
+  });
+});
+
+describe('agreed', () => {
+  const squatter: HeldPack = { pack: { packId: 'top', descriptorPackId: 'D-x' }, revision: 'sha256:x' };
+  const held = holds('top', { revision: 'sha256:p' });
+  const unread = holds('top', { revision: null });
+  const NEW: RegistrationPrecondition = { ifNoneMatch: '*' };
+  const AT_P: RegistrationPrecondition = { ifMatch: '"sha256:p"' };
+
+  /** What is sent for `top` when it is wanted, and when `next`, which builds on it, is; null: nothing. */
+  const cases: [string, HeldMatch, RegistrationPrecondition | null, RegistrationPrecondition | null][] = [
+    ['nothing', { kind: 'none' }, NEW, NEW],
+    ['the same pack', same(held), AT_P, null],
+    ['the same pack, revision not readable', same(unread), null, null],
+    ['the same pack, matched by id only', { kind: 'same', held, compared: false, elsewhere: [] }, AT_P, null],
+    ['the same pack, matched by id only, revision not readable', { kind: 'same', held: unread, compared: false, elsewhere: [] }, null, null],
+    ['the same pack under another id', { kind: 'elsewhere', elsewhere: ['mine'] }, NEW, null],
+    ['the same pack under another id, another pack under this one', { kind: 'other', held: squatter, elsewhere: ['mine'] }, NEW, null],
+    ['another pack under this id', { kind: 'other', held: squatter, elsewhere: [] }, NEW, NEW],
+  ];
+  for (const [holding, match, asWanted, asOther] of cases) {
+    it(`where Charter holds ${holding}`, () => {
+      const matches = new Map<string, HeldMatch>([['top', match], ['next', { kind: 'none' }]]);
+      const sent = (wanted: string) => agreed(listFor([entry('top'), entry('next', 'top')], [], { wanted: [wanted], matches })).map((a) => [a.key, a.precondition]);
+      expect(sent('D-top')).toEqual(asWanted ? [['D-top', asWanted]] : []);
+      expect(sent('D-next')).toEqual([...(asOther ? [['D-top', asOther]] : []), ['D-next', NEW]]);
+    });
+  }
+
+  it('asks Charter to store the archives the index names, with their digests, in order', () => {
+    const index = [entry('base'), entry('middle', 'gone'), entry('top', 'middle', 'base')];
+    const source = (name: string) => ({ kind: 'https_archive', packId: name, url: `https://example.test/v1/${name}.tar.gz`, sha256: `sha-${name}` });
+    expect(agreed(listFor(index, [holds('base')]))).toEqual([
+      { key: 'D-middle', name: 'middle', request: { via: 'source', source: source('middle'), dryRun: false }, precondition: NEW },
+      { key: 'D-top', name: 'top', request: { via: 'source', source: source('top'), dryRun: false }, precondition: NEW },
+    ]);
+  });
+
+  it('is nothing when the list cannot be agreed to, even if other packs could be sent', () => {
+    const index = [entry('base'), entry('top', 'base')];
+    expect(agreed(listFor(index, [unread]))).toEqual([]);
+    expect(agreed(listFor(index, [], { assetBaseUrl: null }))).toEqual([]);
   });
 });
