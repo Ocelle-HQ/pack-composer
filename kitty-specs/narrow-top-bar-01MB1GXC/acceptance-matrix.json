@@ -36,13 +36,13 @@
     },
     {
       "criterion_id": "FR-004",
-      "description": "Verify FR-004 is satisfied",
+      "description": "Tab order, names and the mark of the current page are as before, and the order on screen is the same.",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "research/browser-checks.patch: e2e/top-bar.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-29T18:57:03.537016+00:00",
+      "notes": "A guard: green before and after."
     },
     {
       "criterion_id": "FR-005",
