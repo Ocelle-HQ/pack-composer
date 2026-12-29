@@ -59,15 +59,17 @@ In a separate clone, all of these together:
 | `claude/enlarged-text` | `d1b0b4c` |
 | `claude/dialog-fits` | `de91d72` |
 | `claude/mission-late-answers` | `9e790db` |
-| `claude/mission-focus-while-changing` | `fd27209` |
+| `claude/mission-focus-while-changing` | `d394580` |
 
 | Checks | Without this change | With it |
 |---|---|---|
-| Web UI tests | 1467 of 1471 pass | 1540 of 1540 pass |
+| Web UI tests | 1467 of 1471 pass | 1542 of 1542 pass |
 | Host tests | 39 of 39 pass | 39 of 39 pass |
 | Browser checks | 154 pass, 7 fail, 19 skipped | the same |
 
 The 4 web UI tests that failed without this change came from an older head of `claude/mission-focus-while-changing`, and are repaired there. The 7 browser checks are known: six over `activations/new`, where two of the branches disagree, and the relations on a narrow window with `claude/narrow-top-bar`.
+
+In one of the runs with this change, one more check failed: that wheel and arrow keys reach both ends of the confirm dialog at 320 by 300. It then passed 144 times in a row with this change and 72 times without it, and in the next whole run. The cause was not found; this change does not touch the dialog.
 
 Three tests of pull request #23 (`claude/16-test-gaps`) and one of #29 (`claude/explorer-fixes`) take a 400 without a code as their example of any refusal. They need another example, a 500 with a code. `research/16-test-gaps.patch` and `research/explorer-fixes.patch` hold the change, and `research.md` how it was checked. The assertions stay.
 
