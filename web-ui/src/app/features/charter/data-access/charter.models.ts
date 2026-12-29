@@ -110,6 +110,9 @@ export interface Pack {
   _links?: Links;
 }
 
+/** The most items a request may ask for in one page. */
+export const MAX_PAGE_SIZE = 200;
+
 export interface PageInfo {
   hasNextPage: boolean;
   nextPageCursor: string | null;
