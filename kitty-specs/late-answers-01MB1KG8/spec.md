@@ -77,7 +77,7 @@ This too holds while the page goes on.
 
 ### User Story 5 - A confirmation is for the activation it was opened for (Priority: P3)
 
-A guard. In Chromium the browser's history closes the confirmation, so nobody can see this fault today.
+In Chromium the browser's history already closes the confirmation, so a person was not seen to reach this fault. This closes it for any other change of the address.
 
 **Independent Test**: change the address by the program while the confirmation is open.
 
@@ -114,6 +114,7 @@ A guard. In Chromium the browser's history closes the confirmation, so nobody ca
 | NFR-002 | Existing suites pass | All 114 web UI tests and all 20 host tests pass unedited. | Reliability | High | Open |
 | NFR-003 | Merges with the open changes | The branch merges with the 12 open pull request branches with 0 conflicts of its own, and no test fails there that does not fail without it. | Compatibility | High | Open |
 | NFR-004 | Seen in a browser | In Chromium, through the browser's history, the fault is seen on the unfixed page and not on the repaired one. | Quality | High | Open |
+| NFR-005 | Accessible | No markup changes. axe, as far as an open branch brings it, finds nothing on the merged result that it does not find without this change. | Accessibility | High | Open |
 
 ### Constraints
 

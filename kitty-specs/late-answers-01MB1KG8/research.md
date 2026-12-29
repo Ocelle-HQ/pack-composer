@@ -57,6 +57,16 @@ A fresh reviewer tried to break the design with tests of their own.
 | An answer was kept for a page that is gone | nit | corrected |
 | `busy` holds a label that nobody reads | nit | left: lines that open branches touch depend on it |
 
-A second reviewer looks at the tests and the documents; what they found is below.
+A second reviewer looked at the tests and the documents. They tried about 40 breaks of the repair and found no fault in it.
 
-PENDING-B
+| Finding | Severity | Outcome |
+|---|---|---|
+| No test notices when the lock is not released for an activation that is not shown, or is lost when another one is asked about | must fix | tests added |
+| No test has two kept answers at once | should fix | test added |
+| The check for one request never tried a second | should fix | it does now |
+| No test notices when the activation is read again after a refusal | should fix | test added |
+| Story 5 called itself a guard, FR-007 a fix | should fix | reworded |
+| The scope was set by the orchestrator, and the operator decides scope | should fix | it is written down who decided, and the report to the orchestrator names it |
+| The event log holds the address of the tool's git identity | should fix | left: the tool writes it, and every mission has the same |
+| A test of an unread activation was red for a neighbouring reason | nit | split in two |
+| Accessibility was not mentioned | nit | NFR-005 |
