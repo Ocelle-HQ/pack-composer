@@ -92,6 +92,6 @@ With the fix: 99 web UI tests, 20 host tests and the production build pass (674 
 | 2 | the button does nothing | 2 |
 | 3 | the reason goes away while it is read | 2 |
 
-Breaks 1 and 3 also fail the test of WP02 for the note beside a refused section.
+In breaks 1 and 3, one of the two is the test of WP02 for the note beside a refused section.
 
 With the fix: 101 web UI tests, 20 host tests and the production build pass (674 kB at the start, no budget warning).

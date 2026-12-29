@@ -108,7 +108,7 @@ Charter refuses to show a pack because the token lacks a scope. The person gives
 | FR-008 | The focus stays | As a person who uses the keyboard, I want the focus to stay on "Try again" when the answer is an error again. | High | Open | [ratchet] | yes, paired with FR-006 |
 | FR-009 | Presets stay | As a person, I want the presets of an activation to stay on screen, marked as refreshing, while the same packs are read again, and to be read once. | Medium | Open | [fix] | no |
 | FR-010 | A refusal can be asked about again | As a person, I want a refused section to offer to read it again. | Medium | Open | [fix] | no |
-| FR-011 | The refusal is not talked over | As a person, I want Charter's reason, and a delay it names, to stay readable beside the button, and nothing to be asked without me. | Medium | Open | [ratchet] | yes, paired with FR-010 |
+| FR-011 | The refusal is not talked over | As a person, I want Charter's reason to stay readable beside the button, and nothing to be asked without me. | Medium | Open | [ratchet] | yes, paired with FR-010 |
 
 ### Non-Functional Requirements
 
@@ -141,4 +141,5 @@ Charter refuses to show a pack because the token lacks a scope. The person gives
 - A Charter that does not answer holds the next read back until the host gives up on it (60 seconds without traffic). The page shows that it is reading meanwhile.
 - Someone who presses again during every read sees no new answer until they stop. If the older read succeeds and the newer one fails, the failure is shown: it is the newest answer.
 - While the page reads after a change, another change still names the older revision, and Charter refuses it as stale. That is safe, and as before.
-- Out of scope: the paged lists (`pagedList`), which start anew at once already, and stopping a request on its way.
+- Out of scope: the paged lists (`pagedList`), which start anew at once already, and stopping a request on its way. So a refused later page of a list loses its reason, its button and the focus while it is read again, as an unavailable one did before.
+- A delay Charter names (`Retry-After`) for a read is shown nowhere: `main` does not read it, and the open branch that does shows it only for writes. The button therefore neither shows nor contradicts it. To show it beside the button is work for after that branch.
