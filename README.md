@@ -104,8 +104,9 @@ The host reads:
 
 Registration needs Charter started with `--charter.registration.enabled=true` and a token with `offering:publish`.
 Registering from the index asks Charter to fetch the archive itself, which needs Charter's https source switched on for
-the hosts the archive comes from; otherwise Charter refuses and says so, and an uploaded archive works instead. To switch
-it on, stop the Charter from step 1 and start it like this instead, from the same directory and with the same token:
+the hosts the archive comes from; otherwise Charter refuses and says so, and an uploaded archive works instead. To
+switch it on, stop the Charter from step 1 and start it like this instead, from the same directory and with the same
+token:
 
 ```bash
 CHARTER_TOKEN="$(cat charter.token)" java -jar spec-kitty-charter-service-0.1.0-rc.10.jar \
@@ -115,7 +116,7 @@ CHARTER_TOKEN="$(cat charter.token)" java -jar spec-kitty-charter-service-0.1.0-
   --charter.pack-sources.https.allowed-hosts=github.com,release-assets.githubusercontent.com
 ```
 
-The second one is needed because GitHub redirects the download from `github.com` to
+The second host is needed because GitHub redirects the download from `github.com` to
 `release-assets.githubusercontent.com`, and Charter checks every redirect against the list. GitHub can change where it
 redirects to; Charter then refuses with `host_not_allowed`.
 
