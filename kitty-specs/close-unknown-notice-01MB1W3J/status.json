@@ -30,7 +30,8 @@
       "last_transition_at": "2026-12-29T21:56:57.772950+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "The fix is in one commit with its tests; red-proof.md holds the proof."
+        "The fix is in one commit with its tests; red-proof.md holds the proof.",
+        "Review passed: same Dismiss as at a refused change, never closes by itself, focus goes to the chosen tab. Without the button the 4 new tests fail; 315 web UI and 20 host tests, the build and 80 browser checks pass; axe unchanged. Files outside owned files are the mission's own record. Anti-pattern checklist: 1-6 PASS, 7 N/A, 8 PASS."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
