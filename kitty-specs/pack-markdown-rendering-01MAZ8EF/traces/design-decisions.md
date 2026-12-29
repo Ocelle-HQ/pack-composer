@@ -11,3 +11,5 @@ One entry per finding: `YYYY-MM-DD · actor · <text>`.
 2026-12-28 · claude · A fence keeps its language-… class: existing tests ask for it, it is one token with a fixed prefix, and no style uses it.
 
 2026-12-28 · claude · Accepted as they are: emphasis inside emphasis keeps its inner marks in an image description, descriptions of adjacent images are joined, and the state of a task with several paragraphs stands on its own line.
+
+2026-12-29 · claude · A later landing pass approved the change with two notes. Folded: docs/architecture.md now says that only a Markdown image leaves its description and that an image written as raw HTML is dropped with its description, which the specification puts out of scope.
