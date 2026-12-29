@@ -1,12 +1,11 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, linkedSignal, signal, type Signal } from '@angular/core';
 
 import { CharterPort } from '../data-access/charter-port';
 import type { EffectiveArtifact, EffectiveArtifactPage } from '../data-access/charter.models';
 import type { PresetList } from '../data-access/charter.models';
 import { ok, type Result } from '../data-access/result';
 import { performIntent, type ActivationIntent, type WriteOutcome } from './activation-editor';
-import { charterResource } from './charter-view';
-import type { CharterView } from './charter-view';
+import { charterResource, failedAlike, type CharterView } from './charter-view';
 import { pagedList } from './paged-list';
 
 /** The activations Charter stores. */
@@ -67,8 +66,36 @@ export class ActivationState {
   readonly activatableKinds = computed(() =>
     (this.kinds.view().data?.kinds ?? []).filter((k) => k.activatable).map((k) => k.kind),
   );
+  /**
+   * What the top of the page shows of the summary. When both could not be read
+   * for the same reason, this is `ready` without data: the document section
+   * gives the reason, and the top points there. Whether it does is known only
+   * once both are answered. Until then the top keeps what is still true: facts,
+   * marked as refreshing once their own read has failed; its own reason, or the
+   * new one; the pointer, while both still fail alike. Otherwise it is loading,
+   * so that no reason comes only to go again. Facts whose own read has not
+   * failed are not marked: the note would move the whole page.
+   */
+  readonly facts: Signal<CharterView<EffectiveArtifactPage>> = linkedSignal<
+    { id: string | undefined; summary: CharterView<EffectiveArtifactPage>; activation: CharterView<unknown> },
+    CharterView<EffectiveArtifactPage>
+  >({
+    source: () => ({ id: this.activationId(), summary: this.summary.view(), activation: this.activation.view() }),
+    computation: ({ id, summary, activation }, previous) => {
+      if (summary.status === 'loading') return summary;
+      if (summary.status === 'ready') return { ...summary, refreshing: false };
+      if (!summary.refreshing && !activation.refreshing && activation.status !== 'loading') {
+        return failedAlike(summary, activation) ? { status: 'ready' } : summary;
+      }
+      // Until both are answered, what was there before, as long as it is true.
+      const before: CharterView<EffectiveArtifactPage> = previous && previous.source.id === id ? previous.value : { status: 'loading' };
+      if (before.data) return { ...before, refreshing: true };
+      if (before.status === 'ready') return failedAlike(summary, activation) ? before : { status: 'loading' };
+      return before.status === 'loading' ? before : summary;
+    },
+  });
   /** The states Charter's summary counts, in its order. */
-  readonly summaryEntries = computed(() => Object.entries(this.summary.view().data?.summary ?? {}));
+  readonly summaryEntries = computed(() => Object.entries(this.facts().data?.summary ?? {}));
 
   /** The packs of the closure; the same ids read again are the same packs. */
   private readonly closureIds = computed(() => this.packs.view().data?.packs.map((p) => p.packId), {
