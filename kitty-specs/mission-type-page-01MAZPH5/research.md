@@ -40,7 +40,7 @@ Checked on upstream `main` at `8d72e3f`, against Charter's contract at tag `serv
 2. The body of an agent profile or a skill under an activation is the whole effective read, not an envelope with one body member. `ArtifactBody` then shows every member as content, the standing a second time included, and `effectiveBody` is typed as an envelope although the answer has `artifactId` instead of `id`. Nothing shown is untrue.
 3. `mission-type-definition.ts` reads the member `lifecycle`, but Charter names it `workPackageLifecycle`. A mission type with one would get the sentence "Charter's answer names no lifecycle for this mission type", which would be untrue, also on the page of the pack. No mission type of Open Packs `v0.4.0` has one, so nothing untrue is shown today. The cause is a wrong name, and an open branch tests the present one.
 4. A mission type's and an agent profile's page read the same address twice, once for the standing and once for the body.
-5. `offering-table.ts` shows a dash for a pack's level that Charter did not answer. A dash reads as "none", and Charter leaves the level out when the pack declares none, so it is not untrue.
+5. `offering-table.ts` shows a dash for a pack's level that Charter did not answer. A dash reads as "none", and Charter leaves the level out when the pack declares none, so it is not untrue. `activation-table.ts` would show an empty cell for a revision Charter did not answer.
 
 ## Review of the spec and the plan
 
