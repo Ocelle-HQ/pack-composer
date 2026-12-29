@@ -1,0 +1,117 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { provideSpartanHlm } from '@spartan-ng/helm/utils';
+
+import { CharterPort } from '../data-access/charter-port';
+import type { Activation, Offering } from '../data-access/charter.models';
+import { ok, refused, type Result } from '../data-access/result';
+import { FixtureCharterPort, FIXTURES } from '../testing';
+import { ActivationPage } from './activation.page';
+import { NewActivationPage } from './new-activation.page';
+
+const MARK = 'not in the offering';
+const NONE = 'Charter holds no packs to build on yet.';
+const [foundation, python] = FIXTURES.offering.packs;
+const GONE = { packId: 'gone', note: 'kept as it is' };
+
+function stored(...packs: { packId: string }[]): Result<Activation> {
+  return ok({ ...FIXTURES.activation, config: { ...FIXTURES.activation.config, packs } }, 200, '"sha256:etag"');
+}
+const offers = (...packs: Offering['packs']): Result<Offering> => ok({ packs, refusedClosures: [] });
+
+/** Opens an activation's section "The packs it builds on"; what Charter answers can change while it is open. */
+async function open(answers: ConstructorParameters<typeof FixtureCharterPort>[0] & object) {
+  const port = new FixtureCharterPort(answers);
+  TestBed.configureTestingModule({
+    providers: [provideRouter([]), provideSpartanHlm(), { provide: CharterPort, useValue: port }],
+  });
+  const fixture = TestBed.createComponent(ActivationPage);
+  fixture.componentRef.setInput('activationId', 'my-project');
+  const settle = async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await fixture.whenStable();
+  };
+  await settle();
+  const page = fixture.nativeElement as HTMLElement;
+  const section = () => page.querySelector<HTMLElement>('[aria-labelledby="roots-heading"]')!;
+  const labels = () => Array.from(section().querySelectorAll('label'));
+  const idOf = (label: Element) => label.querySelector('span')!.textContent!;
+  return {
+    page,
+    section,
+    ticked: () => labels().filter((l) => l.querySelector('input')!.checked).map(idOf),
+    marked: () => labels().filter((l) => l.textContent?.includes(MARK)).map(idOf),
+    sent: () => port.calls.filter((c) => c.method === 'replaceActivation').map((c) => (c.args[1] as Activation['config']).packs),
+    toggle: async (packId: string) => {
+      const label = labels().find((l) => idOf(l) === packId);
+      if (!label) throw new Error(`There is no box for ${packId}`);
+      label.querySelector('input')!.click();
+      await settle();
+    },
+    press: async (name: string) => {
+      const button = Array.from(page.querySelectorAll('button')).find((b) => b.textContent?.trim() === name);
+      if (!button) throw new Error(`There is no button "${name}"`);
+      button.click();
+      await settle();
+    },
+  };
+}
+
+describe('The packs an activation builds on', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('are sent without the one taken out, each with all the document said of it', async () => {
+    const { toggle, press, sent } = await open({ activation: stored({ packId: 'lost' }, GONE, foundation), offering: offers(foundation, python) });
+    await toggle('lost');
+    await press('Save packs');
+    expect(sent()).toEqual([[GONE, foundation]]);
+  });
+
+  it('are shown and can be taken out when nothing is on offer', async () => {
+    const { section, marked, toggle, press, sent } = await open({ activation: stored(GONE, { packId: 'foundation' }), offering: offers() });
+    expect(section().textContent).toContain(NONE);
+    expect(marked()).toEqual(['gone', 'foundation']);
+    await toggle('foundation');
+    await press('Save packs');
+    expect(sent()).toEqual([[GONE]]);
+  });
+
+  it("stay as chosen when Charter refuses to store them, below Charter's words", async () => {
+    const { page, ticked, toggle, press } = await open({
+      activation: stored(GONE, { packId: 'foundation' }),
+      offering: offers(foundation, python),
+      // As a running Charter answers a document that names a pack it does not hold.
+      replaceActivation: refused({
+        title: 'Activation invalid',
+        status: 422,
+        code: 'activation_invalid',
+        detail: 'The activation document names 1 thing(s) its packs do not hold.',
+        violations: [{ pointer: '/packs/0/packId', code: 'unknown_pack', detail: "No pack is configured as 'gone'." }],
+      }),
+    });
+    await toggle('python');
+    await press('Save packs');
+    const problem = page.querySelector('app-problem-view')!.textContent;
+    for (const word of ['422 activation_invalid', '/packs/0/packId', 'unknown_pack', "No pack is configured as 'gone'."]) {
+      expect(problem).toContain(word);
+    }
+    expect(ticked()).toEqual(['foundation', 'python', 'gone']);
+  });
+
+  it('leave nothing to show when the document names none and none is on offer', async () => {
+    const { section } = await open({ activation: stored(), offering: offers() });
+    expect(section().textContent).toContain(NONE);
+    expect(section().querySelector('app-pack-chooser')).toBeNull();
+  });
+
+  it('do not appear on the page that creates an activation', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideSpartanHlm(), { provide: CharterPort, useValue: new FixtureCharterPort() }],
+    });
+    const fixture = TestBed.createComponent(NewActivationPage);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(Array.from(el.querySelectorAll('label input[type="checkbox"]'), (i) => (i as HTMLInputElement).checked)).toEqual([false, false]);
+    expect(el.textContent).not.toContain(MARK);
+  });
+});
