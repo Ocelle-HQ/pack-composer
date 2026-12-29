@@ -4,34 +4,28 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: narrow-top-bar-01MB1GXC
 mission_id: 01MB1GXCVF2TQ8YAYWJXB08TAT
-generated_at: '2026-12-29T18:38:35.728581+00:00'
+generated_at: '2026-12-29T19:12:36.055859+00:00'
 analyzer_agent: claude
 input_artifacts:
   spec.md:
     path: kitty-specs/narrow-top-bar-01MB1GXC/spec.md
-    sha256: 1455d91b29d452414b661fdfa1c0e423e531435584bd43e25ec79df4f5973004
+    sha256: 8b28b03e834146ccfe3ae83de3391a7935c7f1f09fd885255cdbafc73d71ecce
   plan.md:
     path: kitty-specs/narrow-top-bar-01MB1GXC/plan.md
-    sha256: aeda1ec224f43abc1c139299e77ba100bc71e3114c8577edcabd44845b94d679
+    sha256: f668d6a774b5f52dbb52b6db93de9301f980cdf24ed5b447000ee3f37f07590e
   tasks.md:
     path: kitty-specs/narrow-top-bar-01MB1GXC/tasks.md
     sha256: a6b4ce6cb62bb00e36b1704147c37e739e2a1877be6acb385c241a7c8ba2d4e8
   charter:
     path: .kittify/charter/charter.yaml
     sha256: 8f60cfe95ad931bede07fb5c9eca3dee0ae9788dc4cccfdd67c44e1f11a4c29a
-verdict: unknown
-issue_counts:
-  medium:
-  critical:
-  info:
-  low:
-  high:
-findings: []
----
-
----
 verdict: ready
-issue_counts: {critical: 0, high: 0, medium: 0, low: 1, info: 0}
+issue_counts:
+  medium: 0
+  critical: 0
+  high: 0
+  low: 1
+  info: 0
 findings:
 - id: C1
   severity: low
@@ -55,3 +49,5 @@ findings:
 **Charter alignment issues**: none. **Unmapped tasks**: none. **Coverage**: 7 of 7 functional requirements.
 
 Two reviewers read the specification, the plan and the tasks before this. Folded: windows with a height in SC-002, the text size in FR-005, the comparison of wide pictures, the widths where the look changes, a scrollbar at 768 px (46rem in place of 48rem), and one height wherever the bar stays.
+
+Recorded again after the landing pass, on the final specification and plan. The first record lacked the schema line, so its verdict read as unknown.
