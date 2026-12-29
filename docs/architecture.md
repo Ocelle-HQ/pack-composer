@@ -51,10 +51,10 @@ Rules the code keeps:
 - **No composition in the frontend.** The offering is shown in Charter's order; what is in force is read per
   activation from Charter. Dependencies are labelled by the names the same offering gives them, nothing more.
 - **Writes are intentions.** `state/activation-editor.ts` holds the intent table: each intention (select, unselect,
-  exclude, reactivate, apply a preset, set the packs, delete) maps to exactly one Charter operation. The Packs tab
-  shows the pack closures Charter refuses above the packs an activation can build on, and a save there keeps a pack the
-  activation builds on that the offering does not list. A write names the entity tag the page last read (`If-Match`; a
-  create under a chosen id sends `If-None-Match: *`). After a write the
+  exclude, reactivate, apply a preset, set the packs, delete) maps to exactly one Charter operation. On the Packs
+  tab, the pack closures Charter refuses stand above the packs to choose from, and a save keeps a pack the activation
+  builds on that has no box there. A write names the
+  entity tag the page last read (`If-Match`; a create under a chosen id sends `If-None-Match: *`). After a write the
   page reads again; a `412` is reported as stale and never retried. The page offers select or unselect, exclude or
   reactivate, by what the stored document lists; it does not predict whether Charter will allow it.
 - **Registration names a precondition too.** The page reads the revision of each pack Charter holds. A registration

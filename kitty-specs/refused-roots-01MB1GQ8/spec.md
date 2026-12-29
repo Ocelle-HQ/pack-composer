@@ -71,10 +71,10 @@ A root pack of the activation is refused, or no longer on offer. The chooser has
 
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
-| NFR-001 | Red first | 100% of the tests for FR-001 to FR-004 fail on the unfixed code on the assertion they are about. The test for FR-005 is a guard, proved by breaks. | Quality | High | Done |
+| NFR-001 | Red first | Every test of behaviour the fix adds fails on the unfixed code on the assertion it is about. The three guards (no word of refusal when Charter refuses none; FR-005, two tests) are proved by breaks. | Quality | High | Done |
 | NFR-002 | Existing suites pass | All 77 web UI tests and all 20 host tests still pass unedited. | Reliability | High | Done |
 | NFR-003 | Merges with the open changes | The branch merges with the 11 open pull request branches together with 0 conflicts of its own, and no test fails there that does not fail without it. | Compatibility | High | Done |
-| NFR-004 | Accessible | axe finds 0 problems on the Packs tab in each of the three cases, in light and dark. | Accessibility | High | Done |
+| NFR-004 | Accessible | axe finds 0 problems on the Packs tab in each of the four cases (only refusals, both, neither, offering refused), in light and dark. | Accessibility | High | Done |
 
 ### Constraints
 
