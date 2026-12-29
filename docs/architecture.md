@@ -35,7 +35,7 @@ flowchart TB
 | `features/charter/state/` | Feature-local state on signals: one injectable per page, provided by that page, plus the connection context | the port |
 | `features/charter/organisms/` | Domain organisms: the offering table, artefact body, effective table, problem view, reports. Inputs in, outputs out, no injected services | `ui/`; types only (never values) from `data-access/` and `state/` |
 | `features/charter/pages/` | Pages: read route parameters, connect organisms to feature state | organisms, state |
-| `features/charter/testing/` | A fixture adapter of the port, for tests and for work without a running Charter | the port |
+| `features/charter/testing/` | A fixture adapter of the port, for tests and for work without a running Charter; `src/main.fixture.ts` starts the app with it, and production code never imports it | the port |
 | `layout/` | The shell: navigation, theme, connection status | state (connection only) |
 
 Rules the code keeps:
@@ -67,6 +67,14 @@ Rules the code keeps:
   copy. The index is discovery only; Charter says what is registered.
 - **Feature boundaries.** The Charter feature owns its port and state. Pages communicate through the URL. There is no
   global store and no event bus.
+- **Every page and tab is checked with axe, in both themes,** once its data is shown. So are a write that is done or
+  refused, a refused create, a refused page, a finished registration, the filled registration form and a mission type.
+  Not checked: the theme menu, loading, empty, unavailable and re-reading states, other refusals,
+  failed or stale outcomes, dry runs, a file that is no archive, and whatever the fixtures do not hold (such as refused
+  closures, linked governance, write warnings or the violations in a refusal). A new page or tab must be added to
+  `web-ui/e2e/accessibility.spec.ts`.
+- **The delete dialog is checked on its own,** in `web-ui/e2e/confirm-dialog.spec.ts`: with axe, and in small windows with
+  enlarged text.
 
 ### Host (`host/`)
 

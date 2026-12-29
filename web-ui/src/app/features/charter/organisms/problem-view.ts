@@ -14,7 +14,7 @@ import type { Problem } from '../data-access/charter.models';
     @let p = problem();
     <div class="border-destructive/40 bg-destructive/5 flex flex-col gap-3 rounded-md border p-4">
       <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h3 class="text-destructive text-sm font-semibold">{{ heading() }}</h3>
+        <h2 class="text-destructive text-sm font-semibold">{{ heading() }}</h2>
         <span class="text-muted-foreground font-mono text-xs">{{ p.status }}{{ p.code ? ' ' + p.code : '' }}</span>
         @if (p.retryable !== undefined) {
           <span class="text-muted-foreground text-xs">{{ p.retryable ? 'may be retried' : 'not retryable' }}</span>
@@ -25,7 +25,7 @@ import type { Problem } from '../data-access/charter.models';
       }
       @if (p.violations?.length) {
         <div>
-          <h4 class="mb-1 text-xs font-medium uppercase tracking-wide">Violations</h4>
+          <h3 class="mb-1 text-xs font-medium uppercase tracking-wide">Violations</h3>
           <table class="w-full text-left text-xs">
             <thead>
               <tr class="text-muted-foreground">
@@ -48,7 +48,7 @@ import type { Problem } from '../data-access/charter.models';
       }
       @if (p.packs?.length) {
         <div>
-          <h4 class="mb-1 text-xs font-medium uppercase tracking-wide">Packs named</h4>
+          <h3 class="mb-1 text-xs font-medium uppercase tracking-wide">Packs named</h3>
           <ul class="flex flex-wrap gap-1.5" role="list">
             @for (pack of p.packs; track pack.descriptorPackId) {
               <li class="bg-muted rounded px-1.5 py-0.5 font-mono text-xs">{{ pack.packId }}</li>
@@ -58,7 +58,7 @@ import type { Problem } from '../data-access/charter.models';
       }
       @if (p.requiredBy?.length) {
         <div>
-          <h4 class="mb-1 text-xs font-medium uppercase tracking-wide">Required or locked by</h4>
+          <h3 class="mb-1 text-xs font-medium uppercase tracking-wide">Required or locked by</h3>
           <ul class="flex flex-wrap gap-1.5" role="list">
             @for (pack of p.requiredBy; track $index) {
               <li class="bg-muted rounded px-1.5 py-0.5 font-mono text-xs">{{ pack.packId }}</li>
