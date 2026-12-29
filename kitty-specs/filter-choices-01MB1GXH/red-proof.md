@@ -16,17 +16,17 @@ On the unfixed code 2 tests fail and 1 passes.
 
 ## #45, `web-ui/src/app/features/charter/pages/kind-filter.spec.ts`
 
-On the unfixed code 24 tests fail and 11 pass. "Both pages" means one test for a pack and one for an activation.
+On the unfixed code 25 tests fail and 11 pass. "Both pages" means one test for a pack and one for an activation.
 
 | Test | Red on | Message seen |
 |---|---|---|
 | The filter says why it has no kinds: refused (both pages) | unfixed | expected '' to contain 'Charter refused to list the kinds: Fo…' |
-| the same: a problem of the host, and a reason only (both pages, 4 tests) | unfixed | expected '' to contain 'The kinds to filter by could not be r…' |
+| the same: a host that cannot reach Charter, and no answer at all (both pages, 4 tests) | unfixed | expected '' to contain 'The kinds to filter by could not be r…' |
 | It says that the kinds are being read until they are there (both pages) | unfixed | expected '' to be 'Reading the kinds' |
 | It asks again, first refused or unavailable, and has the kinds and the focus once they are answered (both pages, 4 tests) | unfixed: there is no button | expected [ 'Artefacts', 'Presets', …(2) ] to include 'Try again', and for an activation expected [ 'Read again', 'Delete', …(11) ] to include 'Try again' |
 | It says so when asking again fails: refused twice, refused then unavailable, unavailable then refused (both pages, 6 tests) | unfixed: there is no button | the same two |
 | The focus stays where the person put it while the kinds were read again (both pages) | unfixed: there is no button | the same two |
-| An activation that reads again has the kinds that were not read before, on "Read again" and after a write (2 tests) | unfixed | expected [ 'every kind' ] to deeply equal [ Array(3) ] |
+| An activation that reads again has the kinds that were refused or unavailable before, on "Read again", and refused before a write (3 tests) | unfixed | expected [ 'every kind' ] to deeply equal [ Array(3) ] |
 | It does not move the focus when no one asked at the filter | unfixed: the kinds do not come | expected [ 'every kind' ] to deeply equal [ Array(3) ] |
 | It does not move the focus for a press that was answered before | unfixed: there is no button | expected [ 'Read again', 'Delete', …(11) ] to include 'Try again' |
 | guard: the kinds offered are those of the page, and the list is asked for the chosen one (both pages) | break: the choice not handed to the page | expected undefined to be 'glossary', and for an activation expected undefined to be 'overlay' |
@@ -49,6 +49,7 @@ two tests that the focus does not move are guards of the fix. All of these were 
 | a button for each kind of failure | refused then unavailable, unavailable then refused (4) | expected 'nothing' to be 'Try again' |
 | the button disabled while it asks | asks again and has the kinds (4) | expected true to be false |
 | the button does nothing | every test that presses it (13) | expected '' to be 'Reading the kinds again…', and others |
-| nothing said after another failure | asking again fails (6); a press answered before | expected '' to be 'The kinds could still not be read.' |
-| the same said after the first failure | says why it has no kinds (6) | expected 'The kinds could still not be read.' to be '' |
-| the kinds not read when the page reads again | the four tests of an activation that reads again and gets the kinds | expected [ 'every kind' ] to deeply equal [ Array(3) ] |
+| nothing said after another failure | asking again fails (6); a press answered before | expected '' to be 'The kinds still could not be read.' |
+| the same said after the first failure | says why it has no kinds (6) | expected 'The kinds still could not be read.' to be '' |
+| the kinds not read when the page reads again | the five tests of an activation that reads again and gets the kinds | expected [ 'every kind' ] to deeply equal [ Array(3) ] |
+| the kinds read again only when they were refused | unavailable before, on "Read again" | expected [ 'every kind' ] to deeply equal [ Array(3) ] |

@@ -10,14 +10,15 @@ import { FixtureCharterPort, FIXTURES } from '../testing';
 import { ActivationPage } from './activation.page';
 import { PackPage } from './pack.page';
 
-/** Each page leaves out a kind the other offers. */
-const KINDS = ok<KindTaxonomy>({
+const listed = { artifacts: { href: '/api/v1/packs/{packId}/artifacts', templated: true } };
+/** Each page leaves out a kind the other offers. As in Charter's answer, the kinds a pack lists carry a link to that list. */
+const KINDS = ok({
   kinds: [
-    { kind: 'directive', artifact: true, activatable: true },
-    { kind: 'glossary', artifact: true, activatable: false },
+    { kind: 'directive', artifact: true, activatable: true, _links: listed },
+    { kind: 'glossary', artifact: true, activatable: false, _links: listed },
     { kind: 'overlay', artifact: false, activatable: true },
   ],
-});
+} as KindTaxonomy);
 const REFUSED = refused({ title: 'Forbidden', status: 403, detail: 'The token does not hold offering:read.' });
 const UNAVAILABLE = unavailable('network', 'The network is down.');
 
@@ -159,9 +160,9 @@ describe('The Kind filter', () => {
           says: ['Charter refused to list the kinds: Forbidden', '403', 'The token does not hold offering:read.'],
         },
         {
-          when: 'the host answers a problem of its own',
-          kinds: unavailable('host', 'HTTP 502', { title: 'Bad gateway', status: 502, detail: 'Charter closed the connection.' }),
-          says: ['The kinds to filter by could not be read. Charter closed the connection.'],
+          when: 'the host cannot reach Charter',
+          kinds: unavailable('charter', 'connect ECONNREFUSED', { title: 'Charter unavailable', status: 502, detail: 'connect ECONNREFUSED' }),
+          says: ['The kinds to filter by could not be read. connect ECONNREFUSED'],
         },
         { when: 'nothing answers', kinds: UNAVAILABLE, says: ['The kinds to filter by could not be read. The network is down.'] },
       ];
@@ -245,7 +246,7 @@ describe('The Kind filter', () => {
           answer(then);
           await view.settle();
           expect(view.alert()).toContain(says);
-          expect(view.status()).toBe('The kinds could still not be read.');
+          expect(view.status()).toBe('The kinds still could not be read.');
           expect(view.focused()).toBe('Try again');
           expect(view.button('Try again').disabled).toBe(false);
         });
@@ -298,9 +299,14 @@ describe('The Kind filter', () => {
   });
 
   describe('when the page of an activation reads again', () => {
-    for (const [when, label] of [['on "Read again"', 'Read again'], ['after a write', 'Unselect']] as const) {
-      it(`has the kinds that were not read before, ${when}`, async () => {
-        const view = await openWith(ACTIVATION, REFUSED);
+    const occasions = [
+      { was: 'refused', kinds: REFUSED, when: 'on "Read again"', label: 'Read again' },
+      { was: 'unavailable', kinds: UNAVAILABLE, when: 'on "Read again"', label: 'Read again' },
+      { was: 'refused', kinds: REFUSED, when: 'after a write', label: 'Unselect' },
+    ];
+    for (const { was, kinds, when, label } of occasions) {
+      it(`has the kinds that were ${was} before, ${when}`, async () => {
+        const view = await openWith(ACTIVATION, kinds);
         view.port.kindsAnswer = KINDS;
         await view.press(label);
         expect(view.offered()).toEqual(ACTIVATION.offered);
@@ -329,7 +335,7 @@ describe('The Kind filter', () => {
     it('does not move the focus for a press that was answered before', async () => {
       const view = await openWith(ACTIVATION, REFUSED);
       await view.press('Try again');
-      expect(view.status()).toBe('The kinds could still not be read.');
+      expect(view.status()).toBe('The kinds still could not be read.');
       view.button('Try again').blur();
       view.port.kindsAnswer = KINDS;
       view.button('Read again').click();

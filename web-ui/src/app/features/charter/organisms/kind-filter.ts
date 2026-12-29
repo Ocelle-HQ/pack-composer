@@ -1,16 +1,4 @@
-import {
-  Component,
-  DOCUMENT,
-  ElementRef,
-  afterRenderEffect,
-  computed,
-  inject,
-  input,
-  linkedSignal,
-  model,
-  output,
-  viewChild,
-} from '@angular/core';
+import { Component, ElementRef, afterRenderEffect, computed, input, linkedSignal, model, output, viewChild } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 import { LoadingIndicator } from '../../../ui';
@@ -48,7 +36,7 @@ import { ProblemView } from './problem-view';
       @if (v.status === 'refused') {
         <app-problem-view [problem]="v.problem!" context="Charter refused to list the kinds" />
       } @else {
-        <p class="text-destructive text-sm" role="alert">The kinds to filter by could not be read. {{ v.problem?.detail ?? v.reason }}</p>
+        <p class="text-destructive text-sm" role="alert">The kinds to filter by could not be read. {{ v.reason }}</p>
       }
       <div class="flex flex-wrap items-center gap-3">
         <button hlmBtn variant="outline" size="sm" type="button" (click)="askAgain()">Try again</button>
@@ -56,7 +44,7 @@ import { ProblemView } from './problem-view';
           @if (v.refreshing) {
             Reading the kinds again…
           } @else if (unreadBefore()) {
-            The kinds could still not be read.
+            The kinds still could not be read.
           }
         </p>
       </div>
@@ -79,7 +67,6 @@ export class KindFilter {
   });
 
   private readonly select = viewChild.required<ElementRef<HTMLSelectElement>>('select');
-  private readonly document = inject(DOCUMENT);
   /** Whether the button was pressed and its answer is not in yet. */
   private asked = false;
 
@@ -88,7 +75,9 @@ export class KindFilter {
     afterRenderEffect(() => {
       if (this.view().refreshing || !this.asked) return;
       this.asked = false;
-      if (!this.unread() && this.document.activeElement === this.document.body) this.select().nativeElement.focus();
+      const select = this.select().nativeElement;
+      const { activeElement, body } = select.ownerDocument;
+      if (!this.unread() && activeElement === body) select.focus();
     });
   }
 
