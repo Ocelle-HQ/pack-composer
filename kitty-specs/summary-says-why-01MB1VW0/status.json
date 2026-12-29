@@ -30,7 +30,8 @@
       "last_transition_at": "2026-12-29T22:14:10.970787+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Ready for review"
+        "Ready for review",
+        "Approved. Every pair and order of the two answers, on opening and when read again, ends in the right state without a reason that comes and goes; red proof reproduced; 191 web UI and 20 host tests and the build pass. Optional: red-proof.md says each part is held by a test, but the layout class is not."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
