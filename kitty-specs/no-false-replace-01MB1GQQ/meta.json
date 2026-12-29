@@ -1,4 +1,19 @@
 {
+  "acceptance_history": [
+    {
+      "acceptance_mode": "pr",
+      "accepted_at": "2026-12-29T19:00:34.479161+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "9cd942b9e8e7a59813c8ae7d811a95a821f4be06",
+      "path_conventions_waived": {
+        "reason": "The project keeps its code in web-ui/ and host/, with tests beside the code."
+      }
+    }
+  ],
+  "acceptance_mode": "pr",
+  "accepted_at": "2026-12-29T19:00:34.479161+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "9cd942b9e8e7a59813c8ae7d811a95a821f4be06",
   "contracts": "none",
   "contracts_rationale": "No interface is defined or changed; the mission changes what the page offers and says.",
   "created_at": "2026-12-29T18:24:25.158430+00:00",
