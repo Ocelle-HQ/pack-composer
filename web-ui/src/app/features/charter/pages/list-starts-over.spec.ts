@@ -230,4 +230,28 @@ describe('What the page of an activation says around such a list', () => {
     expect(ids()).toEqual(['R2_1', 'R2_2', 'R2_3', 'R2_4']);
     expect(header()).toContain('revision-2');
   });
+
+  it('is left alone by another choice, and read once by "Read again", when the new start has failed', async () => {
+    const { port, ids, press, settle } = await refusedPlace();
+    port.failure = DOWN;
+    await press();
+    port.failure = null;
+    const before = documents(port);
+    const [kind] = Array.from(el.querySelectorAll('select'));
+    kind.value = Array.from(kind.options).at(-1)!.value;
+    kind.dispatchEvent(new Event('change'));
+    await settle();
+    expect(ids()).toEqual(['R2_1', 'R2_2']);
+    expect(documents(port)).toBe(before);
+
+    port.revision = 3;
+    await press();
+    port.failure = DOWN;
+    await press();
+    port.failure = null;
+    Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Read again')!.click();
+    await settle();
+    expect(ids()).toEqual(['R3_1', 'R3_2', 'R3_3', 'R3_4']);
+    expect(documents(port)).toBe(before + 1);
+  });
 });

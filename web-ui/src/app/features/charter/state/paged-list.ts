@@ -14,6 +14,9 @@ export interface PagedList<T> {
   loadMore(): void;
   /** The index of the first item of the latest later page; null when there is none since the list was read. */
   lastPageStart(): number | null;
+  /** Asks once more for a list that could not be read. */
+  retry(): void;
+  /** Reads the list again, by an owner that reads again all that belongs to it. */
   reload(): void;
 }
 
@@ -64,7 +67,7 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
   let pages = 1;
   /** How many rows Charter gives in a page when it is asked for no size. */
   let pageSize = 0;
-  /** Whether the list starts over, and no row of that is in yet. */
+  /** Whether the list starts over, and no row of that is in yet. `retry()` goes on with it; any other reading ends it. */
   let startingOver = false;
 
   /**
@@ -116,6 +119,7 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
     if (!again) {
       wanted = 0;
       pages = 1;
+      startingOver = false;
     }
     // Reading the same list again keeps the rows shown, marked as refreshing;
     // a read for other params starts empty, so two choices never mix.
@@ -172,6 +176,10 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
       });
     },
     lastPageStart: () => lastPageStart,
-    reload: () => reloadToken.update((n) => n + 1),
+    retry: () => reloadToken.update((n) => n + 1),
+    reload: () => {
+      startingOver = false;
+      reloadToken.update((n) => n + 1);
+    },
   };
 }

@@ -120,7 +120,7 @@ import { ActivationState, type ActivationIntent } from '../state';
           [view]="state.effective.view()"
           emptyMessage="Charter lists no artefact for this choice."
           refusedContext="Charter refused to read the effective set"
-          (retry)="state.effective.reload()"
+          (retry)="state.effective.retry()"
         >
           <app-effective-table
             [activationId]="activationId()"

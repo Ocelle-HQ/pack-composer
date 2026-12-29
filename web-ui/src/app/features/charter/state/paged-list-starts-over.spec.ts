@@ -50,11 +50,15 @@ function setup() {
     list.reload();
     TestBed.tick();
   };
+  const retry = () => {
+    list.retry();
+    TestBed.tick();
+  };
   const choose = (value: string) => {
     params.set(value);
     TestBed.tick();
   };
-  return { list, asked, answer, showThen, reload, choose, startedOver };
+  return { list, asked, answer, showThen, reload, retry, choose, startedOver };
 }
 
 const DOWN = unavailable('charter', 'down');
@@ -157,15 +161,17 @@ describe('pagedList, once Charter does not take its cursor any more', () => {
   });
 
   it('tells its owner after the next try when Charter could not be reached for the new rows', async () => {
-    const { list, asked, answer, showThen, reload, startedOver } = setup();
+    const { list, asked, answer, showThen, reload, retry, startedOver } = setup();
     await showThen(2, LOST);
     list.loadMore();
     await answer(DOWN);
     expect(list.view().status).toBe('unavailable');
     expect(list.startsOver()).toBe(false);
+    retry();
+    await answer(DOWN);
     expect(startedOver).not.toHaveBeenCalled();
 
-    reload();
+    retry();
     expect(asked.at(-1)?.size).toBe(6);
     await answer(rows(some('new', 6)));
     expect(startedOver).toHaveBeenCalledTimes(1);
@@ -173,6 +179,24 @@ describe('pagedList, once Charter does not take its cursor any more', () => {
     await answer(rows(some('new', 6)));
     expect(startedOver).toHaveBeenCalledTimes(1);
   });
+
+  for (const [name, failed] of [['has failed', true], ['is still under way', false]] as const) {
+    it(`tells its owner nothing of another choice, or of a list read again as a whole, when the new start ${name}`, async () => {
+      for (const next of ['choose', 'reload'] as const) {
+        const { list, answer, showThen, startedOver, ...then } = setup();
+        await showThen(2, LOST);
+        list.loadMore();
+        if (failed) await answer(DOWN);
+        if (next === 'choose') then.choose('b');
+        else then.reload();
+        if (!failed) await answer(rows(some('late', 6)));
+        await answer(rows(some('new', 6)));
+        expect(list.view().data, next).toEqual(some('new', 6));
+        expect(startedOver, next).not.toHaveBeenCalled();
+        TestBed.resetTestingModule();
+      }
+    });
+  }
 
   it('forgets it for another choice', async () => {
     const { list, asked, answer, showThen, choose } = setup();
