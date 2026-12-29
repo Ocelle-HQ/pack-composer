@@ -153,3 +153,7 @@ One earlier disposition is taken back: names are used where the index gives no d
 ## Review of the tasks
 
 One fresh reviewer, planning, ten findings: revise. All folded into the work packages. The ones that would have become defects: "ask Charter for this pack alone" could have gone out as a replacement of another pack; a held wanted pack would never have listed what its new version misses; nothing said that a run is in hand before its first answer; the test of the preconditions compared a value with itself.
+
+## Review of WP04
+
+Two fresh reviewers, both: reject. The worst: a double click on "Register with n others…" could register or replace the pack of another row, because the list pushes the table down under the pointer. NFR-001 changed: opening and closing a list scroll mouse users too, since a list that opens out of sight looks like a button that does nothing. NFR-002 got one more moment. All findings are in the review record of WP04.

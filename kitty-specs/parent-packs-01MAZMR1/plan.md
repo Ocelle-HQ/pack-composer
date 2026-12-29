@@ -85,7 +85,7 @@ stateDiagram-v2
 
 **Announcing.** The page has one visually hidden `role="status"` element that is always there and empty at first, outside the region that is `aria-live` today. The last pack and the end are one sentence, since two in the same moment would lose the first. Everything else is silent during a run: `ProblemView`, an alert today, and `LoadingIndicator`, a status today, get an input for it, and "Reading what Charter holds again…" is not a live region while a run is shown.
 
-**Focus** follows NFR-001. Opening, agreeing and closing move it always; the page's two present code blocks move it only if it was lost, which is right for controls that disappear and for nothing else. They become one small function with that choice and with a fallback to the page's heading. Only keyboard users are scrolled.
+**Focus** follows NFR-001. Opening, agreeing and closing move it always; the page's two present code blocks move it only if it was lost, which is right for controls that disappear and for nothing else. They become one small function with that choice and with a fallback to the page's heading. Opening and closing a list scroll everybody, since the list stands above the table whose button opened it; otherwise only keyboard users are scrolled. Because the page moves under the pointer, no button that sends or opens takes the second click of a double click.
 
 **The index table** lets "Depends on" wrap and shows each range there, which brings the buttons back on screen.
 
