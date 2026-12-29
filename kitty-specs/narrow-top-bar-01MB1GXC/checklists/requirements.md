@@ -1,4 +1,4 @@
-# Specification Quality Checklist: The top bar fits a narrow screen
+# Specification Quality Checklist: The top bar and the tabs fit a narrow screen
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-29

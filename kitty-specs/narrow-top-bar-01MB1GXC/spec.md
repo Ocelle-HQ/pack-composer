@@ -1,9 +1,9 @@
-# Mission Specification: The top bar fits a narrow screen
+# Mission Specification: The top bar and the tabs fit a narrow screen
 
 **Mission Branch**: `claude/mission-narrow-top-bar`
 **Created**: 2026-12-29
 **Status**: Draft
-**Input**: Upstream issue "On a phone every page scrolls sideways because the top bar is too wide" (its number is recorded in the issue matrix once it is filed).
+**Input**: Upstream issues #43 (the top bar is too wide for a phone), #48 (the row of tabs of an activation is too wide for a phone) and #49 (in a low window the bar hides the element that has the focus). #48 and #49 were found while #43 was measured and were added to this mission by the orchestrator.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -25,36 +25,56 @@ A person opens Pack Composer on a phone, or enlarges the page on a computer unti
 
 ### User Story 2 - The bar does not cover the page (Priority: P1)
 
-A person scrolls or moves through a page with the keyboard. A bar of several rows moves away with the page, so that it neither fills a low window nor covers what has the focus.
+A person scrolls or moves through a page with the keyboard. On a narrow window the bar moves away with the page, so that it does not fill a low window. Where it stays, the page keeps room for it. What has the focus is never under it.
 
 **Why this priority**: A bar that becomes taller and stays fixed would trade one barrier for another (WCAG 2.2, 2.4.11).
 
-**Independent Test**: At 390 px, scroll down and see the bar leave; walk through the page with Tab and Shift+Tab and compare each focused element with the bar.
+**Independent Test**: At 390 x 500 px, scroll down and see the bar leave. In low windows, narrow and wide, walk through the pages with Tab and Shift+Tab and compare each focused element with the bar.
 
 **Acceptance Scenarios**:
 
-1. **Given** a bar of more than one row, **When** the person scrolls down, **Then** it leaves the window with the page.
-2. **Given** a window 320 or 390 px wide, **When** the person walks through a page with Tab and Shift+Tab, **Then** no focused element is under the bar.
+1. **Given** a window 320 or 390 px wide and a page higher than it, **When** the person scrolls down, **Then** the bar leaves the window with the page.
+2. **Given** Connection or an activation at 390 x 500 px, or an activation or Register at 320 x 256 px, **When** the person walks through it with Tab and Shift+Tab, **Then** no focused element is under the bar.
+3. **Given** an activation, a pack or Register at 768 x 300 or 1280 x 300 px, or at 1600 x 600 px with text at 200%, **When** the person does the same, **Then** no focused element is under the bar, which stays.
+4. **Given** the same windows, **When** the page jumps to an element, **Then** that element is below the bar.
 
 ---
 
-### User Story 3 - Nothing changes on a wide screen (Priority: P2)
+### User Story 3 - Reach every tab on a phone (Priority: P1)
 
-A person on a wide screen sees the bar as before: one row, the same height, fixed to the top.
+A person opens an activation on a phone. All six tabs are on screen, on two rows where one is too short.
 
-**Independent Test**: Compare pictures of the bar at 768 and 1280 px before and after.
+**Why this priority**: With the bar repaired, this row (397 px) is what still makes the page scroll sideways.
+
+**Independent Test**: Open an activation at 320, 360 and 390 px and compare every tab with the window.
 
 **Acceptance Scenarios**:
 
-1. **Given** a window from 768 px, **When** a page is open, **Then** the bar is one row, 57 px high with its line, stays at the top while scrolling, and looks as before.
+1. **Given** a window from 320 px, **When** an activation, a pack or Register is open, **Then** every tab is inside the window, also with text at 200%, and at the normal text size the page does not scroll sideways.
+2. **Given** tabs that fit one row, **When** the page is open, **Then** the row looks as before.
+
+---
+
+### User Story 4 - Nothing changes on a wide screen (Priority: P2)
+
+A person on a wide screen, with text at the normal size, sees the bar and the tabs as before: one row, the same height, the bar fixed to the top.
+
+**Independent Test**: Compare pictures at 768 and 1280 px before and after.
+
+**Acceptance Scenarios**:
+
+1. **Given** a window from 768 px and text at the normal size, **When** a page is open, **Then** the bar is one row, 57 px high with its line, stays at the top while scrolling, and looks as before.
 2. **Given** any width, **When** the person uses Tab or a screen reader, **Then** the order is: name, Connection, Offering, Activations, Register, status, theme choice; and the current page is marked as before.
 
 ### Edge Cases
 
-- A status longer than any known one, or text enlarged further, goes onto another row, and a word pair such as "Charter unavailable" may break between its words.
-- Text enlarged by the browser's text setting, without a zoom of the page, wraps the bar at a wider window; the bar is then not fixed either.
-- A page that is too wide for a reason of its own is not repaired here. The activation page is one (its row of tabs); it is reported.
-- From 768 px a low window can still hide a focused element under the one-row bar, as before. It is reported, not repaired here.
+- A status longer than any known one goes onto another row on a narrow window. Where the bar stays, such a status breaks inside instead, as before, and the bar keeps its height. A status of 40 characters or more without a place to break still does not fit, as before; Charter gives no such version.
+- From about 615 to 735 px the bar fitted before, with the name broken into two lines, and stayed. Now it moves away with the page there, and has two rows up to about 700 px.
+- With text at 200% in a window of 1280 px the bar fitted before and stayed. Now it has two rows and moves away. Any one point of change costs something here; a bar of two rows that stays would cover a fifth of a low window.
+- A scrollbar that takes room makes the page narrower than the window. At 768 px the bar stays all the same.
+- A menu that is open while the page scrolls moves away with the bar on a narrow window.
+- No page on `main` jumps to a heading by itself. Open work does, and has a margin of its own for it.
+- At 200% text, below about 560 px, lists of facts on the connection, pack and effective artefact pages and the list of packs for a new activation are still too wide. Not repaired here.
 
 ## Requirements *(mandatory)*
 
@@ -66,7 +86,9 @@ A person on a wide screen sees the bar as before: one row, the same height, fixe
 | FR-002 | Enlarged text fits | As a person who enlarges text to 200%, I want FR-001 to hold as well, so that I can read and use the bar. | High | Open | [build] | no |
 | FR-003 | A tall bar moves away | As a person with a small window, I want a bar that may have more than one row to scroll with the page, so that it covers nothing. | High | Open | [build] | no |
 | FR-004 | Same order and mark | As a keyboard or screen reader user, I want the order, the names and the mark of the current page unchanged, and the order on screen to be the same, so that I find my way as before. | High | Open | [ratchet] | yes; paired with FR-001 on the same page and width |
-| FR-005 | Same on a wide screen | As a person on a wide screen, I want one row, the same height and a fixed bar from 768 px, so that nothing changes for me. | High | Open | [ratchet] | yes; paired with FR-003 on the same fixture |
+| FR-005 | Same on a wide screen | As a person on a wide screen, I want one row, the same height and a fixed bar from 768 px at the normal text size, and tabs that look the same, so that nothing changes for me. | High | Open | [ratchet] | yes; paired with FR-003 and FR-007 on the same fixture |
+| FR-006 | Focus is not covered | As a keyboard user, I want what has the focus, or is jumped to, below the bar where the bar stays, so that I see where I am. | High | Open | [build] | no |
+| FR-007 | Tabs fit | As a person on a phone, I want every tab inside the window from 320 px up, also with text at 200%, so that I reach each part of a page. | High | Open | [build] | no |
 
 ### Non-Functional Requirements
 
@@ -79,15 +101,16 @@ A person on a wide screen sees the bar as before: one row, the same height, fixe
 
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
-| C-001 | Wrapping, no menu | The bar wraps. No menu that opens, no new component, no new dependency. | Scope | High | Open |
-| C-002 | Merges with open work | No conflict with pull requests 22 and 39, which change the line of the status link. | Technical | High | Open |
+| C-001 | Wrapping, no menu | The bar wraps. The tabs wrap in their shared component; `activation.page.ts` is not touched, because open work changes it. No menu that opens, no new component, no new dependency. | Scope | High | Open |
+| C-002 | Merges with open work | No conflict with any open pull request. 22 and 39 change the line of the status link and the line of the tab itself. | Technical | High | Open |
 | C-003 | Browser check waits for 22 | The unit runner cannot measure a layout. The browser check is kept as a patch in this folder and is added once the browser checks of pull request 22 are in. Red and green are proven in a trial merge. | Quality | High | Open |
 
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: At 320, 390 and 600 px, 0 px of the bar are outside the window (today 295, 225 and 15 px). - [build] · no-op passable: no
-- **SC-002**: At 320 and 390 px, 0 focused elements are under the bar when a page is walked with Tab and Shift+Tab. - [build] · no-op passable: no
-- **SC-003**: Pictures of the bar at 768 and 1280 px are the same, pixel for pixel, before and after. - [ratchet] · no-op passable: yes; paired with SC-001
+- **SC-002**: In the windows named in User Story 2, 0 focused elements are under the bar when the page is walked with Tab and Shift+Tab. Each of these cases has at least one today. - [build] · no-op passable: no
+- **SC-003**: Pictures at 768 and 1280 px are the same, pixel for pixel, before and after, on an activation, a pack and Register, in light and dark. - [ratchet] · no-op passable: yes; paired with SC-001
+- **SC-004**: At 320, 360 and 390 px an activation is as wide as the window (today 397 px once the bar fits). - [build] · no-op passable: no
 
 ## Assumptions
 
