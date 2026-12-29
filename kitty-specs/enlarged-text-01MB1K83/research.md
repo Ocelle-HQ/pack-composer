@@ -48,3 +48,9 @@ No conflict with pull request 22 or most other open branches. Three rewrite the 
 
 - Letting the heading beside "Dismiss" shrink in place of wrapping the row: the page fits, but "Dismiss" breaks into pieces. A check for broken button labels was added and caught it.
 - A rule for every `select`: no known kind has a name long enough to need it.
+
+## Results
+
+- Browser checks: 42 (21, each in light and dark). On the branch of the mission before 36 fail and 6 pass; with the change all pass.
+- Pictures at the normal text size, all pages and tabs with details open, 320, 390, 768 and 1280 px, light and dark: 136 pairs, the same. In some runs one pair differed, each time another one; the same tab taken 25 times at two widths was the same on both builds, so this is the moment of the picture, not the change.
+- axe (WCAG 2.2 A and AA): no violation on nine pages with all their tabs, at 320 px with text at 200% and at 1280 px at 100%, light and dark, before and after.
