@@ -29,6 +29,7 @@
   "purpose_context": "When a person changes something while the page is still reading Charter again, the read after the change is dropped and the page can keep the state from before it. This mission makes every request to read again lead to a read that starts after it, and never shows an older answer as the newest.",
   "purpose_tldr": "After a change, the page always reads Charter again, also when it was already reading.",
   "slug": "reread-after-change-01MB1HV2",
+  "status_phase": "1",
   "target_branch": "claude/mission-reread-after-change",
   "topology": "single_branch",
   "topology_source": "explicit"
