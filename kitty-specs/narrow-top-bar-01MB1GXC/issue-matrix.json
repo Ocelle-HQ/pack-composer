@@ -1,40 +1,40 @@
 {
   "rows": {
     "#43": {
-      "evidence_ref": "<link or commit>",
+      "evidence_ref": null,
       "fr": null,
       "nfr": null,
       "repo": null,
       "sc": null,
       "scope": null,
       "source_file": "spec.md",
-      "title": "<fill at WP-implementation time>",
+      "title": "The top bar is too wide for a phone",
       "verdict": "unknown",
-      "wp": null
+      "wp": "WP01"
     },
     "#48": {
-      "evidence_ref": "<link or commit>",
+      "evidence_ref": null,
       "fr": null,
       "nfr": null,
       "repo": null,
       "sc": null,
       "scope": null,
       "source_file": "spec.md",
-      "title": "<fill at WP-implementation time>",
+      "title": "The row of tabs of an activation is too wide for a phone",
       "verdict": "unknown",
-      "wp": null
+      "wp": "WP02"
     },
     "#49": {
-      "evidence_ref": "<link or commit>",
+      "evidence_ref": null,
       "fr": null,
       "nfr": null,
       "repo": null,
       "sc": null,
       "scope": null,
       "source_file": "spec.md",
-      "title": "<fill at WP-implementation time>",
+      "title": "In a low window the bar hides the element that has the focus",
       "verdict": "unknown",
-      "wp": null
+      "wp": "WP01"
     }
   },
   "schema_version": 1
