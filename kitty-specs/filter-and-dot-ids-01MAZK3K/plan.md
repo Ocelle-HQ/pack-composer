@@ -48,7 +48,7 @@ The production build puts its scripts, styles, icon and `theme-init.js` at the t
 ```
 kitty-specs/filter-and-dot-ids-01MAZK3K/
 ├── spec.md, plan.md, research.md, tasks.md
-├── quickstart.md
+├── quickstart.md, red-proof.md, landing-review.md
 └── traces/              # approach, design decisions, tooling friction
 ```
 

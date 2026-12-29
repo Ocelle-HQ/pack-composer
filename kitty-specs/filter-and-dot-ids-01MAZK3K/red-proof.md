@@ -43,6 +43,7 @@ On the unfixed code 14 tests fail and 5 pass.
 | the same | break: shape tested on the decoded path | /packs/a%5Cb.js 200 !== 404 |
 | the same | break: dot segments not refused | /packs/../main-ABC123.js 200 !== 400 |
 | the same | break: the folder's boundary not checked | /packs/..%2F..%2Foutside.js 200 !== 404 |
+| a backslash that climbs, added by the second opinion | the first version of the fix | /packs/a\..\nope.js 200 !== 404 |
 | guard: an encoded slash without a dot keeps its answer | break: encoded separators refused up front | 404 !== 200 |
 
 ## Seen in Chromium
