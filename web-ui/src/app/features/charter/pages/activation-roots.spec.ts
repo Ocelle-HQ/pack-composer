@@ -37,6 +37,10 @@ async function open(answers: ConstructorParameters<typeof FixtureCharterPort>[0]
   const labels = () => Array.from(section().querySelectorAll('label'));
   const idOf = (label: Element) => label.querySelector('span')!.textContent!;
   return {
+    show: async (activationId: string) => {
+      fixture.componentRef.setInput('activationId', activationId);
+      await settle();
+    },
     port,
     page,
     section,
@@ -153,6 +157,34 @@ describe('Reading an activation again', () => {
     answers.offering = offers(foundation, python);
     await press('Read again');
     expect(ticked()).toEqual(['foundation', 'python']);
+  });
+
+  it.each([
+    ['is refused', refused({ title: 'Pack unreadable', status: 500, detail: 'The activation builds on a pack that is not held.' }), 'The activation builds on a pack that is not held.', 'Read again'],
+    ['is not answered', unavailable('network', 'Failed to fetch'), 'The local host did not answer.', 'Try again'],
+  ])('says so among the packs when the read %s, and keeps a choice that is not saved', async (_, failure, words, again) => {
+    const answers: { activation: Result<Activation> } = { activation: stored({ packId: 'foundation' }) };
+    const { section, boxes, ticked, toggle, press } = await open(answers);
+    await toggle('python');
+    answers.activation = failure;
+    await press('Read again');
+    expect(section()?.textContent ?? '').toContain(words);
+    expect(boxes()).toEqual([]);
+    answers.activation = stored({ packId: 'foundation' });
+    await press(again);
+    expect(ticked()).toEqual(['foundation', 'python']);
+  });
+
+  it('starts from what is stored when it is another activation', async () => {
+    const answers: { activation: Result<Activation> } = { activation: stored({ packId: 'foundation' }) };
+    const { section, show, ticked, toggle } = await open(answers);
+    await toggle('python');
+    answers.activation = unavailable('network', 'Failed to fetch');
+    await show('other');
+    answers.activation = stored({ packId: 'foundation' });
+    await show('third');
+    expect(ticked()).toEqual(['foundation']);
+    expect(section().textContent).not.toContain('starts again');
   });
 
   it('does not read the offering after a write', async () => {

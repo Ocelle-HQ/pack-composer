@@ -1,7 +1,7 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
 
 import { CharterPort } from '../data-access/charter-port';
-import type { EffectiveArtifact, EffectiveArtifactPage } from '../data-access/charter.models';
+import type { ActivationConfig, EffectiveArtifact, EffectiveArtifactPage } from '../data-access/charter.models';
 import type { PresetList } from '../data-access/charter.models';
 import { ok, type Result } from '../data-access/result';
 import { performIntent, type ActivationIntent, type WriteOutcome } from './activation-editor';
@@ -88,11 +88,17 @@ export class ActivationState {
   readonly etag = computed(() => this.activation.view().etag ?? null);
   readonly canWrite = computed(() => this.etag() !== null && this.busy() === null);
 
-  /** The packs the stored document builds on, in its order. */
-  readonly rootPackIds = computed(
-    () => this.activation.view().data?.config.packs.map((p) => p.packId) ?? [],
-    { equal: (a, b) => a.length === b.length && a.every((id, i) => id === b[i]) },
-  );
+  /**
+   * The packs the stored document builds on, in its order. While the same
+   * activation cannot be read they are those last read, so that a failed read
+   * does not start a choice of packs again.
+   */
+  readonly rootPackIds = linkedSignal<{ id?: string; config?: ActivationConfig }, string[]>({
+    source: () => ({ id: this.activationId(), config: this.activation.view().data?.config }),
+    computation: ({ id, config }, previous) =>
+      config?.packs.map((p) => p.packId) ?? (previous?.source.id === id ? previous?.value : undefined) ?? [],
+    equal: (a, b) => a.length === b.length && a.every((id, i) => id === b[i]),
+  }).asReadonly();
 
   /** What the stored document selects and excludes, by `kind/id`. */
   readonly selectedKeys = computed(() => keysOf(this.activation.view().data?.config.selected));

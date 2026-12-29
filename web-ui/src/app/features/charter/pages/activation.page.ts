@@ -148,12 +148,13 @@ import { ActivationState, type ActivationIntent } from '../state';
             <app-offering-table [packs]="state.packs.view().data?.packs ?? []" />
           </app-charter-view-frame>
         </section>
-        @if (state.activation.view().data) {
-          <section aria-labelledby="roots-heading">
-            <h2 id="roots-heading" class="mb-2 text-sm font-semibold">The packs it builds on</h2>
-            <p class="text-muted-foreground mb-2 text-xs">
-              Changing these replaces the activation's document with the same document over other packs. It needs a token with activation:compose.
-            </p>
+        <section aria-labelledby="roots-heading">
+          <h2 id="roots-heading" class="mb-2 text-sm font-semibold">The packs it builds on</h2>
+          <p class="text-muted-foreground mb-2 text-xs">
+            Changing these replaces the activation's document with the same document over other packs. It needs a token with activation:compose.
+          </p>
+          <!-- The chooser depends on no answer being there: a read that fails would take an unsaved choice away with it. The frames hide it meanwhile. -->
+          <app-charter-view-frame [view]="state.activation.view()" refusedContext="Charter refused to read the activation" (retry)="state.activation.reload()">
             <app-charter-view-frame
               [view]="state.offering.view()"
               refusedContext="Charter refused to read the offering"
@@ -166,7 +167,6 @@ import { ActivationState, type ActivationIntent } from '../state';
                   <app-empty-state class="mb-4" message="Charter holds no packs to build on yet." />
                 }
               }
-              <!-- Not inside the answer above: a failed read of the offering would take the chooser, and an unsaved choice, away. -->
               @if (state.offering.view().data?.packs?.length || state.rootPackIds().length) {
                 <app-pack-chooser
                   [packs]="state.offering.view().data?.packs ?? []"
@@ -178,8 +178,8 @@ import { ActivationState, type ActivationIntent } from '../state';
                 />
               }
             </app-charter-view-frame>
-          </section>
-        }
+          </app-charter-view-frame>
+        </section>
       </div>
 
       <div hlmTabsContent="presets" class="mt-4">
