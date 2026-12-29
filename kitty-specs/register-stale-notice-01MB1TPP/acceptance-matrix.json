@@ -1,0 +1,59 @@
+{
+  "mission_slug": "register-stale-notice-01MB1TPP",
+  "mission_number": "",
+  "mission_type": "software-dev",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Verify FR-001 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/registration.spec.ts: 'says that the page has read again once it has', 'stops asking when the other button of the page read it'; red on the unfixed code. Seen in Chromium with two windows.",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T21:35:07.338470+00:00",
+      "notes": "Once what Charter holds is read, by whichever way, the notice asks for no reading and has no button."
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Verify FR-002 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/registration.spec.ts: 'says that the page has read again once it has, beside the refusal', and the cases of a creation, a preview and an unlisted pack; red on the unfixed code.",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T21:35:11.728587+00:00",
+      "notes": "The notice says that nothing was registered and why, and that the page has read again; Charter's refusal stays."
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Verify FR-003 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/registration.spec.ts: 'asks for it, with its button, when the read is \u2026', 'asks for it when the pack alone could not be read', 'keeps the words, the button and the focus \u2026'.",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T21:35:15.398959+00:00",
+      "notes": "While the holdings or the pack could not be read, the request and its button stay."
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Verify FR-004 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/registration.spec.ts: 'asks for nothing while the page reads by itself'; red on the unfixed code.",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T21:35:20.273980+00:00",
+      "notes": "During the page's own reading the notice says what happened and asks nothing."
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Verify FR-005 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/registration.spec.ts: 'focuses the registration's heading, without scrolling, when the button goes'; fails without the focus code. Seen in Chromium by keys.",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T21:35:23.995848+00:00",
+      "notes": "When the notice's button goes, focus lost with it goes to the registration's heading."
+    }
+  ],
+  "negative_invariants": []
+}

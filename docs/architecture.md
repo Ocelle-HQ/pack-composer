@@ -47,7 +47,9 @@ Rules the code keeps:
   write, or "Read again") keeps the previous answer on screen, marked as refreshing, until the new one is in; a read
   for something else starts from loading. An answer that cannot be read (cut off, not JSON) is unavailable, not empty.
 - **Words are Charter's.** States, reasons, codes and details are shown as Charter answers them. Colour is a display
-  choice; an unknown word is neutral.
+  choice; an unknown word is neutral. A write shows Charter's `Retry-After` when Charter refuses the request itself
+  (a job refused after acceptance carries none) and the value is whole seconds or an HTTP date; the page never acts
+  on it.
 - **No composition in the frontend.** The offering is shown in Charter's order; what is in force is read per
   activation from Charter. Dependencies are labelled by the names the same offering gives them, nothing more.
 - **Writes are intentions.** `state/activation-editor.ts` holds the intent table: each intention (select, unselect,
@@ -55,10 +57,25 @@ Rules the code keeps:
   entity tag the page last read (`If-Match`; a create under a chosen id sends `If-None-Match: *`). After a write the
   page reads again; a `412` is reported as stale and never retried. The page offers select or unselect, exclude or
   reactivate, by what the stored document lists; it does not predict whether Charter will allow it.
-- **Registration names a precondition too.** The page reads the revision of each pack Charter holds. A registration
-  under a held id sends `If-Match` with that revision (so it replaces only what the page showed), and any other sends
-  `If-None-Match: *` (so it never replaces a pack the page did not know of). A `412` is reported as stale and the
-  holdings are read again; nothing is retried. Until the holdings are known, the page sends no registration.
+- **Registration names a precondition too.** The page reads the offering, then each pack it lists and the pack each
+  refused closure starts from (the offering names a held pack whose closure Charter refuses only there; an entry
+  without a `root` is passed over). A held pack's descriptor id, version, state and revision come from that one read
+  of the pack; if it fails, the offering's facts (for a refused closure's root, only the id) are shown without a
+  revision, the row says why it could not be read, and nothing is sent under that id. A row whose id Charter holds,
+  and the form's notice, also say why Charter refuses that pack's closure. A registration under a held id sends
+  `If-Match` with the revision (so it replaces only what the page showed), and any other sends `If-None-Match: *` (so
+  it never replaces a pack the page did not know of). A row of the index compares the index's descriptor id with the
+  held one when both are there, and otherwise says it matched by id only. Where another pack holds the id, the row
+  offers no write, because "Replace" would be untrue of a pack that the row itself shows to be another one. It does
+  not say what Charter would answer; Preview still asks. A `412` is reported as stale, also when it ends an accepted
+  registration; no registration is retried. The page then reads the holdings again by itself. Its notice says that
+  nothing was registered and why for as long as that registration is in hand, but asks for a reading, with a button,
+  only while the holdings or the revision of the pack could not be read. When that button goes, focus lost with it
+  goes to the registration's heading. The revisions are read again together with the offering, and nothing is
+  sent meanwhile, nor until the holdings are known. The page says when the holdings are being read, and when they
+  cannot be, why, with a button that reads them again; if the answer takes the button away, focus that would be lost
+  with it goes to the page's heading. After a registration is sent, focus lost with the disabled button goes to the
+  registration's heading, which is scrolled into view only for keyboard users.
 - **Registration is followed, not stored.** A registration answers `202` with a status; `state/registration.state.ts`
   follows it with an RxJS stream (one request, then one status read at a time, a second after each answer, until
   `succeeded` or `refused`; a few unanswered reads in a row are tolerated; a new request cancels the old; the page says
