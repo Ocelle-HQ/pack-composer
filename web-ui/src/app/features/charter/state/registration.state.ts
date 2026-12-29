@@ -1,15 +1,19 @@
-import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subject, switchMap } from 'rxjs';
+import { EMPTY, Subject, catchError, concat, defer, exhaustMap, of, switchMap, tap, type Observable } from 'rxjs';
 
 import { CharterPort } from '../data-access/charter-port';
-import type { OfferingPack, RegistrationPrecondition } from '../data-access/charter.models';
+import type { IndexPack, OfferingPack, Problem, RegistrationPrecondition } from '../data-access/charter.models';
 import { ok, unavailable } from '../data-access/result';
-import { charterResource } from './charter-view';
+import { charterResource, type CharterView } from './charter-view';
 import { matchHeld, type HeldMatch, type HeldPack } from './held-match';
 import { followRegistration, packIdOf, registrationLabel, type RegistrationInHand, type RegistrationRequest } from './registration-follow';
+import { agreed, registrationList, type AgreedPack, type RegistrationList } from './registration-list';
+import { registrationRun, type RegistrationRun } from './registration-run';
 
 export type { HeldMatch, HeldPack } from './held-match';
+export type { ListEntry, RegistrationList } from './registration-list';
+export type { RegistrationRun, RunPack } from './registration-run';
 export { registrationLabel, type RegistrationInHand, type RegistrationRequest } from './registration-follow';
 
 /**
@@ -24,16 +28,88 @@ export function preconditionFor(packId: string, held: ReadonlyMap<string, HeldPa
   return h.revision ? { ifMatch: `"${h.revision}"` } : null;
 }
 
+/** A pack of the person's own that Charter refused, for which a list was opened. */
+export interface OwnPack {
+  readonly name: string;
+  readonly problem: Problem;
+}
+
+/** What the list was opened for. Each opening has a value of its own. */
+interface ListAsked {
+  readonly wanted: readonly string[];
+  readonly own: OwnPack | null;
+  /** A wanted pack that is held by now is left as it is. */
+  readonly keepHeld: boolean;
+  /** It was asked for after a run. */
+  readonly again: boolean;
+}
+
+type Opened =
+  | { readonly kind: 'list'; readonly asked: ListAsked }
+  | { readonly kind: 'run'; readonly asked: ListAsked; readonly list: RegistrationList; readonly run: RegistrationRun };
+
+/** The open list as it stands, and whether it came out different since it was first shown. */
+interface ListStanding {
+  readonly asked: ListAsked;
+  readonly list: RegistrationList | null;
+  readonly text: string | null;
+  readonly changed: boolean;
+}
+
+/** Why the list cannot be agreed to: what it is made from is not known, or not known any more. */
+export interface UnreadSource {
+  readonly reason: string;
+  /** Whether reading it failed, so that the person may ask to read it again. */
+  readonly failed: boolean;
+}
+
+function unreadSource(what: string, view: CharterView<unknown>): UnreadSource | null {
+  switch (view.status) {
+    case 'loading':
+      return { reason: `${what} is being read.`, failed: false };
+    case 'refused':
+      return { reason: `${what} could not be read; it was refused: ${view.problem?.detail || view.problem?.title}`, failed: true };
+    case 'unavailable':
+      return { reason: `${what} could not be read: ${view.problem?.detail || view.reason}`, failed: true };
+    default:
+      return view.refreshing ? { reason: `${what} is being read again.`, failed: false } : null;
+  }
+}
+
+/** A run that breaks off without an end ends without an answer about the pack in hand, so that the page is not locked for good. */
+function withEnd(run: Observable<RegistrationRun>): Observable<RegistrationRun> {
+  let last: RegistrationRun | null = null;
+  const brokenOff = defer(() => {
+    if (!last || last.end) return EMPTY;
+    const { packs, at } = last;
+    return of<RegistrationRun>({
+      at,
+      end: 'noAnswer',
+      packs: packs.map((p, i) => (i < at ? p : { ...p, state: i === at ? 'noAnswer' : 'notSent' })),
+    });
+  });
+  return concat(
+    run.pipe(
+      tap((r) => (last = r)),
+      catchError(() => EMPTY),
+    ),
+    brokenOff,
+  );
+}
+
 /**
  * Registering packs through Charter: Open Packs' index for discovery, the
- * offering for what Charter already holds, and the one registration in hand,
- * followed from 202 to its end. Nothing is kept of earlier registrations:
- * that history is Charter's to offer.
+ * offering for what Charter already holds, and the one thing in hand: a single
+ * registration, followed from 202 to its end; a list of packs to agree to; or
+ * the run that registers them. Nothing is kept of earlier registrations: that
+ * history is Charter's to offer.
  */
 @Injectable()
 export class RegistrationState {
   private readonly port = inject(CharterPort);
   private readonly requests = new Subject<{ request: RegistrationRequest; precondition: RegistrationPrecondition }>();
+
+  private readonly runs = new Subject<{ asked: ListAsked; list: RegistrationList; packs: readonly AgreedPack[] }>();
 
   readonly index = charterResource({
     params: () => true,
@@ -81,8 +157,30 @@ export class RegistrationState {
   /** How reading the holdings stands, for the page to say. */
   readonly holdingsView = this.holdings.view;
 
+  /** The single registration in hand. Under a list for a pack of one's own it is that pack's refusal, shown again once the list is closed. */
   readonly inHand = signal<RegistrationInHand | null>(null);
-  readonly busy = computed(() => this.inHand()?.following ?? false);
+  /** The list or the run in hand; it stands before a single registration. */
+  private readonly opened = signal<Opened | null>(null);
+  /** What the page shows: one thing at a time. */
+  readonly stage = computed<'none' | 'single' | 'list' | 'run'>(() => this.opened()?.kind ?? (this.inHand() ? 'single' : 'none'));
+
+  /** The run in hand; null before the person agreed. */
+  readonly run = computed(() => {
+    const opened = this.opened();
+    return opened?.kind === 'run' ? opened.run : null;
+  });
+  /** Whether a run is going, also between two packs. */
+  private readonly running = computed(() => this.run()?.end === null);
+  /** Whether the person asked the run to stop after the pack in hand. */
+  readonly stopAsked = signal(false);
+  /** The pack of one's own that the list or run in hand is for. */
+  readonly own = computed(() => this.opened()?.asked.own ?? null);
+  /** Whether the open list was asked for after a run. */
+  readonly again = computed(() => this.opened()?.asked.again ?? false);
+  /** Keys of the packs that read "no answer" in the last run. */
+  private readonly unanswered = signal<ReadonlySet<string>>(new Set());
+
+  readonly busy = computed(() => this.running() || (this.inHand()?.following ?? false));
   /** A registration can be sent once what Charter holds is known and not being read again, and none is being followed. */
   readonly canSubmit = computed(() => !this.busy() && this.held() !== null && !this.holdings.view().refreshing);
 
@@ -99,6 +197,52 @@ export class RegistrationState {
     return held && index ? new Map(index.index.packs.map((p) => [p.name, matchHeld(p, held)])) : null;
   });
 
+  /** The list of each index entry, were it opened now; null while the index or what is held is not known. */
+  readonly lists = computed<ReadonlyMap<IndexPack, RegistrationList> | null>(() => {
+    const packs = this.index.view().data?.index.packs;
+    if (!packs) return null;
+    const lists = packs.flatMap((p) => {
+      const list = this.listFor([p.descriptor_pack_id || p.name], false);
+      return list ? [[p, list] as const] : [];
+    });
+    return lists.length ? new Map(lists) : null;
+  });
+
+  /** What the open list is made from and is not known now, or is being read again. */
+  readonly unread = computed(
+    () => unreadSource('The Open Packs index', this.index.view()) ?? unreadSource('What Charter holds', this.holdings.view()),
+  );
+
+  /**
+   * The open list, made anew from every reading. It first appears once nothing
+   * is being read, so that a list asked for after a run shows what is held now,
+   * and then stays on screen while that is read again.
+   */
+  private readonly standing = linkedSignal<{ opened: Opened | null; made: RegistrationList | null; reading: boolean }, ListStanding | null>({
+    source: () => {
+      const opened = this.opened();
+      const made = opened?.kind === 'list' ? this.listFor(opened.asked.wanted, opened.asked.keepHeld) : null;
+      return { opened, made, reading: this.unread() !== null };
+    },
+    computation: ({ opened, made, reading }, previous) => {
+      if (opened?.kind !== 'list') return null;
+      const { asked } = opened;
+      const before = previous?.value?.asked === asked ? previous.value : null;
+      const text = before?.text ?? null;
+      const changed = before?.changed ?? false;
+      if (!made || (reading && !text)) return { asked, list: null, text, changed };
+      const now = JSON.stringify(made);
+      return { asked, list: made, text: now, changed: changed || (text !== null && text !== now) };
+    },
+  });
+  /** The list in hand: as it stands now, or, in a run, as it stood when the person agreed. Null while it cannot be made. */
+  readonly list = computed(() => {
+    const opened = this.opened();
+    return opened?.kind === 'run' ? opened.list : (this.standing()?.list ?? null);
+  });
+  /** Whether the open list came out different since it was first shown. */
+  readonly listChanged = computed(() => this.standing()?.changed ?? false);
+
   constructor() {
     // A stream is warranted here: a new request cancels following the previous one.
     this.requests
@@ -110,6 +254,93 @@ export class RegistrationState {
         this.inHand.set(inHand);
         if ((inHand.end === 'succeeded' && !inHand.dryRun) || inHand.stale) this.holdings.reload();
       });
+    // A run has a stream of its own: no single registration can cancel it. Leaving the page ends it.
+    this.runs
+      .pipe(
+        exhaustMap(({ asked, list, packs }) =>
+          withEnd(
+            registrationRun(
+              packs,
+              (request, precondition) => followRegistration(this.port, request, precondition),
+              () => this.stopAsked(),
+            ),
+          ).pipe(tap((run) => this.opened.set({ kind: 'run', asked, list, run }))),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((run) => {
+        if (!run.end) return;
+        this.unanswered.set(new Set(run.packs.filter((p) => p.state === 'noAnswer').map((p) => p.agreed.key)));
+        this.holdings.reload();
+      });
+  }
+
+  /** The list for these packs from what the page knows now; null while the index or what is held is not known. */
+  private listFor(wanted: readonly string[], keepHeld: boolean): RegistrationList | null {
+    const answer = this.index.view().data;
+    const held = this.held();
+    if (!answer || !held) return null;
+    return registrationList({ wanted, index: answer.index.packs, held, assetBaseUrl: answer.assetBaseUrl, keepHeld, unanswered: this.unanswered() });
+  }
+
+  /**
+   * Opens the list for these packs of the index, by descriptor id, else by
+   * name; it takes the place of an open one. For a pack of the person's own
+   * (`own`) they are the packs its refusal names, and that refusal is shown
+   * again when the list or its run is closed. Nothing is sent.
+   */
+  openList(wanted: readonly string[], own?: OwnPack): void {
+    if (this.busy()) return;
+    if (!own) this.inHand.set(null);
+    this.opened.set({ kind: 'list', asked: { wanted, own: own ?? null, keepHeld: !!own, again: false } });
+  }
+
+  /** Closes the list, or the run once it ended. */
+  closeList(): void {
+    if (!this.running()) this.opened.set(null);
+  }
+
+  /** Starts the run that registers the packs of the open list, exactly as it stands at this moment. */
+  agree(): void {
+    const asked = this.standing()?.asked;
+    const list = this.list();
+    if (!asked || !list || !this.canSubmit()) return;
+    const packs = agreed(list);
+    if (!packs.length) return;
+    this.stopAsked.set(false);
+    this.runs.next({ asked, list, packs });
+  }
+
+  /** Asks Charter for the wanted pack of the open list alone, as the list would have. */
+  askAlone(): void {
+    const list = this.list();
+    if (this.stage() !== 'list' || !list || !this.canSubmit()) return;
+    const wanted = list.entries.filter((e) => e.wanted);
+    const alone = wanted.length === 1 ? agreed(list).find((p) => p.key === wanted[0].key) : undefined;
+    if (!alone) return;
+    this.opened.set(null);
+    this.send(alone.request, alone.precondition);
+  }
+
+  /** Lets the run end after the pack in hand. */
+  stop(): void {
+    if (this.running()) this.stopAsked.set(true);
+  }
+
+  /**
+   * Opens the list again after a run, made from what Charter holds now. A
+   * wanted pack that is held is replaced only if that was agreed to and has
+   * not been done.
+   */
+  showMissing(): void {
+    const opened = this.opened();
+    if (opened?.kind !== 'run' || !opened.run.end) return;
+    const { asked, list, run } = opened;
+    const replaces = list.entries.some(
+      (e) => e.action.kind === 'replace' && run.packs.some((p) => p.agreed.key === e.key && p.state !== 'succeeded'),
+    );
+    this.opened.set({ kind: 'list', asked: { ...asked, keepHeld: !replaces, again: true } });
+    if (!this.holdings.view().refreshing) this.holdings.reload();
   }
 
   /**
@@ -119,7 +350,8 @@ export class RegistrationState {
    */
   submit(request: RegistrationRequest): void {
     // The revisions shown are about to change: nothing is sent on them.
-    if (this.holdings.view().refreshing) return;
+    if (this.running() || this.holdings.view().refreshing) return;
+    this.opened.set(null);
     const base = { label: registrationLabel(request), dryRun: request.dryRun, packId: packIdOf(request) };
     const held = this.held();
     const precondition = held ? preconditionFor(base.packId, held) : null;
@@ -133,12 +365,22 @@ export class RegistrationState {
       this.holdings.reload();
       return;
     }
-    this.inHand.set({ ...base, result: null, following: true });
+    this.send(request, precondition);
+  }
+
+  private send(request: RegistrationRequest, precondition: RegistrationPrecondition): void {
+    this.inHand.set({ label: registrationLabel(request), dryRun: request.dryRun, packId: packIdOf(request), result: null, following: true });
     this.requests.next({ request, precondition });
   }
 
   /** Reads what Charter holds again, at the person's request: after a stale refusal, or when it could not be read. */
   reread(): void {
     this.holdings.reload();
+  }
+
+  /** Reads again what the list is made from and could not be read. */
+  rereadUnread(): void {
+    if (unreadSource('', this.index.view())?.failed) this.index.reload();
+    if (unreadSource('', this.holdings.view())?.failed) this.holdings.reload();
   }
 }

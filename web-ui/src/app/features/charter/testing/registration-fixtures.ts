@@ -1,6 +1,7 @@
 import type {
   IndexPack,
   OpenPacksIndexAnswer,
+  Pack,
   PackRegistrationStatus,
   PackSource,
   Problem,
@@ -117,5 +118,45 @@ export class RegistrationFixturePort extends FixtureCharterPort {
       revision: `sha256:${packId}`, registrationState: 'registered', outcome,
     };
     return ok({ registrationId, packId, acceptedAt: 't', ...answer, result: answer.state === 'succeeded' ? result : undefined }, code);
+  }
+}
+
+/**
+ * The same port, which also holds what it registered: the offering and each
+ * pack are answered from `held`, by pack id, and every registration read as
+ * succeeded is added to it.
+ */
+export class HoldingFixturePort extends RegistrationFixturePort {
+  readonly held = new Map<string, Pack>();
+
+  constructor(names: readonly string[] = [], perPack: Readonly<Record<string, PackAnswers>> = {}, answers: Answers = {}) {
+    super(perPack, answers);
+    for (const name of names) this.hold(name);
+  }
+
+  /** Holds this pack as the index lists it, but for what is given. */
+  hold(name: string, but: Partial<Pack> = {}): void {
+    const listed = PACKS.find((p) => p.name === name);
+    this.held.set(name, {
+      packId: name, descriptorPackId: listed?.descriptor_pack_id ?? `D-${name}`, name, version: listed?.version ?? '1.0.0',
+      revision: `sha256:held-${name}`, registrationState: 'registered', ...but,
+    });
+  }
+
+  override offering() {
+    this.calls.push({ method: 'offering', args: [] });
+    return Promise.resolve(ok({ packs: [...this.held.values()].map((p) => ({ ...p, dependsOn: [] })), refusedClosures: [] }));
+  }
+
+  override pack(packId: string) {
+    this.calls.push({ method: 'pack', args: [packId] });
+    const pack = this.held.get(packId);
+    return Promise.resolve(pack ? ok(pack) : refused({ title: 'Pack not found', status: 404 }));
+  }
+
+  override async registration(registrationId: string) {
+    const read = await super.registration(registrationId);
+    if (read.kind === 'ok' && read.data.result) this.hold(read.data.packId, { revision: read.data.result.revision });
+    return read;
   }
 }
