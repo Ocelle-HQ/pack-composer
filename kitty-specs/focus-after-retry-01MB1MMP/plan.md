@@ -17,7 +17,7 @@ Two repairs, a commit each. **Sections (#62)**: the frame of the sections sees t
 **Project Type**: web
 **Performance Goals**: no more requests than before
 **Constraints**: no page repairs the focus
-**Scale/Scope**: 7 product files changed, 2 new, 1 document, 4 new spec files
+**Scale/Scope**: 7 product files changed, 2 new, 1 document, 3 new spec files
 
 ## Charter Check
 
@@ -39,20 +39,20 @@ No violations.
 | the content of a section, or "nothing here" | the section (the frame's own element), named "Charter's answer" | it stands where the button stood, every section has it, and Tab goes on into the content. Headings stand sometimes in the content, sometimes above it, sometimes nowhere |
 | another failure with another button | that button | it does the same |
 | new rows of a list | the first link in the first new row | it stands exactly where the reason stood. Below the list, Tab would lead past all new rows, and the focus could be out of sight |
-| a later page without rows | "Load more", or else the end of the list, by that name | it stands where the button stood |
-| nothing for the whole list after all | the section around it | the place below the list is gone |
+| a later page without rows | "Load more", or else the place after the list, named "After the list" | it stands where the button stood |
+| another state for a whole section, with the focus in its content | the button that asks again, or else the section | the content is gone |
 
 `focus({ preventScroll: true })`: the person may have scrolled on. A section gets `tabindex="-1"`, a role and a name only once the focus is put there. After that a click on its text focuses it, which does no harm and shows no outline. The outline is the browser's, which shows for the keyboard only.
 
 ### Decision: how the frame knows
 
-An effect on `view` runs before Angular draws the answer, while the button is still there. Only if the button has the focus at that moment does it look again after the drawing, and moves the focus only if it is on the body then. So whoever moved the focus in between keeps it. The Register page of open branches checks for the body as well, so there it moves once. The page of relations on `claude/5-graph-view` does not check: there it goes on to the page's heading, as that branch wants. Whichever branch lands second adds that check. This is the way of `organisms/kind-filter.ts` on `claude/filter-choices`.
+An effect on `view` runs before Angular draws the answer, while the button is still there. It acts only if the focus is then on something that goes: the button, or anything in the section when the section is not ready any more. While it stays ready, the content looks after its own focus. After the drawing it moves the focus only if that is on the body. So whoever moved the focus in between keeps it. The Register page of open branches checks for the body as well, so there it moves once. The page of relations on `claude/5-graph-view` does not check: there it goes on to the page's heading, as that branch wants. Whichever branch lands second adds that check. This is the way of `organisms/kind-filter.ts` on `claude/filter-choices`.
 
 Not chosen: a repair in each page, as on the Register page, for some fifteen sections. A shared function for frame and Kind filter: the filter is on another open branch and sends the focus to its select.
 
 ### Decision: what stands below a list
 
-`app-later-page` shows either "Load more", with "Loading" beside it while the page is read, or the frame with the reason and its button. It outlives both buttons, so it can move the focus when either goes, and when "Load more" stays but rows have come.
+`app-later-page` shows either "Load more", with "Loading" beside it while the page is read, or the frame with the reason and its button. It outlives both buttons, so it can move the focus when either goes, and when "Load more" stays but rows have come. It also watches whether there is more, because reading the list anew takes "Load more" away and brings it back.
 
 Not chosen: "Load more" inside the frame, the first prototype. A frame hides its content while it loads, so the first press would still lose the button. A repair in both pages would stand there twice.
 
@@ -92,7 +92,7 @@ web-ui/src/app/features/charter/
 ├── organisms/
 │   ├── charter-view-frame.ts
 │   ├── charter-view-frame-focus.spec.ts    # new
-│   ├── later-page.ts, later-page.spec.ts   # new
+│   ├── later-page.ts                       # new
 │   ├── focus-part.ts                       # new
 │   ├── artifact-table.ts, effective-table.ts, index.ts
 ├── pages/

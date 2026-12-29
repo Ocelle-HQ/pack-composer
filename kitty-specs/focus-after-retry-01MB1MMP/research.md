@@ -46,3 +46,17 @@ Two fresh reviewers, one for behaviour and accessibility, one for architecture a
 | Merge notes incomplete | completed |
 
 The first press of "Load more" (#63) joined the scope after that review. The plan changed for it: "Decision: what stands below a list". The review of the tasks covers it.
+
+## Review of the tasks and the changed plan
+
+A fresh reviewer, with a prototype of the change. The design is right; changes requested, all small and all made.
+
+| Finding | Outcome |
+|---|---|
+| The list is read anew after "Load more" was pressed, and that read fails or is empty: the focus ends on the body | the frame watches its content as well; what stands below the list watches whether there is more; tests on both pages |
+| The red proof does not compile, because one spec imports the new organism | that spec is gone; its cases are in the other two |
+| The name "End of the list" stays when there is more again | "After the list" |
+| Branches in `later-page.ts` that nothing needs | removed |
+| No test for focus that is moved while the answer is drawn | one for each repair |
+| `preventScroll` on the frame's button is not tested | tested |
+| The lines for `docs/architecture.md` no longer fit the base | written anew |

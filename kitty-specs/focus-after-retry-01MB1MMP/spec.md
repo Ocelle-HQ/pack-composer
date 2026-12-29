@@ -10,7 +10,7 @@
 - **Actor**: a person who uses the keyboard, or a screen reader.
 - **Trigger**: something could not be read, and they press the button that asks again; or they press "Load more".
 - **Outcome**: the reason and the button stay until the answer is there. When the button then goes, the focus is on what took its place.
-- **Rule that always holds**: only focus that was on the button moves. Focus that the person moved elsewhere, or dropped, is left alone, and the page does not scroll.
+- **Rule that always holds**: only focus on something that the answer takes away moves, and focus on the button of a list when rows came. Focus that the person moved elsewhere, or dropped, is left alone, and the page does not scroll.
 
 ## Terms
 
@@ -34,7 +34,7 @@ A person has read 30 artefacts of a pack and presses "Load more". Charter does n
 2. **Given** the same, **When** the person asks again, **Then** the reason, the button and its focus stay, marked as being read again, until the answer is in.
 3. **Given** the answer is another failure, **When** it is shown, **Then** the focus is still on the button.
 4. **Given** new artefacts came, **When** they are shown, **Then** the focus is on the first of them.
-5. **Given** none came, **When** that is shown, **Then** the focus is on "Load more" if there is more, and otherwise on the end of the list, which has a name.
+5. **Given** none came, **When** that is shown, **Then** the focus is on "Load more" if there is more, and otherwise on the place after the list, which has a name.
 
 ### User Story 3 - Load more (Priority: P1)
 
@@ -66,7 +66,8 @@ Charter could not be reached for a section. The person presses "Try again", and 
 
 ### Edge Cases
 
-- The list is read anew while a later page is asked for: the reason goes, as today, and the focus stays below the list. It never goes to a row of a page that is gone.
+- The list is read anew while the focus is on a button below it: the reason goes, as today, and the focus stays below the list. It never goes to a row of a page that is gone. When that read fails, or the list is empty now, the focus goes where story 2 has it.
+- A section is read again while the focus is on something in its content, and the content goes: the focus goes where story 2 has it.
 - The button for a later page is pressed twice: one request.
 - A row has no link to its artefact (an open branch shows such rows): the focus goes to the first link of that row.
 - Charter names a further page of a list that is empty so far, and then has nothing: the focus goes to the section, which says so.
@@ -90,7 +91,7 @@ Charter could not be reached for a section. The person presses "Try again", and 
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
 | NFR-001 | Red first | 100% of the tests for FR-001 to FR-004 and FR-006 fail on the unfixed code on the assertion they are about. Tests that pass there are guards, each proved by a break. | Quality | High | Open |
-| NFR-002 | Existing suites pass | All web UI tests of the base (101 when this was written) and all 20 host tests still pass unedited. | Reliability | High | Open |
+| NFR-002 | Existing suites pass | All web UI tests of the base (105) and all 20 host tests still pass unedited. | Reliability | High | Open |
 | NFR-003 | No more requests | 0 more requests to Charter than before. | Performance | High | Open |
 | NFR-004 | Works with the open changes | Merged with the open branches, no test fails that does not fail without this branch, and each conflict is resolved by keeping both sides. | Compatibility | High | Open |
 | NFR-005 | Accessible | axe finds nothing new on the pages of a pack, an activation and the activations, before and after asking again, in light and dark. | Accessibility | High | Open |
