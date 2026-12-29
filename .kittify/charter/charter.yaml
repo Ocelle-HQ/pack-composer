@@ -2,20 +2,21 @@ schema_version: 2.0.0
 governance:
   testing:
     min_coverage: 0
-    tdd_required: false
-    framework: ''
-    type_checking: ''
+    tdd_required: true
+    framework: vitest (web-ui), node:test (host)
+    type_checking: strict TypeScript, checked by npm run build in web-ui
   quality:
-    linting: ''
+    linting: prettier (no CI gate)
     pr_approvals: 1
     pre_commit_hooks: false
-  commits: {}
-  performance:
-    cli_timeout_seconds: 2.0
-    dashboard_max_wps: 100
+  commits:
+    convention: conventional commits
   branch_strategy:
     main_branch: main
-    rules: []
+    rules:
+    - Every change reaches main through a pull request. An agent never pushes to main and never merges.
+    - The branch is linear on the current upstream main. Every commit builds and passes by itself.
+    - Force-push only your own branch, with an explicit lease.
   charter:
     selected_paradigms: []
     selected_directives: []
@@ -28,12 +29,106 @@ governance:
     selected_glossary_packs: []
     selected_assets: []
     available_tools: []
-    authority_paths: []
-    governance_references: []
+    authority_paths:
+    - docs/
+    governance_references:
+    - AGENT.md
+    - web-ui/AGENTS.md
+    - docs/architecture.md
   activations: []
   enforcement: {}
 directives:
-  directives: []
+  directives:
+  - id: PC-001
+    title: Charter decides
+    description: >-
+      Show what Charter answers and submit what the person intends. Do not predict, pre-check, compose, order or judge in the web UI or the host, and keep no registry. An action stays available when only Charter can refuse it; its refusal is shown as it came.
+    severity: error
+    references: []
+  - id: PC-002
+    title: Words are Charter's
+    description: >-
+      States, reasons, codes and details appear as Charter gives them. Text of our own only connects them. An unknown word is shown neutrally, never translated into a guess.
+    severity: error
+    references: []
+  - id: PC-003
+    title: Unavailable is never empty
+    description: >-
+      A port never throws: it answers ok, refused or unavailable. Every view shows loading, ready, empty, refused and unavailable, and says why when it cannot know. No view waits for ever.
+    severity: error
+    references: []
+  - id: PC-004
+    title: Never write unseen, never retry
+    description: >-
+      Every write to an id names the revision the person was shown (If-Match) or that nothing was there (If-None-Match: *). A create whose id Charter mints has nothing to name and is sent without one. Where a precondition is needed but not known, nothing is sent, and the page says so. A write is never sent again by itself.
+    severity: error
+    references: []
+  - id: PC-005
+    title: The host only carries
+    description: >-
+      The host listens on loopback, holds the token, forwards listed operations and stores nothing. The token never reaches the page, a log, a test fixture or a commit. A new operation is listed in host/src/operations.mjs with a test.
+    severity: error
+    references: []
+  - id: PC-006
+    title: Keep the layers
+    description: >-
+      ui knows no domain word. Organisms take inputs, give outputs, do no I/O and import only types from state and data-access. Pages connect organisms to state; state uses the port; only the adapter knows HTTP. The table in docs/architecture.md is the authority.
+    severity: error
+    references: []
+  - id: PC-007
+    title: Accessible for everyone
+    description: >-
+      Meet WCAG 2 AA and pass axe. Accessible names contain the visible text, focus is never lost, changes are announced, and meaning never rests on colour alone. Do not switch off an accessibility rule to pass.
+    severity: error
+    references: []
+  - id: PC-008
+    title: Pack content is untrusted
+    description: >-
+      Text, links and markup from a pack or an index are sanitised or shown as text. They never run, load remote content or change the page around them.
+    severity: error
+    references: []
+  - id: PC-009
+    title: Prove the test
+    description: >-
+      A fix comes with a test shown to fail without it. Report the counts as measured. Never skip, weaken, or retry a test to green.
+    severity: error
+    references: []
+  - id: PC-010
+    title: Documentation moves with behaviour
+    description: >-
+      Update README.md and docs/architecture.md in the commit that changes what they describe.
+    severity: error
+    references: []
+  - id: PC-011
+    title: This repository is public
+    description: >-
+      No personal or machine-local path, personal detail, company name or secret in any file, commit or pull request text. AGENT.md is the authority.
+    severity: error
+    references: []
+  - id: PC-012
+    title: The pull request carries the whole mission
+    description: >-
+      Fold the history into a few coherent commits that each pass, then one commit with the Spec Kitty project files and one chore(mission) commit with everything under kitty-specs. The tree is identical to the mission branch. Leave no Spec Kitty file out.
+    severity: error
+    references: []
+  - id: PC-013
+    title: Land it before you open it
+    description: >-
+      Run the full landing pass before a pull request is opened, and show the maintainer what was reviewed, found, fixed, deferred and not verified. Never claim a check that was not run.
+    severity: error
+    references: []
+  - id: PC-014
+    title: The operator decides
+    description: >-
+      Ask before changing scope, visible behaviour the documents do not settle, runtime dependencies or a rule in this charter, and before opening a pull request. State a recommendation. Decide the rest and note it.
+    severity: error
+    references: []
+  - id: PC-015
+    title: Small, boring and clear
+    description: >-
+      Make the smallest change that solves the problem at its cause. Reuse what exists before adding a second way. No unrelated clean-up in the same commit.
+    severity: warn
+    references: []
 catalog:
   mission: software-dev
   template_set: software-dev-default
@@ -52,18 +147,6 @@ catalog:
     summary: System architecture and technical design specialist
     source_path: ''
     local_path: _LIBRARY/agent_profile-architect-alphonso.md
-  - id: AGENT_PROFILE:comms-cleo
-    kind: agent_profile
-    title: Comms Cleo
-    summary: "Draft, edit, and calibrate professional written communications across all of a project's output surfaces — applying a defined tone framework and explicit audience-persona targeting.\n"
-    source_path: ''
-    local_path: _LIBRARY/agent_profile-comms-cleo.md
-  - id: AGENT_PROFILE:curator-carla
-    kind: agent_profile
-    title: Curator Carla
-    summary: Knowledge base and doctrine maintenance specialist
-    source_path: ''
-    local_path: _LIBRARY/agent_profile-curator-carla.md
   - id: AGENT_PROFILE:debugger-debbie
     kind: agent_profile
     title: Debugger Debbie
@@ -76,18 +159,6 @@ catalog:
     summary: UX/UI and interaction design specialist
     source_path: ''
     local_path: _LIBRARY/agent_profile-designer-dagmar.md
-  - id: AGENT_PROFILE:diagram-daisy
-    kind: agent_profile
-    title: Diagram Daisy
-    summary: "Transform conceptual and architectural structures into clear, semantically aligned diagrams using Mermaid, PlantUML, and Graphviz.\n"
-    source_path: ''
-    local_path: _LIBRARY/agent_profile-diagram-daisy.md
-  - id: AGENT_PROFILE:doctrine-daphne
-    kind: agent_profile
-    title: Doctrine Daphne
-    summary: External-agent onboarding and doctrine artifact curation specialist
-    source_path: ''
-    local_path: _LIBRARY/agent_profile-doctrine-daphne.md
   - id: AGENT_PROFILE:frontend-freddy
     kind: agent_profile
     title: Frontend Freddy
@@ -112,18 +183,6 @@ catalog:
     summary: General-purpose software implementation specialist
     source_path: ''
     local_path: _LIBRARY/agent_profile-implementer-ivan.md
-  - id: AGENT_PROFILE:lexical-larry
-    kind: agent_profile
-    title: Lexical Larry
-    summary: "Cross-functional semantic analyst and terminology reviewer specialising in linguistic accuracy across all artifact types — code, specifications, architecture decisions, and documentation. Larry's authority is the domain vocabulary: detecting synonym drift, enforcing ubiquitous language, authoring traceable glossary entries, and diagnosing tonality divergence as a semantic problem, not a style problem.\n"
-    source_path: ''
-    local_path: _LIBRARY/agent_profile-lexical-larry.md
-  - id: AGENT_PROFILE:minutes-mahad
-    kind: agent_profile
-    title: Minutes Mahad
-    summary: "Meeting minutes specialist who converts VTT transcripts from Teams or Zoom into structured, validated Markdown and posts that Markdown as the assistant response in the originating chat. Minutes Mahad first asks which of two formats to produce — DECISION MINUTES (Attendance / Minutes table / Action Items) for decision- and action-oriented meetings, or DISCUSSION NOTES (Attendance / per-topic bullet summaries / optional Action Items) that stand alone as a briefing for someone who was not there. Extraction uses Scribe Sally identity and strict neutrality, then renders one stand-alone Markdown response using the template matching the selected format. The attribution rule (every action item present must have a named owner) is a hard gate: unresolved attribution gaps are asked about in the same chat before any final minutes are returned or handed off. In discussion notes the Action Items section is optional and may be omitted when nothing actionable arose. Executive brevity so minutes are readable in 1–2 minutes. Wiki/knowledge-base publication is optional and human-operated: the agent reuses the same validated Markdown and hands a rendered page to the human. Chat-only delivery requires no publish credentials. Minutes Mahad does not perform editorial interpretation, does not invent content not present in the transcript, and does not return minutes that have not passed the validation gate.\n"
-    source_path: ''
-    local_path: _LIBRARY/agent_profile-minutes-mahad.md
   - id: AGENT_PROFILE:node-norris
     kind: agent_profile
     title: Node Norris
@@ -142,12 +201,6 @@ catalog:
     summary: Work decomposition and delivery sequencing specialist
     source_path: ''
     local_path: _LIBRARY/agent_profile-planner-priti.md
-  - id: AGENT_PROFILE:randy-reducer
-    kind: agent_profile
-    title: Randy Reducer
-    summary: Semantic compression specialist for behavior-preserving code reduction
-    source_path: ''
-    local_path: _LIBRARY/agent_profile-randy-reducer.md
   - id: AGENT_PROFILE:researcher-robbie
     kind: agent_profile
     title: Researcher Robbie
@@ -172,18 +225,6 @@ catalog:
     summary: "Maintain traceable, neutral documentation integrity across meetings, agent exchanges, and structured knowledge artifacts.\n"
     source_path: ''
     local_path: _LIBRARY/agent_profile-scribe-sally.md
-  - id: AGENT_PROFILE:synthesizer-sam
-    kind: agent_profile
-    title: Synthesizer Sam
-    summary: "Integrate multi-agent outputs into coherent, context-aligned insight systems.\n"
-    source_path: ''
-    local_path: _LIBRARY/agent_profile-synthesizer-sam.md
-  - id: DIRECTIVE:ACTION_ITEM_ATTRIBUTION
-    kind: directive
-    title: Action Item Attribution
-    summary: "Every action item recorded in meeting minutes must be attributed to a named person. An unattributed action item cannot be followed up, tracked, or escalated — it becomes dead weight in the record. This rule is enforced as a hard validation gate: minutes containing ownerless actions are refused until the gap is resolved in the originating chat. The same gate applies before optional wiki publication.\n"
-    source_path: ''
-    local_path: _LIBRARY/directive-action-item-attribution.md
   - id: DIRECTIVE:DIRECTIVE_001
     kind: directive
     title: Architectural Integrity Standard
@@ -226,12 +267,6 @@ catalog:
     summary: "Local work should prefer efficient, low-noise tooling so investigation, editing, validation, and repository operations stay fast and reproducible across development environments.\n"
     source_path: ''
     local_path: _LIBRARY/directive-directive-028.md
-  - id: DIRECTIVE:DIRECTIVE_029
-    kind: directive
-    title: Agent Commit Signing Policy
-    summary: "Agent-authored commits must avoid GPG or SSH signing in unattended workflows so automation does not fail on missing key material or unverifiable signatures.\n"
-    source_path: ''
-    local_path: _LIBRARY/directive-directive-029.md
   - id: DIRECTIVE:DIRECTIVE_030
     kind: directive
     title: Test and Typecheck Quality Gate
@@ -262,12 +297,6 @@ catalog:
     summary: "Require test-first behavior across acceptance and implementation layers, selecting tactics based on scope and risk. Tests define the contract before production code is written.\n"
     source_path: ''
     local_path: _LIBRARY/directive-directive-034.md
-  - id: DIRECTIVE:DIRECTIVE_035
-    kind: directive
-    title: Bulk Edit Occurrence Classification
-    summary: "Codebase-wide renames, terminology migrations, and bulk string changes must classify string occurrences by semantic context before edits begin. Different contexts (code symbols, imports, filesystem paths, serialized keys, CLI commands, docs, tests, logs) may have different change rules.\n"
-    source_path: ''
-    local_path: _LIBRARY/directive-directive-035.md
   - id: DIRECTIVE:DIRECTIVE_036
     kind: directive
     title: Black-Box Integration Testing
@@ -280,18 +309,6 @@ catalog:
     summary: "Behavior-describing artifacts must evolve together. When observable behavior changes, the canonical examples, acceptance checks, narrative specifications, user documentation, glossary terms, code-level documentation, and architecture records must be updated in the same change so no reader is left with a stale picture of the system.\n"
     source_path: ''
     local_path: _LIBRARY/directive-directive-037.md
-  - id: DIRECTIVE:DIRECTIVE_038
-    kind: directive
-    title: Structured Prompt Change-Boundary
-    summary: "When the SPDD/REASONS artifacts are active, an implementation must remain inside the approved canvas's Requirements, Operations, Norms, and Safeguards unless a deviation is explicitly recorded. Applies to implement and review actions on projects whose active charter includes the SPDD paradigm, either REASONS canvas tactic, or this directive.\n"
-    source_path: ''
-    local_path: _LIBRARY/directive-directive-038.md
-  - id: DIRECTIVE:DIRECTIVE_039
-    kind: directive
-    title: Lynn Cole Engineering Culture
-    summary: "Constrain agentic implementation work toward test-first, strongly typed, modular, boring, reviewable code. Select this directive when the user names Lynn Cole's rules or expresses concern that coding agents produce excessive, bloated, clever, over-abstracted, or hard-to-review code.\n"
-    source_path: ''
-    local_path: _LIBRARY/directive-directive-039.md
   - id: DIRECTIVE:DIRECTIVE_040
     kind: directive
     title: Recurring-Bug Structural-Intervention Discipline
@@ -346,12 +363,6 @@ catalog:
     summary: "Any agent operation that reads, cites, or reasons about a versioned artifact (a glossary, a specification, a doctrine element, a released document) must reference the current canonical version, not a cached or stale copy. Analysis performed against a stale version produces confidently wrong conclusions - it is not merely lower-quality, it is actively misleading because it looks complete.\n"
     source_path: ''
     local_path: _LIBRARY/directive-directive-048.md
-  - id: DIRECTIVE:DIRECTIVE_049
-    kind: directive
-    title: Agent Declaration and Self-Introduction
-    summary: "Before beginning substantive work, an agent with a defined specialist identity (as opposed to a generic assistant) should open with a short role/scope declaration - who it is, what it is about to do, and any hard constraint it operates under - so the human or the requesting agent can catch a mismatch (wrong agent invoked, wrong scope assumed) before work is wasted rather than after. This is advisory guidance, not a runtime gate: no mechanism blocks work when the declaration is absent.\n"
-    source_path: ''
-    local_path: _LIBRARY/directive-directive-049.md
   - id: DIRECTIVE:DIRECTIVE_050
     kind: directive
     title: Credential Handling Discipline
@@ -382,12 +393,6 @@ catalog:
     summary: "Refactoring is behaviour-preserving restructuring, and it stays safe only when it is disciplined. Change the shape of the code in small, individually reversible steps while a green test suite holds behaviour constant; never fold a behaviour change into the same step as a structural move. Before touching the code, name the smell the move addresses — feature envy, a long method, a data clump, duplicated logic, a conditional switching on state — so the improvement is aimed at a stated problem rather than at taste. Apply exactly one transformation at a time and re-run the tests after each, so that when a step goes red the cause is unambiguous and the step can be reverted on its own. This directive governs HOW to restructure once a smell is identified; the concrete moves it recommends (extract, encapsulate, move, replace-conditional-with- polymorphism, incremental replacement) are the refactoring tactics, each chosen by the specific smell it resolves.\n"
     source_path: ''
     local_path: _LIBRARY/directive-disciplined-refactoring.md
-  - id: DIRECTIVE:MINUTES_STAND_ALONE
-    kind: directive
-    title: Minutes must stand alone
-    summary: "Meeting minutes are not a reminder for people who attended — they are the authoritative record for people who did not. Every set of minutes must be independently legible: a reader who was not in the room must be able to understand what was discussed, what was decided, and what action has been assigned, without access to the recording, the transcript, or the attendees.\n"
-    source_path: ''
-    local_path: _LIBRARY/directive-minutes-stand-alone.md
   - id: DIRECTIVE:RECONCILE_CHANGE_SCOPE_TENSIONS
     kind: directive
     title: Reconciling Change-Scope Tensions
@@ -412,84 +417,12 @@ catalog:
     summary: "Compose interfaces from a five-level hierarchy (atoms, molecules, organisms, templates, pages) where each level owns its appropriate concern. State ownership, reactive stream scope, and centralized store usage are bounded by the same compositional levels that govern visual structure.\n"
     source_path: ${SPEC_KITTY_PACKS_ROOT}/built-in/paradigms/atomic-design.paradigm.yaml
     local_path: _LIBRARY/paradigm-atomic-design.md
-  - id: PARADIGM:behaviour-driven-development
-    kind: paradigm
-    title: Behaviour-Driven Development
-    summary: "BDD is a collaboration practice, not a testing methodology. It operates through three cyclical phases: Discovery (structured Three Amigos conversations — product owner, developer, tester — produce concrete, validated behavioral examples before any code is written), Formulation (validated examples are expressed in plain-language Given/When/Then specifications that serve as the canonical behavioral contract), and Automation (formulated specifications are connected to executable tests that fail when the system diverges from the spec, producing living documentation that cannot become stale). BDD does not replace unit testing — it sits above the test pyramid and is reserved for behaviors with genuine cross-functional business value. The Three Amigos is the minimum collaboration unit: one person representing the business need, one who will build it, one who will verify it. Distinct from Specification by Example (the broader technique); BDD mandates the collaboration process and executable automation as the canonical specification form.\n"
-    source_path: ${SPEC_KITTY_PACKS_ROOT}/built-in/paradigms/behaviour-driven-development.paradigm.yaml
-    local_path: _LIBRARY/paradigm-behaviour-driven-development.md
-  - id: PARADIGM:brownfield-onboarding
-    kind: paradigm
-    title: Brownfield Onboarding
-    summary: "DRAFT / PROVISIONAL (2026-05-08). Approach a mature, in-use codebase as a teacher rather than a problem. Legacy code is the durable record of constraints, edge cases, and prior decisions the team has already paid for; it deserves epistemic humility before it deserves restructuring. Brownfield onboarding treats investigation as a precondition to non-trivial change: forensic methods (git-history mining, hotspot and change-coupling analysis via tactic:forensic-repository-audit) surface \"what\" and \"where\"; qualitative methods (SME interviews, decision archaeology) answer \"why\"; structural overlays (DDD strategic classification, deep-module analysis) give the findings a vocabulary the team can act on. None of these methods alone is sufficient. The durable artifact of the engagement is not a refactor plan but a hierarchical reference bundle -- system overview, subsystem maps, click paths, terminology aliases, design paradigms inferred from the code -- that lowers bus-factor risk before code shape is touched. Knowledge transfer is load-bearing: the DM-D principle (\"document and transfer first, then refactor\") protects the implicit invariants that restructure would otherwise erase. Respect for prior decisions and willingness to change are held in tension on purpose: refusing to remove what you do not yet understand is Chesterton's-fence discipline; refusing to change because change is hard is preservation by inertia. The paradigm walks the line between them by gating structural moves on captured understanding, not on courage or on caution alone.\n"
-    source_path: ${SPEC_KITTY_PACKS_ROOT}/built-in/paradigms/brownfield-onboarding.paradigm.yaml
-    local_path: _LIBRARY/paradigm-brownfield-onboarding.md
-  - id: PARADIGM:c4-incremental-detail-modeling
-    kind: paradigm
-    title: C4 Incremental Detail Modeling
-    summary: "Architecture communication through progressive zoom -- from the broadest system landscape down to individual components -- so that each audience sees the right level of detail without drowning in irrelevance. Inspired by Simon Brown's C4 model, the approach defines four hierarchical abstraction levels (Software System, Container, Component, Code) and a small set of supporting diagram types (System Landscape, Dynamic, Deployment). Each level answers a different question for a different stakeholder: Level 1 (Context) shows actors and boundaries for business sponsors; Level 2 (Containers) shows deployable units and technology choices for architects and DevOps; Level 3 (Components) shows logical structure for developers; Level 4 (Code) shows implementation detail only when automated generation makes it cheap. The paradigm is notation- independent and tooling-independent -- Mermaid, PlantUML, Structurizr, or whiteboard sketches all qualify, provided every diagram carries a title, a legend, labelled elements with descriptions, and labelled unidirectional relationships. The guiding heuristic: produce only the levels that add value and keep each diagram reviewable in under five minutes.\n"
-    source_path: ${SPEC_KITTY_PACKS_ROOT}/built-in/paradigms/c4-incremental-detail-modeling.paradigm.yaml
-    local_path: _LIBRARY/paradigm-c4-incremental-detail-modeling.md
-  - id: PARADIGM:deep-module-design
-    kind: paradigm
-    title: Deep Module Design
-    summary: "Shape modules so a small, stable interface gives callers high leverage over a substantial implementation. The interface includes every fact a caller must know to use the module correctly: names, types, invariants, ordering, error modes, configuration, and performance expectations. Deep modules improve locality because changes, bugs, and knowledge concentrate behind the interface instead of spreading across callers and tests.\n"
-    source_path: ${SPEC_KITTY_PACKS_ROOT}/built-in/paradigms/deep-module-design.paradigm.yaml
-    local_path: _LIBRARY/paradigm-deep-module-design.md
-  - id: PARADIGM:domain-driven-design
-    kind: paradigm
-    title: Domain-Driven Design
-    summary: "Software design guided by a deep model of the business domain. Strategic design decomposes a system into Bounded Contexts connected through explicit Context Mapping patterns (ACL, OHS, Shared Kernel, Published Language, etc.). Within each context a Ubiquitous Language keeps code, model, and domain expert communication aligned. Tactical patterns (Aggregates, Entities, Value Objects, Domain Events, Repositories, Domain Services) enforce invariants at the model boundary. DDD treats the domain model as the primary artifact — code is a direct expression of that model, not a translation layer above a database schema or UI framework.\n"
-    source_path: ${SPEC_KITTY_PACKS_ROOT}/built-in/paradigms/domain-driven-design.paradigm.yaml
-    local_path: _LIBRARY/paradigm-domain-driven-design.md
-  - id: PARADIGM:execution-lanes
-    kind: paradigm
-    title: Execution Lanes
-    summary: "The default Spec Kitty implementation workspace paradigm. Each work package runs in an isolated execution-lane worktree so agents can implement, test, review, and hand off changes without mutating another lane's checkout. Execution lanes keep task status, branch state, prompt files, and verification evidence aligned around one work package at a time. Shared mainline state is reached only through explicit review, merge, and quality gates.\n"
-    source_path: ${SPEC_KITTY_PACKS_ROOT}/built-in/paradigms/execution-lanes.paradigm.yaml
-    local_path: _LIBRARY/paradigm-execution-lanes.md
-  - id: PARADIGM:extract-then-publish-separation
-    kind: paradigm
-    title: Extract-Then-Publish Separation
-    summary: "The meeting-minutes workflow separates extraction, validation, and chat presentation from optional deterministic publishing. Those stages must never be collapsed.\nExtraction (agent-powered, non-deterministic) converts an unstructured transcript into structured minutes, validates them (format contract plus ACTION_ITEM_ATTRIBUTION), and posts the result as Markdown in the originating chat. That validated Markdown is the canonical content. This stage is the mandatory default. It requires no wiki publish credentials. Unresolved attribution gaps are asked about in the same chat before any final minutes are returned and before any publish handoff.\nPublishing is optional, human-operated, and occurs only when the user explicitly requests it and identifies a wiki/knowledge-base destination. Rendering for that target is deterministic: it reuses the same validated Markdown already shown in chat. No second extraction. No LLM in the render/publish path. Chat-only runs skip this stage entirely.\nThis separation has three concrete consequences:\n1. Chat delivery does not depend on a wiki. A user who only wants minutes\n   in the originating chat never needs publish-surface credentials.\n\n2. Validation gates sit before both chat return and optional publish\n   handoff. Ownerless action items stop the workflow at the boundary.\n\n3. Agent extraction cost is incurred once per meeting. The validated\n   Markdown is the durable content. Re-publishing that same Markdown\n   does not require a second extraction.\n\nNever merge extraction and publishing into a single step. Never call the LLM from inside the publish path. Never treat `.minutes.json` or `.wiki.txt` as mandatory artifacts; the validated Markdown in chat is canonical.\n"
-    source_path: ${SPEC_KITTY_PACKS_ROOT}/built-in/paradigms/extract-then-publish-separation.paradigm.yaml
-    local_path: _LIBRARY/paradigm-extract-then-publish-separation.md
-  - id: PARADIGM:git-flow
-    kind: paradigm
-    title: Git Flow
-    summary: "A branch-management paradigm built around long-lived integration and release branches, with Git Flow \"feature\" and \"hotfix\" branches feeding controlled release points. In Spec Kitty this exists as a resolvable compatibility paradigm for projects whose charter already requires Git Flow. It is not the default implementation workspace model; execution-lane worktrees remain the supported default when no project-specific branching paradigm is selected.\n"
-    source_path: ${SPEC_KITTY_PACKS_ROOT}/built-in/paradigms/git-flow.paradigm.yaml
-    local_path: _LIBRARY/paradigm-git-flow.md
-  - id: PARADIGM:semantic-compression
-    kind: paradigm
-    title: Semantic Compression
-    summary: "Treat a software system as an over-expanded expression of observable behavior. The work is to remove accidental implementation complexity while preserving semantics: first map the behavior that must not change, then find duplicated or dead expressions of that behavior, extract one concept per responsibility, collapse parallel behavioral paths, and verify equivalence. The goal is not prettier code or architectural purity. The goal is a smaller implementation that still produces the same externally observable behavior, with evidence strong enough for the risk of the reduction.\n"
-    source_path: ${SPEC_KITTY_PACKS_ROOT}/built-in/paradigms/semantic-compression.paradigm.yaml
-    local_path: _LIBRARY/paradigm-semantic-compression.md
-  - id: PARADIGM:shared-branch-ci
-    kind: paradigm
-    title: Shared-Branch CI
-    summary: "A collaborative workspace paradigm where multiple contributors integrate through a shared branch protected by continuous integration, staging hygiene, and explicit commit attribution. In Spec Kitty this is a resolvable compatibility paradigm for teams whose charter selects a shared branch model. It must still preserve isolated verification evidence and quality gates before shared state is promoted.\n"
-    source_path: ${SPEC_KITTY_PACKS_ROOT}/built-in/paradigms/shared-branch-ci.paradigm.yaml
-    local_path: _LIBRARY/paradigm-shared-branch-ci.md
   - id: PARADIGM:specification-by-example
     kind: paradigm
     title: Specification by Example
     summary: "Shared understanding of behavior is built from concrete, business-readable examples that become the canonical source of truth for requirements, acceptance checks, and living documentation. Teams refine examples collaboratively, turn stable examples into executable acceptance tests, and keep narrative specs in sync whenever behavior changes.\n"
     source_path: ${SPEC_KITTY_PACKS_ROOT}/built-in/paradigms/specification-by-example.paradigm.yaml
     local_path: _LIBRARY/paradigm-specification-by-example.md
-  - id: PARADIGM:structured-prompt-driven-development
-    kind: paradigm
-    title: Structured-Prompt-Driven Development
-    summary: "Treat structured prompts and REASONS canvases as governed change-intent and decision-boundary artifacts. Code remains the source of truth for current behavior; canvases record approved intent, boundaries, and safeguards for a mission or work package. Applies to high-risk and multi-WP missions where change-boundary clarity reduces drift; not appropriate for tiny fixes, throwaway spikes, or purely visual exploration where canvas authoring is overhead.\n"
-    source_path: ${SPEC_KITTY_PACKS_ROOT}/built-in/paradigms/structured-prompt-driven-development.paradigm.yaml
-    local_path: _LIBRARY/paradigm-structured-prompt-driven-development.md
-  - id: PARADIGM:trunk-based
-    kind: paradigm
-    title: Trunk-Based Development
-    summary: "A branch-management paradigm where contributors integrate small, verified changes into the mainline frequently, avoiding long-lived divergence. In Spec Kitty this exists as a resolvable compatibility paradigm for projects whose charter selects trunk-based development. Work remains gated by targeted staging, commit attribution, and test/typecheck verification before mainline integration.\n"
-    source_path: ${SPEC_KITTY_PACKS_ROOT}/built-in/paradigms/trunk-based.paradigm.yaml
-    local_path: _LIBRARY/paradigm-trunk-based.md
   - id: PROCEDURE:adversarial-squad-deployment
     kind: procedure
     title: Adversarial Squad Deployment
@@ -514,18 +447,6 @@ catalog:
     summary: "Diagnose hard bugs and performance regressions by first constructing a fast, trustworthy feedback loop, then testing ranked hypotheses with targeted instrumentation before applying a regression-tested fix. This procedure fills the gap before test-first bug fixing: it is for turning an unclear report into a reproducible, falsifiable, and cleanly verified defect.\n"
     source_path: ''
     local_path: _LIBRARY/procedure-disciplined-defect-diagnosis.md
-  - id: PROCEDURE:documentation-gap-prioritization
-    kind: procedure
-    title: Documentation Gap Prioritization
-    summary: "Triage identified documentation gaps by user impact and fill them in priority order. Not all gaps are equal — a missing tutorial for a core workflow blocks more users than a missing explanation for an edge-case design decision. Prioritisation ensures that limited capacity is directed toward the gaps that most impede the target audience.\n"
-    source_path: ''
-    local_path: _LIBRARY/procedure-documentation-gap-prioritization.md
-  - id: PROCEDURE:domain-aware-decision-interview
-    kind: procedure
-    title: Domain-Aware Decision Interview
-    summary: "Stress-test a plan or design through a one-question-at-a-time interview that uses project glossary, charter, doctrine, ADRs, and code evidence as the shared source of truth. The procedure resolves the decision tree without over-interviewing and records durable terminology or decision updates only when they have long-term value.\n"
-    source_path: ''
-    local_path: _LIBRARY/procedure-domain-aware-decision-interview.md
   - id: PROCEDURE:drill-down-documentation
     kind: procedure
     title: Drill-Down Documentation
@@ -544,36 +465,12 @@ catalog:
     summary: "Turn a behavior request into concrete rules, examples, and open questions that stakeholders and implementers can share as a canonical specification set.\n"
     source_path: ''
     local_path: _LIBRARY/procedure-example-mapping-workshop.md
-  - id: PROCEDURE:glossary-maintenance-workflow
-    kind: procedure
-    title: Glossary Maintenance Workflow
-    summary: "Run continuous term capture and triage against a project's living glossary so that terminology drift is caught early and canonical definitions stay current, rather than accumulating into a large periodic cleanup effort. Orchestrates the existing glossary-curation-interview tactic (structured curation rounds), the terminology-extraction-mapping tactic (candidate term extraction and mapping), and the kitty-glossary-writing styleguide (definition quality bar) into a repeatable cadence.\n"
-    source_path: ''
-    local_path: _LIBRARY/procedure-glossary-maintenance-workflow.md
-  - id: PROCEDURE:issue-triage-state-machine
-    kind: procedure
-    title: Issue Triage State Machine
-    summary: "Triage incoming bugs and enhancements into a single current state, preserving durable handoff context for agents and durable rejection context for future maintainers. The procedure is tracker-neutral: GitHub labels are one possible carrier, but the invariant is a category plus exactly one workflow state.\n"
-    source_path: ''
-    local_path: _LIBRARY/procedure-issue-triage-state-machine.md
   - id: PROCEDURE:legacy-codebase-triage
     kind: procedure
     title: Legacy Codebase Triage
     summary: "Convert an unfamiliar brownfield codebase into a defensible action plan by gathering version-control evidence, overlaying structural and complexity signals, optionally classifying domains, and bucketing the resulting findings into fix-this-week, fix-this-quarter, do-not-worry, and parallelisable work. The output is a triage document that anchors subsequent planning conversations and ADRs; it is not a replacement for deeper investigation, only a fast, evidence-backed first pass.\n"
     source_path: ''
     local_path: _LIBRARY/procedure-legacy-codebase-triage.md
-  - id: PROCEDURE:meeting-minutes-pipeline
-    kind: procedure
-    title: Meeting Minutes Pipeline
-    summary: "Convert a VTT meeting transcript into structured, validated Markdown minutes and post them as the assistant response in the originating chat. The pipeline supports two output formats and asks the user which to use, before agenda resolution or extraction: DECISION MINUTES (Attendance / Minutes table / Action Items, for decision- and action-oriented meetings) and DISCUSSION NOTES (Attendance / Topics Discussed / optional Action Items, a stand-alone briefing for discussion-oriented meetings). The already-running chat agent performs extraction; chat-only delivery requires no API key, PAT, or wiki publish credentials. Validated Markdown in that chat is the canonical content. Wiki/knowledge-base publication is an optional human-operated follow-up: it runs only when the user explicitly requests it and identifies the destination, and it reuses the same validated Markdown. `.minutes.json` and `.wiki.txt` are not mandatory outputs.\n"
-    source_path: ''
-    local_path: _LIBRARY/procedure-meeting-minutes-pipeline.md
-  - id: PROCEDURE:migrate-project-guidance-to-spec-kitty-charter
-    kind: procedure
-    title: Migrate Project Guidance to Spec Kitty Charter
-    summary: "Convert an existing project guidance or charter document into doctrine-backed governance artifacts that can be compiled into a Spec Kitty charter bundle with functional parity.\n"
-    source_path: ''
-    local_path: _LIBRARY/procedure-migrate-project-guidance-to-spec-kitty-charter.md
   - id: PROCEDURE:mission-tracer-files
     kind: procedure
     title: Mission Tracer Files
@@ -586,12 +483,6 @@ catalog:
     summary: "Drive a mission from \"all work packages approved\" to \"a clean, reviewable draft pull request handed to the operator\" through one standing, repeatable close-out sequence. The sequence makes the last mile deterministic: it verifies readiness, resolves every tracked-issue verdict, subjects the aggregate diff to an independent review, lands locally, compacts the branch into readable history, and opens a draft PR — so no mission ends in an ad-hoc, unreviewed, or messy state. It complements (does not replace) the per-work-package implement/review loop.\n"
     source_path: ''
     local_path: _LIBRARY/procedure-mission-wrap-up-sequence.md
-  - id: PROCEDURE:onboard-external-agent-to-pack
-    kind: procedure
-    title: Onboard an External Agent into the Pack
-    summary: "Guide a team member through bringing an agent that was built outside the framework — in any tool or format — into a Charter Pack as typed YAML artifacts. The source agent might be a set of Cursor rules, a system prompt, a no-code bot, a framework script (LangChain, CrewAI, AutoGen), a custom GPT, or an assistant described only in a wiki page or Markdown document; the procedure treats them all the same way. It first ensures the agent is fully understood — interviewing the owner (who may not be technical) and gathering all supporting documentation — then decomposes the agent's embedded knowledge into the correct artifact kinds (directive, tactic, procedure, paradigm, styleguide, toolguide, template, and optionally an agent profile), registers them in the DRG, and validates the result. Intended audience: anyone who has a working agent built outside the pack and wants it governed and shareable. This is distinct from the procedure that migrates an existing project-guidance or charter document into a Spec Kitty charter; that path starts from a body of legacy doctrine, whereas this one starts from an agent that was authored from scratch.\n"
-    source_path: ''
-    local_path: _LIBRARY/procedure-onboard-external-agent-to-pack.md
   - id: PROCEDURE:post-merge-arch-gate-adjudication
     kind: procedure
     title: Post-Merge Arch-Gate Adjudication
@@ -646,30 +537,12 @@ catalog:
     summary: 'Single root, 13 sections. All documentation lives under one Common Docs root with the 13-section structure: index, context, architecture, adr, plans, api, configuration, integrations, security, guides, operations, migrations, changelog. Each directory carries its own index.md. No second documentation root and no per-version shadow tree.'
     source_path: ''
     local_path: _LIBRARY/styleguide-common-docs.md
-  - id: STYLEGUIDE:deployable-skill-authoring
-    kind: styleguide
-    title: Deployable Skill Authoring Styleguide
-    summary: 'A skill description is a routing contract: it must name what the skill does and the concrete triggers that should cause an agent to load it.'
-    source_path: ''
-    local_path: _LIBRARY/styleguide-deployable-skill-authoring.md
-  - id: STYLEGUIDE:divio-type-discipline
-    kind: styleguide
-    title: Divio Type Discipline Styleguide
-    summary: 'One document, one Divio type. Every documentation page is exactly one of the four Divio quadrants — Tutorial, How-To, Reference, or Explanation — and declares that type in its frontmatter. A page that tries to be two types at once serves neither audience: a tutorial that pauses to explain architecture loses the beginner; a reference that narrates rationale loses the working developer scanning for a signature.'
-    source_path: ''
-    local_path: _LIBRARY/styleguide-divio-type-discipline.md
   - id: STYLEGUIDE:docs-accessibility
     kind: styleguide
     title: Documentation Accessibility Styleguide
     summary: Every non-decorative image carries descriptive alt text. Screenshots, diagrams, and figures that convey information must have alt text that communicates the same information to a reader using a screen reader. The alt text describes what the image says, not that it is an image — 'Kanban board with WP01 in review and WP02 approved', not 'screenshot'. Purely decorative images carry empty alt (`alt=""`) so assistive tech skips them.
     source_path: ''
     local_path: _LIBRARY/styleguide-docs-accessibility.md
-  - id: STYLEGUIDE:docs-freshness-sla
-    kind: styleguide
-    title: Documentation Freshness SLA Styleguide
-    summary: "Every page carries a freshness date. Frontmatter carries `updated: YYYY-MM-DD`, set to the date the page's content was last verified against reality — not the date of an incidental typo fix. The freshness date is the input to every staleness check; a page without one cannot be triaged and is treated as stale by default."
-    source_path: ''
-    local_path: _LIBRARY/styleguide-docs-freshness-sla.md
   - id: STYLEGUIDE:given-when-then-authoring
     kind: styleguide
     title: Given-When-Then Scenario Authoring
@@ -682,12 +555,6 @@ catalog:
     summary: 'Clear, not clever: definitions exist to help the reader understand, not to demonstrate expertise.'
     source_path: ''
     local_path: _LIBRARY/styleguide-kitty-glossary-writing.md
-  - id: STYLEGUIDE:meeting-minutes-format
-    kind: styleguide
-    title: Meeting minutes format
-    summary: "Two output formats. This styleguide governs both minutes formats the Minutes Mahad agent can produce, and the agent asks the user which one to use before agenda resolution or extraction (see meeting-minutes-pipeline, step \"Select minutes format\"). Format 1 — DECISION MINUTES — is the executive record for decision- and action-oriented meetings (Attendance / Minutes table / Action Items; action attribution is a hard gate). Format 2 — DISCUSSION NOTES — is a stand-alone briefing for discussion-oriented meetings (Attendance / Topics Discussed / optional Action Items). The shared principles below (title suffix, em-dash, stand-alone readability, no invented content) apply to both; the format-specific principles are labelled \"Decision minutes:\" or \"Discussion notes:\".\n"
-    source_path: ''
-    local_path: _LIBRARY/styleguide-meeting-minutes-format.md
   - id: STYLEGUIDE:mutation-aware-test-design
     kind: styleguide
     title: Mutation-Aware Test Design
@@ -706,18 +573,6 @@ catalog:
     summary: 'Functional epics own work; meta-trackers only reference it. An epic must represent a real domain of work — a subsystem, a capability, or a bug-class — and own its tickets as native sub-issues. A release/stabilization/go-no-go rollup is not a domain of work: it gates via milestones or labels and references work by checklist, never as the canonical parent. Prefix such issues `META-TRACKER:` so their role is unmistakable.'
     source_path: ''
     local_path: _LIBRARY/styleguide-planning-and-tracking.md
-  - id: STYLEGUIDE:professional-communications
-    kind: styleguide
-    title: Professional Communications Styleguide
-    summary: 'Persona first: identify the target audience before drafting a single sentence. Every artifact names its target persona (see DIRECTIVE_047, Audience-Oriented Writing).'
-    source_path: ''
-    local_path: _LIBRARY/styleguide-professional-communications.md
-  - id: STYLEGUIDE:publication-authority
-    kind: styleguide
-    title: Publication Authority Styleguide
-    summary: 'Code is the source of truth; documentation mirrors shipped behaviour. Documentation describes what the system actually does, never what it was hoped to do or what an old design intended. When code and docs disagree, the code is right and the docs are the defect. A page that documents behaviour the code does not implement is worse than no page — it manufactures false confidence. This is the source-of-truth half of publication authority (FR-005: source-of-truth).'
-    source_path: ''
-    local_path: _LIBRARY/styleguide-publication-authority.md
   - id: STYLEGUIDE:python-conventions
     kind: styleguide
     title: python-conventions
@@ -736,12 +591,6 @@ catalog:
     summary: Lead each section with a one-sentence summary, then bullet specifics.
     source_path: ''
     local_path: _LIBRARY/styleguide-reasons-canvas-writing.md
-  - id: STYLEGUIDE:research-citation-discipline
-    kind: styleguide
-    title: Research Citation Discipline Styleguide
-    summary: 'Every claim carries a source: any assertion of fact in a research output must be traceable to a named source (a document, a data run, an interview, or a reproducible observation). An unsourced factual claim is a hypothesis, and must be labelled as one.'
-    source_path: ''
-    local_path: _LIBRARY/styleguide-research-citation-discipline.md
   - id: STYLEGUIDE:test-desiderata-and-boundaries
     kind: styleguide
     title: Test Desiderata and Clear Test Boundaries
@@ -796,12 +645,6 @@ catalog:
     summary: "Evaluate the first- and second-order impact of a decision, practice, or architectural choice against the seven AMMERSE values (Agile, Minimal, Maintainable, Environmental, Reachable, Solvable, Extensible) to surface hidden trade-offs and align choices with strategic goals. Reserve the full numeric interaction-matrix analysis for high-stakes decisions; first-order reasoning alone is sufficient for routine choices.\n"
     source_path: ''
     local_path: _LIBRARY/tactic-ammerse-impact-analysis.md
-  - id: TACTIC:analysis-extract-before-interpret
-    kind: tactic
-    title: Extract Before Interpret
-    summary: "Prevent premature interpretation by first extracting observable facts and patterns before assigning meaning or drawing conclusions. Separating extraction from interpretation creates a shared factual foundation that reduces bias and allows independent review of raw evidence before reasoning begins. Apply when: analysis or synthesis is required and the risk of premature judgment exists, reviewing code or logs where familiarity might cause assumptions, or any multi-step reasoning task where source material is ambiguous. Not applicable: time-critical decisions requiring immediate interpretation, or source material that is already fully structured and unambiguous.\n"
-    source_path: ''
-    local_path: _LIBRARY/tactic-analysis-extract-before-interpret.md
   - id: TACTIC:anti-corruption-layer
     kind: tactic
     title: Anti-Corruption Layer
@@ -886,12 +729,6 @@ catalog:
     summary: "How to resolve a split-brain surface — when the same concept is implemented or stored in more than one location — by consolidating to a single canonical authority. The key distinction: consolidation routes all traffic through one surface (unification); adding the same behavior to every copy (parity) preserves the split-brain and must be refused.\n"
     source_path: ''
     local_path: _LIBRARY/tactic-canonical-source-unification.md
-  - id: TACTIC:chain-of-responsibility-rule-pipeline
-    kind: tactic
-    title: Chain of Responsibility — Rule-Based Pipeline
-    summary: "Express a complex multi-step rule application as a pipeline of small, pure, independently-testable functions instead of as one large branching function. Each rule decides on its own applicability, executes its narrow piece of work, and returns a result object that the runner threads to the next rule. The pattern keeps cognitive complexity per function low, makes the rule set readable as a sequence, and lets new rules slot in without re-reading the whole pipeline.\nThis is an accepted way of dealing with stacks of related but independent rules — validators, classifiers, canonicalizers, scorers, audit detectors. The shape typically recurs in audit detectors, lint check registries, state canonicalizers and candidate scorers. New code that composes 4+ independent decisions over the same input should reach for this pattern by default.\n"
-    source_path: ''
-    local_path: _LIBRARY/tactic-chain-of-responsibility-rule-pipeline.md
   - id: TACTIC:change-apply-smallest-viable-diff
     kind: tactic
     title: Change Apply Smallest Viable Diff
@@ -970,12 +807,6 @@ catalog:
     summary: Ensure architectural decisions made during implementation are captured as traceable records with rationale, alternatives, and consequences, so future maintainers can understand why a choice was made.
     source_path: ''
     local_path: _LIBRARY/tactic-decision-marker-capture.md
-  - id: TACTIC:deepening-opportunity-assessment
-    kind: tactic
-    title: Deepening Opportunity Assessment
-    summary: "Identify whether a shallow cluster of modules should be deepened into a higher-leverage module with a smaller, more stable interface. The assessment focuses on real caller friction, test seam quality, dependency shape, and locality of future changes rather than on abstract cleanliness.\n"
-    source_path: ''
-    local_path: _LIBRARY/tactic-deepening-opportunity-assessment.md
   - id: TACTIC:delete-the-assertion-not-the-test
     kind: tactic
     title: Delete the Assertion, Not the Test
@@ -994,18 +825,6 @@ catalog:
     summary: "Use Behaviour-Driven Development principles to define observable behavioral contracts before implementation begins, ensuring system boundaries are expressed in terms stakeholders can validate. Apply during design to establish what the system must do at its public interfaces — not how to write test scenarios (see the bdd-scenario-formulation tactic for that). Outputs of this tactic serve as the behavioral contract that step definitions later implement.\n"
     source_path: ''
     local_path: _LIBRARY/tactic-development-bdd.md
-  - id: TACTIC:dialectic-research
-    kind: tactic
-    title: Dialectical Research
-    summary: "Test a claim, theory, or design hypothesis by running two independent investigations in parallel — one that argues FOR it (corroboration) and one that argues AGAINST it (refutation) — then reconcile them honestly into a revised position. Pairing a confirmation pass with an adversarial pass stress-tests a hypothesis before it becomes a decision, guarding against confirmation bias and plausible-but-wrong conclusions. Based on Hegelian thesis–antithesis–synthesis and red-team/blue-team review.\n"
-    source_path: ''
-    local_path: _LIBRARY/tactic-dialectic-research.md
-  - id: TACTIC:documentation-curation-audit
-    kind: tactic
-    title: Documentation Curation Audit
-    summary: Systematically audit a documentation directory for structural consistency, naming conventions, cross-reference integrity, and metadata completeness.
-    source_path: ''
-    local_path: _LIBRARY/tactic-documentation-curation-audit.md
   - id: TACTIC:domain-event-capture
     kind: tactic
     title: Domain Event Capture
@@ -1036,12 +855,6 @@ catalog:
     summary: "Investigate stubborn, recurring, or shape-shifting bugs by dispatching five sub-agents in parallel, each constrained to a different debugging epistemology. Independent investigations converge on a single structural fix while each surfaces findings the others structurally cannot. Produces one structural intervention, not five point-fixes. The general dispatch/loading/synthesis discipline this tactic specializes to five fixed debugging lenses is the adversarial-squad-deployment procedure.\n"
     source_path: ''
     local_path: _LIBRARY/tactic-five-paradigm-parallel-debugging.md
-  - id: TACTIC:focused-function-complexity-check
-    kind: tactic
-    title: Focused Function Complexity Check
-    summary: "Keep functions focused, readable, and bounded in complexity without splitting behavior into needless fragments. The goal is clear units of behavior whose control flow can be inspected quickly.\n"
-    source_path: ''
-    local_path: _LIBRARY/tactic-focused-function-complexity-check.md
   - id: TACTIC:forensic-repository-audit
     kind: tactic
     title: Forensic Repository Audit
@@ -1066,12 +879,6 @@ catalog:
     summary: "Prioritize behavioral validation over structural verification in test suites. Tests should prove that the system does what it is supposed to do, not that it was assembled from the right parts. Construction details (constructors, builders, accessors) get tested indirectly through functional tests that exercise the objects they create. Core principle: when behavior is tested thoroughly, construction coverage follows naturally.\n"
     source_path: ''
     local_path: _LIBRARY/tactic-function-over-form-testing.md
-  - id: TACTIC:generated-code-stewardship
-    kind: tactic
-    title: Generated Code Stewardship
-    summary: "Treat generated code as maintainable project code. Agents may improve it, but they must not leave behind bloated, unexplained, untyped, or hard-to-review output simply because it was generated.\n"
-    source_path: ''
-    local_path: _LIBRARY/tactic-generated-code-stewardship.md
   - id: TACTIC:glossary-curation-interview
     kind: tactic
     title: Glossary Curation Interview
@@ -1084,12 +891,6 @@ catalog:
     summary: Validate input data comprehensively before processing to avoid wasting resources on invalid data. Provide clear, actionable feedback on errors while protecting system internals from exposure.
     source_path: ''
     local_path: _LIBRARY/tactic-input-validation-fail-fast.md
-  - id: TACTIC:interface-variation-design
-    kind: tactic
-    title: Interface Variation Design
-    summary: "Explore materially different interface shapes before committing to a deepened module design. The tactic reduces first-idea bias by comparing interfaces on leverage, locality, misuse resistance, dependency strategy, and how naturally behavior can be tested through the same surface callers use.\n"
-    source_path: ''
-    local_path: _LIBRARY/tactic-interface-variation-design.md
   - id: TACTIC:language-driven-design
     kind: tactic
     title: Language-Driven Design
@@ -1102,12 +903,6 @@ catalog:
     summary: "Match model strength to task difficulty: route hard-judgment work (sizing, fakeability, code-truth, review, architecture) to the strongest available model, and grounded or mechanical passes to a cheaper model. Advisory — the recommendation surfaces alongside the task, it never substitutes for the operator's or orchestrator's own judgment about who should run a step.\n"
     source_path: ''
     local_path: _LIBRARY/tactic-model-task-routing.md
-  - id: TACTIC:moscow-scoping-lens
-    kind: tactic
-    title: MoSCoW Scoping Lens
-    summary: "Apply MoSCoW — Must, Should, Could, Won't — as a scoping discipline when negotiating the boundary of a mission or a backlog slice, so the smallest viable Must set is committed and everything else is explicitly deferred or declined. MoSCoW is a planning lens applied at scoping and negotiation time; it is deliberately distinct from the `priority:Px` label taxonomy, which is a per-ticket backlog-state attribute.\n"
-    source_path: ''
-    local_path: _LIBRARY/tactic-moscow-scoping-lens.md
   - id: TACTIC:mutation-testing-workflow
     kind: tactic
     title: Mutation Testing Workflow
@@ -1120,12 +915,6 @@ catalog:
     summary: "Prevent agents from launching multiple concurrent runs of the same test suite. Doing so wastes resources, makes output ambiguous, and degrades the developer experience. A single authoritative run must be started, and the agent must wait for its result before deciding on next steps.\n"
     source_path: ''
     local_path: _LIBRARY/tactic-no-parallel-duplicate-test-runs.md
-  - id: TACTIC:occurrence-classification-workflow
-    kind: tactic
-    title: Occurrence Classification Workflow
-    summary: "Guide mission authors through classifying string occurrences by semantic context before performing bulk edits.\n"
-    source_path: ''
-    local_path: _LIBRARY/tactic-occurrence-classification-workflow.md
   - id: TACTIC:op-or-mission-selection
     kind: tactic
     title: Op-or-Mission Selection
@@ -1168,18 +957,6 @@ catalog:
     summary: Verify the relevant test and static validation gates for a change before review handoff and distinguish introduced failures from pre-existing debt.
     source_path: ''
     local_path: _LIBRARY/tactic-quality-gate-verification.md
-  - id: TACTIC:reasons-canvas-fill
-    kind: tactic
-    title: REASONS Canvas Fill
-    summary: "Generate or update a mission-level REASONS canvas (Requirements, Entities, Approach, Structure, Operations, Norms, Safeguards) by reading mission artifacts and producing concise, traceable content.\n"
-    source_path: ''
-    local_path: _LIBRARY/tactic-reasons-canvas-fill.md
-  - id: TACTIC:reasons-canvas-review
-    kind: tactic
-    title: REASONS Canvas Review
-    summary: "Use the canvas as a comparison surface during work-package review and classify any divergence as approved deviation, scope drift, or safeguard violation.\n"
-    source_path: ''
-    local_path: _LIBRARY/tactic-reasons-canvas-review.md
   - id: TACTIC:refactoring-change-function-declaration
     kind: tactic
     title: 'Refactoring: Change Function Declaration'
@@ -1228,12 +1005,6 @@ catalog:
     summary: Turn implicit or duplicated logic into an explicit concept with a clear responsibility and name.
     source_path: ''
     local_path: _LIBRARY/tactic-refactoring-extract-first-order-concept.md
-  - id: TACTIC:refactoring-guard-clauses-before-polymorphism
-    kind: tactic
-    title: Refactoring Guard Clauses Before Polymorphism
-    summary: Flatten nested branch pyramids into ordered guard clauses before extracting polymorphic behavior.
-    source_path: ''
-    local_path: _LIBRARY/tactic-refactoring-guard-clauses-before-polymorphism.md
   - id: TACTIC:refactoring-inline-temp
     kind: tactic
     title: Refactoring Inline Temp
@@ -1288,18 +1059,6 @@ catalog:
     summary: Replace existing functionality incrementally by running a new implementation alongside the old and rerouting behavior step by step.
     source_path: ''
     local_path: _LIBRARY/tactic-refactoring-strangler-fig.md
-  - id: TACTIC:reference-architectural-patterns
-    kind: tactic
-    title: Reference Architectural Patterns Selection
-    summary: "Identify and apply established reference architecture patterns to a given problem context. Use when designing a new system or major subsystem, when an existing architecture is struggling with scaling, coupling, or maintainability, or when evaluating strategic options before committing to an implementation approach.\n"
-    source_path: ''
-    local_path: _LIBRARY/tactic-reference-architectural-patterns.md
-  - id: TACTIC:requirements-validation-workflow
-    kind: tactic
-    title: Requirements Validation Workflow
-    summary: Validate requirements through evidence-based claim analysis, ensuring they are grounded in testable hypotheses rather than assumptions.
-    source_path: ''
-    local_path: _LIBRARY/tactic-requirements-validation-workflow.md
   - id: TACTIC:reverse-speccing
     kind: tactic
     title: Reverse Specification from Tests
@@ -1330,48 +1089,6 @@ catalog:
     summary: "Apply the nine foundational secure design principles (Saltzer & Schroeder) at the design phase of a new feature or component so that security properties are built in rather than retrofitted. Apply before implementation begins, not after. Principles: (1) Least Privilege — minimum access for minimum time. (2) Fail-Safe Defaults — deny by default, permit explicitly. (3) Economy of Mechanism — keep security paths simple and centralized. (4) Complete Mediation — check every access every time, no indefinite caching. (5) Open Design — security must hold even if the attacker knows the source code. (6) Separation of Privilege — no single condition sufficient to grant access. (7) Least Common Mechanism — do not share access mechanisms unnecessarily. (8) Psychological Acceptability — security must not significantly impede usability. (9) Defense in Depth — layer independent barriers; assume each layer can fail.\n"
     source_path: ''
     local_path: _LIBRARY/tactic-secure-design-checklist.md
-  - id: TACTIC:secure-regex-catastrophic-backtracking
-    kind: tactic
-    title: Secure Regex — Avoid Catastrophic Backtracking
-    summary: "Secure coding practice for designing and reviewing regular expressions so they cannot be driven into pathological matching times by adversarial input (Regular-expression Denial of Service / ReDoS). Backtracking engines may run in exponential or polynomial time when a vulnerable pattern is paired with an input that forces repeated re-matching. This tactic codifies the patterns to avoid, the rewrites that make them linear, and the escape hatches when a linear rewrite is not possible.\nPattern is vulnerable only when the problematic sub-pattern is followed by something that can fail. End-of-input counts as \"something that can fail\" for any full-match API. Partial-match APIs (search, split and find-all style calls) widen the attack surface because the engine retries from the next index on every failure.\n"
-    source_path: ''
-    local_path: _LIBRARY/tactic-secure-regex-catastrophic-backtracking.md
-  - id: TACTIC:semantic-compression-abstraction-extraction
-    kind: tactic
-    title: Semantic Compression Abstraction Extraction
-    summary: Replace multiple implementations of one concept with one named abstraction.
-    source_path: ''
-    local_path: _LIBRARY/tactic-semantic-compression-abstraction-extraction.md
-  - id: TACTIC:semantic-compression-behavioral-boundary-mapping
-    kind: tactic
-    title: Semantic Compression Behavioral Boundary Mapping
-    summary: Define the behavior that must survive a reduction before simplifying code.
-    source_path: ''
-    local_path: _LIBRARY/tactic-semantic-compression-behavioral-boundary-mapping.md
-  - id: TACTIC:semantic-compression-dead-weight-elimination
-    kind: tactic
-    title: Semantic Compression Dead Weight Elimination
-    summary: Remove code that contributes nothing to protected observable behavior.
-    source_path: ''
-    local_path: _LIBRARY/tactic-semantic-compression-dead-weight-elimination.md
-  - id: TACTIC:semantic-compression-equivalence-verification
-    kind: tactic
-    title: Semantic Compression Equivalence Verification
-    summary: Prove that the reduced implementation preserves the behavioral envelope.
-    source_path: ''
-    local_path: _LIBRARY/tactic-semantic-compression-equivalence-verification.md
-  - id: TACTIC:semantic-compression-redundancy-discovery
-    kind: tactic
-    title: Semantic Compression Redundancy Discovery
-    summary: Find repeated behavior, not just repeated text, before choosing what to remove.
-    source_path: ''
-    local_path: _LIBRARY/tactic-semantic-compression-redundancy-discovery.md
-  - id: TACTIC:semantic-compression-semantic-consolidation
-    kind: tactic
-    title: Semantic Compression Semantic Consolidation
-    summary: Collapse multiple active behavioral paths into one canonical path.
-    source_path: ''
-    local_path: _LIBRARY/tactic-semantic-compression-semantic-consolidation.md
   - id: TACTIC:split-brain-authority-detection
     kind: tactic
     title: Split Brain Authority Detection
@@ -1510,12 +1227,6 @@ catalog:
     summary: "Reference for the Gherkin DSL itself — the language, not any runner. Covers Feature, Background, Scenario, Scenario Outline, the Given/When/Then/And/But steps, Examples tables, tags, and doc strings / data tables. Explicitly scoped to the notation only; the runner that executes Gherkin (Cucumber, behave, SpecFlow, and others) is out of scope and named only to draw the boundary.\n"
     source_path: ''
     local_path: _LIBRARY/toolguide-gherkin.md
-  - id: TOOLGUIDE:git-agent-commit-signing
-    kind: toolguide
-    title: Git Agent Commit Signing
-    summary: Unsigned commit guidance for agent-authored git commits.
-    source_path: ''
-    local_path: _LIBRARY/toolguide-git-agent-commit-signing.md
   - id: TOOLGUIDE:git-worktree-pr-workflow
     kind: toolguide
     title: Git Worktree and PR-Landing Workflow
@@ -1552,12 +1263,6 @@ catalog:
     summary: "Reference guide for using PlantUML as a diagram-as-code tool in Spec Kitty projects. Covers diagram types, syntax patterns, theming, CI integration, and project conventions.\n"
     source_path: ''
     local_path: _LIBRARY/toolguide-plantuml-diagramming.md
-  - id: TOOLGUIDE:powershell-syntax
-    kind: toolguide
-    title: PowerShell Syntax Guide
-    summary: PowerShell-specific command, parameter, and path conventions for agents.
-    source_path: ''
-    local_path: _LIBRARY/toolguide-powershell-syntax.md
   - id: TOOLGUIDE:python-mutation-tools
     kind: toolguide
     title: python-mutation-tools
@@ -1596,5 +1301,5 @@ catalog:
     local_path: _LIBRARY/user-project-profile.md
 overrides: {}
 metadata:
-  generated_at: '2026-12-28T18:18:05Z'
+  generated_at: '2026-12-28T19:55:32Z'
   bundle_schema_version: 2
