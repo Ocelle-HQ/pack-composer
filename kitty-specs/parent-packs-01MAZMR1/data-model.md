@@ -9,14 +9,33 @@ Nothing here is stored. All of it lives in the page's own state.
 | pack: name, version, archive, digest, descriptor id | the index, as published; absent for an id in no index |
 | asks for: descriptor id, name, range | the index's `depends_on`, shown only |
 | held: pack id, version, registration state, revision, closure refusal | what Charter holds, matched as in the index table |
-| wanted | whether it is the pack the person pressed |
-| action | `leave` (held, not wanted) · `create` (not held) · `replace` (wanted and held) · `none` (in no index) |
+| wanted | whether it is the pack the person pressed; for one's own pack, the ids its refusal names |
+| action | `leave` · `create` · `replace` · `none` (in no index); see below |
+| precondition | made together with the action, from the same value, never on its own |
+| earlier | "Charter may still be finishing it", if the pack read `no answer` in the run before |
 
 Rules:
 
 - Each descriptor id occurs once. The order is the index's.
-- Another pack under the same id does not count as held; the action stays `create`, and the row says it.
 - The action depends on what is held, never on a version or range.
+
+### Action and precondition
+
+One function gives both, from the match the index table already makes (`HeldMatch`). `preconditionFor` is not used for a list: it looks at the pack id only and would replace another pack that holds it.
+
+| What Charter holds | Not the wanted pack | The wanted pack | What the row says |
+|---|---|---|---|
+| nothing | create, `If-None-Match: *` | create, `If-None-Match: *` | would be registered new |
+| the same pack | leave | replace, `If-Match` the revision shown | left as it is / would replace the held one |
+| the same pack, revision not readable | leave | nothing can be sent | why |
+| the same pack under another id only | leave | create, as the row does today; Charter answers `409` | held as … |
+| another pack under this id | create, `If-None-Match: *`; Charter answers `412` | the same | another pack holds this id; it is not replaced |
+
+In a list made after a run, and in one for a pack of one's own, "the same pack" is always `leave`, unless the agreement before was to replace it. With nothing left to send there is nothing to agree to.
+
+## In hand
+
+One value for the page: `none` · `single` · `list` · `run`. While it is `single` and followed, or `run` and not ended, nothing else can be sent; the state checks this itself, the disabled buttons only show it. Pressing another row while a list is open replaces the list. During a list or run for one's own pack it also keeps that pack's name and refusal.
 
 ## Run
 
@@ -27,7 +46,7 @@ Rules:
 | at | the position of the pack in hand, counted over the packs to send; a held pack has no number |
 | in hand, per pack | the latest `RegistrationInHand` |
 | stop asked for | set once |
-| end | none while running · completed · refused · no answer · stopped |
+| end | none while running · completed · refused · no answer (with the reason) · stopped |
 
 ## State of one pack in a run
 
@@ -38,7 +57,7 @@ stateDiagram-v2
     notSentYet --> sent: its turn
     sent --> registered: status says succeeded
     sent --> refused: request refused, or status says refused
-    sent --> noAnswer: request unanswered, or status not readable
+    sent --> noAnswer: unanswered, 5xx to the request, status not readable, or followed for ten minutes
     notSentYet --> notSent: the run ended before its turn
 ```
 
@@ -47,4 +66,4 @@ Invariants:
 1. At most one pack is `sent`.
 2. A pack is `sent` only if every pack before it that was to be sent is `registered`.
 3. After `refused`, `noAnswer` or a stop, no other pack becomes `sent`.
-4. What is sent for a pack equals what was copied at the press.
+4. What is sent for a pack equals what was copied at the press, and that equals what its row said.

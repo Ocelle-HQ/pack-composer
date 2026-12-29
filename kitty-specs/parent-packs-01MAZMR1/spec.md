@@ -40,11 +40,11 @@ The third of six is refused, or Charter stops answering, or somebody else regist
 **Acceptance Scenarios**:
 
 1. **Given** a run, **When** Charter refuses a pack, **Then** nothing more is sent, Charter's refusal is shown as it came beside that pack, those before it read as registered, and those after it as not sent.
-2. **Given** a run, **When** a request goes unanswered, or the status of a registration cannot be read (no answer, or an answer such as 401, 403, 404 or 500 to the status read), **Then** nothing more is sent and that pack reads "no answer: may or may not be registered", with Charter's answer beside it. Only a refused request, or a status that says `refused`, reads "refused".
+2. **Given** a run, **When** a request goes unanswered, or the status of a registration cannot be read (no answer, or an answer such as 401, 403, 404 or 500 to the status read), **Then** nothing more is sent and that pack reads "no answer: may or may not be registered", with Charter's answer beside it. The same holds when the page stops following after ten minutes, and when the request itself is answered with 500, 502 or 504, which does not say whether Charter accepted it. Only a request refused with 4xx or with Charter's own 503, or a status that says `refused`, reads "refused".
 3. **Given** a pack of the list was registered by somebody else after the list was agreed, **When** its turn comes, **Then** it is not replaced, also when the page has read what Charter holds in the meantime: what is sent was fixed at the press. Charter's precondition refusal is shown and the run stops.
 4. **Given** a run is going, **When** the person presses "Stop after this pack", **Then** the pack Charter has accepted is followed to its end and no other is sent.
-5. **Given** a run is going, **When** the person leaves the page, **Then** nothing more is sent. The page says so before the press and all through the run, and also that Charter finishes the pack it has accepted. On return the page shows what Charter holds, and no trace of the run.
-6. **Given** a run ended early, **When** the person wants to go on, **Then** they ask for the list again. It is made from what Charter holds now and needs a new agreement. Nothing is sent again by itself.
+5. **Given** a run is going, also between two packs, **When** anything else on the page would register or preview a pack, **Then** it cannot. **Given** a run is going, **When** the person leaves the page, **Then** nothing more is sent. The page says so before the press and all through the run, and also that Charter finishes the pack it has accepted. On return the page shows what Charter holds, and no trace of the run.
+6. **Given** a run ended early, **When** the person wants to go on, **Then** they ask for the list again. It is made from what Charter holds now and needs a new agreement. Nothing is sent again by itself. A pack that was to be created and is held by now is left as it is, never offered as a replacement. If nothing is left to send, the page says so and there is nothing to agree to.
 7. **Given** a run ended early, **When** the person reads the page, **Then** it says that the registered packs stay, that they are not removed here, and that registering puts a new pack in force nowhere.
 8. **Given** the wanted pack is held and would be replaced, **When** the list is shown, **Then** it says that activations that use it may change, shows its registration state, and says that changes made in Charter to a pack that reads `modified` are lost. After the run, Charter's own notices are shown for every pack.
 9. **Given** a pack reads "no answer", **When** the list is made again, **Then** that pack carries the note that Charter may still be finishing it.
@@ -82,10 +82,10 @@ Charter holds a pack the wanted one builds on, but at another version, under ano
 
 **Acceptance Scenarios**:
 
-1. **Given** Charter holds `foundation` 4.0.0 and the index asks for `==5.1.0`, **When** the list is shown, **Then** both are side by side without a verdict, and the row says that this list changes no held pack, and that asking again gives the same list while Charter holds this version.
+1. **Given** Charter holds `foundation` 4.0.0 and the index asks for `==5.1.0`, **When** the list is shown, **Then** both are side by side without a verdict, and the list says that held packs other than the wanted one are left as they are, and that asking again gives the same list while it is held. It says so with every held pack, whatever its version, so that it is no verdict.
 2. **Given** a pack is held under another id with the same descriptor id, **When** the list is shown, **Then** it counts as held and the row names that id.
 3. **Given** Charter refuses the closure of a held pack, **When** the list is shown, **Then** the row says so in Charter's words.
-4. **Given** another pack holds the id one of the packs would be registered under, **When** the list is shown, **Then** the row says so, and that Charter is asked to create only, so the other pack is not replaced. The run may be started; Charter decides. When it is the wanted pack's own id, its row's "Replace the other pack" stays as it is today.
+4. **Given** another pack holds the id one of the packs would be registered under, **When** the list is shown, **Then** the row says so, and that Charter is asked to create only, so the other pack is not replaced. The run may be started; Charter decides. This holds for the wanted pack too: a list never replaces another pack. Doing that stays with the row's own "Replace", which appears again once the packs it builds on are held.
 
 ### Edge Cases
 
@@ -98,7 +98,7 @@ Charter holds a pack the wanted one builds on, but at another version, under ano
 - **The index names a circle, or a pack before one it builds on**: each pack is listed once, in the index's order; the page does not reorder. Charter refuses.
 - **What Charter holds, or the index, is being read, refused or unavailable**: the list says which, why, and offers to read it again; it cannot be agreed to. "Empty" does not occur: a list has at least the wanted pack.
 - **A revision could not be read**: a pack that would be replaced at that revision cannot be sent; the row says why.
-- **The wanted pack itself is held** (its new version builds on more packs): the missing ones are created, then it is replaced at the revision shown when the person agreed. The button says that it replaces.
+- **The wanted pack itself is held** (its new version builds on more packs): the missing ones are created, then it is replaced at the revision shown when the person agreed. The button says that it replaces ("Register 1 pack and replace planning-analysis").
 - **A held pack whose own closure is refused**: the list stops at held packs, so what that pack misses is not in it. The row shows Charter's refusal.
 - **Charter restarts during a run**: it forgets the registration. The row reads "no answer" and the run stops.
 - **The run is on the other tab**: it stays on top of the page, above both.
@@ -139,8 +139,8 @@ Charter holds a pack the wanted one builds on, but at another version, under ano
 
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
-| NFR-001 | Keyboard and focus | The whole flow works with the keyboard alone, and focus goes exactly here: list opened → its heading; list closed → the button that opened it; agreed → the run's heading; focused control gone → the heading of its region; a pack finished → no move. Only keyboard users are scrolled. | Accessibility | High | Open |
-| NFR-002 | Announcements | A run speaks through one polite announcer: once at the start, once per finished pack with its position among the packs being sent ("3 of 5"), once when a stop is asked for, and once at the end with the counts, the reason and the next step. Rows, spinners, refusals and rereading are silent meanwhile. | Accessibility | High | Open |
+| NFR-001 | Keyboard and focus | The whole flow works with the keyboard alone, and focus goes exactly here: list opened → its heading; list closed → the button that opened it, or the page's heading if that button is gone or disabled; agreed → the run's heading; focused control gone → the heading of its region; a pack finished → no move. The first three always move focus, the fourth only if focus was lost. Only keyboard users are scrolled. | Accessibility | High | Open |
+| NFR-002 | Announcements | A run speaks through one polite announcer: once at the start, once per finished pack with its position among the packs being sent ("3 of 5"), once when a stop is asked for, and once at the end with the last pack, the counts, the reason and the next step. Rows, spinners, refusals and rereading are silent meanwhile. | Accessibility | High | Open |
 | NFR-003 | Not by colour alone | Every state is a word. 0 new axe violations on the page in both themes. | Accessibility | High | Open |
 | NFR-004 | Bounded requests | A run of n packs sends at most n registrations, and one status read at a time. Showing the list sends nothing. | Reliability | High | Open |
 | NFR-005 | No regressions | 100% of the existing web UI and host tests pass, none skipped or weakened; no budget warning. | Quality | High | Open |
@@ -183,7 +183,7 @@ Left for later: a dry run of the whole list before agreeing, uploading several a
 
 - **SC-001**: With nothing held, `event-driven` and the five packs it builds on are registered with two presses instead of six, and without the person choosing an order. - [build] · no-op passable: no
 - **SC-002**: In every way a run can end early, the page's account of each pack equals what Charter holds, or says that there was no answer. - [build] · no-op passable: no
-- **SC-003**: In no test is a held pack replaced that the person was not shown as "replaces". - [ratchet] · no-op passable: yes, paired with SC-001 on the same fixture
+- **SC-003**: What is sent for each pack equals what its row said: "new" only ever as create-only, "replaces" only ever at the revision shown. - [ratchet] · no-op passable: yes, paired with SC-001 on the same fixture
 - **SC-004**: For a refused pack of one's own, every missing pack that the index lists is shown by name. - [build] · no-op passable: no
 
 ## Assumptions

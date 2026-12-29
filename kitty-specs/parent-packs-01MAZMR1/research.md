@@ -35,6 +35,8 @@ Starting from `event-driven` and asking for a dry run of each pack the last refu
 | a held pack whose own closure is refused (made up) | `422 pack_dependency_unknown`, naming the held pack and what *it* misses |
 | `If-None-Match: *` on a held id | `412` at once, no code |
 | a stale `If-Match` | `412` at once, no code |
+| Open Packs v0.6.0 `testing` 5.1.0 or `python` 3.2.0 with `foundation` 4.0.0 held | `422 pack_dependency_out_of_range`, naming range and held version |
+| `foundation` held, then `testing` sent while somebody else has registered `writing`, then `writing` with `If-None-Match: *` | `testing` succeeded, `writing` `412`; the held one is untouched |
 | an older version over a held one | `409 pack_version_conflict` |
 | same version, other content | `409 pack_version_conflict` |
 
@@ -109,3 +111,24 @@ Two fresh reviewers, architecture boundary and user/accessibility, 20 findings.
 | Wording: "not known", "asked", "waiting" | accepted: Domain Language, FR-006 |
 
 Found while drawing: the index table is 1432 px wide in a container of at most 1248 px, so "Preview" and "Register" are off screen at every window width (measured on the registration display branch with v0.4.0; `main` has the same column markup, not measured) (FR-017).
+
+## Reviews of the plan
+
+Two fresh reviewers, front end and reviewer, 20 findings, several found by both. Both said: revise. All are folded in.
+
+| Finding | Disposition |
+|---|---|
+| A list could say "create" and send a replacement, or the reverse, when another pack holds the wanted pack's id (both reviewers) | accepted: action and precondition from one function, a list never replaces another pack; story 4 scenario 4, SC-003 |
+| A list made after "no answer" could offer to replace a pack that was only to be created | accepted: story 2 scenario 6 |
+| Ten minutes of following ends in no defined state (both) | accepted: a third end, "no answer" |
+| A 500 to the request does not prove a refusal | accepted: "no answer" for 500, 502, 504 |
+| A single registration could be sent during a run | accepted: one thing in hand, checked in the state |
+| The present focus code cannot do NFR-001 | accepted |
+| Several live regions, and the last pack's sentence lost | accepted: one standing announcer, one last sentence |
+| Requirements without a design or a test | accepted: table in the plan, fields in the data model |
+| The button's accessible name would hide its new words | accepted |
+| Quickstart: two steps could not give their stated result, and it could not be run from its text (both) | accepted: rewritten; the answers of the two steps recorded against Charter |
+| Pictures against the text: no archive, range not beside the held version, a note only on a difference, the table changed during a run (both) | accepted: drawn again; two pictures added |
+| The directions were not presented fairly | accepted: one table for all three |
+| Falling back to names breaks C-002 | accepted: removed |
+| The run was too large for one package, the size too low | accepted: split, about 900 and 1,400 lines |

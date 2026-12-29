@@ -67,21 +67,23 @@ stateDiagram-v2
     Ended --> Table: close
 ```
 
-**The list** is a pure function of the wanted packs, the index, the holdings and the archive address. It walks `depends_on[].descriptor_pack_id`, looks each id up first among what Charter holds, under whatever pack id, then in the index, stops at held packs, and filters the index in its own order by the ids found, so the published order is kept without sorting. An id found in neither becomes an entry of its own, "not in this index", before the first pack that asks for it. Without a descriptor id it falls back to the name, as the table does.
+**The list** is a pure function of the wanted packs, the index, the holdings and the archive address. It walks `depends_on[].descriptor_pack_id`, looks each id up first among what Charter holds, under whatever pack id, then in the index, stops at held packs, and filters the index in its own order by the ids found, so the published order is kept without sorting. An id found in neither becomes an entry of its own, "not in this index", before the first pack that asks for it. A dependency without a descriptor id is shown by its name as "not in this index"; every release so far has the ids. The function also takes the run before, for its "no answer" packs. When the list comes out different while it is open, the page's announcer says so once.
 
-**The table's button** reads "Register with n others…" when that function finds packs that are neither held nor the wanted one, and as today otherwise. An id in no index counts, so the list opens and says so.
+**The table's button** reads "Register with n others…" when that function finds packs that are neither held nor the wanted one, and as today otherwise. An id in no index counts, so the list opens and says so. If the wanted pack would be replaced it reads "Replace with n others…". The button's accessible name begins with the words it shows; today's `aria-label` would hide them.
 
-**The run** takes a frozen copy: for each entry to send, the source with address and digest, and the precondition. Missing packs get `If-None-Match: *`, the wanted one what `preconditionFor` gives at the press. It never reads the holdings while it goes. They are read once, when it ends.
+**The run** takes a frozen copy: for each entry to send, the source with address and digest, and the precondition. Action and precondition come from one function (data-model.md, "Action and precondition"), so a row cannot say one thing and send another. The run never reads the holdings while it goes, and the page says that the table below shows what was held before. They are read once, when it ends.
 
-**Following** is today's stream, taken out of the constructor as a function from request and precondition to `RegistrationInHand`, used by both the single registration and the run. The run goes to the next only on `state: succeeded`. One correction comes with it, for both: a status read that Charter refuses (401, 403, 404, 500) no longer reads as a refused registration but as "no answer: may or may not be registered", with Charter's problem beside it.
+**One thing in hand.** Single registration, list and run are one value in the state. `submit` and `agree` both refuse while a run or a followed registration is going, also between two packs. The run has its own stream, so that a single submit cannot cancel it.
+
+**Following** is today's stream, taken out of the constructor as a function from request and precondition to `RegistrationInHand`, used by both the single registration and the run. It ends in one of three ways: succeeded, refused, or no answer with a reason. The run goes to the next only on succeeded. "No answer" covers what today reads as a refused registration or as still running: a status read that Charter refuses (401, 403, 404, 500), five unanswered reads, ten minutes of following, and a 500, 502 or 504 to the request. Charter's problem, if any, stays beside it.
 
 **Stop** sets a flag that is looked at before each send. **Leaving** destroys the page's injectable, which ends the stream; the request that is out runs on in Charter.
 
-**One's own pack.** A pure function takes a problem and the index and returns the ids of faults coded `pack_dependency_unknown` or `pack_parent_unresolved` (from `violations`, or the problem itself when there are none), without those in `packs`, each as found, not in the index, or index not read. It looks for descriptor ids by their form, 26 characters of the ULID alphabet. It shows a label and offers the list; it decides nothing else. The form stays mounted and keeps its file.
+**One's own pack.** A pure function takes a problem, the index and what is held, and returns the ids of faults coded `pack_dependency_unknown` or `pack_parent_unresolved` (from `violations`, or the problem itself when there are none), without held ones and those in `packs`, each as found, not in the index, or index not read. It looks for descriptor ids by their form, 26 characters of the ULID alphabet. It shows a label and offers the list; it decides nothing else. The form stays mounted and keeps its file. The refusal stays in the state while its list or run is shown, for the closing sentence and for "no answer".
 
-**Announcing.** The run has one visually hidden `role="status"` element, outside the region that is `aria-live` today. Its rows carry no live role, and `ProblemView`, an alert today, gets an input that turns this off inside a run.
+**Announcing.** The page has one visually hidden `role="status"` element that is always there and empty at first, outside the region that is `aria-live` today. The last pack and the end are one sentence, since two in the same moment would lose the first. Everything else is silent during a run: `ProblemView`, an alert today, and `LoadingIndicator`, a status today, get an input for it, and "Reading what Charter holds again…" is not a live region while a run is shown.
 
-**Focus** follows the table in NFR-001, with the page's present helper that moves focus only if it was lost, and scrolls only for the keyboard.
+**Focus** follows NFR-001. Opening, agreeing and closing move it always; the page's two present code blocks move it only if it was lost, which is right for controls that disappear and for nothing else. They become one small function with that choice and with a fallback to the page's heading. Only keyboard users are scrolled.
 
 **The index table** lets "Depends on" wrap and shows each range there, which brings the buttons back on screen.
 
@@ -90,10 +92,12 @@ stateDiagram-v2
 | What happens | The pack reads | Those after it | Next step the page names |
 |---|---|---|---|
 | all succeeded | Charter's `succeeded` and outcome | none | browse it, or create an activation |
-| request refused (412, 503, …) | refused, with the problem | not sent | what the problem says; for 412: somebody registered it, show the list again |
+| request refused (4xx, or Charter's own 503) | refused, with the problem | not sent | what the problem says; for 412: somebody registered it, show the list again |
 | accepted, then `refused` | refused, with the problem | not sent | show what is still missing; for `pack_dependency_out_of_range`: asking again gives the same list, link to the guide |
 | the request got no answer | no answer | not sent | read again what Charter holds |
+| the request got 500, 502 or 504 | no answer, with Charter's problem | not sent | the same |
 | the status could not be read | no answer, with Charter's problem if any | not sent | the same |
+| followed for ten minutes, still `pending` or `running` | no answer, with Charter's last state | not sent | the same |
 | stop asked for | as Charter ends it | not sent | show what is still missing |
 | page left | (page gone) | not sent | on return, the table shows what is held |
 
@@ -144,7 +148,7 @@ docs/architecture.md, README.md
 - **Relevant requirements**: FR-005, FR-006, NFR-005
 - **Affected surfaces**: `state/registration-follow.ts`, `state/registration.state.ts`, `organisms/registration-status.ts`
 - **Sequencing/depends-on**: none
-- **Risks**: moves a stream with many tests; they must pass before the correction is made
+- **Risks**: moves a stream whose rare ends are hardly tested. Tests for five unanswered reads, ten minutes and a refused status read come first, then the move, then the correction. `claude/explorer-fixes` ends following on a refused submit; that has to survive
 
 ### IC-02: The list
 
@@ -156,34 +160,63 @@ docs/architecture.md, README.md
 
 ### IC-03: The run
 
-- **Purpose**: Send what was agreed, one by one, stop rightly and account for every pack.
-- **Relevant requirements**: FR-003, FR-004, FR-004a, FR-005 to FR-010, NFR-001, NFR-002, NFR-004
-- **Affected surfaces**: `state/registration.state.ts`, `organisms/registration-list.ts`, `organisms/problem-view.ts`, `pages/registration.page.ts`, `docs/architecture.md`, `README.md`
+- **Purpose**: Send what was agreed, one by one, stop rightly and account for every pack. State only, tested without a page.
+- **Relevant requirements**: FR-003, FR-004, FR-004a, FR-005, FR-006, FR-007, FR-009, NFR-004
+- **Affected surfaces**: `state/registration.state.ts`
 - **Sequencing/depends-on**: IC-01, IC-02
-- **Risks**: the costliest failure is here: a precondition taken after the press
+- **Risks**: the costliest failure is here: a precondition taken after the press, or one that does not match its row
+
+### IC-05: The run on the page
+
+- **Purpose**: Show the run, with focus, announcements and every sentence about what stays.
+- **Relevant requirements**: FR-006 to FR-010, FR-016, NFR-001, NFR-002, NFR-003
+- **Affected surfaces**: `organisms/registration-list.ts`, `organisms/problem-view.ts`, `ui/loading-indicator.ts`, `pages/registration.page.ts`, `docs/architecture.md`, `README.md`
+- **Sequencing/depends-on**: IC-03
+- **Risks**: several voices at once; focus on a button that is disabled when the run ends
 
 ### IC-04: One's own pack
 
 - **Purpose**: Say which packs Charter misses for an upload, git or directory registration.
 - **Relevant requirements**: FR-012, FR-013
 - **Affected surfaces**: `state/unheld-packs.ts`, `organisms/unheld-packs.ts`, `pages/registration.page.ts`
-- **Sequencing/depends-on**: IC-02; IC-03 for going on
+- **Sequencing/depends-on**: IC-02; IC-05 for going on, since both change the page
 - **Risks**: depends on the third decision; can be left out without touching the rest
 
-Documentation (FR-016) goes with IC-02 and IC-03, in the same commits.
+Documentation (FR-016) goes with IC-02 and IC-05, in the same commits.
 
 ## Test Strategy
 
 - **Pure functions**: tables of cases for the list (nothing held; some; under another id; another pack on the id; diamond; circle; id in no index; no descriptor id; changed versions give the same list) and for the ids of a refusal (one fault, many, mixed with out of range, `parent_pack`, the dependent's own id, a reworded sentence gives nothing).
-- **The run**, against the fixture port with fake time: every row of the table above. The decisive ones: somebody registers pack 3 while pack 1 runs, and pack 3 still goes out as create-only; a refused status read ends as "no answer"; nothing is sent after a stop.
-- **The page**: focus after each event of NFR-001; the exact sequence of announced sentences for a full run and for a refused one; axe in list, middle, refusal and end, in both themes.
+- **The run**, against the fixture port with fake time: every row of the table above. Every row of "Action and precondition", comparing the words shown with the header sent. The decisive ones: somebody registers pack 3 while pack 1 runs, and pack 3 still goes out as create-only; a refused status read ends as "no answer"; nothing is sent after a stop; a single submit between two packs is not sent; a pack that finished after "no answer" is `leave` in the next list.
+- **The page**: focus after each event of NFR-001; the exact sequence of announced sentences for a full run and for a refused one; axe in list, middle, refusal and end, in both themes; the button's accessible name.
 - **Against the real Charter**: `quickstart.md`, by hand, before landing.
 
 Each test is seen to fail first.
 
+| Requirement | Concern | Checked by | Picture |
+|---|---|---|---|
+| FR-001, FR-002 | IC-02 | list function cases; page: nothing sent on opening | a-plan |
+| FR-003, FR-004, FR-004a, FR-005, FR-007 | IC-03 | run tests, header against row | a-middle, a-replaces |
+| FR-006 | IC-03, IC-05 | one test per row of the ways a run ends | a-refused, a-noanswer, a-end |
+| FR-008, FR-008a | IC-05 | page: the sentences before, during and after; no link inside a running run | a-plan, a-middle, a-refused |
+| FR-009 | IC-03, IC-05 | second list after each kind of end | a-refused |
+| FR-010 | IC-05 | page: only the wanted pack is sent, once | a-plan |
+| FR-011 | IC-02 | same fixture with everything held: no list | none |
+| FR-012 | IC-04 | cases of refusals | own-pack |
+| FR-013 | IC-04 | page: file and fields still there, nothing sent | own-pack |
+| FR-014 | IC-02 | list and table show range and held version, whatever they are | a-misfit |
+| FR-015 | IC-02 | one test per reason, and one that a misfit does not block | none |
+| FR-016 | IC-02, IC-05 | review of the two documents against the spec | none |
+| FR-017 | IC-02 | browser check at 1280 px: table no wider than its container | all |
+| NFR-001, NFR-002, NFR-003 | IC-05 | focus and announcement tests, axe | all |
+| NFR-004 | IC-03 | requests counted in the run tests | none |
+| NFR-005 | all | both suites and the build | none |
+
+Story 1 scenario 7 (the list changed) and story 2 scenario 9 (the note after "no answer") are tested with IC-05 and IC-02. Not drawn: a run stopped by the person, and an index that was not read; both use the words of the spec in layouts already shown.
+
 ## Rough size
 
-About 650 lines of product code and 1,000 of tests in four work packages (IC-01 to IC-04), one page touched, no host change.
+About 900 lines of product code and 1,400 of tests in five work packages, one page touched, no host change. An estimate, not measured; the first one (650 and 1,000) left out what the reviews of this plan found.
 
 ## Complexity Tracking
 

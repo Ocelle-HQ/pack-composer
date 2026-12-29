@@ -2,31 +2,45 @@
 
 The example is `event-driven` from Open Packs v0.4.0, which builds on five packs. Charter already holds `foundation`; five packs are sent.
 
-They were drawn with a throwaway prototype on top of the registration display work, in Pack Composer's own look, 1280 px wide at double resolution. The prototype is not in the repository. Its answers from Charter are stand-ins: the sentences of refusals are ones Charter rc.10 really gave, but the refusal halfway did not happen to `refactoring` for real.
+They were drawn with a throwaway prototype on top of the registration display work, in Pack Composer's own look, 1280 px wide at double resolution. The prototype is not in the repository. Its answers from Charter are stand-ins: the sentences of refusals are ones Charter rc.10 really gave, but the refusal halfway did not happen to `refactoring` for real. Colours are reduced to 256 to keep the files small.
 
-## A: one agreed list (recommended)
+## Side by side
 
-One press shows all missing packs in order, one more registers them one after the other. The first that does not succeed ends it.
+| | A: one agreed list | B: one at a time | C: ask Charter first |
+|---|---|---|---|
+| Presses for `event-driven` | 2 | 1 to open, then 5 | 2 |
+| Where the list comes from | the index | the index | Charter's refusals, named with the index |
+| Known before the first pack is stored | what is missing, held versions beside asked ranges | the same | also whether Charter accepts the content of each pack, and some misfits |
+| What one press can do | up to all missing packs, not undone when a later one is refused | one pack | as A |
+| Leaving the page halfway | ends the run; one pack may still finish | nothing is running between presses | as A |
+| Rule that has to change | `docs/architecture.md`: follow the index's dependencies | the same | reading pack ids out of a sentence Charter's contract says is for people only |
+| Archives fetched | once | once | twice |
+| Size | about 900 lines and tests | about a third less | about a quarter more |
+| Main risk | an account of a half-finished run that is wrong | a person gives up or loses the thread halfway | breaks when Charter rewords a sentence |
+
+**Recommended: A.** The order is the tedious part, and it is settled in one look; everything that will be sent is on screen before the person agrees. **B** is the choice if no press should ever store more than one pack. **C** is the choice if Charter gets a field for the missing ids, or if knowing about bad content first is worth fetching twice: it would have shown before storing anything that Charter rc.10 refuses the latest Open Packs.
+
+## A: one agreed list
 
 | Moment | Light | Dark |
 |---|---|---|
 | Before anything is sent | [light](a-plan-light.png) | [dark](a-plan-dark.png) |
 | The middle | [light](a-middle-light.png) | [dark](a-middle-dark.png) |
 | Refused halfway | [light](a-refused-light.png) | [dark](a-refused-dark.png) |
+| No answer halfway | [light](a-noanswer-light.png) | [dark](a-noanswer-dark.png) |
 | The end | [light](a-end-light.png) | [dark](a-end-dark.png) |
 | A held pack is at another version (Open Packs v0.6.0) | [light](a-misfit-light.png) | [dark](a-misfit-dark.png) |
-
-Why this one: the order is the tedious part, and it is settled in one look. Everything that will be sent is on screen before the person agrees, and a stopped run leaves only packs that are valid by themselves.
+| The wanted pack is held and would be replaced (v0.6.0) | [light](a-replaces-light.png) | [dark](a-replaces-dark.png) |
 
 ## B: one at a time
 
-The page shows the way and which pack is next. Every pack has its own press. Nothing ever follows by itself, and there is no run to stop; five packs are five presses.
+The page shows the way and which pack is next. Every pack has its own press, and nothing follows by itself.
 
 [Before](b-plan-light.png) · [middle](b-middle-light.png) · [refused](b-refused-light.png) · [end](b-end-light.png)
 
 ## C: ask Charter first
 
-Charter is asked to try each pack without storing it, and its refusals say what is missing. The list then comes from Charter and not from the index. The price: every archive is fetched twice, and the page has to read pack ids out of a sentence Charter's contract says is only for people.
+Charter is asked to try each pack without storing it, and its refusals say what is missing.
 
 [Before](c-plan-light.png) · [middle](c-middle-light.png) · [refused](c-refused-light.png) · [end](c-end-light.png)
 
