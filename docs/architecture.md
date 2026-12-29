@@ -121,6 +121,8 @@ A person reads something again with "Read again" or a button in a section; the p
   press or a held key sends nothing (`ui/hold-focus.ts`). Every other button is disabled meanwhile.
 - **One change at a time, from what is shown.** The next one can be made once the page has read again what the last one
   was made from. In between, it would name a revision already used up.
+- **What an answer takes away hands the focus on.** In the list of an activation it goes to the row that is there now, to
+  its link and not to a button that would change another artefact. When no row is left, the section takes it.
 
 ## What is deliberately not here
 
