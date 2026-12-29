@@ -149,7 +149,10 @@ function openWith(page: PageCase, kinds: Result<KindTaxonomy>) {
 }
 
 describe('The Kind filter', () => {
-  afterEach(() => TestBed.resetTestingModule());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    TestBed.resetTestingModule();
+  });
 
   for (const page of [PACK, ACTIVATION]) {
     describe(`of ${page.name}`, () => {
@@ -262,6 +265,26 @@ describe('The Kind filter', () => {
         await view.settle();
         expect(view.offered()).toEqual(page.offered);
         expect(document.activeElement === link).toBe(true);
+      });
+
+      it('gives the filter the focus without scrolling away from what the person reads', async () => {
+        const view = await openWith(page, REFUSED);
+        const focus = vi.spyOn(HTMLSelectElement.prototype, 'focus');
+        view.port.kindsAnswer = KINDS;
+        await view.press('Try again');
+        expect(view.focused()).toBe('the Kind filter');
+        expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
+      });
+
+      it('leaves the focus on nothing when the person left the button and the kinds are refused again', async () => {
+        const view = await openWith(page, REFUSED);
+        const answer = view.port.holdKinds();
+        await view.press('Try again');
+        view.button('Try again').blur();
+        answer(REFUSED);
+        await view.settle();
+        expect(view.status()).toBe('The kinds still could not be read.');
+        expect(view.focused()).toBe('nothing');
       });
     });
   }

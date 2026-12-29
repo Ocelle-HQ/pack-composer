@@ -71,13 +71,13 @@ export class KindFilter {
   private asked = false;
 
   constructor() {
-    // An answer takes the button away, and the focus with it.
+    // An answer takes the button away, and the focus with it. The person may have scrolled on by then.
     afterRenderEffect(() => {
       if (this.view().refreshing || !this.asked) return;
       this.asked = false;
       const select = this.select().nativeElement;
       const { activeElement, body } = select.ownerDocument;
-      if (!this.unread() && activeElement === body) select.focus();
+      if (!this.unread() && activeElement === body) select.focus({ preventScroll: true });
     });
   }
 
