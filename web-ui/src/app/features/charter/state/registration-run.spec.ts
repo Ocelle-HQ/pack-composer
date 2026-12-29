@@ -231,6 +231,23 @@ describe('registrationRun', () => {
     });
   });
 
+  it('sends what was agreed when the list it was given is changed afterwards', async () => {
+    const port = new SlowPort();
+    const packs = agreed(listFor(new Map()));
+    const given = [...packs];
+    const said: RegistrationRun[] = [];
+    const run = registrationRun(given, (r, p) => followRegistration(port, r, p), () => false);
+    given[1] = { ...given[1], precondition: { ifMatch: '"sha256:theirs"' } };
+    expect(port.calls).toEqual([]);
+    run.subscribe((r) => said.push(r));
+    await vi.advanceTimersByTimeAsync(ANSWER_MS);
+    given.splice(3, 1);
+    await vi.advanceTimersByTimeAsync(LONG);
+    expect(said.at(-1)?.packs.map((p) => p.agreed)).toEqual(packs);
+    const sent = port.calls.filter((c) => c.method === 'registerFromSource').map((c) => [(c.args[0] as PackSource).packId, c.args[2]]);
+    expect(sent).toEqual(NAMES.map((name) => [name, { ifNoneMatch: '*' }]));
+  });
+
   describe('sends nothing more once it is unsubscribed from', () => {
     const moments: [string, number][] = [
       ['while a request is out', PACK_MS + 100],

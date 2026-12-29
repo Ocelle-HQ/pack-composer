@@ -1,4 +1,4 @@
-import { EMPTY, concatMap, defer, of, startWith, type Observable } from 'rxjs';
+import { EMPTY, concatMap, of, startWith, type Observable } from 'rxjs';
 
 import type { RegistrationPrecondition } from '../data-access/charter.models';
 import type { RegistrationInHand, RegistrationRequest } from './registration-follow';
@@ -33,17 +33,19 @@ export interface RegistrationRun {
  *
  * It says where the run stands before each pack is sent, at each answer, and at
  * the end; with nothing agreed to there is no run. `follow` must send nothing
- * before it is subscribed to.
+ * before it is subscribed to, and its last word must carry an `end`: without one
+ * the run stays without an end too.
  */
 export function registrationRun(
   packs: readonly AgreedPack[],
   follow: (request: RegistrationRequest, precondition: RegistrationPrecondition) => Observable<RegistrationInHand>,
   stopAsked: () => boolean,
 ): Observable<RegistrationRun> {
+  const toSend = [...packs];
   /** Sends the pack at this position; every pack before it succeeded, as `before` tells. */
   const send = (at: number, before: readonly RunPack[]): Observable<RegistrationRun> => {
-    const agreed = packs[at];
-    const later = packs.slice(at + 1);
+    const agreed = toSend[at];
+    const later = toSend.slice(at + 1);
     const standing = (inHand: RegistrationInHand | null, end: RunEnd | null): RegistrationRun => ({
       packs: [
         ...before,
@@ -63,5 +65,5 @@ export function registrationRun(
       startWith(standing(null, null)),
     );
   };
-  return packs.length ? defer(() => send(0, [])) : EMPTY;
+  return toSend.length ? send(0, []) : EMPTY;
 }
