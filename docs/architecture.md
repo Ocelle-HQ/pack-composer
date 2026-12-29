@@ -76,10 +76,10 @@ Rules the code keeps:
   follows it with an RxJS stream (one request, then one status read at a time, a second after each answer; a few
   unanswered reads in a row are tolerated; a new request cancels the old). It ends as succeeded, as refused, or without
   an answer: the request got none or a `5xx` other than Charter's `503`, the status could not be read, or ten minutes
-  passed. Then the page says that the pack may or may not be registered, and does not call it a refusal. Only the
-  registration in hand is shown. The Open Packs index is read through the host
-  (`/host/open-packs-index`), which reads it from the configured release, URL or file on every request and keeps no
-  copy. The index is discovery only; Charter says what is registered.
+  passed. Then the page says that the pack may or may not be registered (for a dry run, only that the preview's result
+  is not known), and does not call it a refusal. Only the registration in hand is shown. The Open Packs index is read
+  through the host (`/host/open-packs-index`), which reads it from the configured release, URL or file on every request
+  and keeps no copy. The index is discovery only; Charter says what is registered.
 - **Feature boundaries.** The Charter feature owns its port and state. Pages communicate through the URL. There is no
   global store and no event bus.
 

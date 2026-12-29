@@ -107,7 +107,7 @@ export function followRegistration(
           const note =
             result.kind === 'unavailable'
               ? end
-                ? `Charter did not answer ${misses} status reads in a row; this page stopped following. The registration may still finish: read the offering.`
+                ? `Charter did not answer ${misses} status reads in a row; this page stopped following${request.dryRun ? '.' : '. The registration may still finish: read the offering.'}`
                 : 'Charter did not answer the last status read; still following.'
               : undefined;
           // A 412 to the status read itself is not about the pack.
@@ -122,7 +122,7 @@ export function followRegistration(
               ...last,
               following: false,
               end: 'noAnswer',
-              note: 'This page stopped following after ten minutes; the registration may still finish. Read the offering.',
+              note: `This page stopped following after ten minutes${request.dryRun ? '.' : '; the registration may still finish. Read the offering.'}`,
             })
           : EMPTY,
       );

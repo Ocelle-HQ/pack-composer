@@ -25,8 +25,8 @@ describe('following a registration in the page state', () => {
   });
 
   /** The state after an upload was sent to a Charter that gives this answer to every status read. */
-  async function sent(registration: Answer) {
-    const port = new FixtureCharterPort({ registration });
+  async function sent(registration: Answer, answers: ConstructorParameters<typeof FixtureCharterPort>[0] = {}) {
+    const port = new FixtureCharterPort({ registration, ...answers });
     TestBed.configureTestingModule({ providers: [RegistrationState, { provide: CharterPort, useValue: port }] });
     const state = TestBed.inject(RegistrationState);
     // Let the offering and the held revisions be read first.
@@ -73,6 +73,13 @@ describe('following a registration in the page state', () => {
     expect(statusReads(port)).toBe(1);
   });
 
+  it('names no end when nothing was sent', async () => {
+    const { port, state } = await sent(PENDING, { pack: refused({ title: 'Internal error', status: 500 }) });
+    expect(state.inHand()).toMatchObject({ following: false, unsent: true });
+    expect(state.inHand()?.end).toBeUndefined();
+    expect(port.calls.some((c) => c.method === 'registerFromArchive')).toBe(false);
+  });
+
   it('does not take a 412 to a status read for a changed pack', async () => {
     const { port, state } = await sent(refused({ title: 'Precondition Failed', status: 412 }));
     const before = port.calls.filter((c) => c.method === 'offering').length;
@@ -89,10 +96,10 @@ describe('followRegistration', () => {
   afterEach(() => vi.useRealTimers());
 
   /** Everything said while a registration is followed for longer than ten minutes. */
-  async function follow(answers: { request?: Answer; status?: Answer }) {
+  async function follow(answers: { request?: Answer; status?: Answer }, dryRun = false) {
     const port = new FixtureCharterPort({ registerFromArchive: answers.request ?? PENDING, registration: answers.status });
     const said: RegistrationInHand[] = [];
-    const following = followRegistration(port, UPLOAD, { ifNoneMatch: '*' }).subscribe((h) => said.push(h));
+    const following = followRegistration(port, { ...UPLOAD, dryRun }, { ifNoneMatch: '*' }).subscribe((h) => said.push(h));
     await vi.advanceTimersByTimeAsync(700_000);
     expect(following.closed).toBe(true);
     return said;
@@ -142,6 +149,28 @@ describe('followRegistration', () => {
   for (const [where, answers, stale] of changed) {
     it(`${stale ? 'takes' : 'does not take'} a 412 ${where} for a changed pack`, async () => {
       expect((await follow(answers)).at(-1)?.stale).toBe(stale);
+    });
+  }
+
+  it('counts only unanswered status reads in a row', async () => {
+    const port = new FixtureCharterPort({ registerFromArchive: PENDING });
+    const lost: Answer[] = Array(4).fill(unavailable('charter', 'blip'));
+    const answers = [...lost, status('running'), ...lost, status('succeeded')];
+    port.registration = () => Promise.resolve(answers.shift()!);
+    const said: RegistrationInHand[] = [];
+    followRegistration(port, UPLOAD, { ifNoneMatch: '*' }).subscribe((h) => said.push(h));
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(said.at(-1)).toMatchObject({ following: false, end: 'succeeded' });
+    expect(answers).toEqual([]);
+  });
+
+  const previews: [string, Answer, string][] = [
+    ['five unanswered reads', unavailable('charter', 'blip'), 'Charter did not answer 5 status reads in a row; this page stopped following.'],
+    ['ten minutes', PENDING, 'This page stopped following after ten minutes.'],
+  ];
+  for (const [when, answer, note] of previews) {
+    it(`says of a preview only that it stopped following after ${when}`, async () => {
+      expect((await follow({ status: answer }, true)).at(-1)?.note).toBe(note);
     });
   }
 
