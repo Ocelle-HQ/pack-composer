@@ -25,8 +25,10 @@ const FAULT = refused({ title: 'Stale input', status: 500, code: 'stale_input' }
  */
 class ChangingCharter extends FixtureCharterPort {
   revision = 1;
-  /** What every request is answered with, when it is not the truth. */
+  /** Answers the lists and the activation instead of the truth. */
   failure: Result<never> | null = null;
+  /** Whether every page after the first is refused, as when somebody goes on changing it. */
+  refusesEveryCursor = false;
   /** Whether the answers of the list wait for the test to let them through. */
   slow = false;
   private readonly waiting: (() => void)[] = [];
@@ -36,13 +38,13 @@ class ChangingCharter extends FixtureCharterPort {
   }
 
   private list<T>(cursor: string | undefined, size: number | undefined, shape: (ids: string[], paging: PageInfo) => T): Promise<Result<T>> {
-    const answer = this.failure ?? this.page(cursor, size ?? 2, shape);
+    const answer = this.failure ?? this.page(cursor, (!this.refusesEveryCursor && size) || 2, shape);
     return this.slow ? new Promise((resolve) => this.waiting.push(() => resolve(answer))) : Promise.resolve(answer);
   }
 
   private page<T>(cursor: string | undefined, pageSize: number, shape: (ids: string[], paging: PageInfo) => T): Result<T> {
     const [revision, position] = cursor?.split('/') ?? [];
-    if (cursor && revision !== String(this.revision)) return refused({ title: 'Bad Request', status: 400, detail: `Not "${cursor}".` });
+    if (cursor && (this.refusesEveryCursor || revision !== String(this.revision))) return refused({ title: 'Bad Request', status: 400, detail: `Not "${cursor}".` });
     const start = Number(position ?? 0);
     const ids = Array.from({ length: 7 }, (_, i) => `R${this.revision}_${i + 1}`).slice(start, start + pageSize);
     const hasNextPage = start + pageSize < 7;
@@ -170,11 +172,7 @@ describe.each(PAGES)('A list that Charter does not continue: the artefacts of $o
   it('says it again when Charter refuses again, and asks for nothing without a press', async () => {
     const { port, ids, labels, press, settle, times } = await refusedPlace();
     const reads = () => port.calls.filter((c) => c.method === read && c.args[1] !== undefined).length;
-    // Every page after the first is refused, as when somebody goes on changing it.
-    const { packArtifacts, effectiveArtifacts } = port;
-    port.packArtifacts = (...args) => (args[2] ? Promise.resolve(LOST) : packArtifacts.apply(port, args));
-    port.effectiveArtifacts = (...args) =>
-      args[1]?.pageCursor ? Promise.resolve(LOST) : effectiveArtifacts.apply(port, args[1] ? [args[0], { ...args[1], pageSize: 2 }] : args);
+    port.refusesEveryCursor = true;
     await press();
     expect(ids()).toEqual(['R2_1', 'R2_2']);
     expect(labels()).toEqual([AGAIN]);
@@ -196,8 +194,6 @@ describe.each(PAGES)('A list that Charter does not continue: the artefacts of $o
     expect(ids()).toEqual(['R1_1', 'R1_2', 'R1_3', 'R1_4']);
   });
 });
-
-const LOST = refused({ title: 'Bad Request', status: 400, detail: 'Not that.' });
 
 describe('What the page of an activation says around such a list', () => {
   const header = () => el.querySelector('header')!.textContent;

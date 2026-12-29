@@ -56,7 +56,10 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
   let generation = 0;
   let current: P | undefined;
   let lastPageStart: number | null = null;
-  /** The most rows shown for these params after "Load more", and how many pages were asked for to see them. */
+  /**
+   * How many rows a list read again asks for, and in how many requests at most:
+   * what "Load more" brought, and one page more once the list starts over.
+   */
   let wanted = 0;
   let pages = 1;
   /** How many rows Charter gives in a page when it is asked for no size. */
@@ -65,9 +68,9 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
   let startingOver = false;
 
   /**
-   * Reads as many rows as were shown, from the first page on: a cursor from
-   * before a change is refused after it. The new rows are shown once all are in,
-   * so old and new never mix. It takes no more requests than there were before.
+   * Reads `wanted` rows in at most `pages` requests, from the first page on: a
+   * cursor from before a change is refused after it. The new rows are shown once
+   * all are in, so old and new never mix.
    * Rows after the first `shownBefore` count as a later page.
    */
   const read = async (params: P, gen: number, shownBefore: number) => {
