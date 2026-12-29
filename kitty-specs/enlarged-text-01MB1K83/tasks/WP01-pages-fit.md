@@ -15,6 +15,7 @@ requirement_refs:
 - C-003
 planning_base_branch: claude/mission-enlarged-text
 merge_target_branch: claude/mission-enlarged-text
+branch_strategy: Planning artifacts for this mission were generated on claude/mission-enlarged-text. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into claude/mission-enlarged-text unless the human explicitly redirects the landing branch.
 subtasks:
 - T001
 - T002
