@@ -279,6 +279,18 @@ describe('RegistrationState, with a list or a run in hand', () => {
     expect(await run('testing')).toEqual(['writing']);
   });
 
+  it('keeps the note about a replacement without an answer: that Charter holds the pack says nothing about it', async () => {
+    const s = await listed(new HoldingFixturePort(['architecture', 'event-driven'], { 'event-driven': { request: unavailable('charter', 'connection reset') } }));
+    expect(s.state.list()?.entries.find((e) => e.wanted)?.unanswered).toBe(false);
+    s.state.agree();
+    await pass(LONG);
+    expect(s.preconditions()).toEqual([{ ifMatch: expect.any(String) }]);
+    s.state.showMissing();
+    await pass();
+    expect(s.rows()?.at(-1)).toEqual(['event-driven', 'replace']);
+    expect(s.state.list()?.entries.find((e) => e.wanted)?.unanswered).toBe(true);
+  });
+
   it('notes a single registration without an answer for the next list, but not a preview', async () => {
     const s = await stateOf(new HoldingFixturePort(['foundation'], { testing: { request: unavailable('charter', 'connection reset') } }));
     const noted = async (dryRun: boolean) => {
