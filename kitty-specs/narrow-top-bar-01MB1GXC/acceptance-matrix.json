@@ -40,8 +40,8 @@
       "proof_type": "automated_test",
       "evidence": "research/browser-checks.patch: e2e/top-bar.spec.ts",
       "pass_fail": "pass",
-      "verified_by": "claude::reviewer-renata",
-      "verified_at": "2026-12-29T18:57:03.537016+00:00",
+      "verified_by": "claude::implementer-ivan",
+      "verified_at": "2026-12-29T18:57:50.879860+00:00",
       "notes": "A guard: green before and after."
     },
     {
