@@ -82,7 +82,7 @@ A person with text at the normal size sees every page as before, on a phone and 
 
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
-| C-001 | Styles only | Only classes and one style rule change. No new component, script or dependency. | Scope | High | Open |
+| C-001 | Styles only | Only classes, one style rule (`fact-list`) and the styles of the table of violations change. No new component, script or dependency. | Scope | High | Open |
 | C-002 | Merges with open work | No conflict with pull request 22. Where another open branch rewrites the same lines, the resolution is written down (`research.md`). | Technical | High | Open |
 | C-003 | Browser check waits for 22 | As in the mission before: kept as a patch in this folder, proven red and green in a trial merge. This needs the operator's exception to PC-009; `landing-review.md` will hold its state. | Quality | High | Open |
 

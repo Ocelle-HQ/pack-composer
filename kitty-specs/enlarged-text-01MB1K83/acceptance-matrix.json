@@ -6,53 +6,53 @@
   "criteria": [
     {
       "criterion_id": "FR-001",
-      "description": "Verify FR-001 is satisfied",
+      "description": "With text at 200% no page, tab or state after an action is wider than the window at nine widths from 320 to 1280 px.",
       "proof_type": "automated_test",
-      "evidence": null,
+      "evidence": "research/browser-checks.patch: e2e/enlarged-text.spec.ts",
       "pass_fail": "pending",
       "verified_by": null,
       "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "notes": "Red before and green with the change, in light and dark, in Chromium."
     },
     {
       "criterion_id": "FR-002",
-      "description": "Verify FR-002 is satisfied",
+      "description": "Where two columns do not fit, each value stands below its name; at 100% from 320 px there are two columns.",
       "proof_type": "automated_test",
-      "evidence": null,
+      "evidence": "research/browser-checks.patch: e2e/enlarged-text.spec.ts",
       "pass_fail": "pending",
       "verified_by": null,
       "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "notes": "Red before and green with the change, in light and dark, in Chromium."
     },
     {
       "criterion_id": "FR-003",
-      "description": "Verify FR-003 is satisfied",
+      "description": "A name of 40 characters widens no page at 100% and 200%, but for the two exceptions in the spec; no label of a button breaks.",
       "proof_type": "automated_test",
-      "evidence": null,
+      "evidence": "research/browser-checks.patch: e2e/enlarged-text.spec.ts",
       "pass_fail": "pending",
       "verified_by": null,
       "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "notes": "Red before and green with the change, in light and dark, in Chromium."
     },
     {
       "criterion_id": "FR-004",
-      "description": "Verify FR-004 is satisfied",
+      "description": "At 100% every page whose values fitted before looks the same, but for the table of violations below 896 px.",
       "proof_type": "automated_test",
-      "evidence": null,
+      "evidence": "research.md, Results",
       "pass_fail": "pending",
       "verified_by": null,
       "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "notes": "136 pairs of pictures of pages and tabs, and a reviewer's 1056 pairs of states, in Chromium. The exception below 896 px waits for the operator (PC-014)."
     },
     {
       "criterion_id": "FR-005",
-      "description": "Verify FR-005 is satisfied",
+      "description": "Order, names and roles are the same for a screen reader.",
       "proof_type": "automated_test",
-      "evidence": null,
+      "evidence": "research.md, Results",
       "pass_fail": "pending",
       "verified_by": null,
       "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "notes": "No template order changed. The accessibility tree of Chromium is the same before and after."
     }
   ],
   "negative_invariants": []
