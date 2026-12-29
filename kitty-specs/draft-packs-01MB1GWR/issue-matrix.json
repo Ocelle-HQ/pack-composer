@@ -13,7 +13,7 @@
       "wp": null
     },
     "#6": {
-      "evidence_ref": "spec.md user stories 1 to 4 and 6; plan.md pull requests 1 to 6. Design only.",
+      "evidence_ref": "spec.md user stories 1 to 4 and 6; plan.md pull requests 1 to 6. The operator chose direction A. Step 1 is built (WP01).",
       "fr": null,
       "nfr": null,
       "repo": null,
