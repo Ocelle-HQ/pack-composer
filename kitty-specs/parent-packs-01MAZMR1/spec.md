@@ -140,7 +140,7 @@ Charter holds a pack the wanted one builds on, but at another version, under ano
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
 | NFR-001 | Keyboard and focus | The whole flow works with the keyboard alone, and focus goes exactly here: list opened → its heading; list closed → the button that opened it; agreed → the run's heading; focused control gone → the heading of its region; a pack finished → no move. Only keyboard users are scrolled. | Accessibility | High | Open |
-| NFR-002 | Announcements | A run speaks through one polite announcer: once at the start, once per finished pack with its position ("3 of 6"), once when a stop is asked for, and once at the end with the counts, the reason and the next step. Rows, spinners, refusals and rereading are silent meanwhile. | Accessibility | High | Open |
+| NFR-002 | Announcements | A run speaks through one polite announcer: once at the start, once per finished pack with its position among the packs being sent ("3 of 5"), once when a stop is asked for, and once at the end with the counts, the reason and the next step. Rows, spinners, refusals and rereading are silent meanwhile. | Accessibility | High | Open |
 | NFR-003 | Not by colour alone | Every state is a word. 0 new axe violations on the page in both themes. | Accessibility | High | Open |
 | NFR-004 | Bounded requests | A run of n packs sends at most n registrations, and one status read at a time. Showing the list sends nothing. | Reliability | High | Open |
 | NFR-005 | No regressions | 100% of the existing web UI and host tests pass, none skipped or weakened; no budget warning. | Quality | High | Open |
