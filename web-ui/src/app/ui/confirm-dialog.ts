@@ -1,4 +1,13 @@
-import { Component, computed, input, model, output } from '@angular/core';
+import {
+  afterRenderEffect,
+  Component,
+  computed,
+  ElementRef,
+  input,
+  model,
+  output,
+  viewChild,
+} from '@angular/core';
 import type { BrnDialogState } from '@spartan-ng/brain/dialog';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
@@ -23,9 +32,13 @@ export interface ConfirmDialogResult {
       (stateChanged)="onStateChanged($event)"
       (closed)="onDismissed()"
     >
-      <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+      <hlm-alert-dialog-content
+        #content
+        *hlmAlertDialogPortal="let ctx"
+        class="max-h-dvh overflow-y-auto wrap-anywhere"
+      >
         <hlm-alert-dialog-header>
-          <h2 hlmAlertDialogTitle>{{ title() }}</h2>
+          <h2 #heading hlmAlertDialogTitle>{{ title() }}</h2>
           @if (description()) {
             <p hlmAlertDialogDescription>{{ description() }}</p>
           }
@@ -85,6 +98,30 @@ export class ConfirmDialog {
   protected readonly dialogState = computed<BrnDialogState>(() =>
     this.open() ? 'open' : 'closed',
   );
+
+  private readonly content = viewChild('content', { read: ElementRef<HTMLElement> });
+  private readonly heading = viewChild.required('heading', { read: ElementRef<HTMLElement> });
+
+  constructor() {
+    afterRenderEffect((onCleanup) => {
+      const content = this.content()?.nativeElement;
+      if (!content) return;
+      if (content.scrollHeight > content.clientHeight) {
+        // The focus would start on a button and scroll the question out of sight. Set here and not in the template
+        // or in a later phase: the dialog looks for its start right after this render.
+        const heading = this.heading().nativeElement;
+        heading.tabIndex = -1;
+        heading.setAttribute('cdkFocusInitial', '');
+      }
+      if (typeof ResizeObserver === 'undefined') return;
+      // Keeps a control that has the focus in sight. Not the heading: a person who reads keeps their place.
+      const observer = new ResizeObserver(() =>
+        content.querySelector(':focus:not(h2)')?.scrollIntoView({ block: 'nearest' }),
+      );
+      observer.observe(content);
+      onCleanup(() => observer.disconnect());
+    });
+  }
 
   protected onStateChanged(state: BrnDialogState): void {
     this.open.set(state === 'open');
