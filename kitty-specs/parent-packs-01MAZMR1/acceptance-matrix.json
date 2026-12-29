@@ -68,11 +68,11 @@
       "criterion_id": "FR-006",
       "description": "Verify FR-006 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "registration-list.spec.ts (organism): 'says which pack is in hand and how each stands, with no link and one button'; registration-list.spec.ts (page): 'is what is read after it, for a pack that was held, sent or not sent'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:15:13.165655+00:00",
+      "notes": "Also done with the finished page, the real host, Charter rc.10 and published archives"
     },
     {
       "criterion_id": "FR-007",
