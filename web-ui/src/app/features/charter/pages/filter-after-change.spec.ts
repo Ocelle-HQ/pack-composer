@@ -3,7 +3,7 @@ import type { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { FETCH, provideCharterHttp } from '../data-access';
+import { CharterPort, FETCH, provideCharterHttp } from '../data-access';
 import { PackState } from '../state';
 import { ActivationPage } from './activation.page';
 import { PackPage } from './pack.page';
@@ -531,6 +531,18 @@ describe('A note on a pack', () => {
     await letAllThrough(PACK);
     expect(note()).toBe('');
     expect(wasSeen()).toBe(false);
+  });
+});
+
+describe('When the question about a pack breaks', () => {
+  it('the page says that list and facts may not match', async () => {
+    const charter = new Charter();
+    charter.count = 1;
+    const { choose, note } = await open(OF_PACK, charter);
+    vi.spyOn(TestBed.inject(CharterPort), 'pack').mockRejectedValue(new Error('broken'));
+    charter.packs['extra'] = 'two';
+    await choose('tactic');
+    expect(note()).toBe(OF_PACK.note);
   });
 });
 

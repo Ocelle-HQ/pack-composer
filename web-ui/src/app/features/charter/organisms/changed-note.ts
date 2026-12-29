@@ -17,7 +17,7 @@ import { focusPart } from './focus-part';
     @if (show()) {
       <div class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-caution-border bg-caution-surface p-3">
         <div class="grid text-sm *:col-start-1 *:row-start-1">
-          <!-- While a press is answered the sentence gives way, so it is said again if it still holds. Its room stays, so that the button does not move. -->
+          <!-- While a press is answered the sentence gives way, so it is said again if it still holds. Its room stays, so that the button keeps its place in the note. -->
           @if (pressed()) {
             <p class="invisible" aria-hidden="true">{{ message() }}</p>
             <app-announced-note class="text-foreground! text-sm!" message="Reading Charter again…" />

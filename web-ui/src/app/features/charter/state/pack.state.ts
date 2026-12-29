@@ -62,7 +62,8 @@ export class PackState {
     const pack = this.pack.view();
     if (isReading(pack) || isReading(this.artifacts.view()) || this.apart.isLoading()) return 'reading';
     if (!this.artifacts.firstPage() || !pack.data) return 'unknown';
-    return this.apart.value() ? 'differ' : 'same';
+    // A comparison that failed has no value.
+    return this.apart.hasValue() && !this.apart.value() ? 'same' : 'differ';
   });
 
   select(packId: string): void {
