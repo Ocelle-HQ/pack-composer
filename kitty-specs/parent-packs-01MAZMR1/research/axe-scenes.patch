@@ -1,8 +1,8 @@
 diff --git a/web-ui/e2e/accessibility.spec.ts b/web-ui/e2e/accessibility.spec.ts
-index 9e75ab3..faac643 100644
+index 9e75ab3..78b1033 100644
 --- a/web-ui/e2e/accessibility.spec.ts
 +++ b/web-ui/e2e/accessibility.spec.ts
-@@ -402,3 +402,147 @@ test('a refused page is not accepted as ready', async ({ page }) => {
+@@ -402,3 +402,183 @@ test('a refused page is not accepted as ready', async ({ page }) => {
  
    await expect(expectReady(page, [breadcrumb], 1_000)).rejects.toThrow('app-problem-view');
  });
@@ -18,7 +18,8 @@ index 9e75ab3..faac643 100644
 +  ['the end', 'plan', /^All 5/, true],
 +  ['the end of a run that replaced, with an activation affected', 'affected&replaces', /^All 5/, true],
 +  ['a refusal for a pack removed meanwhile', 'gone', /^Stopped at/, true],
-+  ['a refusal of a taken id', 'taken', /^Stopped at/, true],
++  ['a list with a taken id', 'taken', /^event-driven builds on/, false],
++  ['a refusal of an id taken meanwhile', 'meanwhile', /^Stopped at/, true],
 +];
 +for (const [name, scene, heading, agree] of LIST) {
 +  test(`list: no accessibility error in ${name}`, async ({ page }) => {
@@ -55,6 +56,41 @@ index 9e75ab3..faac643 100644
 +    }
 +  });
 +}
++
++for (const width of [1280, 320]) {
++  test(`list: no accessibility error where another pack holds an id, before and after a run, at ${width} px`, async ({ page }) => {
++    await page.setViewportSize({ width, height: 900 });
++    const check = async () => {
++      await expect(page.locator('#reg-list-reason')).toHaveText('This list cannot be agreed to while another pack holds the id writing.');
++      await expect(page.getByRole('button', { name: /^Register these \d packs$/ })).toBeDisabled();
++      await expect(button(page, 'Ask Charter for event-driven alone')).toBeEnabled();
++      await expectTheme(page);
++      await page.waitForTimeout(500);
++      await page.evaluate(() => scrollTo(0, 0));
++      const results = await page.evaluate<AxeResults>(`${axe.source}\n;axe.run(document)`);
++      expect(results.violations).toEqual([]);
++      console.log(width, 'undecided', results.incomplete.map((v) => [v.id, v.nodes.length]));
++    };
++    await page.goto('/register?scene=taken');
++    await page.getByRole('button', { name: /with \d others?… event-driven$/ }).click();
++    await check();
++    await page.goto('/register?scene=meanwhile');
++    await page.getByRole('button', { name: /with \d others?… event-driven$/ }).click();
++    await button(page, 'Register these 5 packs').click();
++    await button(page, 'Show what is still missing').click({ timeout: 30_000 });
++    await check();
++  });
++}
++
++test('index: no accessibility error in a row whose id another pack holds', async ({ page }) => {
++  await page.goto('/register?scene=rowTaken');
++  const row = page.locator('app-index-table tbody tr').filter({ hasText: 'another pack holds this id' });
++  await expect(row.getByRole('button')).toHaveCount(1);
++  await expect(row.getByRole('button', { name: 'Preview event-driven' })).toHaveAccessibleDescription(/^No replacement is offered here\./);
++  await expectTheme(page);
++  await page.waitForTimeout(500);
++  expect(await scan(page)).toEqual([]);
++});
 +
 +const OWN: [string, string, 'help' | 'list' | 'end', number][] = [
 +  ['the help for one', 'own', 'help', 1280],
@@ -151,10 +187,10 @@ index 9e75ab3..faac643 100644
 +  });
 +}
 diff --git a/web-ui/src/main.fixture.ts b/web-ui/src/main.fixture.ts
-index 2c11a18..81bd433 100644
+index 2c11a18..cb279d1 100644
 --- a/web-ui/src/main.fixture.ts
 +++ b/web-ui/src/main.fixture.ts
-@@ -5,6 +5,54 @@ import { App } from './app/app';
+@@ -5,6 +5,64 @@ import { App } from './app/app';
  import { appConfig } from './app/app.config';
  import { CharterPort } from './app/features/charter/data-access/charter-port';
  import { FixtureCharterPort } from './app/features/charter/testing';
@@ -179,7 +215,8 @@ index 2c11a18..81bd433 100644
 +scenes['ownHeld'] = { acme: { reads: [{ state: 'refused', problem: acmeMisses(EVENT_DRIVEN_INDEX.index.packs.find((p) => p.name === 'testing')!.descriptor_pack_id!) }] } };
 +scenes['affected'] = {};
 +scenes['ownGone'] = scenes['ownGoneFails'] = scenes['ownHeld'];
-+scenes['taken'] = { writing: { request: refused({ title: 'Precondition Failed', status: 412 }) } };
++scenes['taken'] = scenes['rowTaken'] = {};
++scenes['meanwhile'] = { writing: { request: refused({ title: 'Precondition Failed', status: 412 }) } };
 +scenes['gone'] = { writing: { request: refused({ title: 'Pack dependency unknown', status: 422, code: 'pack_dependency_unknown', detail: 'A pack is missing.' }) } };
 +scenes['single'] = { foundation: { request: unavailable('charter', 'connection reset') } };
 +const scene = scenes[new URLSearchParams(location.search).get('scene') ?? ''];
@@ -198,6 +235,15 @@ index 2c11a18..81bd433 100644
 +  };
 +}
 +if (location.search.includes('taken')) (port as HoldingFixturePort).hold('writing', { descriptorPackId: 'D-OTHER' });
++if (location.search.includes('rowTaken')) (port as HoldingFixturePort).hold('event-driven', { descriptorPackId: 'D-OTHER' });
++if (location.search.includes('meanwhile')) {
++  const p = port as HoldingFixturePort;
++  const send = p.registerFromSource.bind(p);
++  p.registerFromSource = (source, ...args) => {
++    if (source.packId === 'writing') p.hold('writing', { descriptorPackId: 'D-OTHER' });
++    return send(source, ...args);
++  };
++}
 +if (location.search.includes('affected')) {
 +  const read = port.registration.bind(port);
 +  port.registration = async (id) => {
@@ -209,7 +255,7 @@ index 2c11a18..81bd433 100644
  
  /**
   * The real application answered from fixtures, for the browser checks: no
-@@ -14,6 +62,6 @@ import { FixtureCharterPort } from './app/features/charter/testing';
+@@ -14,6 +72,6 @@ import { FixtureCharterPort } from './app/features/charter/testing';
  bootstrapApplication(
    App,
    mergeApplicationConfig(appConfig, {
