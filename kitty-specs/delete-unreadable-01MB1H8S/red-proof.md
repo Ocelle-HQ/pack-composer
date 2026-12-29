@@ -31,10 +31,10 @@ Many tests are red on the unfixed code for the same reason. So each part of the 
 | the id is no signal of its own | asks for the list once; reads again when asked; answer never came; answer is a `500` | `expected '…' to contain 'sha256:5555…'` |
 | the revision of the list taken as the entity tag of every write | offers no other change | `expected [ 'Select', 'Exclude' ] to deeply equal []` |
 | the revision read when confirmed | keeps to the revision the confirmation showed | `expected [ [ 'my-project', …(1) ] ] to deeply equal [ [ 'my-project', …(1) ] ]` |
-| the confirmation stays when the address changes | the address moved on | `expected <hlm-alert-dialog-content …(5)>…(2)</hlm-alert-dialog-content> to be null` |
+| the confirmation never closed by the page | the address moved on; takes the confirmation back | `expected <hlm-alert-dialog-content …(5)>…(2)</hlm-alert-dialog-content> to be null` |
 | the confirmation stays when Charter reads the activation after all | takes the confirmation back | `expected <hlm-alert-dialog-content …(5)>…(2)</hlm-alert-dialog-content> to be null` |
 | the target compared with the address only, not with the activation that is unread | the same | `expected { kind: 'changed', …(4) } to be null` |
-| the target's activation not compared before | a target that names another activation | `expected [ Array(1) ] to deeply equal []` |
+| the target's activation not compared before | a target that names another activation; takes the confirmation back | `expected [ Array(1) ] to deeply equal []` |
 | the target's activation not compared after | the answer comes late, refused and done | `expected 'ActivationsanotheranotherRead againDe…' not to contain 'Delete the activation'` |
 | a second delete not held back in the state while the first is awaited | asked for once | `expected "deleteActivation" to be called 1 times, but got 2 times` |
 | "Delete" not disabled while the first is awaited | the same | `expected false to be true` |

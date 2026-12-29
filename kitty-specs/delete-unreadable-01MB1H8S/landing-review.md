@@ -12,12 +12,15 @@ Two fresh reviewers read the whole change against `main` as a maintainer would, 
 
 After the reviews the sentences in `README.md` and `docs/architecture.md`, two imports and one block of `activation.state.ts` moved, because an open branch changes the lines beside them. Nothing else about them changed, but for the wording of the entry in the architecture document.
 
+A third fresh reviewer read these corrections and found no fault in the code. Folded from it: the architecture document says that this is the one write to an activation that does not name an entity tag the page read; two rows of the proof name a second failing test; the plan says exactly when the confirmation closes.
+
 ## Older than this change, not repaired here
 
 | What | How it was seen |
 |---|---|
 | The answer to a write of `perform()` that comes after the page went on to another activation is shown there; a late success leaves that page | component test on `main`; for a `412` also in Chromium, with an answer made by the test |
 | The confirmation for a readable activation stays open when the address changes, and then names and deletes the other one | component test on `main` only. In Chromium, going back in the history closes the confirmation, so no way there was found |
+| When the confirmation for a readable activation is open and a new read is refused, confirming does nothing and says nothing | by reading |
 | A late success also leaves the page when the person has gone to another part of the application | probed by the reviewer in a component test |
 | On a screen 390 pixels wide the page of an activation is 586 pixels wide | in Chromium, for a readable activation too; the new section fits |
 
