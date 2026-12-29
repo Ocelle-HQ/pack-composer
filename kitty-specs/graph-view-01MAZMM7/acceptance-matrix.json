@@ -6,13 +6,13 @@
   "criteria": [
     {
       "criterion_id": "FR-001",
-      "description": "Verify FR-001 is satisfied",
+      "description": "Every relation the graph holds for a node is shown, and what the graph leaves out is said",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "web-ui/src/app/features/charter/state/relations.spec.ts, organisms/node-relations.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T04:31:26.851330+00:00",
+      "notes": "Compared with the edges for every node of three recorded graphs"
     },
     {
       "criterion_id": "FR-002",
