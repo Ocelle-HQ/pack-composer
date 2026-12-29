@@ -39,12 +39,14 @@ At 100% all pages fit with the short names of the fixtures.
 
 ## Together with the open work
 
-No conflict with pull request 22 or most other open branches. Three rewrite the same lines:
+No conflict with pull request 22 or most other open branches. These rewrite the same lines:
 
 - `effective-artifact.page.ts` with 5-graph-view and mission-type-page (they conflict with each other there as well): take their lines, and give the `<header>` `wrap-anywhere` and the `<dl>` `fact-list gap-y-1 text-sm`.
 - `pack-chooser.ts` with unlisted-roots: take its lines, and give the `<label>`, the name and the last row the classes of this mission.
 
-The relations page, its card, an activation that Charter cannot read, and the button "Relations" in the head of an activation: `open-work.patch`. Without it the head of an activation is 478 px wide at 320 and 390 px with text at 200%.
+- `activation.page.ts` with 5-graph-view, which adds the button "Relations" to the head: take its lines and keep `flex flex-wrap gap-2` on the row. Without `flex-wrap` the head is 478 px wide at 320 and 390 px with text at 200%.
+
+The relations page, its card and an activation that Charter cannot read get the new list from `open-work.patch`.
 
 ## Tried and dropped
 
@@ -55,7 +57,7 @@ The relations page, its card, an activation that Charter cannot read, and the bu
 
 ## Results
 
-- Browser checks: 46 (23, each in light and dark). On the branch of the mission before 38 fail and 8 pass; with the change all pass. On the first version of the change 4 fail: the table of violations and "Dismiss", the two things its reviewer found.
+- Browser checks: 48 (24, each in light and dark). On the branch of the mission before 40 fail and 8 pass; with the change all pass. On the first version of the change 6 fail: the table of violations and "Dismiss", found by its reviewer, and the buttons in the head of an activation, which fitted by a quarter of a pixel, found by the landing review.
 - Pictures at the normal text size, all pages and tabs with details open, 320, 390, 768 and 1280 px, light and dark: 136 pairs, the same. In some runs one pair differed, each time another one; the same tab taken 25 times at two widths was the same on both builds, so this is the moment of the picture, not the change.
 - Pictures at the normal text size of states after an action, refusals and long values, six widths: the same where the content fitted into its frame before. They differ where a value ran into or over the edge of its frame, and in the table of violations below 896 px.
 - axe (WCAG 2.2 A and AA): no violation on nine pages with all their tabs, at 320 px with text at 200% and at 1280 px at 100%, light and dark, before and after; none on a refusal with violations at 320, 390 and 1280 px.

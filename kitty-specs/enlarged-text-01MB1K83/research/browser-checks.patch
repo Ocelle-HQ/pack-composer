@@ -1,9 +1,9 @@
 diff --git a/web-ui/e2e/enlarged-text.spec.ts b/web-ui/e2e/enlarged-text.spec.ts
 new file mode 100644
-index 0000000..0c36265
+index 0000000..6920395
 --- /dev/null
 +++ b/web-ui/e2e/enlarged-text.spec.ts
-@@ -0,0 +1,216 @@
+@@ -0,0 +1,227 @@
 +import { expect, test, type Page } from '@playwright/test';
 +
 +/** Text at 200% on a narrow window: what does not fit side by side stands below each other (WCAG 2.2, 1.4.10). */
@@ -180,6 +180,17 @@ index 0000000..0c36265
 +  const dismiss = (await page.getByRole('button', { name: 'Dismiss' }).boundingBox())!;
 +  expect(dismiss.x).toBeGreaterThanOrEqual(heading.x + heading.width);
 +  expect(dismiss.y).toBeLessThan(heading.y + heading.height);
++});
++
++test('with text at 200% the buttons in the head of an activation stay inside its margin', async ({ page }) => {
++  await open(page, '/activations/my-project');
++  await enlarge(page, 200);
++  await page.setViewportSize({ width: 320, height: 800 });
++  const right = await page.getByRole('heading', { level: 1 }).evaluate((h) => h.closest('header')!.getBoundingClientRect().right);
++  for (const name of ['Read again', 'Delete']) {
++    const box = (await page.getByRole('button', { name, exact: true }).boundingBox())!;
++    expect(box.x + box.width, name).toBeLessThanOrEqual(right);
++  }
 +});
 +
 +for (const url of LISTS) {

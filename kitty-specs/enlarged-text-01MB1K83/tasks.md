@@ -13,7 +13,7 @@
 
 ## Work Package WP01: Pages fit with enlarged text (Priority: P1)
 
-**Goal**: With text at 200% nothing is wider than the window from 320 px, and nothing changes at the normal text size. Closes #57.
+**Goal**: With text at 200% nothing is wider than the window from 320 px, and nothing changes at the normal text size where values fitted, but for the table of violations below 896 px. Closes #57.
 **Independent test**: `e2e/enlarged-text.spec.ts` in a trial merge with pull request 22, without and with the change.
 **Prompt**: `tasks/WP01-pages-fit.md`
 **Requirement Refs**: FR-001, FR-002, FR-003, FR-004, FR-005

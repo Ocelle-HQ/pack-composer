@@ -24,19 +24,6 @@ index d2ed7cc..308cb82 100644
          <dt>Revision in Charter's list</dt><dd class="font-mono break-all">{{ a.revision }}</dd>
        </dl>
      }
-diff --git a/web-ui/src/app/features/charter/pages/activation.page.ts b/web-ui/src/app/features/charter/pages/activation.page.ts
-index 56d6ab5..5c43511 100644
---- a/web-ui/src/app/features/charter/pages/activation.page.ts
-+++ b/web-ui/src/app/features/charter/pages/activation.page.ts
-@@ -57,7 +57,7 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
-           </dl>
-         }
-       </div>
--      <div class="flex gap-2">
-+      <div class="flex flex-wrap gap-2">
-         <a hlmBtn variant="outline" size="sm" [routerLink]="['/activations', activationId(), 'relations']">Relations</a>
-         <button hlmBtn variant="outline" size="sm" type="button" (click)="state.reloadAll()">Read again</button>
-         <button hlmBtn variant="destructive" size="sm" type="button" [disabled]="!state.canDelete()" (click)="askDelete()">Delete</button>
 diff --git a/web-ui/src/app/features/charter/pages/relations.page.ts b/web-ui/src/app/features/charter/pages/relations.page.ts
 index 73c3471..3e88541 100644
 --- a/web-ui/src/app/features/charter/pages/relations.page.ts

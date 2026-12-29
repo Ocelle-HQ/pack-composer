@@ -57,7 +57,9 @@ A person with text at the normal size sees every page as before, on a phone and 
 - At the normal text size a name that is too long for its row in the list of packs now breaks beside its box; the version goes below.
 - Not covered: the button "Apply" with a preset name of 40 characters without a break, and the filter by kind if a kind had a name of 21 characters or more (none is known).
 - The dialog that asks before deleting is not covered: in a low window its buttons can be out of reach. It is reported on its own (#64).
-- Open work brings three more lists of the same kind and a third button on the head of an activation, which widen the page again. `research/open-work.patch` has the four lines; it applies once that work is in.
+- "Dismiss" beside a change that is done goes below the heading where the page is narrower than 20 times the size of the text, also where both would just have fitted (390 px at 150%).
+- In a window of 320 px with a scrollbar that takes 15 px and text at 200%, Connection needs 318 px and a pack 309 px. That is below the range promised here; before, they needed 555 and 388 px.
+- Open work brings three more lists of the same kind. `research/open-work.patch` has the three lines; it applies once that work is in.
 
 ## Requirements *(mandatory)*
 
@@ -65,26 +67,26 @@ A person with text at the normal size sees every page as before, on a phone and 
 
 | ID | Title | User Story | Priority | Status | Delivery | No-op passable? |
 |----|-------|------------|----------|--------|----------|-----------------|
-| FR-001 | Pages fit | As a person with text at 200%, I want every page and tab, and what an action brings, no wider than the window from 320 to 1280 px, so that I read without scrolling sideways. | High | Open | [build] | no |
-| FR-002 | Facts below each other | As the same person, I want each value below its name where two columns do not fit, so that I can read both. | High | Open | [build] | no |
-| FR-003 | Long names break | As a person with long names, I want them to break inside the window, so that they widen no page. Labels of buttons do not break. | Medium | Open | [build] | no |
-| FR-004 | Same at the normal size | As a person with text at the normal size, I want every page whose values fitted before unchanged from 320 px, but for the table of violations below 896 px, so that nothing changes for me. | High | Open | [ratchet] | yes; paired with FR-001 on the same pages |
-| FR-005 | Same order and meaning | As a screen reader user, I want names and values in the same order and the same lists, so that I hear what I heard before. | High | Open | [ratchet] | yes; paired with FR-002 on the same lists |
+| FR-001 | Pages fit | As a person with text at 200%, I want every page and tab, and what an action brings, no wider than the window from 320 to 1280 px, so that I read without scrolling sideways. | High | Done | [build] | no |
+| FR-002 | Facts below each other | As the same person, I want each value below its name where two columns do not fit, so that I can read both. | High | Done | [build] | no |
+| FR-003 | Long names break | As a person with long names, I want them to break inside the window, so that they widen no page. Labels of buttons do not break. | Medium | Done | [build] | no |
+| FR-004 | Same at the normal size | As a person with text at the normal size, I want every page whose values fitted before unchanged from 320 px, but for the table of violations below 896 px, so that nothing changes for me. | High | Done | [ratchet] | yes; paired with FR-001 on the same pages |
+| FR-005 | Same order and meaning | As a screen reader user, I want names and values in the same order and the same lists, so that I hear what I heard before. | High | Done | [ratchet] | yes; paired with FR-002 on the same lists |
 
 ### Non-Functional Requirements
 
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
-| NFR-001 | Accessible | 0 new axe violations at 320 px with text at 200% and at 1280 px at 100%, in light and dark. | Accessibility | High | Open |
-| NFR-002 | No regressions | 100% of the existing web UI and host tests pass, none skipped, weakened or edited; no budget warning. | Quality | High | Open |
+| NFR-001 | Accessible | 0 new axe violations at 320 px with text at 200% and at 1280 px at 100%, in light and dark. | Accessibility | High | Done |
+| NFR-002 | No regressions | 100% of the existing web UI and host tests pass, none skipped, weakened or edited; no budget warning. | Quality | High | Done |
 
 ### Constraints
 
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
-| C-001 | Styles only | Only classes, one style rule (`fact-list`) and the styles of the table of violations change. No new component, script or dependency. | Scope | High | Open |
-| C-002 | Merges with open work | No conflict with pull request 22. Where another open branch rewrites the same lines, the resolution is written down (`research.md`). | Technical | High | Open |
-| C-003 | Browser check waits for 22 | As in the mission before: kept as a patch in this folder, proven red and green in a trial merge. This needs the operator's exception to PC-009; `landing-review.md` will hold its state. | Quality | High | Open |
+| C-001 | Styles only | Only classes, one style rule (`fact-list`) and the styles of the table of violations change. No new component, script or dependency. | Scope | High | Done |
+| C-002 | Merges with open work | No conflict with pull request 22. Where another open branch rewrites the same lines, the resolution is written down (`research.md`). | Technical | High | Done |
+| C-003 | Browser check waits for 22 | As in the mission before: kept as a patch in this folder, proven red and green in a trial merge. This needs the operator's exception to PC-009; `landing-review.md` will hold its state. | Quality | High | Done |
 
 ## Success Criteria *(mandatory)*
 
