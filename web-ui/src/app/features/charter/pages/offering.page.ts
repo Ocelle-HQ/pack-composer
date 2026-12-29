@@ -42,6 +42,14 @@ import { focusHeading } from './focus-heading';
       color: var(--foreground);
       box-shadow: 0 1px 2px rgb(0 0 0 / 15%);
     }
+    /* A person's own colours replace the background and take away the shadow. */
+    @media (forced-colors: active) {
+      nav a[aria-current] {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+      }
+    }
   `,
   template: `
     <header>
@@ -73,10 +81,12 @@ import { focusHeading } from './focus-heading';
           >
         </nav>
         @if (picture()) {
-          <p class="text-muted-foreground mb-4 text-sm">
-            A pack stands to the right of every pack it depends on, and a line runs from a pack to
-            each pack that needs it. Choose one to see what it depends on and what needs it.
-          </p>
+          @if (offering.packs.length) {
+            <p class="text-muted-foreground mb-4 text-sm">
+              A pack stands to the right of every pack it depends on, and a line runs from a pack to
+              each pack that needs it. Choose one to see what it depends on and what needs it.
+            </p>
+          }
           <app-pack-picture [packs]="offering.packs" [chosen]="chosen()" />
         } @else {
           <app-offering-table [packs]="offering.packs" />

@@ -81,12 +81,13 @@ describe('OfferingPage, list and picture', () => {
     }
   });
 
-  it('shows the refusals also when no pack is on offer', async () => {
+  it('shows the refusals also when no pack is on offer, and explains no picture then', async () => {
     const offering = { packs: [], refusedClosures: [{ detail: 'Nothing composes.' }] };
     const visit = await open(PICTURE, port(offering));
     expect(visit.text).toContain('Nothing composes.');
     expect(visit.page.querySelector('[role=region]')).toBeNull();
     expect(visit.text).toContain('No pack is on offer.');
+    expect(visit.text).not.toContain('A pack stands to the right');
   });
 
   it('leaves the states to the frame', async () => {

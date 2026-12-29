@@ -38,7 +38,7 @@ import type { PackLinks } from './pack-names';
   template: `
     <section aria-labelledby="chosen-pack" [class.unknown]="!links()">
       <!-- A new element for each pack, so that a screen reader says it again. -->
-      @for (id of [packId()]; track id) {
+      @for (named of [{ id: packId() }]; track named.id) {
         <div class="min-w-0">
           <h2
             #heading
@@ -47,9 +47,9 @@ import type { PackLinks } from './pack-names';
             class="font-semibold outline-none [overflow-wrap:anywhere]"
           >
             @if (links()) {
-              <span class="font-mono">{{ id }}</span>
+              <span class="font-mono">{{ named.id }}</span>
             } @else {
-              The offering does not hold <span class="font-mono">{{ id }}</span
+              The offering does not hold <span class="font-mono">{{ named.id }}</span
               >.
             }
           </h2>
@@ -57,7 +57,7 @@ import type { PackLinks } from './pack-names';
             <p class="text-muted-foreground font-mono text-xs">{{ chosen.pack.version }}</p>
             <a
               class="inline-flex min-h-6 items-center underline underline-offset-4"
-              [routerLink]="['/packs', id]"
+              [routerLink]="['/packs', named.id]"
               >Open pack</a
             >
           }

@@ -94,7 +94,7 @@ describe('packColumns', () => {
   });
 
   it('ends soon where the ways through the packs are too many to walk', () => {
-    // Each needs the two before it, and all are bound in circles of two now and then.
+    // Each needs the two before it. Later the first also needs the last: one large circle.
     const needs = Object.fromEntries(
       Array.from({ length: 200 }, (_, i) => [
         `p${i}`,
@@ -212,6 +212,14 @@ describe('packLines', () => {
     // Two lines cross the column of c; both must be seen.
     const last = paths.slice(-2).map((path) => [...path.matchAll(/(\S+)H/g)].at(-1)![1]);
     expect(last[0]).not.toBe(last[1]);
+  });
+
+  it('take the lane nearest to the middle between where they last ran and where they end', () => {
+    const { canvas, boxes } = laidOut(Array.from({ length: 4 }, () => [1, 2, 3, 4, 5]));
+    const down = { from: { column: 0, row: 0 }, to: { column: 3, row: 3 } };
+    const [path] = packLines(canvas, boxes, [down]);
+    // From 45 to 255. The lanes are at 80, 150, 220 and 290.
+    expect([...path.matchAll(/(\S+)H/g)].map((m) => Number(m[1]))).toEqual([150, 220]);
   });
 
   it('do not cross where the higher one can run above the other', () => {
@@ -368,6 +376,7 @@ describe('PackPicture', () => {
   });
 
   it('gives each chosen pack a heading of its own', async () => {
+    const warned = vi.spyOn(console, 'warn').mockReturnValue();
     const { panel, set, fixture } = await render(offering({ base: [], app: ['base'] }), 'app');
     const before = panel()!.querySelector('h2');
     expect(fixture.componentInstance.heading()?.nativeElement).toBe(before);
@@ -376,6 +385,8 @@ describe('PackPicture', () => {
     const now = panel()!.querySelector('h2');
     expect(now).not.toBe(before);
     expect(fixture.componentInstance.heading()?.nativeElement).toBe(now);
+    // Angular warns of elements made anew, unless it is told that this is meant.
+    expect(warned).not.toHaveBeenCalled();
   });
 
   it('draws a line for each dependency between packs of the offering, as decoration', async () => {
