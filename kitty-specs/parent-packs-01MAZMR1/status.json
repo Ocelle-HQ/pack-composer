@@ -88,7 +88,7 @@
     },
     "WP03": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": "claude::reviewer-renata",
       "agent_profile": "reviewer-renata",
       "agent_profile_version": "1.0",
       "force_count": 0,
@@ -98,7 +98,8 @@
       "last_transition_at": "2026-12-29T02:08:44.470681+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "298 web tests pass, build without warnings. The caller sets its stop flag back when the person agrees: it is not looked at before the first pack."
+        "298 web tests pass, build without warnings. The caller sets its stop flag back when the person agrees: it is not looked at before the first pack.",
+        "Approved by an independent reviewer (26 mutations). Its five low findings are fixed in 090b442 and 0eb93fe; 301 web tests pass. For WP04: subscribe to the run once, reset the stop flag for each run."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
