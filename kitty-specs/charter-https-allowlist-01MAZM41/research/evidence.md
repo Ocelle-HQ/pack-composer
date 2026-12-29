@@ -64,3 +64,24 @@ the panel of the previous action), B (Charter started slowly while the disk was 
 
 Charter's repository records the same on service rc.6 with both hosts allowed:
 `.kittify/evidence/01MA9D5C6J4GJKEXF6NQ03F984/evidence.md`, row C11.
+
+## The README's commands, followed in order (T002)
+
+On commit `bbbd544`, in a new folder that held only the rc.10 jar, a script took every command from the README and
+filled in only `<path to charter.token>`: step 1 of "Running locally" (token and Charter), stop, the new Charter command,
+then the new host command from the repository root. On the Register page in Chromium, `foundation` and then `testing`
+were registered: both `succeeded`, outcome `created`, 4.0.0 and `registered` in the offering. No host was running before
+the new host command, so stopping it was not part of this run.
+
+## Merges with the open branches (T003)
+
+Tried in memory with `git merge-tree` on commit `bbbd544`:
+
+| Branch | Pull request | Commit | Result |
+|---|---|---|---|
+| `claude/18-registration-display` | 21 | `9b37023` | no conflict |
+| `claude/15-axe-checks` | 22 | `4053d64` | no conflict |
+| `claude/16-test-gaps` | 23 | `d9e075e` | no conflict |
+| `claude/explorer-fixes` | 29 | `4686a20` | no conflict |
+| `claude/markdown-fixes` | 30 | `b806dec` | no conflict |
+| all five, one after the other | | | no conflict |
