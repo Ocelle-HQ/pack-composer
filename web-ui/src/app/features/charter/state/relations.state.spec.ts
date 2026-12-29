@@ -4,50 +4,15 @@ import { TestBed } from '@angular/core/testing';
 import { CharterPort } from '../data-access/charter-port';
 import type { EffectiveArtifactDetail, EffectiveArtifactPage } from '../data-access/charter.models';
 import { ok, refused } from '../data-access/result';
-import { FIXTURE_OFFERING_KEY, FixtureCharterPort, smallGraph } from '../testing';
+import {
+  FIXTURE_OFFERING_KEY,
+  FixtureCharterPort,
+  HeldCharterPort as HeldPort,
+  smallGraph,
+} from '../testing';
 import { EffectiveArtifactState } from './activation.state';
 import { RelationsState } from './relations.state';
-
-/** A port whose answers wait, from `hold` on, until the test lets them go. */
-class HeldPort extends FixtureCharterPort {
-  private waiting: { method: string; answer: () => void }[] | null = null;
-
-  hold(): void {
-    this.waiting = [];
-  }
-  /** Lets the answers of one method go, or all of them. */
-  release(method?: string): void {
-    const waiting = this.waiting ?? [];
-    this.waiting = waiting.filter((w) => method !== undefined && w.method !== method);
-    for (const w of waiting) if (!this.waiting.includes(w)) w.answer();
-  }
-  count(method: string): number {
-    return this.calls.filter((c) => c.method === method).length;
-  }
-  /** Reads since `calls` was last cleared, by method. */
-  counts(): Record<string, number> {
-    return Object.fromEntries(
-      [...new Set(this.calls.map((c) => c.method))].map((m) => [m, this.count(m)]),
-    );
-  }
-
-  private later<T>(method: string, answer: Promise<T>): Promise<T> {
-    if (!this.waiting) return answer;
-    return new Promise((resolve) => this.waiting!.push({ method, answer: () => resolve(answer) }));
-  }
-  override effectiveGraph(...args: Parameters<FixtureCharterPort['effectiveGraph']>) {
-    return this.later('effectiveGraph', super.effectiveGraph(...args));
-  }
-  override effectiveArtifacts(...args: Parameters<FixtureCharterPort['effectiveArtifacts']>) {
-    return this.later('effectiveArtifacts', super.effectiveArtifacts(...args));
-  }
-  override effectiveArtifact(...args: Parameters<FixtureCharterPort['effectiveArtifact']>) {
-    return this.later('effectiveArtifact', super.effectiveArtifact(...args));
-  }
-  override packArtifact(...args: Parameters<FixtureCharterPort['packArtifact']>) {
-    return this.later('packArtifact', super.packArtifact(...args));
-  }
-}
+import { idOf } from './urn';
 
 /** Until nothing is read any more. */
 const settled = () => TestBed.inject(ApplicationRef).whenStable();
@@ -73,6 +38,11 @@ async function open(activationId: string, port = new HeldPort()) {
     await settled();
   };
   return { port, state, artifact, choose };
+}
+
+/** The id of the artefact asked for last: not every answer names it. */
+function lastArtifact(port: HeldPort): unknown {
+  return port.calls.filter((c) => c.method === 'effectiveArtifact').at(-1)?.args[2];
 }
 
 /** One page of titles, as Charter answers it. */
@@ -124,7 +94,8 @@ describe('RelationsState, reading', () => {
     port.calls.length = 0;
     for (const { urn } of urns) {
       await choose(urn);
-      expect(urn).toContain(artifact.effective.view().data?.artifactId);
+      expect(lastArtifact(port)).toBe(idOf(urn));
+      expect(artifact.effective.view().status).toBe('ready');
       expect(artifact.body.view().status).toBe('ready');
     }
     expect(port.count('effectiveGraph') + port.count('effectiveArtifacts')).toBe(0);
@@ -177,7 +148,8 @@ describe('RelationsState, the chosen node', () => {
     const { port, state, artifact, choose } = await open('my-project');
     await choose('directive:DIRECTIVE_001');
     expect(state.artifactChosen()).toBe(true);
-    expect(artifact.effective.view().data?.artifactId).toBe('DIRECTIVE_001');
+    expect(lastArtifact(port)).toBe('DIRECTIVE_001');
+    expect(artifact.effective.view().data).toBeDefined();
     expect(artifact.body.view().data).toBeDefined();
     port.calls.length = 0;
     await choose(urn);
@@ -485,13 +457,9 @@ describe('RelationsState, answers of two moments', () => {
   it('are not claimed for a mission type, whose answer names no moment', async () => {
     const { state, artifact, choose } = await open('moved');
     await choose('mission_type:software-dev');
-    expect(Object.keys(artifact.effective.view().data!).sort()).toEqual([
-      '_links',
-      'id',
-      'kind',
-      'missionType',
-      'packId',
-    ]);
+    const answer = artifact.effective.view().data!;
+    expect('revision' in answer).toBe(false);
+    expect('governanceFingerprint' in answer).toBe(false);
     expect(state.differentMoments()).toBe(false);
   });
 
