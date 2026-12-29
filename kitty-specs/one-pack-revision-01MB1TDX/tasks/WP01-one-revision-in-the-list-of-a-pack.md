@@ -8,11 +8,15 @@ requirement_refs:
 - FR-003
 - FR-004
 - FR-005
+planning_base_branch: claude/mission-one-pack-revision
+merge_target_branch: claude/mission-one-pack-revision
+branch_strategy: Planning artifacts for this mission were generated on claude/mission-one-pack-revision. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into claude/mission-one-pack-revision unless the human explicitly redirects the landing branch.
 subtasks:
 - T001
 - T002
 - T003
 phase: Phase 1 - Fixes
+history: []
 agent_profile: implementer-ivan
 authoritative_surface: web-ui/src/app/features/charter/
 create_intent:
