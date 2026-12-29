@@ -1,4 +1,4 @@
-import type { PackLinks } from './pack-names';
+import type { PackLinks } from './pack-links';
 import type { Box } from './relation-lines';
 
 /**

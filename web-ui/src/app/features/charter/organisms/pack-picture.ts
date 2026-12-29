@@ -12,7 +12,7 @@ import { RouterLink } from '@angular/router';
 
 import type { OfferingPack } from '../data-access/charter.models';
 import { packColumns, packLines, type Place } from './pack-layout';
-import { linkPacks, type PackLinks } from './pack-names';
+import { linkPacks, type PackLinks } from './pack-links';
 import { PackPanel } from './pack-panel';
 
 interface Line {

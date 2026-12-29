@@ -3,14 +3,13 @@ import { provideRouter } from '@angular/router';
 
 import type { Offering, OfferingPack } from '../data-access/charter.models';
 import recorded from '../testing/recorded/offering.json';
+import { text } from '../testing/text';
 import { packColumns, packLines, type LineEnds } from './pack-layout';
-import { linkPacks } from './pack-names';
+import { linkPacks } from './pack-links';
 import { PackPicture } from './pack-picture';
 import type { Box } from './relation-lines';
 
 const RECORDED = (recorded as Offering).packs;
-const text = (el: Element | null | undefined) =>
-  (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
 
 /** An offering from `pack: needs`. A pack's descriptor carries another id than its name. */
 function offering(needs: Record<string, string[]>): OfferingPack[] {

@@ -160,7 +160,7 @@ const STATES: Record<string, State> = {
   'answers of two moments': {
     url: nodeOf('moved', 'directive:DIRECTIVE_001'),
     ready: (page) => [
-      text(page, "Charter's answers on this page are of different moments."),
+      text(page, 'Charter changed between the answers on this page, so they may not match.'),
       link(page, 'Open artefact'),
     ],
   },

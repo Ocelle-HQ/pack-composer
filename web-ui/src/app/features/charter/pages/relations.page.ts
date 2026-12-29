@@ -126,7 +126,7 @@ interface MissingTitles {
         <div
           class="border-caution-border bg-caution-surface flex flex-wrap items-center justify-between gap-3 rounded-md border p-3 text-sm"
         >
-          <p>Charter's answers on this page are of different moments.</p>
+          <p>Charter changed between the answers on this page, so they may not match.</p>
           &ngsp;<button
             hlmBtn
             variant="outline"

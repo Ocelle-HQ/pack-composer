@@ -15,9 +15,7 @@ import { filter, firstValueFrom } from 'rxjs';
 import { CHARTER_ROUTES } from '../charter.routes';
 import { CharterPort } from '../data-access/charter-port';
 import { HeldCharterPort } from './held-charter-port';
-
-export const text = (el: Element | null | undefined) =>
-  (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
+import { text } from './text';
 
 /**
  * The pages stand in a shell, as in the application: on the first load of the

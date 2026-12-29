@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 
 import type { KindGroup } from '../state/relations';
 import type { TitlesStatus } from '../state/relations.state';
+import { text } from '../testing/text';
 import { NodeList } from './node-list';
 
 function group(kind: string, ids: string[], title?: (id: string) => string): KindGroup {
@@ -25,9 +26,6 @@ const GROUPS: KindGroup[] = [
   group('directive', ['DIRECTIVE_001'], () => 'Architectural Integrity'),
   group('styleguide', ids('style', 15)),
 ];
-
-const text = (el: Element | null | undefined) =>
-  (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
 
 /** The list, kept by a page that does what the list asks for. */
 async function render(inputs: Partial<{ find: string; titlesStatus: TitlesStatus }> = {}) {

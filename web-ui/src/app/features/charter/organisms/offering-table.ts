@@ -4,7 +4,7 @@ import { HlmTableImports } from '@spartan-ng/helm/table';
 
 import { ToneBadge } from '../../../ui';
 import type { OfferingPack } from '../data-access/charter.models';
-import { linkPacks } from './pack-names';
+import { linkPacks } from './pack-links';
 import { toneOf } from './tones';
 
 /**

@@ -11,6 +11,9 @@ import { NodeRows } from './node-rows';
   imports: [KindIcon, NodeRows],
   host: { class: 'flex flex-col gap-4' },
   template: `
+    <p class="text-sm">
+      Choose an artefact or a step (action) to see what points at it and what it points at.
+    </p>
     <label class="flex max-w-md flex-col gap-1 text-sm">
       Find by id or directive title
       <input

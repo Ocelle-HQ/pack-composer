@@ -2,7 +2,8 @@ import type { Offering, RefusedClosure } from '../data-access/charter.models';
 import { ok, unavailable } from '../data-access/result';
 import { HeldCharterPort } from '../testing';
 import recorded from '../testing/recorded/offering.json';
-import { Visit, openVisit, startVisit, text } from '../testing/visit';
+import { text } from '../testing/text';
+import { Visit, openVisit, startVisit } from '../testing/visit';
 
 const RECORDED = recorded as Offering;
 const PICTURE = '/packs?view=picture';

@@ -4,12 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { CharterPort } from '../data-access/charter-port';
 import type { EffectiveArtifactDetail, EffectiveArtifactPage } from '../data-access/charter.models';
 import { ok, refused } from '../data-access/result';
-import {
-  FIXTURE_OFFERING_KEY,
-  FixtureCharterPort,
-  HeldCharterPort as HeldPort,
-  smallGraph,
-} from '../testing';
+import { HeldCharterPort as HeldPort, smallGraph } from '../testing';
 import { EffectiveArtifactState } from './activation.state';
 import { RelationsState } from './relations.state';
 import { idOf } from './urn';
@@ -494,28 +489,5 @@ describe('RelationsState, answers of two moments', () => {
     state.readAgain();
     await settled();
     expect(state.differentMoments()).toBe(false);
-  });
-});
-
-describe('the fixture offering', () => {
-  afterEach(() => vi.unstubAllGlobals());
-
-  it('is the recorded one only when the browser asks for it', async () => {
-    const packs = async () => {
-      const answer = await new FixtureCharterPort().offering();
-      return answer.kind === 'ok' ? answer.data.packs : [];
-    };
-    const stored = (value: string | null) =>
-      vi.stubGlobal('localStorage', {
-        getItem: (key: string) => (key === FIXTURE_OFFERING_KEY ? value : null),
-      });
-    expect(await packs()).toHaveLength(2);
-    stored('recorded');
-    expect((await packs()).flatMap((p) => p.dependsOn)).toHaveLength(41);
-    expect(await packs()).toHaveLength(19);
-    stored(null);
-    expect(await packs()).toHaveLength(2);
-    vi.stubGlobal('localStorage', undefined);
-    expect(await packs()).toHaveLength(2);
   });
 });

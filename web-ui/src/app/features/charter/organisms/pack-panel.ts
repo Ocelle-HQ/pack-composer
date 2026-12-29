@@ -1,7 +1,7 @@
 import { Component, ElementRef, computed, input, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import type { PackLinks } from './pack-names';
+import type { PackLinks } from './pack-links';
 
 /** The chosen pack in words: what it depends on and what needs it, with the ranges Charter gives. */
 @Component({

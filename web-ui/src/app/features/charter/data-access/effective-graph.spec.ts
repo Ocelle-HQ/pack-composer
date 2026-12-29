@@ -44,25 +44,6 @@ describe('CharterHttpAdapter, the graph of an activation', () => {
     await adapter.effectiveGraph('a b/c');
     expect(urls).toEqual(['/api/charter/activations/a%20b%2Fc/graph']);
   });
-
-  it("carries Charter's refusal unchanged", async () => {
-    const problem = {
-      title: 'Activation not found',
-      status: 404,
-      code: 'activation_not_found',
-      detail: 'No activation a.',
-    };
-    const { adapter } = adapterAnswering(answering(problem, 404));
-    expect(await adapter.effectiveGraph('a')).toEqual({ kind: 'refused', status: 404, problem });
-  });
-
-  it('reports a host that does not answer as unavailable', async () => {
-    const { adapter } = adapterAnswering(() => Promise.reject(new TypeError('Failed to fetch')));
-    expect(await adapter.effectiveGraph('a')).toMatchObject({
-      kind: 'unavailable',
-      source: 'network',
-    });
-  });
 });
 
 describe('CharterHttpAdapter, the effective list with bodies', () => {

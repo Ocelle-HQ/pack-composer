@@ -32,7 +32,7 @@ flowchart TB
 |---|---|---|
 | `ui/` | Atoms and molecules that know no domain word: the Markdown renderer, the structured-value renderer, loading, empty and error states, badges, breadcrumbs | helm primitives (`libs/ui`) |
 | `features/charter/data-access/` | The contract types, the `Result` type, the `CharterPort` abstraction and its HTTP adapter | — |
-| `features/charter/state/` | Feature-local state on signals: one injectable per page, provided by that page, plus the connection context | the port |
+| `features/charter/state/` | Feature-local state on signals: provided by the page that uses it, plus the connection context | the port |
 | `features/charter/organisms/` | Domain organisms: the offering table, the picture of the packs, the list of what is in force, the relations of one artefact, artefact body, effective table, problem view, reports. Inputs in, outputs out, no injected services | `ui/`; types only (never values) from `data-access/` and `state/` |
 | `features/charter/pages/` | Pages: read route parameters, connect organisms to feature state | organisms, state |
 | `features/charter/testing/` | A fixture adapter of the port, for tests and for work without a running Charter; `src/main.fixture.ts` starts the app with it, and production code never imports it | the port |
@@ -80,10 +80,9 @@ Rules the code keeps:
 - **Every page and tab is checked with axe, in both themes,** once its data is shown. So are a write that is done or
   refused, a refused create, a refused page, a finished registration, the filled registration form and a mission type.
   A new page or tab must be added to `web-ui/e2e/accessibility.spec.ts`.
-- **The relations and the picture of the packs are checked further,** in `web-ui/e2e/relations.spec.ts`: axe also in a
-  narrow window and on the relations page when it is empty, refused or unavailable; the size of links and buttons; the
-  contrast and the ends of lines; the way by keyboard; and the time to draw. In a narrow window the top bar is left
-  out, because it does not fit there on any page.
+- **The relations and the picture of the packs are checked further,** in `web-ui/e2e/relations.spec.ts`: more states,
+  narrow windows, lines, the keyboard and the time to draw. In a narrow window the top bar is left out, because it does
+  not fit there on any page.
 - **Not checked with axe:** the theme menu, the delete dialog, loading and re-reading states, empty and unavailable
   states and narrow windows of the other pages, other refusals, failed or stale outcomes, dry runs, a file that is no
   archive, and whatever the fixtures do not hold (such as refused closures, linked governance, write warnings or the

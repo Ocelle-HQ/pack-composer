@@ -94,7 +94,7 @@ import { toneOf } from './tones';
         <a
           class="text-foreground inline-flex min-h-6 items-center underline underline-offset-4"
           [routerLink]="link"
-          >All it refers to, in its pack</a
+          >Everything it refers to, in its pack</a
         >
       } @else if (loading()) {
         <span class="inline-block min-h-6" aria-hidden="true"></span>

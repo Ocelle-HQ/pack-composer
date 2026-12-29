@@ -3,7 +3,8 @@ import { TestBed } from '@angular/core/testing';
 
 import { ok, refused, unavailable } from '../data-access/result';
 import { HeldCharterPort, smallGraph } from '../testing';
-import { Visit, openVisit, startVisit, text } from '../testing/visit';
+import { text } from '../testing/text';
+import { Visit, openVisit, startVisit } from '../testing/visit';
 
 const LIST = '/activations/my-project/relations';
 class RelationsVisit extends Visit {
@@ -67,12 +68,6 @@ describe('RelationsPage, its address', () => {
     expect(text(visit.h1)).toBe('Relations of DIRECTIVE_054');
     expect(document.title).toBe('Relations of DIRECTIVE_054');
     expect(visit.text).toContain('tension with DIRECTIVE_024');
-  });
-
-  it('goes by the node when both are given, also when the graph does not list it', async () => {
-    const visit = await open(`${LIST}?artifact=tactic/lane-recovery&node=tactic:not-in-force`);
-    expect(visit.text).toContain('does not list tactic:not-in-force.');
-    expect(visit.link('Back to the artefact')).toBeUndefined();
   });
 
   it('reads the graph and the titles once, and at most twice for a chosen node', async () => {
@@ -359,8 +354,8 @@ describe('RelationsPage, its states', () => {
     expect(visit.status).toBe('29 listed');
   });
 
-  it('names no page for a node the graph does not list', async () => {
-    const visit = await open(`${LIST}?node=tactic:not-in-force`);
+  it('names no page for a node the graph does not list, whatever else is given', async () => {
+    const visit = await open(`${LIST}?artifact=tactic/lane-recovery&node=tactic:not-in-force`);
     expect(visit.text).toContain(
       "Charter's graph of this activation does not list tactic:not-in-force.",
     );
@@ -400,7 +395,7 @@ describe('RelationsPage, its states', () => {
     const visit = await open(`${LIST}?artifact=mission_type/software-dev`);
     expect([...visit.page.querySelectorAll('app-node-card dt')].map(text)).toEqual(['From pack']);
     expect(visit.page.innerHTML).not.toContain('undefined');
-    expect(visit.text).not.toContain('different moments');
+    expect(visit.text).not.toContain('may not match');
     expect(visit.page.querySelector('app-loading-indicator')).toBeNull();
   });
 });
@@ -496,7 +491,7 @@ describe('RelationsPage, answers of two moments', () => {
   it('are named in the live region, and "Read again" keeps the node and hands the focus on', async () => {
     const visit = await open('/activations/moved/relations?node=directive:DIRECTIVE_001');
     expect(text(visit.live)).toBe(
-      "Charter's answers on this page are of different moments. Read again",
+      'Charter changed between the answers on this page, so they may not match. Read again',
     );
     visit.port.calls.length = 0;
     const button = visit.live.querySelector('button')!;

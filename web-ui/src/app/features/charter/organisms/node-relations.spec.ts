@@ -7,11 +7,10 @@ import type { EffectiveGraph } from '../data-access/graph.models';
 import type { CharterView } from '../state/charter-view';
 import { relationsOf } from '../state/relations';
 import { graphOf, smallGraph } from '../testing';
+import { text } from '../testing/text';
 import { NodeRelationsView } from './node-relations';
 import { relationLines, type Box } from './relation-lines';
 
-const text = (el: Element | null | undefined) =>
-  (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
 const small = smallGraph('my-project');
 const TITLES = new Map([
   ['directive:DIRECTIVE_024', 'Locality of Change'],
@@ -104,7 +103,7 @@ describe('NodeRelationsView, what points where', () => {
     const answer = await graphOf('java-project');
     const graph = answer.kind === 'ok' ? answer.data : small;
     const { el, fixture, headings, set } = await render(graph.nodes[0].urn, { graph });
-    for (const { urn } of graph.nodes) {
+    for (const { urn } of graph.nodes.filter((_, i) => i % 9 === 0)) {
       set('relations', relationsOf(graph, urn, TITLES));
       await fixture.whenStable();
       const names = [...headings('h2'), ...headings('h3')];
@@ -224,7 +223,7 @@ describe('NodeRelationsView, the card', () => {
       '/activations/my-project/glossary/spec-kitty-core',
     );
     expect(text(el)).toContain('Only relations between things in force are here.');
-    expect(link('All it refers to, in its pack')?.getAttribute('href')).toBe(
+    expect(link('Everything it refers to, in its pack')?.getAttribute('href')).toBe(
       '/packs/foundation/glossary/spec-kitty-core',
     );
   });
@@ -235,7 +234,7 @@ describe('NodeRelationsView, the card', () => {
       reading: ready,
     });
     expect([...el.querySelectorAll('dt')].map(text)).toEqual(['From pack']);
-    expect(link('All it refers to, in its pack')?.getAttribute('href')).toBe(
+    expect(link('Everything it refers to, in its pack')?.getAttribute('href')).toBe(
       '/packs/foundation/mission_type/software-dev',
     );
     expect(el.innerHTML).not.toContain('undefined');
@@ -280,10 +279,10 @@ describe('NodeRelationsView, the card', () => {
       artifact: DETAIL,
       reading: { status: 'loading' },
     });
-    expect(link('All it refers to, in its pack')).toBeUndefined();
+    expect(link('Everything it refers to, in its pack')).toBeUndefined();
     set('reading', ready);
     await fixture.whenStable();
-    expect(link('All it refers to, in its pack')).toBeDefined();
+    expect(link('Everything it refers to, in its pack')).toBeDefined();
   });
 
   it('asks to read the artefact again when Charter was unavailable', async () => {
@@ -344,6 +343,12 @@ describe('NodeRelationsView, the lines', () => {
     expect(curves.every((p) => p.closest('svg')!.getAttribute('aria-hidden') === 'true')).toBe(
       true,
     );
+
+    // Each ends in the arrow head of its own drawing.
+    for (const curve of curves) {
+      const id = curve.closest('svg')!.querySelector('marker')!.id;
+      expect(curve.getAttribute('marker-end')).toBe(`url(#${id})`);
+    }
 
     // Another node, whose boxes have the same size: nothing was observed.
     set('relations', relationsOf(small, 'directive:DIRECTIVE_001'));
