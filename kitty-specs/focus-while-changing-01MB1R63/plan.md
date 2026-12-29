@@ -56,7 +56,8 @@ Three product commits: buttons that hold the focus, the table that hands it on (
 ### For whoever merges second
 
 - `claude/unlisted-roots` and `claude/mission-enlarged-text` change lines next to the button of `pack-chooser.ts`. Keep `[appHoldFocus]` and `(pressed)` there; with `[disabled]` and `(click)` the focus is lost again.
-- `claude/readable-links` shows some names without a link. `linkIn()` then gives the link of the pack in the same row. That keeps the place; to name the artefact, `linkIn()` would have to look for its name, also for "Load more".
+- `claude/readable-links` shows some names without a link. `linkIn()` then gives the link of the pack in the same row. That is accepted: it keeps the place, it is the right row, and pressing it changes nothing; a test has such a row. To name the artefact, `linkIn()` would have to look for its name, also for "Load more".
+- `claude/unlisted-roots` splits `reloadAll()`. `readAfterWrite()` then has to call its `reloadActivation()`.
 
 ## Known limits
 
@@ -64,6 +65,7 @@ Three product commits: buttons that hold the focus, the table that hands it on (
 - When the activation cannot be read after "Save packs", the whole section of the packs goes, outside any frame, and the focus with it. `claude/unlisted-roots` puts that section into a frame, which then takes the focus.
 - Pressing Enter again once the page has read the activation again undoes the change: the button says so by then.
 - A mouse button that is pressed while Charter is asked and released after the answer presses the button.
+- Focus on a button of an older notice is lost when the next answer replaces that notice by one of another kind. For that the person has to press again and then go back to the older notice, all before Charter answers.
 - A change made in a row that came with "Load more": the list starts again with its first page, as before (open-kitty/pack-composer#72), and the focus goes to its last row.
 
 ## Project Structure

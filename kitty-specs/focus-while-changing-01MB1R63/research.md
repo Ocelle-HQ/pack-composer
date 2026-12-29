@@ -28,7 +28,7 @@ When the person changes to another window, the button gets `blur` too, but stays
 
 ## R6 - A held key
 
-Chromium presses a focused button again for each repeated `keydown` of Enter. With the button staying, each answer would let the next press through. `preventDefault()` on the repeated `keydown` stops that. The space bar presses when it is released, so it does not repeat; but pressed while Charter is asked and released after the answer it would press the new button. `preventDefault()` on its `keydown` while the button is unavailable stops that.
+Chromium presses a focused button again for each repeated `keydown` of Enter. With the button staying, each answer would let the next press through. `preventDefault()` on the repeated `keydown` stops that. The space bar presses when it is released; pressed while Charter is asked and released after the answer it would press the new button. `preventDefault()` on its `keydown` while the button is unavailable stops that, and on each repeated one, as the first repeat after the answer would arm the button again. Angular's `keydown.enter` and `keydown.space` do not match with Shift, with which a browser presses too, so the directive looks at the key itself.
 
 ## R7 - Register
 
@@ -54,3 +54,13 @@ A base test (`pages/change-while-reading.spec.ts`) asks that a change is possibl
 | A row from "Load more" is gone after a change (run) | not part of this: open-kitty/pack-composer#72, and named in the edge cases |
 | On `claude/readable-links` some names are no links, so the focus goes to the link of the pack | named in the plan for whoever merges second |
 | SC-001, SC-002, the second known limit and the conflicts with open branches | corrected |
+
+## R10 - What the review of the package found
+
+| Finding | Outcome |
+|---|---|
+| A space bar held across the answer sends another change: its first repeat arms the button again (run) | repaired: repeats are ignored; tests |
+| With Shift, both guards for held keys are passed (run) | repaired: the key itself is looked at; tests |
+| An older notice that the next answer replaces takes the focus with it | a known limit, named in the plan |
+| No test notices when every "Read again" after a first change blocks the buttons | a test |
+| "Every other button is disabled meanwhile" and a comment in the state were not exact | corrected |

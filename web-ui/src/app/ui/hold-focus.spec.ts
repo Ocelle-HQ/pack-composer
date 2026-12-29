@@ -98,20 +98,26 @@ describe('A button that holds the focus', () => {
     expect(fixture.componentInstance.presses).toBe(2);
   });
 
-  it('is not pressed by a space bar that went down while it was unavailable', async () => {
-    const space = () => save().dispatchEvent(new KeyboardEvent('keydown', { key: ' ', cancelable: true, bubbles: true }));
-    await focus('save');
-    expect(space()).toBe(true);
-    await become(true);
-    expect(space()).toBe(false);
-  });
+  /** Whether a browser goes on to press the button at this keydown (Enter), or at the release that follows it (space bar). */
+  const goesThrough = (key: string, how: KeyboardEventInit = {}) =>
+    save().dispatchEvent(new KeyboardEvent('keydown', { key, cancelable: true, bubbles: true, ...how }));
 
-  it('is pressed once by a key that is held down', () => {
-    // A browser presses the button at each keydown that nobody prevents.
-    const enter = (repeat: boolean) => save().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', repeat, cancelable: true, bubbles: true }));
-    expect(enter(false)).toBe(true);
-    expect(enter(true)).toBe(false);
-    const tab = new KeyboardEvent('keydown', { key: 'Tab', repeat: true, cancelable: true, bubbles: true });
-    expect(save().dispatchEvent(tab)).toBe(true);
-  });
+  for (const [name, shiftKey] of [['', false], [' with Shift', true]] as const) {
+    it(`is not pressed by a space bar that went down while it was unavailable, however long it is held${name}`, async () => {
+      await focus('save');
+      expect(goesThrough(' ', { shiftKey })).toBe(true);
+      await become(true);
+      expect(goesThrough(' ', { shiftKey })).toBe(false);
+      expect(goesThrough(' ', { shiftKey, repeat: true })).toBe(false);
+      await become(false);
+      expect(goesThrough(' ', { shiftKey, repeat: true })).toBe(false);
+      expect(goesThrough(' ', { shiftKey })).toBe(true);
+    });
+
+    it(`is pressed once by a key that is held down${name}`, () => {
+      expect(goesThrough('Enter', { shiftKey })).toBe(true);
+      expect(goesThrough('Enter', { shiftKey, repeat: true })).toBe(false);
+      expect(goesThrough('Tab', { shiftKey, repeat: true })).toBe(true);
+    });
+  }
 });

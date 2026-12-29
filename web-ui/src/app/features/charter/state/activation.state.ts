@@ -119,7 +119,7 @@ export class ActivationState {
 
   /** The tag the next write names: the one the activation was last read with. */
   readonly etag = computed(() => this.activation.view().etag ?? null);
-  /** The answer that the last write was made from, once that write may have changed it. */
+  /** What the page showed when the last write was answered, if that write may have changed it. */
   private readonly outdated = signal<Activation | ActivationList | undefined>(undefined);
   /** Not while Charter is asked, nor while the page still shows what the write was made from: the next one would name an old revision. */
   private readonly free = computed(() => {
