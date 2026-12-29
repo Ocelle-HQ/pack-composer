@@ -68,7 +68,7 @@ In a separate worktree, all of these together:
 
 | Checks | Without this change | With it |
 |---|---|---|
-| Web UI tests | 1525 of 1529 pass | 1579 of 1579 pass |
+| Web UI tests | 1525 of 1529 pass | 1580 of 1580 pass |
 | Host tests | 39 of 39 pass | 39 of 39 pass |
 | Browser checks | 154 pass, 7 fail | the same, the same 7 |
 
