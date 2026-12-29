@@ -20,7 +20,7 @@
   "work_packages": {
     "WP01": {
       "actor": "claude",
-      "agent": "claude::reviewer-renata:reviewer",
+      "agent": "claude::reviewer-renata",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
@@ -30,7 +30,8 @@
       "last_transition_at": "2026-12-29T21:25:09.789578+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Implemented with red proof: 225 web UI tests, 20 host tests, build and Chromium pass"
+        "Implemented with red proof: 225 web UI tests, 20 host tests, build and Chromium pass",
+        "A refused place is never sent again and rows never mix, also in random orders; tests red before, green now; each part of the fix proved by a break"
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
