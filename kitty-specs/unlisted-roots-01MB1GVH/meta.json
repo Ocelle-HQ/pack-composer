@@ -29,6 +29,7 @@
   "purpose_context": "When Charter does not offer a pack that an activation is stored to build on, the Packs tab counts and sends it without showing it, and the person cannot take it out. This mission gives it a box of its own, marked as not in the offering.",
   "purpose_tldr": "The Packs tab shows every pack an activation is stored to build on, also one Charter does not offer.",
   "slug": "unlisted-roots-01MB1GVH",
+  "status_phase": "1",
   "target_branch": "claude/mission-unlisted-roots",
   "topology": "single_branch",
   "topology_source": "explicit"
