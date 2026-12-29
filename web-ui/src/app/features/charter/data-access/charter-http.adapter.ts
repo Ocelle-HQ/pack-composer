@@ -263,6 +263,7 @@ export class CharterHttpAdapter extends CharterPort {
     if (query.kind) params.set('kind', query.kind);
     if (query.state) params.set('state', query.state);
     if (query.pageCursor) params.set('pageCursor', query.pageCursor);
+    if (query.pageSize) params.set('pageSize', String(query.pageSize));
     const qs = params.toString();
     return this.get<EffectiveArtifactPage>(
       `/activations/${enc(activationId)}/artifacts${qs ? `?${qs}` : ''}`,
