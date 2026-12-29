@@ -190,6 +190,17 @@ describe('RegistrationState, with a list or a run in hand', () => {
     expect(s.preconditions()).toEqual([{ ifNoneMatch: '*' }]);
   });
 
+  it('notes a missing answer about the pack asked for alone, not about another of its name', async () => {
+    const twins = ['D1', 'D2'].map((id) => ({ ...EVENT_DRIVEN_INDEX.index.packs[0], name: 'twin', descriptor_pack_id: id }));
+    const openPacksIndex = ok({ ...EVENT_DRIVEN_INDEX, index: { ...EVENT_DRIVEN_INDEX.index, packs: twins } });
+    const { state } = await stateOf(new HoldingFixturePort([], { twin: { request: unavailable('charter', 'connection reset') } }, { openPacksIndex }));
+    state.openList(['D2']);
+    state.askAlone();
+    await pass(LONG);
+    const noted = ['D1', 'D2'].map((id) => (state.openList([id]), state.list()?.entries.map((e) => [e.key, e.unanswered])));
+    expect(noted).toEqual([[['D1', false]], [['D2', true]]]);
+  });
+
   it('does not ask for one pack alone where several are wanted', async () => {
     const s = await stateOf(new HoldingFixturePort());
     s.state.openList([idOf('testing'), idOf('writing')]);
