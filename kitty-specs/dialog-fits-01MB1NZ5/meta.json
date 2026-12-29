@@ -30,6 +30,7 @@
   "purpose_context": "In a small window with enlarged text the dialog that asks before an activation is deleted is taller than the window and cannot be scrolled, so Cancel is out of reach. A long id is cut off. This mission lets the dialog scroll and the id break.",
   "purpose_tldr": "The question before deleting an activation can be read and answered at any window and text size.",
   "slug": "dialog-fits-01MB1NZ5",
+  "status_phase": "1",
   "target_branch": "claude/mission-dialog-fits",
   "topology": "single_branch",
   "topology_source": "explicit"
