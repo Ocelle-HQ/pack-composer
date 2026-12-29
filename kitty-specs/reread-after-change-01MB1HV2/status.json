@@ -20,7 +20,7 @@
   "work_packages": {
     "WP01": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": "claude::reviewer-renata",
       "agent_profile": "reviewer-renata",
       "agent_profile_version": "1.0",
       "force_count": 1,
@@ -32,7 +32,8 @@
       "notes": [
         "Ready for review: 88 web UI and 20 host tests and the build pass; red proof in red-proof.md",
         "Changes needed: see the feedback",
-        "Ready again: all seven findings folded; 89 web UI tests pass"
+        "Ready again: all seven findings folded; 89 web UI tests pass",
+        "Second round by a fresh reviewer: all seven findings folded; 89 web UI and 20 host tests and the build pass; red proof and breaks 1 to 11 confirmed; 400 random orders found nothing."
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
