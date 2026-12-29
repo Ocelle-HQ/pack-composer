@@ -12,9 +12,10 @@ import {
   PresetApply,
   SkippedReportView,
   TensionsReportView,
+  UnreadActivation,
   WriteOutcomeView,
 } from '../organisms';
-import { ActivationState, type ActivationIntent } from '../state';
+import { ActivationState, type ActivationIntent, type ActivationOutcome, type ListedTarget } from '../state';
 
 /** One activation: what is in force under it and why, its packs, tensions, skips and stored document. */
 @Component({
@@ -28,6 +29,7 @@ import { ActivationState, type ActivationIntent } from '../state';
     WriteOutcomeView,
     EffectiveTable,
     OfferingTable,
+    UnreadActivation,
     SkippedReportView,
     StructuredValue,
     TensionsReportView,
@@ -51,20 +53,38 @@ import { ActivationState, type ActivationIntent } from '../state';
       </div>
       <div class="flex gap-2">
         <button hlmBtn variant="outline" size="sm" type="button" (click)="state.reloadAll()">Read again</button>
-        <button hlmBtn variant="destructive" size="sm" type="button" [disabled]="!state.canWrite()" (click)="confirmDelete.set(true)">Delete</button>
+        <button hlmBtn variant="destructive" size="sm" type="button" [disabled]="!state.canDelete()" (click)="askDelete()">Delete</button>
       </div>
     </header>
 
     <app-confirm-dialog
       [(open)]="confirmDelete"
       [title]="'Delete activation ' + activationId() + '?'"
-      description="Charter removes the stored activation at the revision this page read. Nothing else changes."
+      [description]="
+        deleteTarget()
+          ? 'Charter refused to read this activation, so this page cannot show what it holds. Charter removes the stored activation at the revision its list gives: ' + deleteTarget()?.revision + '. Nothing else changes.'
+          : 'Charter removes the stored activation at the revision this page read. Nothing else changes.'
+      "
       confirmLabel="Delete"
       confirmVariant="destructive"
-      (confirmed)="act({ type: 'delete' })"
+      (confirmed)="deleteConfirmed()"
     />
 
+    @if (state.unreadId() !== undefined) {
+      <section aria-labelledby="unread-heading" class="border-border rounded-md border p-4">
+        <h2 id="unread-heading" class="mb-1 text-sm font-semibold">Charter refused to read this activation</h2>
+        <app-charter-view-frame [view]="state.list.view()" refusedContext="Charter refused to list the activations" (retry)="state.list.reload()">
+          @if (state.listed(); as listed) {
+            <app-unread-activation [listed]="listed" />
+          }
+        </app-charter-view-frame>
+      </section>
+    }
+
     <div aria-live="polite" aria-atomic="false">
+      @if (state.listed()) {
+        <p class="sr-only">{{ state.listedTarget() ? 'This activation can be deleted.' : 'This activation cannot be deleted here.' }}</p>
+      }
       @if (state.busy()) {
         <p class="text-muted-foreground text-sm">Asking Charter…</p>
       }
@@ -208,13 +228,33 @@ export class ActivationPage {
   protected readonly state = inject(ActivationState);
   private readonly router = inject(Router);
   protected readonly confirmDelete = signal(false);
+  /** What the confirmation names when the activation was not read. Kept as shown, so that no other revision is sent. */
+  protected readonly deleteTarget = signal<ListedTarget | null>(null);
 
   constructor() {
     effect(() => this.state.select(this.activationId()));
+    effect(() => {
+      const target = this.deleteTarget();
+      if (target && target.activationId !== this.state.unreadId()) this.confirmDelete.set(false);
+    });
+  }
+
+  protected askDelete(): void {
+    this.deleteTarget.set(this.state.listedTarget());
+    this.confirmDelete.set(true);
+  }
+
+  protected async deleteConfirmed(): Promise<void> {
+    const target = this.deleteTarget();
+    if (!target) return this.act({ type: 'delete' });
+    await this.leaveIfDeleted(await this.state.deleteListed(target));
   }
 
   protected async act(intent: ActivationIntent): Promise<void> {
-    const outcome = await this.state.perform(intent);
+    await this.leaveIfDeleted(await this.state.perform(intent));
+  }
+
+  private async leaveIfDeleted(outcome: ActivationOutcome | null): Promise<void> {
     if (outcome?.kind === 'changed' && outcome.deleted) {
       await this.router.navigate(['/activations']);
     }

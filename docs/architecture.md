@@ -99,4 +99,8 @@ Charter's.
 - No registry, activation store or conflict resolution of its own.
 - No multi-user authorisation: the host is for one local operator. Per-user authority is Charter's to decide.
 - No pack-source authoring.
+- No repair of an activation Charter cannot serve: its read is refused with `500` or `422`, for example because a pack
+  it builds on is gone. It can only be deleted. The page asks for Charter's list, which reads no pack, and the delete
+  names the revision that the list gave and the confirmation showed: the one write to an activation that does not name
+  an entity tag the page read. Without a revision nothing is deleted, and the page says so. `If-Match: *` is never sent.
 - No shared component package, federation or composition host yet: one Angular application, with feature folders.
