@@ -29,6 +29,7 @@
   "purpose_context": "A person who has loaded more than one page of artefacts and changes one of them is sent back to the first page, and the changed row is off the screen. This mission reads all the rows shown again, and keeps the old ones until the new ones are in.",
   "purpose_tldr": "After a change, and after 'Read again', a long list shows as many rows as before.",
   "slug": "list-keeps-pages-01MB1S52",
+  "status_phase": "1",
   "target_branch": "claude/mission-list-keeps-pages",
   "topology": "single_branch",
   "topology_source": "explicit"
