@@ -18,6 +18,19 @@ Two fresh reviewers read the whole difference to the parent branch as a maintain
 
 All open branches were merged into one tree with this one. This change itself had no conflict in the code; its line in `docs/architecture.md` meets the one of `claude/5-graph-view`, which rewrote the same sentence: keep both, without "the delete dialog". `claude/delete-unreadable` puts `wrap-anywhere` on the text of the dialog; it merges, and is then said twice.
 
+The heads: 18-registration-display 9b37023, 16-test-gaps d9e075e, explorer-fixes f20b903, markdown-fixes e3292be, filter-and-dot-ids 4b4a608, 17-https-allowlist 6d630c9, mission-type-page 2a5e494, readable-links d8ed2f3, 5-graph-view 8560f95, 8-parent-packs dede24f, refused-roots 211542f, reread-after-change 4f07e53, delete-unreadable 62a703e, no-false-replace de9a94a, filter-choices 788125b, unlisted-roots b070e0a, narrow-top-bar 922ba74, mission-enlarged-text 3476286, mission-late-answers be42575, 15-axe-checks 4053d64. Some of these conflict with each other; that was resolved by hand once, for this test only.
+
+| On that tree | Result |
+|---|---|
+| Host tests | 39 pass |
+| Web UI build | passes, no budget warning |
+| Unit tests | 1219 pass, 4 fail; the same 4 fail with the dialog as it was. `registration.spec.ts` of `8-parent-packs` expects a button that `no-false-replace` takes away |
+| `confirm-dialog.spec.ts` | 62 pass |
+| `accessibility.spec.ts`, axe in light and dark | 42 pass, 6 fail: the known clash of `15-axe-checks` and `explorer-fixes` over `activations/new` |
+| `relations.spec.ts` | 50 pass, 1 fails: the known one with `narrow-top-bar` |
+
+`claude/focus-after-retry` appeared meanwhile. It is not in that tree, because it conflicts with other branches there; with this one alone it merges without a conflict.
+
 ## Not verified
 
 Firefox and Safari, real phones and screen readers, scroll bars that always take room, right-to-left. Firefox may make the scrolling part a stop for Tab of its own.
