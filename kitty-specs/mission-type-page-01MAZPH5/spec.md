@@ -2,7 +2,7 @@
 
 **Mission Branch**: `claude/mission-mission-type-page`
 **Created**: 2026-12-29
-**Status**: Ready
+**Status**: Implemented
 **Input**: Issue #35 of open-kitty/pack-composer: "The page of a mission type shows an empty state, 'Required: no' and a broken pack link." The orchestrator's brief replaces the discovery interview: it states the expected behaviour, the direction of the repair, the limits and the proof wanted.
 
 ## Intent Summary
@@ -70,30 +70,30 @@ A person opens a directive. Every row is there as before, and "Required" says "n
 
 | ID | Title | User Story | Priority | Status | Delivery | No-op passable? |
 |----|-------|------------|----------|--------|----------|-----------------|
-| FR-001 | The pack link works | As a person on the page of an artefact under an activation, I want the pack link to lead to that artefact in the pack Charter names, for every kind. | High | Open | [fix] | no |
-| FR-002 | Unanswered is left out | As a person on that page, I want a row for a part of the standing only when Charter answered it. | High | Open | [fix] | no |
-| FR-003 | Heading and context from the address | As a person on that page, I want the activation and, without a title, the id to be shown also when Charter's answer does not repeat them. | High | Open | [fix] | no |
-| FR-004 | Answered is shown | As a person on that page, I want every part of the standing Charter did answer shown in Charter's words, and "no" when Charter said not required. | High | Open | [ratchet] | yes, paired with FR-002 |
-| FR-005 | The stand-in answers as Charter does | As a developer, I want the fixtures and the types to describe the read of a mission type as Charter answers it, so that a page that relies on more fails its tests and, where the compiler can see it, does not compile. | Medium | Open | [fix] | no |
+| FR-001 | The pack link works | As a person on the page of an artefact under an activation, I want the pack link to lead to that artefact in the pack Charter names, for every kind. | High | Done | [fix] | no |
+| FR-002 | Unanswered is left out | As a person on that page, I want a row for a part of the standing only when Charter answered it. | High | Done | [fix] | no |
+| FR-003 | Heading and context from the address | As a person on that page, I want the activation and, without a title, the id to be shown also when Charter's answer does not repeat them. | High | Done | [fix] | no |
+| FR-004 | Answered is shown | As a person on that page, I want every part of the standing Charter did answer shown in Charter's words, and "no" when Charter said not required. | High | Done | [ratchet] | yes, paired with FR-002 |
+| FR-005 | The stand-in answers as Charter does | As a developer, I want the fixtures and the types to describe the read of a mission type as Charter answers it, so that a page that relies on more fails its tests and, where the compiler can see it, does not compile. | Medium | Done | [fix] | no |
 
 ### Non-Functional Requirements
 
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
-| NFR-001 | Red first | 100% of the tests of a defect fail on the unfixed code on the assertion they are about. Tests that pin what works are listed as guards, each proved by a break. | Quality | High | Open |
-| NFR-002 | Existing suites pass | All 77 web UI tests and all 20 host tests pass unedited. | Reliability | High | Open |
-| NFR-003 | Merges with the open changes | The branch merges with the six open pull request branches together with 0 conflicts of its own, and all tests pass on the merged tree. | Compatibility | High | Open |
-| NFR-004 | Seen with a real Charter | The page is seen in Chromium against the released Charter for a mission type, a directive and an asset. | Quality | High | Open |
-| NFR-005 | Accessible | axe finds 0 violations on the page of a mission type, in light and dark. | Accessibility | High | Open |
+| NFR-001 | Red first | 100% of the tests of a defect fail on the unfixed code on the assertion they are about. Tests that pin what works are listed as guards, each proved by a break. | Quality | High | Done |
+| NFR-002 | Existing suites pass | All 77 web UI tests and all 20 host tests pass unedited. | Reliability | High | Done |
+| NFR-003 | Merges with the open changes | The branch merges with the six open pull request branches together with 0 conflicts of its own, and all tests pass on the merged tree. | Compatibility | High | Done |
+| NFR-004 | Seen with a real Charter | The page is seen in Chromium against the released Charter for a mission type, a directive and an asset. | Quality | High | Done |
+| NFR-005 | Accessible | axe finds 0 violations on the page of a mission type, in light and dark. | Accessibility | High | Done |
 
 ### Constraints
 
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
-| C-001 | New test file | Tests go into a new spec file whose name no open branch uses. | Compatibility | High | Open |
-| C-002 | Never invent | The page makes up no value, and does not explain an absence Charter did not explain. | Product | High | Open |
-| C-003 | Documentation follows | `docs/architecture.md` changes in the commit that changes the behaviour, at a place no open branch changes. | Documentation | High | Open |
-| C-004 | Same cause only | Faults nearby with another cause are listed in research.md and not repaired. | Scope | High | Open |
+| C-001 | New test file | Tests go into a new spec file whose name no open branch uses. | Compatibility | High | Done |
+| C-002 | Never invent | The page makes up no value, and does not explain an absence Charter did not explain. | Product | High | Done |
+| C-003 | Documentation follows | `docs/architecture.md` changes in the commit that changes the behaviour, at a place no open branch changes. | Documentation | High | Done |
+| C-004 | Same cause only | Faults nearby with another cause are listed in research.md and not repaired. | Scope | High | Done |
 
 ## Success Criteria
 
