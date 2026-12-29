@@ -5,6 +5,9 @@ dependencies:
 - WP02
 requirement_refs:
 - FR-009
+planning_base_branch: claude/mission-reread-after-change
+merge_target_branch: claude/mission-reread-after-change
+branch_strategy: Planning artifacts for this mission were generated on claude/mission-reread-after-change. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into claude/mission-reread-after-change unless the human explicitly redirects the landing branch.
 subtasks:
 - T007
 - T008
