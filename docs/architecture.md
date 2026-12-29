@@ -101,5 +101,6 @@ Charter's.
 - No list of the kinds Charter can show. A name in an activation's list is a link only when Charter's answer for it
   carries the link to read it; the page it opens is Pack Composer's own. A pack's Kind filter offers only the kinds
   whose list Charter links.
+  Both Kind filters show and send a kind's `artifactKind`, the word Charter's lists take, not its `kind`.
 - No pack-source authoring.
 - No shared component package, federation or composition host yet: one Angular application, with feature folders.

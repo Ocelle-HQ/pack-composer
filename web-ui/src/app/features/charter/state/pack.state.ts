@@ -30,11 +30,7 @@ export class PackState {
     load: (p, cursor) => this.port.packArtifacts(p.packId, p.kind || undefined, cursor),
   });
 
-  /**
-   * The kinds whose list in a pack Charter links, for the filter; it refuses to list any other.
-   * Here and under an activation, each goes by the word Charter's lists take and show
-   * (`artifactKind`), which is not always the kind's own.
-   */
+  /** The kinds whose list in a pack Charter links, for the filter; it refuses to list any other. */
   readonly artifactKinds = computed(() =>
     (this.kinds.view().data?.kinds ?? []).filter((k) => k._links?.['artifacts']).map((k) => k.artifactKind ?? k.kind),
   );

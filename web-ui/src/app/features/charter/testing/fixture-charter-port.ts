@@ -71,7 +71,10 @@ export const FIXTURES = {
   } as EffectiveArtifactPage,
 };
 
-/** The effective list with, as its last item, one Charter serves no read of: it carries no `_links`. */
+/**
+ * The effective list with, as its last item, one Charter serves no read of: it carries no `_links`.
+ * Kept apart, because specs build on the items of `FIXTURES.effective` and count them.
+ */
 const EFFECTIVE_WITH_UNREADABLE: EffectiveArtifactPage = {
   ...FIXTURES.effective,
   summary: { active: 2, inactive: 1 },
