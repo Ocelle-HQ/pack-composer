@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 import { AppBreadcrumb, ToneBadge } from '../../../ui';
 import { ArtifactBody, CharterViewFrame, toneOf } from '../organisms';
@@ -9,7 +10,7 @@ import { titleOf } from './artifact.page';
 /** One artefact under one activation: whether it is in force, why, from which pack, and its body. */
 @Component({
   selector: 'app-effective-artifact-page',
-  imports: [AppBreadcrumb, ArtifactBody, CharterViewFrame, ToneBadge, RouterLink],
+  imports: [AppBreadcrumb, ArtifactBody, CharterViewFrame, HlmButtonImports, ToneBadge, RouterLink],
   providers: [EffectiveArtifactState],
   host: { class: 'flex flex-col gap-6' },
   template: `
@@ -24,7 +25,17 @@ import { titleOf } from './artifact.page';
       @if (state.effective.view().data; as e) {
         <header class="flex flex-col gap-2">
           <p class="text-muted-foreground font-mono text-xs">{{ e.kind }} under {{ e.activationId }}</p>
-          <h1 class="text-2xl font-semibold tracking-tight">{{ title() ?? e.artifactId }}</h1>
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <h1 class="text-2xl font-semibold tracking-tight">{{ title() ?? e.artifactId }}</h1>
+            <a
+              hlmBtn
+              variant="outline"
+              size="sm"
+              [routerLink]="['/activations', activationId(), 'relations']"
+              [queryParams]="{ artifact: kind() + '/' + artifactId() }"
+              >Relations</a
+            >
+          </div>
           <dl class="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
             <dt class="text-muted-foreground">State</dt>
             <dd><app-tone-badge [label]="e.state" [tone]="tone(e.state)" /></dd>
