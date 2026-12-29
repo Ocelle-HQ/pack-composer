@@ -2,7 +2,7 @@
 
 **Mission Branch**: `claude/mission-reread-after-change`
 **Created**: 2026-12-29
-**Status**: Draft
+**Status**: Accepted
 **Input**: "A change made while the page is reading again leaves the old state on screen" (open-kitty/pack-composer#51), and its other half, "Try again gives no sign that Pack Composer is asking again" (open-kitty/pack-composer#53), added by the orchestrator after the plan was reviewed. Two more of the same promise followed: "Presets of an activation fall back to loading on every Read again" (open-kitty/pack-composer#54), found here, and "a refused section offers no way to ask again" (open-kitty/pack-composer#55). A review found the last: the Presets tab says "Loading" for as long as the packs of the activation cannot be read (open-kitty/pack-composer#60). It sits in the lines #54 changes. With these the scope is closed. The orchestrator's brief replaces the discovery interview: it states the defect, the expected behaviour, the limits and the proof wanted.
 
 ## Intent Summary
@@ -145,8 +145,8 @@ Charter refuses the packs of an activation, or cannot be reached for them. The P
 ### Measurable Outcomes
 
 - **SC-001**: In 100% of the cases where a change is answered during a read, the page ends on an answer read after the change. — [fix] · no-op passable: no
-- **SC-003**: In 4 of 4 states a section says that it is read again. — [fix] · no-op passable: no
 - **SC-002**: Ten presses during one read lead to 1 more read, not 10. — [ratchet] · no-op passable: yes, paired with SC-001
+- **SC-003**: In 4 of 4 states a section says that it is read again. — [fix] · no-op passable: no
 
 ## Assumptions
 

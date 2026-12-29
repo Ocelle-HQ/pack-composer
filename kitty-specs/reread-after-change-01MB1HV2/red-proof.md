@@ -120,3 +120,5 @@ With the fix: 104 web UI tests, 20 host tests and the production build pass (674
 | A section is only loading when a choice left before its answer is made again | the code of WP01 | expected { status: 'loading', refreshing: true } to deeply equal { status: 'loading' } |
 
 With it: 105 web UI tests.
+
+No test covers the style that hides the announcer's element: the tests load no styles. In the browser the element is 1 x 1 pixel and clipped ([landing-review.md](landing-review.md)).

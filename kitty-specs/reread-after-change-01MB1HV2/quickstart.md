@@ -13,4 +13,4 @@ From `host/`:
 npm test
 ```
 
-To see the tests fail first, restore `charter-view.ts` from the commit before the fix and keep the spec files.
+To see the tests fail first, keep the spec files and restore from `main`: `charter-view.ts` (#51), `charter-view-frame.ts` (#53, #55), `activation.state.ts` (#54, #60).

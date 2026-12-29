@@ -16,6 +16,8 @@ Between the answer and the moment Angular takes it in, a few microtasks pass in 
 
 ## Requests counted
 
+Counted with the repair of the reads alone. #54, repaired later in this mission, brings the presets to one read of each pack for one press, and to two for five.
+
 Fixture port with held answers; the counts are of requests to the port after the first load.
 
 | Case | Before | After |
@@ -28,7 +30,7 @@ Fixture port with held answers; the counts are of requests to the port after the
 
 The five effective reads of five presses come from `pagedList`, which starts anew at each press. That is older than this change.
 
-If only the presets are slow, each press starts another read of them, before and after this change: a new list never equals the one before, so none waits for another. Reported as a bug of its own.
+If only the presets are slow, each press starts another read of them, before and after that repair alone: a new list never equals the one before, so none waits for another. Reported, and repaired here as #54.
 
 Two presets reads for one "Read again": the list of packs is built anew when the packs begin to be read again and when they are in, and each new list counts as another choice. Older than this change too, and not made worse for one press.
 

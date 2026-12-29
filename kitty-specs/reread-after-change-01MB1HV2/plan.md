@@ -5,7 +5,7 @@
 
 ## Summary
 
-Four repairs, a commit each. **Reads (#51)**: `charterResource` counts the requests to read and makes the count part of what Angular's resource reads for. A new request then always replaces the one before, and Angular drops the older answer by itself. The next read waits for the one under way, so Charter is asked one at a time. The view keeps the previous answer. **The sign (#53)**: the frame of the sections says "Reading Charter again…" above every state, through one announcer for the whole page. **Presets (#54)**: the same pack ids are the same choice. **Refusals (#55)**: a refused section gets a button, "Read it again".
+Five repairs, a commit each. **Reads (#51)**: `charterResource` counts the requests to read and makes the count part of what Angular's resource reads for. A new request then always replaces the one before, and Angular drops the older answer by itself. The next read waits for the one under way, so Charter is asked one at a time. The view keeps the previous answer. **The sign (#53)**: the frame of the sections says "Reading Charter again…" above every state, through one announcer for the whole page. **Presets (#54)**: the same pack ids are the same choice. **Refusals (#55)**: a refused section gets a button, "Read it again". **Presets without packs (#60)**: they show why the packs could not be read, and their button reads the packs.
 
 ## Technical Context
 
@@ -16,8 +16,8 @@ Four repairs, a commit each. **Reads (#51)**: `charterResource` counts the reque
 **Target Platform**: browser UI
 **Project Type**: web
 **Performance Goals**: no more requests than before when nothing was under way
-**Constraints**: `charter-view.ts` and the frame; no page changes; in `activation.state.ts` only the packs whose presets are read
-**Scale/Scope**: 6 product files, 1 document, 1 extended and 4 new spec files
+**Constraints**: `charter-view.ts` and the frame; one line of one page, which names what was refused on Presets; in `activation.state.ts` only `presets`
+**Scale/Scope**: 7 product files, 1 document, 1 extended and 6 new spec files
 
 ## Charter Check
 
@@ -83,10 +83,16 @@ web-ui/src/app/features/charter/
 ├── organisms/
 │   ├── charter-view-frame.ts
 │   └── charter-view-frame.spec.ts          # new
-├── pages/change-while-reading.spec.ts      # new
+├── pages/
+│   ├── activation.page.ts                  # names what was refused on Presets
+│   ├── change-while-reading.spec.ts        # new
+│   ├── presets-without-packs.spec.ts       # new
+│   └── refused-section.spec.ts             # new
 └── state/
+    ├── activation.state.ts                 # presets
     ├── charter-view.ts
-    └── charter-view.spec.ts                # extended
+    ├── charter-view.spec.ts                # extended
+    └── presets-reread.spec.ts              # new
 ```
 
 **Structure Decision**: the tests of the mechanism sit with its other tests; what the person sees is tested on the pages, in a new file.
