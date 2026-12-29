@@ -9,6 +9,8 @@ export interface PagedList<T> {
   readonly view: Signal<CharterView<T[]>>;
   readonly moreView: Signal<CharterView<unknown> | null>;
   readonly hasMore: Signal<boolean>;
+  /** Whether Charter does not go on from where the list stopped, so that `loadMore()` reads it anew. */
+  readonly startsOver: Signal<boolean>;
   loadMore(): void;
   /** The index of the first item of the latest later page; null when there is none since the list was read. */
   lastPageStart(): number | null;
@@ -29,6 +31,15 @@ function reading(view: CharterView<unknown> | null): boolean {
   return view?.status === 'loading' || !!view?.refreshing;
 }
 
+/**
+ * Whether Charter refused the cursor. Its contract gives that a 400 without a
+ * code, for a list that has changed as for a cursor it cannot read, and says
+ * not to go by the detail. Another refusal says nothing of the cursor.
+ */
+function cursorRefused(view: CharterView<unknown> | null): boolean {
+  return view?.status === 'refused' && view.problem?.status === 400 && !view.problem.code;
+}
+
 function nextCursor(page: { page?: PageInfo; pageInfo?: PageInfo }): string | null {
   const paging = pagingOf(page);
   return paging?.hasNextPage ? paging.nextPageCursor : null;
@@ -39,6 +50,8 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
   /** Reads a page: the first without a cursor, in the size Charter chooses without a size. */
   load: (params: P, cursor?: string, size?: number) => Promise<Result<R>>;
   emptyWhenNone?: boolean;
+  /** Called when rows are in after the list had to start over: what else was read before may be old, too. */
+  startedOver?: () => void;
 }): PagedList<T> {
   const first = signal<CharterView<T[]>>({ status: 'loading' });
   const more = signal<CharterView<unknown> | null>(null);
@@ -50,8 +63,10 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
   /** The most rows shown for these params, and how many pages were asked for to see them. */
   let wanted = 0;
   let pages = 1;
-  /** Whether the list was read again only in part. */
-  let inPart = false;
+  /** How many rows Charter gives in a page when it is asked for no size. */
+  let pageSize = 0;
+  /** Whether the list starts over, and no row of that is in yet. */
+  let startingOver = false;
 
   /**
    * Reads as many rows as were shown, from the first page on: a cursor from
@@ -73,6 +88,7 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
       if (result.kind === 'ok') {
         items.push(...result.data.items);
         next = nextCursor(result.data);
+        if (size === undefined) pageSize = pagingOf(result.data)?.pageSize ?? pageSize;
       }
     } while (result.kind === 'ok' && next !== null && items.length < wanted && asked < pages);
 
@@ -80,7 +96,6 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
       // What could be read is shown, and `next` still names the page that could not.
       first.set({ status: 'ready', data: items });
       more.set(viewOf(result));
-      inPart = true;
     } else {
       const view = viewOf(result, () => (options.emptyWhenNone ?? true) && items.length === 0);
       first.set({ ...view, data: view.data && items, refreshing: false } as CharterView<T[]>);
@@ -89,6 +104,10 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
     if (items.length > shownBefore) lastPageStart = shownBefore;
     cursor.set(next);
     wanted = Math.max(wanted, items.length);
+    if (startingOver && (result.kind === 'ok' || asked > 1)) {
+      startingOver = false;
+      options.startedOver?.();
+    }
   };
 
   /** Reads the list from its first page on. `forTheRest`: the button below the rows asked, so what stands there stays. */
@@ -96,7 +115,6 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
     const gen = ++generation;
     current = params;
     lastPageStart = null;
-    inPart = false;
     if (!again) {
       wanted = 0;
       pages = 1;
@@ -124,11 +142,20 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
     view: first.asReadonly(),
     moreView: more.asReadonly(),
     hasMore: computed(() => cursor() !== null && first().status === 'ready' && !reading(more())),
+    startsOver: computed(() => cursorRefused(more())),
     loadMore: () => {
       const c = cursor();
       if (c === null || current === undefined || reading(more())) return;
-      // A cursor can be refused for good, as when somebody else changed the activation: then only the first page leads on.
-      if (inPart && more()?.status === 'refused') return start(current, true, true);
+      if (cursorRefused(more())) {
+        // Only the first page leads on. The person asked for more, so one page more than is shown.
+        const enough = (untracked(first).data?.length ?? 0) + pageSize;
+        if (enough > wanted) {
+          wanted = enough;
+          pages++;
+        }
+        startingOver = true;
+        return start(current, true, true);
+      }
       const gen = generation;
       // After a failure the reason stays, marked as refreshing, until the answer is in.
       more.update((v) => (v ? { ...v, refreshing: true } : { status: 'loading' }));

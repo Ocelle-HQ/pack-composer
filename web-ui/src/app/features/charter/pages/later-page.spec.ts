@@ -56,6 +56,7 @@ class PagedCharter extends FixtureCharterPort {
 
 const DOWN = unavailable('charter', 'down');
 const EXPIRED = refused({ title: 'Cursor expired', status: 400 });
+const FAULT = refused({ title: 'Stale input', status: 500, code: 'stale_input' });
 
 const LISTS: { of: string; page: Type<unknown>; inputs: Record<string, string>; table: string; read: string; lists: (injector: Injector) => PagedList<unknown> }[] = [
   { of: 'a pack', page: PackPage, inputs: { packId: 'foundation' }, table: 'app-artifact-table', read: 'packArtifacts', lists: (i) => i.get(PackState).artifacts },
@@ -113,7 +114,7 @@ describe.each(LISTS)('The next page of the artefacts of $of', ({ page, inputs, t
 
   const FAILURES = [
     { name: 'is unavailable', failure: DOWN, said: 'Charter is unavailable', label: 'Try again' },
-    { name: 'refuses', failure: EXPIRED, said: 'Cursor expired', label: 'Load more' },
+    { name: 'refuses', failure: FAULT, said: 'Stale input', label: 'Load more' },
   ];
 
   it.each(FAILURES)('has one button, not two, when Charter $name', async ({ failure, said, label }) => {

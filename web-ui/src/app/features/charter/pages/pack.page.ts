@@ -65,6 +65,7 @@ import { PackState } from '../state';
           <app-later-page
             [view]="state.artifacts.moreView()"
             [hasMore]="state.artifacts.hasMore()"
+            [startsOver]="state.artifacts.startsOver()"
             [firstNew]="firstNew"
             (more)="state.artifacts.loadMore()"
           />

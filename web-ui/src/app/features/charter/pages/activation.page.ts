@@ -134,6 +134,8 @@ import { ActivationState, type ActivationIntent } from '../state';
           <app-later-page
             [view]="state.effective.moreView()"
             [hasMore]="state.effective.hasMore()"
+            [startsOver]="state.effective.startsOver()"
+            possibleReason="The activation or one of its packs may have changed."
             [firstNew]="firstNew"
             (more)="state.effective.loadMore()"
           />

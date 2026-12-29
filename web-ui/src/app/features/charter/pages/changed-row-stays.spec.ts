@@ -227,7 +227,7 @@ describe('A list of which more than one page is shown', () => {
     const below = () => el.querySelector('app-later-page')!;
     const button = below().querySelector('button')!;
     button.focus();
-    await press('Load more');
+    await press('Read the list again');
     expect(below().textContent).toContain('Belongs to another set');
     expect(document.activeElement).toBe(button);
     await answerNext();
