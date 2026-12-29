@@ -39,9 +39,9 @@
       "description": "At 100% every page whose values fitted before looks the same, but for the table of violations below 896 px.",
       "proof_type": "automated_test",
       "evidence": "research.md, Results",
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "pass_fail": "pass",
+      "verified_by": "claude::implementer-ivan",
+      "verified_at": "2026-12-29T20:22:29.234664+00:00",
       "notes": "136 pairs of pictures of pages and tabs, and a reviewer's 1056 pairs of states, in Chromium. The exception below 896 px waits for the operator (PC-014)."
     },
     {
