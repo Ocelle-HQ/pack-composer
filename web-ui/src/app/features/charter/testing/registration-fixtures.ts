@@ -64,13 +64,18 @@ export const LOST_ID = '01M4P01D5TWB5FKZGNNQG3943Q';
 
 /** Charter's refusal of `acme` because it holds none of the packs with these descriptor ids, in its own words. */
 export function acmeMisses(...ids: string[]): Problem {
+  return closureMisses({ name: 'acme', id: ACME_ID }, ...ids);
+}
+
+/** The same where another pack in what `acme` builds on is the one that depends on them. */
+export function closureMisses(dependent: { name: string; id: string }, ...ids: string[]): Problem {
   const code = 'pack_dependency_unknown';
   const violations = ids.map((id) => ({
     pointer: '',
     code,
-    detail: `In the closure rooted at acme: pack \`acme\` (${ACME_ID}) depends on pack \`${id}\`, which no configured pack declares`,
+    detail: `In the closure rooted at acme: pack \`${dependent.name}\` (${dependent.id}) depends on pack \`${id}\`, which no configured pack declares`,
   }));
-  const problem = { title: 'Pack dependency unknown', status: 422, code, packs: [{ descriptorPackId: ACME_ID, packId: 'acme', name: 'acme' }] };
+  const problem = { title: 'Pack dependency unknown', status: 422, code, packs: [{ descriptorPackId: dependent.id, packId: dependent.name, name: dependent.name }] };
   if (ids.length === 1) return { ...problem, detail: violations[0].detail };
   return { ...problem, detail: `${violations[0].detail} (${ids.length} fault(s); every one is in violations)`, violations };
 }

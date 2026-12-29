@@ -215,12 +215,9 @@ export class RegistrationState {
     return lists.length ? new Map(lists) : null;
   });
 
-  /** Why the index is not known now. */
-  readonly indexUnread = computed(() => unreadSource('The Open Packs index', this.index.view()));
-
   /** What the open list is made from and is not known now, or is being read again. */
   readonly unread = computed(
-    () => this.indexUnread() ?? unreadSource('What Charter holds', this.holdings.view()),
+    () => unreadSource('The Open Packs index', this.index.view()) ?? unreadSource('What Charter holds', this.holdings.view()),
   );
 
   /**

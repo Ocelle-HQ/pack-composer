@@ -82,7 +82,7 @@ function ignoreSecondClick(event: MouseEvent): void {
               [own]="state.inHand()!.packId"
               [packs]="state.unheld()"
               [tag]="state.index.view().data?.index?.tag ?? null"
-              [unread]="state.indexUnread()"
+              [unread]="state.unread()"
               (showNeeds)="openUnheld()"
               (reread)="readIndexAgain()"
             />

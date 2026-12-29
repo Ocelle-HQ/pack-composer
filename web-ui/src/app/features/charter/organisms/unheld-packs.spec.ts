@@ -36,14 +36,14 @@ describe('UnheldPacksView', () => {
     expect(Array.from(v.el.querySelectorAll('thead th')).map(text)).toEqual(['Descriptor id', 'In Open Packs v0.4.0']);
     expect(v.rows()).toEqual([
       [listed('testing').id, 'testing 4.0.0'],
-      [LOST_ID, 'Not in Open Packs v0.4.0. Only the pack whose pack.yaml has this pack_id will do. Ask whoever wrote acme for it and register it under “A pack of your own”; acme comes after it.'],
+      [LOST_ID, 'Not in Open Packs v0.4.0. Only the pack whose pack.yaml has this pack_id will do. Ask whoever wrote the pack that builds on it, and register it under “A pack of your own”; acme comes after it.'],
     ]);
   });
 
   it('offers what the one listed pack needs', () => {
     const v = show({ packs: [listed('testing'), LOST] });
     expect(v.buttons().map(text)).toEqual(['Show what testing needs']);
-    expect(text(v.el)).toContain('Charter has not said which version of it acme asks for.');
+    expect(text(v.el)).toContain('Charter has not said which version of it is asked for.');
     v.buttons()[0].click();
     expect(v.asked).toEqual(['needs']);
   });
@@ -51,7 +51,7 @@ describe('UnheldPacksView', () => {
   it('offers what several listed packs need', () => {
     const v = show({ packs: [listed('testing'), LOST, listed('writing')] });
     expect(v.buttons().map(text)).toEqual(['Show what these 2 packs need']);
-    expect(text(v.el)).toContain('Charter has not said which versions of them acme asks for.');
+    expect(text(v.el)).toContain('Charter has not said which versions of them are asked for.');
   });
 
   it('offers no list when none is in the index', () => {

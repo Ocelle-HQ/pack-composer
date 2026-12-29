@@ -184,7 +184,7 @@ describe('the words of a run', () => {
 });
 
 describe("the words of a list for a pack of one's own", () => {
-  const NOT_SENT = 'acme was not sent, and its form is still filled in as you left it: send it once Charter holds every pack it builds on.';
+  const NOT_SENT = 'acme was not sent, and its form is still filled in as you left it: send it once the missing packs are held.';
   const LEAVING = 'Leaving this page ends it; Charter finishes the pack it has accepted. The table under “From Open Packs” still shows what was held before; it is read again at the end.';
   const FORCE = 'Registering puts a new pack in force nowhere; an activation does. Nothing is sent again by itself.';
   const own = (names: string[], holds: [string, HeldPack][] = []) => listOf(holds, { wanted: wanting(...names), keepHeld: true });
@@ -193,13 +193,13 @@ describe("the words of a list for a pack of one's own", () => {
 
   it('says what Charter has not said, and what the index offers', () => {
     expect(listLead(one, false, 'acme')).toBe(
-      `${REFUSES} ${ORDER} acme itself is not among them. Charter has not said which version of testing it asks for; the index offers 4.0.0. Nothing has been sent yet.`,
+      `${REFUSES} ${ORDER} acme itself is not among them. Charter has not said which version of testing is asked for; the index offers 4.0.0. Nothing has been sent yet.`,
     );
     expect(listLead(several, false, 'acme')).toBe(
-      `${REFUSES} ${ORDER} acme itself is not among them. Charter has not said which versions of testing and writing it asks for; the index offers testing 4.0.0 and writing 4.0.0. Nothing has been sent yet.`,
+      `${REFUSES} ${ORDER} acme itself is not among them. Charter has not said which versions of testing and writing are asked for; the index offers testing 4.0.0 and writing 4.0.0. Nothing has been sent yet.`,
     );
     expect(listLead(several, true, 'acme')).toBe(
-      `${REFUSES} ${ORDER} acme itself is not among them. Charter has not said which versions of testing and writing it asks for; the index offers testing 4.0.0 and writing 4.0.0. ${NEW_LIST}`,
+      `${REFUSES} ${ORDER} acme itself is not among them. Charter has not said which versions of testing and writing are asked for; the index offers testing 4.0.0 and writing 4.0.0. ${NEW_LIST}`,
     );
   });
 
@@ -244,7 +244,7 @@ describe("the words of a list for a pack of one's own", () => {
   it('labels the help below its refusal', () => {
     expect(showNeedsLabel(['testing'])).toBe('Show what testing needs');
     expect(showNeedsLabel(['testing', 'writing'])).toBe('Show what these 2 packs need');
-    expect(showNeedsNote('acme', 1)).toBe('Charter has not said which version of it acme asks for. Nothing is sent yet, and your form stays filled in: send acme again once every pack it builds on is held.');
-    expect(showNeedsNote('acme', 2)).toBe('Charter has not said which versions of them acme asks for. Nothing is sent yet, and your form stays filled in: send acme again once every pack it builds on is held.');
+    expect(showNeedsNote('acme', 1)).toBe('Charter has not said which version of it is asked for. Nothing is sent yet, and your form stays filled in: send acme again once the missing packs are held.');
+    expect(showNeedsNote('acme', 2)).toBe('Charter has not said which versions of them are asked for. Nothing is sent yet, and your form stays filled in: send acme again once the missing packs are held.');
   });
 });

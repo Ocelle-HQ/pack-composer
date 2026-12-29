@@ -64,17 +64,17 @@ export function listHeading(list: RegistrationList): string {
   return `${namesOf(names)} ${names.length > 1 ? 'are' : 'is'} still to be ${replaced ? 'replaced' : 'registered'}`;
 }
 
-/** What a list for a pack of the person's own cannot say: Charter's refusal names no version. */
+/** What a list for a pack of the person's own cannot say: Charter's refusal names no version. Who asks is not said: it may be another pack that the own one builds on. */
 function versionNotSaid(list: RegistrationList, own: string): string {
   const wanted = list.entries.filter((e) => e.wanted);
   const offers = wanted.length === 1 ? wanted[0].pack?.version : namesOf(wanted.map((e) => `${e.name} ${e.pack?.version}`));
-  return `${own} itself is not among them. Charter has not said which ${wanted.length === 1 ? 'version' : 'versions'} of ${namesOf(wantedNames(list))} it asks for; the index offers ${offers}.`;
+  return `${own} itself is not among them. Charter has not said which ${wanted.length === 1 ? 'version' : 'versions'} of ${namesOf(wantedNames(list))} ${wanted.length === 1 ? 'is' : 'are'} asked for; the index offers ${offers}.`;
 }
 
 /** How a pack of the person's own stands when the list or run for it is done: nothing but its own button sends it. */
 function ownNotSent(own: string | null): string[] {
   if (!own) return [];
-  return [`${own} was not sent, and its form is still filled in as you left it: send it once Charter holds every pack it builds on.`];
+  return [`${own} was not sent, and its form is still filled in as you left it: send it once the missing packs are held.`];
 }
 
 export function listLead(list: RegistrationList, again: boolean, own: string | null = null): string {
@@ -243,6 +243,6 @@ export function showNeedsLabel(names: readonly string[]): string {
 
 /** What stands beside that button, for the pack of the person's own that was refused. */
 export function showNeedsNote(own: string, count: number): string {
-  const which = count === 1 ? 'version of it' : 'versions of them';
-  return `Charter has not said which ${which} ${own} asks for. Nothing is sent yet, and your form stays filled in: send ${own} again once every pack it builds on is held.`;
+  const which = count === 1 ? 'version of it is' : 'versions of them are';
+  return `Charter has not said which ${which} asked for. Nothing is sent yet, and your form stays filled in: send ${own} again once the missing packs are held.`;
 }

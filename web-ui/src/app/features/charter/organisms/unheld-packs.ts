@@ -33,7 +33,7 @@ import { showNeedsLabel, showNeedsNote } from './registration-list-words';
                   <span class="font-mono font-medium wrap-anywhere">{{ listed.name }}</span>&ngsp;<span class="ml-1 font-mono text-xs">{{ listed.version }}</span>
                 } @else if (tag()) {
                   Not in Open Packs {{ tag() }}. Only the pack whose <span class="font-mono">pack.yaml</span> has this
-                  <span class="font-mono">pack_id</span> will do. Ask whoever wrote <span class="font-mono wrap-anywhere">{{ own() }}</span> for it and
+                  <span class="font-mono">pack_id</span> will do. Ask whoever wrote the pack that builds on it, and
                   register it under “A pack of your own”; <span class="font-mono wrap-anywhere">{{ own() }}</span> comes after it.
                 } @else {
                   <span class="text-muted-foreground">not known</span>
@@ -66,7 +66,7 @@ export class UnheldPacksView {
   readonly packs = input.required<readonly UnheldPack[]>();
   /** The release the index is of; null while it is not read. */
   readonly tag = input<string | null>(null);
-  /** Why the index is not read. */
+  /** Why the index is not read; looked at only while it is not. */
   readonly unread = input<UnreadSource | null>(null);
   /** The person asks for the list of the packs that are in the index. */
   readonly showNeeds = output<void>();

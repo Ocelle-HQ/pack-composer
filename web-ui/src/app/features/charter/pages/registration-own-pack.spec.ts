@@ -5,11 +5,11 @@ import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 import { CharterPort } from '../data-access/charter-port';
 import type { Problem } from '../data-access/charter.models';
 import { ok, refused, unavailable } from '../data-access/result';
-import { ACME_ID, DIGEST, EVENT_DRIVEN_INDEX, HoldingFixturePort, LOST_ID, acmeMisses, type PackAnswers } from '../testing';
+import { ACME_ID, DIGEST, EVENT_DRIVEN_INDEX, HoldingFixturePort, LOST_ID, acmeMisses, closureMisses, type PackAnswers } from '../testing';
 import { RegistrationPage } from './registration.page';
 
 const idOf = (name: string) => EVENT_DRIVEN_INDEX.index.packs.find((p) => p.name === name)!.descriptor_pack_id!;
-const NOT_SENT = 'acme was not sent, and its form is still filled in as you left it: send it once Charter holds every pack it builds on.';
+const NOT_SENT = 'acme was not sent, and its form is still filled in as you left it: send it once the missing packs are held.';
 const FILE = new File(['x'], 'acme-1.0.0.tar.gz');
 
 /** The text as it is read: a block starts a new word. */
@@ -119,6 +119,28 @@ describe("RegistrationPage, with a pack of one's own that Charter refuses", () =
     expect(p.rows()).toEqual([[idOf('testing'), 'testing 4.0.0']]);
   });
 
+  it('does not say that it asks for what another pack it builds on misses', async () => {
+    const p = await filled(closureMisses({ name: 'house-rules', id: '01M4P01D5TWB5FKZGNNQG3943S' }, idOf('testing'), LOST_ID));
+    await p.send();
+    expect(p.rows().map(([id]) => id)).toEqual([idOf('testing'), LOST_ID]);
+    const asks = /acme asks|it asks|wrote acme|every pack it builds on/;
+    expect(text(p.help())).toContain('Charter has not said which version of it is asked for.');
+    expect(text(p.help())).not.toMatch(asks);
+    await p.press(p.button('Show what testing needs'));
+    expect(p.lead()).toContain('Charter has not said which version of testing is asked for; the index offers 4.0.0.');
+    expect(p.lead()).not.toMatch(asks);
+    await p.press(p.button('Register these 2 packs'));
+    await p.pass(20_000);
+    expect(p.lead().endsWith(NOT_SENT)).toBe(true);
+  });
+
+  it('gives no help where Charter did not say whether it accepted the pack', async () => {
+    const p = await filled(DIGEST, { answers: { acme: { request: refused({ ...acmeMisses(idOf('testing')), status: 500 }) } } });
+    await p.send();
+    expect(text(p.status())).toContain('No answer');
+    expect(p.help()).toBeNull();
+  });
+
   it('shows only the refusal when nothing can be read out of it', async () => {
     const p = await filled({ ...acmeMisses(idOf('testing')), detail: 'acme needs a pack that is not held' });
     await p.send();
@@ -140,7 +162,7 @@ describe("RegistrationPage, with a pack of one's own that Charter refuses", () =
     await p.press(p.button('Show what these 2 packs need'));
     expect(p.listed()).toEqual(['foundation', 'testing', 'writing']);
     expect(p.title()).toBe('3 packs are still to be registered');
-    expect(p.lead()).toContain('acme itself is not among them. Charter has not said which versions of testing and writing it asks for; the index offers testing 4.0.0 and writing 4.0.0.');
+    expect(p.lead()).toContain('acme itself is not among them. Charter has not said which versions of testing and writing are asked for; the index offers testing 4.0.0 and writing 4.0.0.');
     expect(Array.from(p.panel()!.querySelectorAll('button')).map(text)).toEqual(['Register these 3 packs', 'Close']);
     expect(p.sent()).toEqual([]);
   });
@@ -237,6 +259,22 @@ describe("RegistrationPage, with a pack of one's own that Charter refuses", () =
       await p.press(p.button('Close'));
       expect(p.help()).toBeNull();
       expect(document.activeElement).toBe(heading(p.status()));
+    });
+
+    it('nowhere once a list of the index was closed, when what is held was read', async () => {
+      const p = await filled(DIGEST);
+      const read = p.port.offering.bind(p.port);
+      let answer = () => {};
+      const opener = p.el.querySelector<HTMLButtonElement>('[aria-label^="Register with 1 other"]')!;
+      await p.press(opener);
+      p.port.offering = () => new Promise((resolve) => (answer = () => resolve(read())));
+      await p.press(p.button('Register these 2 packs'));
+      await p.pass(20_000);
+      await p.press(p.button('Close'));
+      (document.activeElement as HTMLElement).blur();
+      answer();
+      await p.pass(500);
+      expect(document.activeElement).toBe(document.body);
     });
 
     it("to the refusal's heading when that button goes with reading what is held", async () => {
