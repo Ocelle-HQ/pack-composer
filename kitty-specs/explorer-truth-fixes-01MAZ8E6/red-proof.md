@@ -24,6 +24,7 @@ fixed code to see it fail. Messages are shortened with "…".
 | 3 / #28 | state: a next page without a cursor | unfixed | expected 'empty' to be 'ready' |
 | 3 / #28 | pages: an empty first page with a next one (pack, activation) | unfixed | expected '…' not to contain 'This pack holds no artefacts.' / 'Charter lists no artefact for this ch…' |
 | 3 / #28 | guard: only empty pages end as empty | break: later pages not judged | expected 'ready' to be 'empty' |
+| 3 / #28 | guard: a list that holds items stays when its last page is empty (added after the review of the pull request) | break: only the last page judged, not all items so far | expected { status: 'empty', …(3) } to match object { status: 'ready', data: [ 'a1' ] } |
 | 3 / #28 | guard: an empty first page without a next one is empty | break: first page never empty | expected 'ready' to be 'empty' |
 | 3 / #28 | guard: each page is read only when asked for | break: reads on while there is no item | expected [ undefined, 'c1' ] to deeply equal [ undefined ] |
 | 3 / #28 | guard: a list not to be called empty never is | break: option ignored | expected 'empty' to be 'ready' |

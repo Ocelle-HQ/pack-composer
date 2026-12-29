@@ -1,23 +1,23 @@
 # Landing review: explorer-truth-fixes
 
 The last check before the clean branch is offered for a pull request. Commit ids
-of the clean branch: `5702ee6` (#24), `4ab2c06` (#27), `3bddabf` (#28) and
-`c1bdf2d` (what Charter could not read or refuses; no issue).
+of the clean branch: `5702ee6` (#24), `4ab2c06` (#27), `ada9ce0` (#28) and
+`f1053fa` (what Charter could not read or refuses; no issue).
 
 ## Each commit alone
 
-Run from a clean `npm ci`. The base has 77 web UI tests and 20 host tests.
+Run with the packages of a clean `npm ci`. The base has 77 web UI tests and 20 host tests.
 
 | Commit | Web UI tests | Production build |
 |---|---|---|
 | `5702ee6` | 84 pass | passes, no budget warning |
 | `4ab2c06` | 92 pass | passes, no budget warning |
-| `3bddabf` | 106 pass | passes, no budget warning |
-| `c1bdf2d` | 114 pass | passes, no budget warning |
+| `ada9ce0` | 107 pass | passes, no budget warning |
+| `f1053fa` | 115 pass | passes, no budget warning |
 
-All 20 host tests pass. Of the 37 new tests, 20 fail on the unfixed code on the
-assertion they are about; 17 are guards, each proved by breaking the code it
-guards. See `red-proof.md`.
+All 20 host tests pass on each of them. Of the 38 new tests, 20 fail on the
+unfixed code on the assertion they are about; 18 are guards, each proved by
+breaking the code it guards. See `red-proof.md`.
 
 ## With the open changes (NFR-003)
 
@@ -25,27 +25,23 @@ Merged in this order, then tested as one tree:
 
 | Branch | Commit |
 |---|---|
-| `claude/18-registration-display-next` | `9b37023` |
-| `claude/15-axe-checks` | `c934666` |
-| `claude/16-test-gaps` | `5c02087` |
-| `claude/explorer-fixes` | `c1bdf2d` |
+| `claude/18-registration-display` | `9b37023` |
+| `claude/15-axe-checks` | `4053d64` |
+| `claude/16-test-gaps` | `d9e075e` |
+| `claude/explorer-fixes` | `f1053fa` |
 
-- This mission's product commits merge with 0 conflicts.
-- The branches of #15 and #16 each conflict with the one of #18 in four files
-  under `.kittify/`, none of them a product file. #18 carries the final Spec
-  Kitty project files, the other two an earlier copy. The trial took the final
-  files. The conflicts are there without this mission, and go when both carry
-  the final files.
+- All four merge with 0 conflicts.
 - One follow-up edit is needed in `web-ui/e2e/accessibility.spec.ts`, which
   exists only on the branch of #15: the entry `'activations/new'` becomes
-  `'activations/-/new'`, and its `url` becomes `/activations/-/new`. Whoever
+  `'activations/-/new'`, its `url` becomes `/activations/-/new`, and the test of
+  a refused create, which looks the entry up, names it the same way. Whoever
   merges second makes it.
 
 | Suite on the merged tree | Result |
 |---|---|
-| Web UI | 307 pass |
+| Web UI | 336 pass |
 | Host | 20 pass |
-| Browser and axe | 40 pass: 28 of the open branches, 12 probes of this mission |
+| Browser and axe | 58 pass: 46 of the open branches, 12 probes of this mission |
 
 The probes cover, in light and dark: the unfinished list on both pages, the
 activations that could not be read, the refused closures on the create page, the
@@ -74,6 +70,12 @@ work package was approved, then reopened because a sentence of the document
 changed afterwards. Two further opinions, on correctness and on design, found no
 product defect and asked for two wordings; these were changed and checked before
 the last approval.
+
+The review of the pull request approved it with one finding: no test covered a
+list that holds items and then gets an empty last page. Judging only that last
+page would have hidden the rows with every test green. The code was right; one
+guard was added to the commit for #28, and the checks above were run again on
+the commits that changed and on the merged tree.
 
 No override option was used. The status log marks the two moves backward, out of
 approval and out of review, as forced, because the tool records every move

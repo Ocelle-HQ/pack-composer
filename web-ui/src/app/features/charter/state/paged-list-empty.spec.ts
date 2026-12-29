@@ -64,6 +64,15 @@ describe('Whether a paged list is empty', () => {
     expect(list.hasMore()).toBe(false);
   });
 
+  it('is not said when an earlier page held items and the last page holds none', async () => {
+    const { list, answer } = setup();
+    await answer(rows(['a1'], 'c1'));
+    list.loadMore();
+    await answer(rows([]));
+    expect(list.view()).toMatchObject({ status: 'ready', data: ['a1'] });
+    expect(list.hasMore()).toBe(false);
+  });
+
   it('is said when the last page comes and none held an item', async () => {
     const { list, answer } = setup();
     await answer(rows([], 'c1'));
