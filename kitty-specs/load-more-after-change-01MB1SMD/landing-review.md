@@ -1,10 +1,11 @@
 # Landing pass
 
-Two fresh reviewers read the whole change, one the code as a maintainer would, one what a person sees and the record. Both: "land after folds". A third found the first row of the table. The first also played 5000 random orders of presses, answers, re-reads, filters, changes and outages: no refused place was sent again, no rows were mixed, missing or repeated.
+Two fresh reviewers read the whole change, one the code as a maintainer would, one what a person sees and the record. Both: "land after folds". A third found the first row of the table; the first reviewer then read the repair: "land". The first also played 9000 different random orders of presses, answers, re-reads, retries, filters, changes and outages: no refused place was sent again, no rows were mixed, missing or repeated.
 
 | Finding | Severity | Outcome |
 |---|---|---|
-| A new start fails because Charter cannot be reached. Another kind is chosen then, and once that list is in, the rest of the activation is read again without a press; a choice of packs that was not saved could be lost. Found by a reviewer of a branch that stands on this one | medium | the list forgets a new start with another choice and when everything is read again; three tests |
+| A new start fails because Charter cannot be reached. Another kind is chosen then, and once that list is in, the rest of the activation is read again without a press; a choice of packs that was not saved could be lost. Found by a reviewer of a branch that stands on this one | medium | the list forgets a new start with another choice and when everything is read again; five tests |
+| The rule of that repair is missing in `docs/architecture.md`, a comment does not tell `retry()` from `reload()`, and its test is dense | low | written down, said, and split into its four cases |
 | Two comments in `paged-list.ts` say "as many as were shown", which is no longer true once a list starts over | low | rewritten |
 | Five tests of the half-way cases repeat what tests of the base hold | low | kept: no test is deleted in this mission |
 | The spec of the pages replaces methods of its stand-in inside a test | nit | a switch of the stand-in instead; it fails before the fix as it did |
@@ -68,7 +69,7 @@ In a separate clone, all of these together:
 
 The 4 web UI tests that failed without this change came from an older head of `claude/mission-focus-while-changing`, and are repaired there. The 7 browser checks are known: six over `activations/new`, where two of the branches disagree, and the relations on a narrow window with `claude/narrow-top-bar`.
 
-Four tests of `claude/16-test-gaps` and `claude/explorer-fixes` take a 400 without a code as their example of any refusal. They need another example, a 500 with a code. `research/16-test-gaps.patch` and `research/explorer-fixes.patch` hold the change, and `research.md` how it was checked. The assertions stay.
+Three tests of pull request #23 (`claude/16-test-gaps`) and one of #29 (`claude/explorer-fixes`) take a 400 without a code as their example of any refusal. They need another example, a 500 with a code. `research/16-test-gaps.patch` and `research/explorer-fixes.patch` hold the change, and `research.md` how it was checked. The assertions stay.
 
 Conflicts are in four files, and both sides are kept:
 
