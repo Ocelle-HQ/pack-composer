@@ -105,7 +105,7 @@ export function noAnswerReason({ agreed: { name }, inHand }: RunPack): string {
   if (!inHand || !result) return `This page lost track of ${name}. Charter may still finish it.`;
   if (!inHand.accepted) {
     return result.kind === 'unavailable'
-      ? `The request for ${name} got no answer: ${result.reason}. Charter may still have accepted it.`
+      ? `The request for ${name} got no answer: ${result.reason.replace(/\.$/, '')}. Charter may still have accepted it.`
       : `Charter's answer does not say whether it accepted ${name}.`;
   }
   switch (result.kind) {

@@ -80,7 +80,7 @@ interface Row {
                   <td hlmTd class="align-top text-xs whitespace-normal">
                     @if (e.pack; as p) {
                       <span class="font-mono text-sm font-medium">{{ p.name }}</span>&ngsp;
-                      <span class="ml-1 font-mono">{{ p.version }}</span>
+                      <span class="ml-0.5 font-mono">{{ p.version }}</span>
                       @if (e.action.kind !== 'leave') {
                         @if (e.url && !going()) {
                           <div><a class="font-mono underline underline-offset-4" [href]="e.url" rel="noopener noreferrer" target="_blank">{{ p.asset }}</a></div>
@@ -131,7 +131,7 @@ interface Row {
                             held
                           }
                           @if (h.held.pack.registrationState; as state) {
-                            <app-tone-badge class="ml-1" [label]="state" [tone]="tone(state)" />
+                            <app-tone-badge class="ml-0.5" [label]="state" [tone]="tone(state)" />
                           }
                         </div>
                         @if (h.held.refusedClosure) {
@@ -180,7 +180,7 @@ interface Row {
                         }
                         @case ('succeeded') {
                           <app-tone-badge [label]="state ?? ''" [tone]="tone(state)" />&ngsp;
-                          <span class="text-muted-foreground ml-1 text-xs">{{ resultOf(s)?.outcome }}</span>
+                          <span class="text-muted-foreground ml-0.5 text-xs">{{ resultOf(s)?.outcome }}</span>
                         }
                         @case ('refused') {
                           @if (state) {
@@ -188,11 +188,11 @@ interface Row {
                           } @else {
                             <span class="text-destructive font-medium">refused</span>&ngsp;
                           }
-                          <span class="text-muted-foreground ml-1 text-xs">reason below</span>
+                          <span class="text-muted-foreground ml-0.5 text-xs">reason below</span>
                         }
                         @case ('noAnswer') {
                           <span class="font-medium">no answer</span>&ngsp;
-                          <span class="text-muted-foreground ml-1 text-xs">may or may not be registered</span>
+                          <span class="text-muted-foreground ml-0.5 text-xs">may or may not be registered</span>
                           @if (state) {
                             <div class="mt-1 text-xs">Charter last said <app-tone-badge [label]="state" [tone]="tone(state)" /></div>
                           }
@@ -290,7 +290,7 @@ interface Row {
           }
         } @else {
           @if (r?.end === 'completed') {
-            <nav aria-label="Next" class="mr-2 flex flex-wrap gap-3 text-sm">
+            <nav aria-label="Next" class="mr-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
               @for (p of wantedPacks(); track p) {
                 <a class="underline underline-offset-4" [routerLink]="['/packs', p]">Browse {{ p }}</a>
               }

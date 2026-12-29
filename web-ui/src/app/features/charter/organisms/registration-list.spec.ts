@@ -324,7 +324,7 @@ describe('RegistrationListView, in a run', () => {
 
   const failed = { title: 'Internal error', status: 500, detail: 'Something broke.' };
   const lost: [string, Result<PackRegistrationStatus> | null, boolean, string, string | null][] = [
-    ['the request got none', unavailable('charter', 'connection reset'), false, 'The request for refactoring got no answer: connection reset. Charter may still have accepted it.', null],
+    ['the request got none', unavailable('charter', 'connection reset.'), false, 'The request for refactoring got no answer: connection reset. Charter may still have accepted it.', null],
     ['the request got 500', refused(failed), false, "Charter's answer does not say whether it accepted refactoring.", "Charter's answer to the request for refactoring: Internal error"],
     ['five status reads got none', unavailable('charter', 'down'), true, 'Charter did not answer 5 status reads in a row; this page stopped following refactoring. Charter may still finish it.', null],
     ['the status read got 500', refused(failed), true, 'The status of refactoring could not be read. Charter may still finish it.', "Charter's answer to the status read for refactoring: Internal error"],
