@@ -28,8 +28,29 @@ When the person changes to another window, the button gets `blur` too, but stays
 
 ## R6 - A held key
 
-Chromium presses a focused button again for each repeated `keydown` of Enter. With the button staying, each answer would let the next press through. `preventDefault()` on the repeated `keydown` stops that. The space bar presses when it is released, so it does not repeat.
+Chromium presses a focused button again for each repeated `keydown` of Enter. With the button staying, each answer would let the next press through. `preventDefault()` on the repeated `keydown` stops that. The space bar presses when it is released, so it does not repeat; but pressed while Charter is asked and released after the answer it would press the new button. `preventDefault()` on its `keydown` while the button is unavailable stops that.
 
 ## R7 - Register
 
-Checked in Chromium on `claude/mission-8-parent-packs`: after "Preview" and "Register" in the index and "Preview" in the form, the focus goes to the heading of the registration, while it is awaited and after a refusal. That page disables its fields and moves the focus itself, so nothing is lost there.
+Checked in Chromium on `claude/mission-8-parent-packs`: after "Preview" and "Register" in the index and "Preview" in the form, the focus goes to the heading of the registration, while it is awaited and after a refusal. That page disables its fields and moves the focus itself, so nothing is lost there. Its own notice, after a stale revision, keeps its "Read it again" and the focus on it.
+
+## R8 - Between the answer and the next read
+
+After a done change the page reads the activation again. Until that is in, it shows the old document with the old entity tag. A press in between sent the same change again with a revision already used up, which Charter answers with 412. Today only the mouse reaches this; with the focus kept, Enter would.
+
+A base test (`pages/change-while-reading.spec.ts`) asks that a change is possible while the person's own "Read again" is under way. So not every reading blocks the buttons, only one that follows a change.
+
+## R9 - What the reviews of spec and plan found
+
+| Finding | Outcome |
+|---|---|
+| A second press before the activation is read again sends the change twice (both reviewers, run) | repaired in the state, R8 |
+| The space bar released after the answer sends the opposite change (run) | repaired |
+| On a narrow screen the focus lands out of sight (run) | repaired: the table scrolls to it |
+| A row that moves while Charter is asked: the focus goes to the section (run) | repaired: it goes to the row |
+| Three parts to wire at each button, one of them easily forgotten | the directive sets `disabled` itself |
+| Half opacity takes the focus ring below 3:1 | 60 percent while the button has the focus |
+| "Dismiss" and "Read it again" lose the focus (run) | taken in, #66 |
+| A row from "Load more" is gone after a change (run) | not part of this: reported, and named in the edge cases |
+| On `claude/readable-links` some names are no links, so the focus goes to the link of the pack | named in the plan for whoever merges second |
+| SC-001, SC-002, the second known limit and the conflicts with open branches | corrected |

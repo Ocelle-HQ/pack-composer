@@ -17,7 +17,7 @@ A small directive for buttons: unavailable **with** the focus is `aria-disabled`
 **Project Type**: web
 **Performance Goals**: no further request
 **Constraints**: the tests of 12 open branches pass unedited
-**Scale/Scope**: 1 new product file, 5 changed, 1 document, 2 new spec files
+**Scale/Scope**: 1 new product file, 6 changed, 1 document, 2 new spec files
 
 ## Charter Check
 
@@ -32,28 +32,39 @@ A small directive for buttons: unavailable **with** the focus is `aria-disabled`
 
 | Question | Decision | Not chosen |
 |---|---|---|
-| How does a button stay focused while unavailable? | `ui/hold-focus.ts`: `appHoldFocus` takes "unavailable", keeps whether the button has the focus, gives the template `disabled()` and sets `aria-disabled`. It emits `pressed` only when available | `aria-disabled` on every button: the other buttons of the page would stay in the tab order while they do nothing, and tests on two open branches ask for `disabled`. Giving the focus back after the answer: it is lost meanwhile |
+| How does a button stay focused while unavailable? | `ui/hold-focus.ts`: `appHoldFocus` takes "unavailable", keeps whether the button has the focus, and sets `disabled` or `aria-disabled` itself. It emits `pressed` only when available | `aria-disabled` on every button: the other buttons of the page would stay in the tab order while they do nothing, and tests on two open branches ask for `disabled`. Giving the focus back after the answer: it is lost meanwhile |
+| How is it said? | the live region of the page says "Asking Charter…" and how it ended, as today; `aria-disabled` is the state of the button. Whether a screen reader speaks a changed state or name by itself differs | |
+| How does it look? | 60 percent opaque with the focus, 50 without as today: at 50 the focus ring falls below 3:1 | |
+| From when can it be pressed again? | once the document that the change was made from is read again: `activation.state.ts` remembers which that was. A press in between would name a revision already used up | while anything is read: a base test allows a change during "Read again" |
 | "Save packs" with nothing to save, "Delete" with nothing to delete | the same: unavailable for whatever reason. With the focus it stays, without it it is `disabled` | `disabled` for these reasons: the focus drops right after a done save |
 | "Delete" while its confirmation is open | counts as focused, because the dialog gives the focus back. So does a button whose window is not in front | |
 | Exclude and Reactivate, Select and Unselect | one button each, whose words and intention follow the stored document. The element stays, so the focus does | moving the focus from one to the other: a move for each change |
-| The row is gone, others are left | the link of the row at the same place, or of the last row. A link and not the same button: a second press would exclude the next artefact, unseen (PC-004). `linkIn()` is there already | the section: the place in a long list would be lost |
+| The row is gone, others are left | the link of the row at the same place, or of the last row. A link and not the same button: a second press would exclude the next artefact, unseen (PC-004). `linkIn()` is there already. The page scrolls to it: the buttons stand at the far right, so on a narrow screen the link is out of sight | the section: the place in a long list would be lost |
 | The buttons are gone, the row is not | the link of the same row | |
 | No row is left, or the list failed | the frame of the section, or its button, as on `claude/mission-focus-after-retry` | a second helper |
 | Never moved twice | the table acts in the `write` phase of the drawing and the frame in `read`, and each only while the focus is on the body | |
-| A key held down | the repeated `keydown` of Enter is ignored, on these buttons and in the table, whose links can receive the focus meanwhile | |
+| "Dismiss" and "Read it again" in the notice | the page puts the focus on the chosen tab, the first control below the notice, which names the section. Without scrolling, and only if the focus went with the notice | `focusPart()` on what is below: that would give the tabs a second role and name, where a real control stands |
+| A key held down | the repeated `keydown` of Enter is ignored, and the space bar while the button is unavailable, on these buttons and in the table, whose links can receive the focus meanwhile | |
 | The fieldset of the packs and the field "Id" | stay `disabled` while Charter is asked, since a choice made then would be overwritten. The focus is on the button then | |
 
 The base is `claude/mission-late-answers` merged with `claude/mission-focus-after-retry`. The first changes the same lines of the state; from the second the frame and the presets that stay are needed (R3). Copying them would put about 80 lines twice into open pull requests.
 
 `docs/architecture.md`: a section on the focus while Charter is asked, and `ui/` names the directive.
 
-Two product commits: buttons that hold the focus, then the table that hands it on.
+Three product commits: buttons that hold the focus, the table that hands it on (#65), and the notice (#66).
+
+### For whoever merges second
+
+- `claude/unlisted-roots` and `claude/mission-enlarged-text` change lines next to the button of `pack-chooser.ts`. Keep `[appHoldFocus]` and `(pressed)` there; with `[disabled]` and `(click)` the focus is lost again.
+- `claude/readable-links` shows some names without a link. `linkIn()` then gives the link of the pack in the same row. That keeps the place; to name the artefact, `linkIn()` would have to look for its name, also for "Load more".
 
 ## Known limits
 
 - Software that presses a button without moving the focus to it, such as voice control, can leave the focus in a box of the packs or in "Id"; that is disabled while Charter is asked, and the focus is lost as today.
 - When the activation cannot be read after "Save packs", the whole section of the packs goes, outside any frame, and the focus with it. `claude/unlisted-roots` puts that section into a frame, which then takes the focus.
-- Pressing Enter twice, slowly enough that Charter has answered in between, excludes and reactivates. Each press does what the button says at that moment.
+- Pressing Enter again once the page has read the activation again undoes the change: the button says so by then.
+- A mouse button that is pressed while Charter is asked and released after the answer presses the button.
+- A change made in a row that came with "Load more": the list starts again with its first page, as before, and the focus goes to its last row.
 
 ## Project Structure
 
@@ -78,6 +89,7 @@ web-ui/src/app/
 ├── ui/index.ts
 └── features/charter/
     ├── organisms/effective-table.ts, preset-apply.ts, pack-chooser.ts
+    ├── state/activation.state.ts
     ├── pages/activation.page.ts
     └── pages/focus-while-changing.spec.ts             # new
 ```
@@ -103,3 +115,11 @@ web-ui/src/app/
 - **Affected surfaces**: `organisms/effective-table.ts`
 - **Sequencing/depends-on**: IC-01
 - **Risks**: a second move by the frame; a move away from where the person went.
+
+### IC-03 — The notice is closed
+
+- **Purpose**: the focus goes on to the chosen tab.
+- **Relevant requirements**: FR-006, FR-007
+- **Affected surfaces**: `pages/activation.page.ts`
+- **Sequencing/depends-on**: none
+- **Risks**: a move although the focus was elsewhere.
