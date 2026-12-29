@@ -58,3 +58,14 @@ Two reviewers, one for each issue. Each tried the plan on a copy: the filter in 
 | #32: the host repeats the shape of the routes | a comment at the rule and the line in the documentation |
 | #32: matrix parameters on pages without an id stay 404 | accepted: nothing links there |
 | #32: simpler rival, everything below the two segments | added to "Not chosen" |
+
+## Review of the tasks
+
+| Finding | Outcome |
+|---|---|
+| A guard that knows only `%2F` in capitals, or only short addresses, would pass | both cases and long addresses tested |
+| No test for a state Charter counts as 0 | added as a guard |
+| Another activation was checked only once its summary was in | checked while it is read as well |
+| The look in Chromium did not name the case it is for | named: the option moves in the list |
+| `/packs/a%2Fb` could change unnoticed; empty parts could be miscounted | added as guards |
+| A test called red is a guard, and the way back is not reached on the unfixed code | said so in the red proof, and proved by breaks |
