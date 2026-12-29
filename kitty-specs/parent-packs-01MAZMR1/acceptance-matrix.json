@@ -58,11 +58,11 @@
       "criterion_id": "FR-005",
       "description": "Verify FR-005 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "registration-run.spec.ts: table 'ends at the first pack that does not succeed, whichever it is'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:15:10.104772+00:00",
+      "notes": "Also done with the finished page, the real host, Charter rc.10 and published archives"
     },
     {
       "criterion_id": "FR-006",
