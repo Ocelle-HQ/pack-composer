@@ -1,7 +1,7 @@
 {
-  "event_count": 6,
-  "last_event_id": "01MB1JN174D88093KS404C51Q8",
-  "materialized_at": "2026-12-29T18:57:53.380312+00:00",
+  "event_count": 7,
+  "last_event_id": "01MB1JY4TA6N2D6W513ZSMZA6E",
+  "materialized_at": "2026-12-29T19:02:51.978340+00:00",
   "mission_number": "",
   "mission_slug": "reread-after-change-01MB1HV2",
   "mission_type": "software-dev",
@@ -15,7 +15,7 @@
     "for_review": 0,
     "in_progress": 0,
     "in_review": 1,
-    "planned": 1
+    "planned": 2
   },
   "work_packages": {
     "WP01": {
@@ -48,6 +48,13 @@
       "lane": "planned",
       "last_event_id": "01MB1JHD291GEZ7FXQZ4R84ZWB",
       "last_transition_at": "2026-12-29T18:55:54.441796+00:00"
+    },
+    "WP03": {
+      "actor": "finalize-tasks",
+      "force_count": 0,
+      "lane": "planned",
+      "last_event_id": "01MB1JY4TA6N2D6W513ZSMZA6E",
+      "last_transition_at": "2026-12-29T19:02:51.978340+00:00"
     }
   }
 }
