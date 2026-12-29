@@ -30,6 +30,7 @@
   "purpose_context": "A filter reads the list anew and nothing else. When a pack or an activation was changed meanwhile, the list showed the new revision below the version, revision, presets and document of the old one, without a word. This mission makes the page notice that, say it and offer one button that reads everything again.",
   "purpose_tldr": "After a filter, the facts of a pack or an activation and the list below them are of one revision, or the page says that they may not be and offers to read it all again.",
   "slug": "filter-same-revision-01MB1VAP",
+  "status_phase": "1",
   "target_branch": "claude/mission-filter-same-revision",
   "topology": "single_branch",
   "topology_source": "explicit"
