@@ -2,7 +2,7 @@
 
 **Mission Branch**: `claude/mission-5-graph-view`
 **Created**: 2026-12-29
-**Status**: Draft, for the operator's choice of direction. Nothing is built.
+**Status**: Direction chosen on 2026-12-29: the relations of one artefact and the packs as a picture, titles of directives, no graph library. See "What the operator chose".
 **Input**: Issue #5 of open-kitty/pack-composer, "Graph visualization of pack contents". The issue describes an older version with its own server and database. Its need stands; its endpoints, files and `extends` do not. The orchestrator's brief replaces the discovery interview.
 
 ## Intent Summary
@@ -11,6 +11,17 @@
 - **Trigger**: they see an artefact in a list and ask "what brings this in, and what does it bring?", or they see a pack and ask "what does it build on, and what builds on it?"
 - **Outcome**: they see the answer at once, in Charter's words, and can follow it from one artefact to the next and to the artefact's own page.
 - **Rule that always holds**: every relation shown is one that Charter answered. None is worked out, added up or guessed. What Charter does not answer is said to be missing.
+
+## What the operator chose
+
+| Question | Choice |
+|---|---|
+| Direction | A (one artefact and what it relates to) and C (the packs and their dependencies) |
+| Packs | the picture beside the list |
+| Titles | those of directives, beside the ids in the relations **and** in the list to start from. The list also finds a directive by its title. If the titles cannot be read, the ids still work and the page says that the titles are missing |
+| Graph library | none |
+| Pull request | opened after the browser checks (pull request 22) are merged |
+| New reads in Charter | not decided; nothing is asked |
 
 ## Terms
 
@@ -33,7 +44,7 @@ From Wayfinder, [the logical architecture](https://github.com/open-kitty/wayfind
 | Decided (Q-4) | "Ordinary unsaved frontend state suffices." | The chosen node is in the address; nothing is saved. |
 | Candidate, not decided | Where Charter does not yet answer something, the interface says so rather than computing it. | The view says that relations to things not in force are left out, and offers no graph for a pack that no activation holds. |
 
-The recommended direction needs no new ruling and no new read in Charter.
+The chosen direction needs no new ruling and no new read in Charter.
 
 ## What was measured
 
@@ -78,12 +89,13 @@ A person opens the relations from the activation or from an artefact's page, and
 **Acceptance Scenarios**:
 
 1. **Given** the page of an artefact in force under an activation, of any kind Charter links from the graph, **When** "Relations" is followed, **Then** the view opens with that artefact chosen. A glossary, whose kind has another name in the graph, works too.
-2. **Given** the page of an activation, **When** "Relations" is followed, **Then** the view opens with a list of the nodes by kind, a kind of more than 15 cut to 12 with a control that shows the rest, and it can be narrowed by typing part of an id.
+2. **Given** the page of an activation, **When** "Relations" is followed, **Then** the view opens with a list of the nodes by kind, a kind of more than 15 cut to 12 with a control that shows the rest, and it can be narrowed by typing part of an id or of a directive's title. A directive's title stands below its id.
 3. **Given** a chosen node that Charter links to an artefact, **When** "Open artefact" is followed, **Then** its page under the activation opens. For a step, the page of its mission type opens.
 4. **Given** a chosen node that Charter links to nothing (an anti-pattern or a step enhancement), **When** the view is ready, **Then** no link is offered, and the view says that Charter offers no page for it.
 5. **Given** the page of an artefact that the graph does not list, such as an inactive one, **When** "Relations" is followed, **Then** the view says so in those words and leads back to the artefact and to the list.
-6. **Given** the list, **When** part of an id is typed, **Then** a line says how many of all nodes match, or that no id contains the text, and a screen reader hears it.
-7. **Given** a narrowed list from which a node was chosen, **When** Back is used, **Then** the typed text and the opened kinds are as they were.
+6. **Given** the list, **When** a text is typed, **Then** a line says how many of all nodes match, or that no id and no directive's title contains the text, and a screen reader hears it.
+7. **Given** a narrowed list from which a node was chosen, **When** Back is used, **Then** the typed text and the opened kinds are as they were, also after a detour over the artefact's page.
+8. **Given** titles that are still being read, or that Charter refused or could not answer, **When** the list or one node is shown, **Then** every id, relation and link works, finding goes by id, and the page says that titles are being read or are missing, why, and offers to read them again.
 
 ### User Story 3 - See how packs build on each other (Priority: P2)
 
@@ -134,7 +146,7 @@ A person who uses a keyboard, a screen reader, high zoom or a narrow window gets
 |----|-------|------------|----------|--------|----------|-----------------|
 | FR-001 | The relations of one node | As a person composing an activation, I want to see every relation Charter's graph holds for a node, with what the graph leaves out said in words, with its word, its direction where it has one, and the neighbour's kind, so that I understand what it brings and what brings it. | High | Open | [build] | no |
 | FR-002 | Follow a relation | As that person, I want to choose a neighbour and go back, each with its own address, so that I can explore and share what I see. | High | Open | [build] | no |
-| FR-003 | A list to start from | As that person, I want every node listed by kind and found by part of its id, so that I can start without knowing where to look. | High | Open | [build] | no |
+| FR-003 | A list to start from | As that person, I want every node listed by kind and found by part of its id or, for a directive, of its title, so that I can start without knowing where to look. | High | Open | [build] | no |
 | FR-004 | Ways in and out | As that person, I want to go from an activation or an artefact to its relations and back, following only links Charter gives. | High | Open | [build] | no |
 | FR-005 | Tensions explained | As that person, I want a tension's condition, reason and reconciling artefacts where I meet it. | Medium | Open | [build] | no |
 | FR-006 | Replaced versions named | As that person, I want to see which other packs' versions a version in force replaced, as far as Charter records it. | Medium | Open | [build] | no |
@@ -142,12 +154,13 @@ A person who uses a keyboard, a screen reader, high zoom or a narrow window gets
 | FR-008 | Five states | As any user, I want loading, ready, empty, refused and unavailable told apart, and told apart from these: a node the graph does not list, a filter that finds nothing, and two answers of different moments. | High | Open | [build] | no |
 | FR-009 | Everything in words | As a keyboard or screen reader user, I want every fact of the picture as text and every action by keyboard. | High | Open | [build] | no |
 | FR-010 | Long groups stay readable | As any user, I want a group of more than 15 neighbours cut to 12 at first, with the full number and a way to show all. | Medium | Open | [build] | no |
+| FR-011 | Titles of directives | As that person, I want a directive's title beside its id wherever the relations name it, and to be told when titles are missing, because a numbered directive says nothing by its id. | High | Open | [build] | no |
 
 ### Non-Functional Requirements
 
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
-| NFR-001 | Few requests | Opening the view asks Charter for the graph once. Choosing another node asks for the graph 0 more times, and for at most 2 reads about that node. Titles of directives, if the operator wants them, are read once: 1 request at 175 nodes, 2 at 762. The picture of the packs asks for nothing the offering page does not already ask. | Performance | High | Open |
+| NFR-001 | Few requests | Opening the view asks Charter for the graph once. Choosing another node asks for the graph 0 more times, and for at most 2 reads about that node. Titles of directives are read once after the graph, page by page: 1 request at 175 nodes, 2 at 762, none when the graph lists no directive. The picture of the packs asks for nothing the offering page does not already ask. | Performance | High | Open |
 | NFR-002 | Fast at full size | With the recorded graph of 762 nodes and 1801 relations, the relations of a newly chosen node are drawn within 200 ms of the choice, in the project's Chromium on a machine like the CI runner. The prototype took 13 to 32 ms. | Performance | Medium | Open |
 | NFR-003 | Accessible | axe reports 0 violations on each new view and state, in light and dark. axe does not judge lines and shapes: a separate check computes their contrast from the theme's colours in both modes, at least 3:1. Lines that are toned down because another pack is chosen are exempt; the chosen pack's facts are in words above the picture. Every link and button of the new views is at least 24 by 24 CSS pixels. No focused element is hidden behind the page's fixed header. | Accessibility | High | Open |
 | NFR-004 | Narrow and zoomed | At 320 CSS pixels wide the content of the relations view needs no sideways scrolling, with the longest id of Open Packs. The page's header is wider than that already today and is not part of this mission. The picture of the packs may scroll inside its own frame; what the chosen pack depends on and what needs it is in words outside that frame. | Accessibility | High | Open |
@@ -180,7 +193,7 @@ A person who uses a keyboard, a screen reader, high zoom or a narrow window gets
 - **No relations inside a pack that no activation holds.** Charter has no such read. Asking for each artefact would take 167 requests for `foundation` alone, and would still miss everything that mission steps point at. The artefact page in a pack keeps showing what one artefact refers to.
 - **No count of relations between packs**, no "impact", no path between two artefacts: each would be worked out here and not by Charter.
 - **No editing.** Selecting and excluding stay on the activation's page.
-- **No titles beside every neighbour.** Charter's graph gives ids only. The chosen node's title is shown. Most ids say what the title says; the numbered directives do not. The recommendation is to show the titles of directives, which the activation's artefact list answers in 1 or 2 requests, and to leave out the others (4 requests and 719 kB at 175 nodes, 15 and 2 MB at 762). The operator decides.
+- **No titles beside every neighbour.** Charter's graph gives ids only. The chosen node's title is shown. Most ids say what the title says; the numbered directives do not. So the titles of directives are shown, which the activation's artefact list answers in 1 or 2 requests, and the others are left out (4 requests and 719 kB at 175 nodes, 15 and 2 MB at 762).
 - **No incoming relations from things not in force.** Charter has no read for them.
 
 Later, if Charter offers it: titles and the holding pack on each node, and a graph read for one pack.
@@ -188,7 +201,7 @@ Later, if Charter offers it: titles and the holding pack on each node, and a gra
 ## Assumptions
 
 - The open branches may be merged before or after this one. The browser accessibility checks are among them; whichever comes second adds the new page to them.
-- A person starts from something they saw. If the operator wants an overview first, the whole-activation direction in `design/` is the alternative.
+- A person starts from something they saw.
 - Charter's order is kept within each group.
 
 ## Where this meets issue 8

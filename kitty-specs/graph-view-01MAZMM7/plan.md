@@ -3,7 +3,7 @@
 **Branch**: `claude/mission-5-graph-view` | **Date**: 2026-12-29 | **Spec**: [spec.md](spec.md)
 **Input**: Mission specification from `kitty-specs/graph-view-01MAZMM7/spec.md`
 
-This plan describes the recommended direction: A (one artefact and what it relates to) and C (the packs and their dependencies). It holds once the operator has chosen it. What another choice changes is under "If the operator chooses otherwise".
+The operator chose A (one artefact and what it relates to) and C (the packs and their dependencies) on 2026-12-29, with the titles of directives and without a graph library. Changed since the plan's review: the titles ("Titles of directives" below), the way the typed text is kept, how a first load is told from Back, and the cut into work packages.
 
 ## Summary
 
@@ -49,24 +49,34 @@ No violation to justify.
 
 | Address | Shows |
 |---|---|
-| `/activations/{id}/relations` | every node by kind, with a filter by id |
+| `/activations/{id}/relations` | every node by kind, with a filter by id and directive title |
 | `/activations/{id}/relations?node={urn}` | one node |
 | `/activations/{id}/relations?artifact={kind}/{artifactId}` | the same node, named the way the artefact's page knows it |
 | `/packs?view=picture`, `&pack={packId}` | the packs, and the chosen one |
 
 The artefact's page does not know the URN: `glossary` there is `glossary_context` in the graph. So it passes its own kind and id, and the relations page finds the node whose `effective-artifact` link ends in exactly `/artifacts/{kind}/{artifactId}`. "Exactly" matters: the link of a step starts with that of its mission type. Links are compared after decoding each part.
 
-If both are given, `node` counts. The filter's text is kept in the address as `find`, replacing the current entry, so that Back brings it back without a step for each letter. Links are built from the route's own parts or from the graph's link, never from fields of the artefact's answer, because a mission type's answer lacks them. The route has three parts and the artefact page four, so neither can hide the other, and no activation id leads to it. The address ends in `relations`, which has no dot, so the host gives the page also for an activation id with a dot; one host test holds that.
+If both are given, `node` counts. The filter's text is kept in the address as `find`. It is written with `Location.replaceState`, not with a navigation: that is immediate, so a click right after a letter cannot be overtaken by it, it adds no step to the history, and it neither moves the focus nor reads anything. Back to that entry is a navigation, which hands `find` to the page again. The kinds that were opened are kept in the state of the same history entry. The router does not know the typed address, so the field follows the address after every completed navigation. Links are built from the route's own parts or from the graph's link, never from fields of the artefact's answer, because a mission type's answer lacks them. The route has three parts and the artefact page four, so neither can hide the other, and no activation id leads to it. The address ends in `relations`, which has no dot, so the host gives the page also for an activation id with a dot; one host test holds that.
 
 ### Reading
 
 - `CharterPort.effectiveGraph(activationId)` → `GET /activations/{id}/graph`. One method, in the port, the HTTP adapter and the fixture port.
+- `EffectiveArtifactState` compares its keys by value from now on. Until now one "read again" of the artefact reads the body twice and drops the old one.
 - `RelationsState` holds the graph as a `charterResource` keyed by the activation id alone, so choosing a node does not read it again.
 - For a chosen node with an artefact page, the existing `EffectiveArtifactState` reads the artefact and its body (2 requests) for title, state, reason and pack. `select` learns to take "nothing", so that the answer about a directive does not stay when a step is chosen. Steps, anti-patterns and step enhancements cause no request. Fields an answer lacks, as for a mission type, are left out of the card. If these reads fail, the relations stay, and the card says in the frame's own words what could not be read.
 - If the artefact's answer carries another `revision` or `governanceFingerprint` than the graph, the page says so and offers "Read again". It compares only values that both answers have, and only while neither is being read again. It decides nothing from it.
 - "Read again" is one action of `RelationsState`: it reads the graph, the artefact and its body again, so the notice about different moments cannot be caused by the button itself.
-- If the operator wants titles of directives: one more read, `kind=directive` with bodies, after the graph and page by page. Titles appear when they arrive; if the read fails, the ids stand alone.
 - "Read again" keeps the old answer on screen while reading, as everywhere.
+
+### Titles of directives
+
+- `RelationsState` reads `effectiveArtifacts(id, { kind: 'directive', state: 'active', include: 'body', pageSize: 50 })` once the graph is there and lists a directive, and follows `pageInfo` to the end. `EffectiveQuery` gets the two members `include` and `pageSize`. A cursor that repeats ends the reading as incomplete, so it always ends.
+- The answer names kind and id, not the URN. A title belongs to the node whose link ends in `/artifacts/directive/{artifactId}`, the matching that `?artifact=` uses. No URN is put together.
+- The result is `none` (no directive), `reading`, `complete`, `partly` or `missing`, the last two with the port's own refusal or unavailability. Titles of the pages that did arrive are kept, shown and searched. An item without a title keeps its bare id; that is not a failure.
+- A title stands below the id in a row of the list and of a group, after the id in a tension's heading, and after a reconciling artefact. It is part of the link's name.
+- The field is called "Find by id or directive title". While titles are being read a line below it says so. If they are missing, it says "The titles of directives could not be read, so directives are found by id only.", and if only some are, it says so, with the frame's words for why, and a button "Read titles again" that reads only the titles. On one node the same notice stands under the summary line.
+- The line of matches is polite and changes when late titles change the number. Letters are compared without regard to case.
+- The titles carry a revision and a fingerprint too. If either differs from the graph's, it is the same notice about different moments.
 
 ### Showing one node
 
@@ -77,9 +87,9 @@ If both are given, `node` counts. The filter's text is kept in the address as `f
 - Kind is shown by an icon **and** the word. `suggests` is drawn dashed, and the word stands at the group.
 - Lines are drawn only in the two gaps between the columns, never over text. The first prototype laid one drawing over everything: axe could then not judge the contrast of the text below, and the project's axe test counts "cannot decide" as a fault. With the lines in the gaps axe has nothing left undecided.
 - Lines are measured from the laid-out boxes after rendering and again on resize, and only on wide windows. Without them nothing is lost.
-- Focus goes to the page's heading, "Relations of …", after every navigation inside the application: choosing a neighbour, Back between nodes, and Back from an artefact's page, which builds the page anew. Only the first load of the document leaves focus alone. The heading is a new element for each node, so that a screen reader announces it even when the old heading had the focus.
-- The application's header is fixed and 57 pixels high. The page gets a scroll offset of that height, so that neither the heading nor a link reached backwards with Tab is hidden behind it.
-- The document's title names the node, also after a navigation that changes only the query, which resets the title otherwise.
+- Focus goes to the page's heading, "Relations of …", after every navigation inside the application: choosing a neighbour, Back between nodes, and Back from an artefact's page, which builds the page anew. Only the first load of the document leaves focus alone; it is told by the router's navigation number, which is 1 then. Changing the filter is not a navigation, so it never moves the focus. The heading is a new element for each address, never for a late answer, so that a screen reader announces it even when the old heading had the focus.
+- The application's header is fixed and 57 pixels high. The page's own headings, links and buttons get a scroll margin of that height, so that neither the heading nor a link reached backwards with Tab is hidden behind it.
+- The document's title names the node. It is a title function of the route, which reads the address alone, and the route is told to run it again when only the query changes. So no page code competes with the router for the title.
 - The list to start from has rows of at least 24 pixels, cuts a kind above 15 to 12, and has a line with the number of matches, or "No id in this activation contains …", announced politely.
 
 ### Showing the packs
@@ -100,6 +110,10 @@ If both are given, `node` counts. The filter's text is kept in the address as `f
 | Empty | "Charter lists nothing in force under this activation." | as the offering says today |
 | Refused | Charter's words, for example `activation_not_found` | as today; refused closures stand above the picture |
 | Unavailable | who could not answer, and "Try again" | as today |
+
+### Back from "not listed"
+
+An address with `artifact=` names the artefact's page, so the message links to it, and to the list. An address with a `node` that the graph does not list names no page: Charter gave no link for it, so only the list is offered.
 
 ## Project Structure
 
@@ -127,7 +141,9 @@ web-ui/src/app/features/charter/
 │   ├── charter-port.ts                     # + effectiveGraph()
 │   └── charter-http.adapter.ts             # + effectiveGraph()
 ├── state/
-│   ├── relations.state.ts                  # new: the graph, the chosen node, relationsOf(), one "read again"
+│   ├── urn.ts                              # new: idOf(), without any import, for the routes
+│   ├── relations.ts                        # new: relationsOf(), nodesByKind(), the shapes organisms take
+│   ├── relations.state.ts                  # new: the graph, the titles, the chosen node, one "read again"
 │   ├── activation.state.ts                 # EffectiveArtifactState.select() also takes nothing
 │   └── offering.state.ts                   # unchanged
 ├── organisms/
@@ -146,7 +162,7 @@ web-ui/src/app/features/charter/
     ├── fixture-graphs.ts                   # new: small graphs by activation id, and the artefacts they link to
     ├── recorded/                           # new: Charter's graphs of 21, 175 and 762 nodes, the offering of 19 packs
     └── fixture-charter-port.ts             # + effectiveGraph(), answers chosen by activation id
-web-ui/e2e/relations.spec.ts                # new, once the browser checks are there (see below)
+web-ui/e2e/relations.spec.ts                # new; runs once the browser checks are there (see below)
 host/test/relations-address.test.mjs        # new: dotted activation id with /relations
 docs/architecture.md, README.md
 ```
@@ -160,9 +176,10 @@ docs/architecture.md, README.md
 | `relationsOf()` over every node of the recorded graphs of 21, 175 and 762 nodes against a plain filter of the edges | unit | FR-001, SC-001 |
 | Hand-made answers: two replaced versions, `tension` with and without reconciling artefact, two relations on one pair, a relation to itself, unknown kind and word, no nodes | unit and component | FR-005, FR-006, SC-005 |
 | Matching a node by the artefact's address: glossary, a step beside its mission type, an id with `%2F`, a dot and a colon | unit | FR-004, SC-002 |
-| Reads counted on the fixture port: 1 graph; 8 choices add 0 graphs and at most 16 reads | component | NFR-001 |
+| Reads counted on the fixture port: 1 graph; 8 choices add 0 graphs, 0 reads of titles and at most 16 reads | component | NFR-001 |
 | Focus after choosing, after Back between nodes, after Back from an artefact's page, after "Show all", and in the picture; none on the first load; backwards with Tab nothing is hidden by the header | component and browser | FR-002, FR-007, FR-009, NFR-003 |
 | The list by kind, its cut, the filter, its line of matches, "no id contains", and all of it after Back | component | FR-003 |
+| Titles: beside the id in list, group and tension; found by title in any case; reading, refused, unavailable, the second page failing, a repeated cursor, an item without a title, no directive (no request); "Read titles again" reads only the titles | unit and component | FR-003, FR-011, NFR-001 |
 | Loading, empty, refused, unavailable and "not listed": the words and the ways out of each | component | FR-008 |
 | Two moments: other revision, other fingerprint, a value missing, while reading again, and after "Read again" | component | FR-008 |
 | A real answer about a mission type: no empty state line, no comparison, no `undefined` in a link; a failed read of the artefact leaves the relations | component | FR-001, FR-004, FR-008 |
@@ -184,11 +201,11 @@ The recorded graphs are Charter's answers for Open Packs, which is MIT. The one 
 
 ## Building beside the open branches
 
-The operator has said that the build follows in this mission once a direction is chosen. It starts from upstream `main`, not from the open branches.
+The build starts from upstream `main`, not from the open branches.
 
 - **New files first.** New types, state, organisms, page, fixtures and every test are new files. These shared files get small additions: `charter.routes.ts`, `charter-port.ts`, `charter-http.adapter.ts`, `fixture-charter-port.ts`, the `index.ts` files, `offering-table.ts`, the three pages, `docs/architecture.md`, `README.md`.
 - **Where open branches change the same files:** `charter.routes.ts`, `activation.page.ts` and `docs/architecture.md` (explorer fixes, filter and dotted ids), `effective-artifact.page.ts` and the fixture port (axe checks), the adapter and the fixture port (registration display), `README.md` (axe checks, registration display, https allow list).
-- **Proof that it merges.** A throwaway branch merges `main`, every open branch and this one; there the unit, host and browser tests run. Conflicts and how they were joined are written into the landing notes. Issue 8's branch joins this proof once it has code.
+- **Proof that it merges.** A throwaway branch merges `main`, every open branch and this one; there the unit, host and browser tests run. Conflicts and how they were joined are written into the landing notes. Issue 8's branch joins this proof once it has code. This is done in the landing check, by the session that leads the mission.
 - **The pull request branch** `claude/5-graph-view` is made at the end from the latest upstream `main` and pushed once.
 
 ### The entry for the browser accessibility checks
@@ -199,24 +216,13 @@ The operator has said that the build follows in this mission once a direction is
 'activations/:activationId/relations': {
   url: '/activations/my-project/relations',
   heading: 'Relations',
-  ready: (page) => [link(page, 'DIRECTIVE_001'), textbox(page, 'Find by id')],
+  ready: (page) => [link(page, 'DIRECTIVE_001 Architectural Integrity'), textbox(page, 'Find by id or directive title')],
 },
 ```
 
-Upstream `main` has no browser tests at all; pull request 22 brings them. So the pull request of this mission should be opened after 22 is merged. It then carries the entry and `relations.spec.ts`. Until then both are written and run in the throwaway merge, and their results are in the landing notes. If the operator wants this mission merged first, the browser proofs of NFR-002 to NFR-004 exist only there, and whoever brings 22 up to date adds both files.
+Upstream `main` has no browser tests at all; pull request 22 brings them. So the pull request of this mission should be opened after 22 is merged. It then carries the entry and `relations.spec.ts`. The operator chose this order. `relations.spec.ts` is committed with this mission; until 22 is merged it runs in the throwaway merge, and its results are in the landing notes. The entry above changes a file that only 22 has, so it is added when this branch is brought onto a `main` that holds 22.
 
-One fault waits in that merge already: 22 lists `activations/new`, and the explorer fixes (pull request 29) moved that route to `activations/-/new`. Whichever of the two is merged second has to join them. The offering's entry stays as it is, because the list stays the default. One node, a tension, an opened group, "not listed", a refusal and the picture are checked in the new `relations.spec.ts`, which uses the same rule: no violation and nothing undecided.
-
-## If the operator chooses otherwise
-
-| Choice | Changes |
-|---|---|
-| A without C | IC-04 falls away, and FR-007, US3 and SC-004 with it. The sentence in `docs/architecture.md` stays. |
-| "Needed by" as a column, no picture | IC-04 shrinks to one column in `offering-table.ts` and its test. |
-| Titles of directives (recommended) | One read after the graph (1 request at 175 nodes, 2 at 762), about 60 lines, part of IC-02. |
-| Titles beside every neighbour | The same code without `kind`: 4 requests at 175 nodes, 15 at 762. |
-| Ids only | Nothing to build. |
-| B, the whole map | A new specification round: a layout library (`@dagrejs/dagre` or d3-force) is a runtime dependency; zoom, movement by keyboard and a text version are most of the work. |
+Pull request 29 moves `activations/new` to `activations/-/new`, which 22 still lists by its old name. Both pull requests say so, and whichever is merged second joins them; this mission leaves it alone. The route of this mission works with either. The offering's entry stays as it is, because the list stays the default. One node, a tension, an opened group, "not listed", a refusal and the picture are checked in the new `relations.spec.ts`, which uses the same rule: no violation and nothing undecided.
 
 ## Implementation Concern Map
 
@@ -231,7 +237,7 @@ One fault waits in that merge already: 22 lists `activations/new`, and the explo
 ### IC-02 — The relations page
 
 - **Purpose**: the list to start from, one node with its lists, tensions, replaced versions and lines, and finding the node an address names. The route is complete when it ships.
-- **Relevant requirements**: FR-001 to FR-006, FR-008 to FR-010, NFR-001 to NFR-005
+- **Relevant requirements**: FR-001 to FR-006, FR-008 to FR-011, NFR-001 to NFR-005
 - **Affected surfaces**: `organisms/node-list.ts`, `organisms/node-relations.ts`, `organisms/kind-icon.ts`, `pages/relations.page.ts`, `state/relations.state.ts`, `state/activation.state.ts`, `charter.routes.ts`, `e2e/`, `docs/architecture.md`
 - **Sequencing/depends-on**: IC-01
 - **Risks**: focus on Back; measuring lines before fonts are ready.
@@ -242,7 +248,7 @@ One fault waits in that merge already: 22 lists `activations/new`, and the explo
 - **Relevant requirements**: FR-004
 - **Affected surfaces**: `pages/activation.page.ts`, `pages/effective-artifact.page.ts`, `README.md`
 - **Sequencing/depends-on**: IC-02
-- **Risks**: both pages are changed by open branches. Each gets one link and nothing else. The existing page of a mission type shows an `undefined` link today; that is reported, and not mended here unless the operator says so.
+- **Risks**: both pages are changed by open branches. Each gets one link and nothing else. The existing page of a mission type shows an `undefined` link today; that is reported as an issue of its own, and nothing here depends on its repair.
 
 ### IC-04 — The packs and their dependencies
 
@@ -251,6 +257,17 @@ One fault waits in that merge already: 22 lists `activations/new`, and the explo
 - **Affected surfaces**: `organisms/pack-picture.ts`, `organisms/pack-names.ts`, `organisms/offering-table.ts`, `pages/offering.page.ts`, `e2e/`, `docs/architecture.md`, `README.md`
 - **Sequencing/depends-on**: none in behaviour. It shares `docs/architecture.md`, `organisms/index.ts`, the fixture port and the browser tests with the others, so it is not built at the same moment
 - **Risks**: issue 8 changes the same paragraph of `docs/architecture.md`. Above about 40 packs the picture grows tall; the list remains.
+
+### How the concerns become work packages
+
+| Package | Holds | After |
+|---|---|---|
+| WP01 | IC-01 and the reading of titles: port, adapter, state, recorded answers, host test | |
+| WP02 | IC-02 and IC-03: the page, its three organisms, the route, the two links | WP01 |
+| WP03 | IC-04: the picture of the packs | WP02, because there is one checkout |
+| WP04 | the browser tests, the documentation, the keyboard walk | WP02, WP03 |
+
+A file belongs to one package. `organisms/index.ts` belongs to WP02; WP03 adds one line to it, which is noted there. Documentation stands in WP04 while the packages are built, and moves into the commit of the change it describes when the history is folded.
 
 ## Rough size
 

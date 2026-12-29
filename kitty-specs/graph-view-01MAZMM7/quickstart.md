@@ -2,7 +2,7 @@
 
 With a running Charter that holds Open Packs, an activation with `java-jenny` selected with cascade, and Pack Composer started:
 
-1. Open the activation, then "Relations". Every node is listed by kind. Type `034`; one directive stays.
+1. Open the activation, then "Relations". Every node is listed by kind. Below each directive's id stands its title. Type `034`; one directive stays. Type `test-first dev`; the same one stays.
 2. Choose `DIRECTIVE_034`. The heading has the focus. `java-jenny` is among "What points at it", under `requires`.
 3. Choose `java-jenny`, then go Back. `DIRECTIVE_034` is chosen again and the heading has the focus.
 4. "Open artefact", then "Relations" there. You are back at the same node.

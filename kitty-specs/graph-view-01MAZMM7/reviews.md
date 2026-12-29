@@ -1,6 +1,6 @@
 # Reviews of the specification and the plan
 
-Four fresh reviewers, each with a profile loaded and without the author's conclusions. All findings were accepted; none was deferred.
+Six fresh reviewers, each with a profile loaded and without the author's conclusions. All findings were accepted; none was deferred.
 
 ## Specification
 
@@ -49,5 +49,38 @@ Four fresh reviewers, each with a profile loaded and without the author's conclu
 | The concerns were not as separate as said | List and address moved into IC-02 |
 | More documentation changes than listed | Listed |
 | Two open branches disagree on the route `activations/new` | Recorded for the merge |
+
+## Changed parts of the plan, and the work packages
+
+**Architecture** (9 findings, tried out against the installed router):
+
+| Finding | Done |
+|---|---|
+| "Read again" would read the body twice and drop the old one | Keys compared by value, WP01 |
+| No mechanism kept the opened kinds | In the state of the history entry |
+| Two packages at once in one checkout | One after the other |
+| Nothing chosen looks like loading for ever | `artifactChosen` |
+| Choosing what is chosen moves no focus | Not a link |
+| The typed text can disagree with the address | The field follows the address after each navigation |
+| Tests of Back would test nothing | The harness has to listen to the history |
+| Values that organisms may not import, types not given | Written out; `urn.ts` without imports |
+| A failed navigation removes the text from the address | Accepted and noted |
+
+**Tests and spec** (12 findings):
+
+| Finding | Done |
+|---|---|
+| The picture would be tested with 2 packs | A switch to the recorded 19 |
+| Line tests would pass without lines | The lines are counted first |
+| "No relation" on a node that has a tension | Condition and a fixture |
+| Focus lost while the graph or the offering is still read | Heading by address; the panel is waited for |
+| Focus lost when a pressed button goes away | A target for each |
+| Two false sentences about titles | One wording for each status |
+| Revision, fingerprint and the way to the list in no package | WP02 T012 |
+| Kind of a tension's other side | Links with kind and title |
+| A step did not say what the graph leaves out | Said for every node |
+| Numbers in a narrowed list | They count the matches |
+| New notices not heard and not checked | One live region; states added to the axe run |
+| An old title vanishing on "Read again" | Tested with promises held back |
 
 Found by the author while checking: lines drawn over text keep axe from judging the contrast below. They are now drawn only in the gaps.

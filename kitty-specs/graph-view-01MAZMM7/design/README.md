@@ -2,6 +2,8 @@
 
 Screenshots of a throwaway prototype, taken 2026-12-29 at twice the pixel density. The prototype ran in the product as it is with the open branches merged, against Charter `service-v0.1.0-rc.10` with the 19 packs of Open Packs v0.4.0. Every name, number and relation is Charter's answer. The prototype is not in this repository.
 
+The operator chose A and C, with the titles of directives. Chosen after these pictures: the titles stand in the list to start from as well, and the list finds a directive by its title.
+
 ## A. One artefact and what it relates to (recommended)
 
 What points at the chosen artefact stands on the left, what it points at on the right, each group under Charter's own word. Choosing a neighbour puts it in the middle. It reads the same at every size, because it always shows one node's surroundings.
