@@ -6,13 +6,13 @@
   "criteria": [
     {
       "criterion_id": "FR-001",
-      "description": "Verify FR-001 is satisfied",
+      "description": "The reason why a later page failed, and its button, stay until the next answer is in, marked as being read again",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "web-ui/src/app/features/charter/state/paged-list-again.spec.ts, web-ui/src/app/features/charter/pages/later-page.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T20:16:10.191639+00:00",
+      "notes": "Red proof or break: see red-proof.md"
     },
     {
       "criterion_id": "FR-002",
