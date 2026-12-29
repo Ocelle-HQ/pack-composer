@@ -4,7 +4,8 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 
 import { LoadingIndicator, StructuredValue, ToneBadge, isBlank } from '../../../ui';
-import type { ListEntry, RegistrationList, RegistrationRun, RunPack, UnreadSource } from '../state/registration.state';
+import type { EntryHoldings, ListEntry, RegistrationList, RegistrationRun, RunPack, UnreadSource } from '../state/registration.state';
+import { EntryHoldingsView } from './entry-holdings';
 import { ProblemView } from './problem-view';
 import {
   FORCE_NOTICES,
@@ -24,6 +25,7 @@ import {
   problemOf,
   registeredPacks,
   replacement,
+  resultOf,
   runHeading,
   runLead,
   stopping,
@@ -49,7 +51,7 @@ interface Row {
  */
 @Component({
   selector: 'app-registration-list',
-  imports: [HlmButtonImports, HlmTableImports, LoadingIndicator, ProblemView, RouterLink, StructuredValue, ToneBadge],
+  imports: [EntryHoldingsView, HlmButtonImports, HlmTableImports, LoadingIndicator, ProblemView, RouterLink, StructuredValue, ToneBadge],
   // The font would draw "==" and ">=" as one sign; ranges are shown as published.
   host: { class: 'block [font-variant-ligatures:none]' },
   template: `
@@ -117,51 +119,7 @@ interface Row {
                     }
                   </td>
                   <td hlmTd class="align-top text-xs whitespace-normal">
-                    @if (row.sent?.state === 'succeeded') {
-                      <span class="font-mono">{{ resultOf(row.sent)?.version ?? e.pack?.version }}</span>
-                    } @else if (row.sent?.state === 'noAnswer' || changedSince(row)) {
-                      <span class="text-muted-foreground">not known</span>
-                    } @else {
-                      @if (e.match.kind === 'other') {
-                        <div class="font-medium">another pack holds this id</div>
-                        @if (e.match.held.pack.descriptorPackId; as id) {
-                          <div>its descriptor id <span class="font-mono break-all">{{ id }}</span></div>
-                        }
-                      }
-                      @for (h of e.heldAs; track h.packId) {
-                        <div>
-                          @if (h.packId !== e.name) {
-                            held as <span class="font-mono">{{ h.packId }}</span>&ngsp;
-                          }
-                          @if (h.held.pack.version) {
-                            <span class="font-mono">{{ h.held.pack.version }}</span>&ngsp;
-                          } @else if (h.packId === e.name) {
-                            held
-                          }
-                          @if (h.held.pack.registrationState; as state) {
-                            <app-tone-badge class="ml-0.5" [label]="state" [tone]="tone(state)" />
-                          }
-                        </div>
-                        @if (h.held.refusedClosure) {
-                          <div class="break-words">Charter refuses its closure: {{ h.held.refusedClosure }}</div>
-                        }
-                      } @empty {
-                        @if (e.match.kind === 'none') {
-                          <span class="text-muted-foreground">not held</span>
-                        }
-                      }
-                      @if (e.action.kind === 'replace') {
-                        <div class="text-muted-foreground mt-0.5 font-mono" [title]="e.action.revision">{{ e.action.revision.slice(0, 15) }}…</div>
-                      }
-                      @if (e.match.kind === 'same' && !e.match.compared) {
-                        <div>matched by id only: a descriptor id is missing</div>
-                      }
-                      @if (e.heldAs.length || !e.pack) {
-                        @for (a of e.askedBy; track $index) {
-                          <div class="text-muted-foreground mt-0.5 font-mono">{{ a.range }} asked by {{ a.name }}</div>
-                        }
-                      }
-                    }
+                    <app-entry-holdings [entry]="e" [sent]="row.sent" [now]="holdsNow()?.get(e.key) ?? null" />
                   </td>
                   <td hlmTd class="align-top text-sm whitespace-normal">
                     @if (row.sent; as s) {
@@ -343,6 +301,8 @@ export class RegistrationListView {
   readonly own = input<string | null>(null);
   /** How to send that pack again, once Charter holds what its refusal named. */
   readonly toSend = input<string | null>(null);
+  /** What Charter holds of each pack, by key, as read after the run ended; null before. */
+  readonly holdsNow = input<ReadonlyMap<string, EntryHoldings> | null>(null);
 
   readonly agree = output<void>();
   readonly askAlone = output<void>();
@@ -353,6 +313,7 @@ export class RegistrationListView {
 
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
   protected readonly tone = toneOf;
+  protected readonly resultOf = resultOf;
   protected readonly taken = isTaken;
   protected readonly notInForce = NOT_IN_FORCE;
   protected readonly noAnswer = noAnswerReason;
@@ -435,7 +396,7 @@ export class RegistrationListView {
   });
   /** What Charter says each registration changes for force, for the packs where it says anything. */
   protected readonly notices = computed(() =>
-    (this.run()?.packs ?? []).map((p) => ({ name: p.agreed.name, notices: this.resultOf(p)?.notices })).filter((n) => !isBlank(n.notices)),
+    (this.run()?.packs ?? []).map((p) => ({ name: p.agreed.name, notices: resultOf(p)?.notices })).filter((n) => !isBlank(n.notices)),
   );
 
   protected readonly affected = computed(() => this.notices().some((n) => affectsActivation(n.notices)));
@@ -454,16 +415,6 @@ export class RegistrationListView {
   /** Charter's word for the state of a registration, while it gives one. */
   protected stateOf({ inHand }: RunPack): string | null {
     return inHand?.result?.kind === 'ok' ? inHand.result.data.state : null;
-  }
-
-  /** Whether Charter's refusal says that it holds something else by now than the list shows. */
-  protected changedSince({ entry, sent }: Row): boolean {
-    return sent?.state === 'refused' && problemOf(sent)?.status === 412 && !isTaken(entry);
-  }
-
-  protected resultOf(pack: RunPack | null) {
-    const result = pack?.inHand?.result;
-    return result?.kind === 'ok' ? result.data.result : undefined;
   }
 
   focusHeading(options: FocusOptions): void {

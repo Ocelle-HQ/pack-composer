@@ -68,6 +68,7 @@ function ignoreSecondClick(event: MouseEvent): void {
         [again]="state.again()"
         [own]="state.own()"
         [toSend]="toSend()"
+        [holdsNow]="state.holdsNow()"
         (agree)="agree()"
         (askAlone)="askAlone()"
         (closed)="closeList()"

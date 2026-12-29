@@ -104,16 +104,21 @@ export function packsReached(packs: ReadonlySet<IndexPack>, index: readonly Inde
   return reached.map((r) => ({ ...r, askedBy: askedBy.get(r.key) ?? [] }));
 }
 
-export interface ListEntry {
+/** What Charter holds of one pack of the list. */
+export interface EntryHoldings {
+  readonly match: HeldMatch;
+  /** What Charter holds of this same pack, under each id that holds it. */
+  readonly heldAs: readonly { packId: string; held: HeldPack }[];
+}
+
+export interface ListEntry extends EntryHoldings {
   /** Descriptor id, else name. */
   readonly key: string;
+  readonly descriptorId: string | null;
   /** The index's entry; null when the pack is not in this index. */
   readonly pack: IndexPack | null;
   readonly name: string | null;
   readonly askedBy: ReachedPack['askedBy'];
-  readonly match: HeldMatch;
-  /** What Charter holds of this same pack, under each id that holds it. */
-  readonly heldAs: readonly { packId: string; held: HeldPack }[];
   readonly wanted: boolean;
   readonly action: ListAction;
   /** Where the archive is; null when the index names no address for archives. */
@@ -150,6 +155,12 @@ function heldAs(match: HeldMatch, held: ReadonlyMap<string, HeldPack>): ListEntr
   return [...own, ...others.flatMap((packId) => (held.has(packId) ? [{ packId, held: held.get(packId)! }] : []))];
 }
 
+/** What Charter holds of a pack of the list. */
+export function holdingsOf({ name, descriptorId }: Pick<ListEntry, 'name' | 'descriptorId'>, held: ReadonlyMap<string, HeldPack>): EntryHoldings {
+  const match = matchHeld({ name, descriptor_pack_id: descriptorId }, held);
+  return { match, heldAs: heldAs(match, held) };
+}
+
 /**
  * What would be registered for the wanted packs, in the order of the index,
  * beside what Charter holds. A wanted id that is not in the index is passed over.
@@ -160,16 +171,16 @@ export function registrationList({ wanted, index, held, assetBaseUrl, keepHeld, 
   const leftAlone = (pack: IndexPack) => actionFor(matchHeld(pack, held), sendHeld(pack), true).kind === 'leave';
 
   const entries = packsReached(followed([...wantedPacks], index, leftAlone), index, leftAlone).map(({ key, descriptorId, name, pack, askedBy }): ListEntry => {
-    const match = matchHeld({ name, descriptor_pack_id: descriptorId }, held);
+    const holdings = holdingsOf({ name, descriptorId }, held);
     return {
+      ...holdings,
       key,
+      descriptorId,
       pack,
       name,
       askedBy,
-      match,
-      heldAs: heldAs(match, held),
       wanted: !!pack && wantedPacks.has(pack),
-      action: actionFor(match, !!pack && sendHeld(pack), !!pack),
+      action: actionFor(holdings.match, !!pack && sendHeld(pack), !!pack),
       url: pack && assetBaseUrl ? `${assetBaseUrl}/${pack.asset}` : null,
       unanswered: unanswered?.has(key) ?? false,
     };

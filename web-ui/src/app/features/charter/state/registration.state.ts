@@ -8,12 +8,12 @@ import { ok, unavailable } from '../data-access/result';
 import { charterResource, type CharterView } from './charter-view';
 import { matchHeld, type HeldMatch, type HeldPack } from './held-match';
 import { followRegistration, packIdOf, problemIn, registrationLabel, type RegistrationInHand, type RegistrationRequest } from './registration-follow';
-import { actionFor, agreed, keyOf, registrationList, type AgreedPack, type RegistrationList } from './registration-list';
+import { actionFor, agreed, holdingsOf, keyOf, registrationList, type AgreedPack, type EntryHoldings, type RegistrationList } from './registration-list';
 import { registrationRun, type RegistrationRun, type RunPackState } from './registration-run';
 import { unheldPacks, type UnheldPack } from './unheld-packs';
 
 export type { HeldMatch, HeldPack } from './held-match';
-export { keyOf, type ListEntry, type RegistrationList } from './registration-list';
+export { keyOf, type EntryHoldings, type ListEntry, type RegistrationList } from './registration-list';
 export type { RegistrationRun, RunPack } from './registration-run';
 export { registrationLabel, type RegistrationInHand, type RegistrationRequest } from './registration-follow';
 
@@ -265,6 +265,14 @@ export class RegistrationState {
   readonly list = computed(() => {
     const opened = this.opened();
     return opened?.kind === 'run' ? opened.list : (this.standing()?.list ?? null);
+  });
+  /** What Charter holds of each pack of an ended run, by key, as read after it; null until that is known. */
+  readonly holdsNow = computed<ReadonlyMap<string, EntryHoldings> | null>(() => {
+    const opened = this.opened();
+    const held = this.held();
+    // The reading starts with the end of the run: once none is under way, it is in.
+    if (opened?.kind !== 'run' || !opened.run.end || !held || this.holdings.view().refreshing) return null;
+    return new Map(opened.list.entries.map((e) => [e.key, holdingsOf(e, held)]));
   });
   /** Whether the open list came out different since it was first shown. */
   readonly listChanged = computed(() => this.standing()?.changed ?? false);

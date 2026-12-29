@@ -89,12 +89,13 @@ Rules the code keeps:
   (`/host/open-packs-index`), which reads it from the configured release, URL or file on every request and keeps no
   copy. The index is discovery only; Charter says what is registered.
 - **A run sends what was agreed to, and stops at the first pack that does not succeed.** Packs, order, archive, digest
-  and precondition are copied when the person agrees. A pack that is not held is only ever created
-  (`If-None-Match: *`); only the wanted pack, when Charter holds it, is replaced, at the revision shown (`If-Match`).
+  and precondition are copied when the person agrees. A pack that is not held is only ever created (`If-None-Match: *`);
+  only the wanted pack, when Charter holds it, is replaced, at the revision shown (`If-Match`).
   `state/registration-run.ts` sends the next pack once Charter says that the one before succeeded. A refusal, a missing
-  answer or the person's stop ends it, and so does leaving the page. Nothing is taken back or sent again by itself:
-  going on is a new list, made from what Charter holds then. While a list or a run is shown the page speaks through one
-  polite announcer, and everything else in it is silent.
+  answer or the person's stop ends it, and so does leaving the page. What Charter holds is then read again, and the
+  run's table shows it as read. Nothing is taken back or sent again by itself: going on is a new list, made from what
+  Charter holds then. While a list or a run is shown the page speaks through one polite announcer, and everything else
+  in it is silent.
 - **Feature boundaries.** The Charter feature owns its port and state. Pages communicate through the URL. There is no
   global store and no event bus.
 

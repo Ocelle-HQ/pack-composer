@@ -175,6 +175,7 @@ describe('registrationList', () => {
     expect(list).toMatchObject({ toSend: 3, othersMissing: 2, blocked: null });
     expect(list.entries[0]).toEqual({
       key: 'D-base',
+      descriptorId: 'D-base',
       pack: INDEX[0],
       name: 'base',
       askedBy: [{ name: 'middle', range: '==1 for middle' }, { name: 'top', range: '==1 for top' }],

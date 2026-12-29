@@ -1,5 +1,5 @@
 import { isBlank } from '../../../ui';
-import type { Problem } from '../data-access/charter.models';
+import type { PackRegistrationResult, Problem } from '../data-access/charter.models';
 import type { ListEntry, OwnPackToSend, RegistrationList, RegistrationRun, RunPack } from '../state/registration.state';
 
 /*
@@ -48,10 +48,11 @@ export function forceSentence(packs: readonly RegisteredPack[], otherwise: strin
 
 /** The packs a run registered, or may have; a replacement without an answer may have been done. */
 export function registeredPacks(run: RegistrationRun): RegisteredPack[] {
-  return run.packs.flatMap(({ agreed: { name, precondition }, state, inHand }) => {
-    if (state === 'noAnswer') return [{ name, replaced: 'ifMatch' in precondition }];
-    const result = inHand?.result?.kind === 'ok' ? inHand.result.data.result : undefined;
-    return state === 'succeeded' ? [{ name, replaced: result?.outcome === 'replaced', notices: result?.notices }] : [];
+  return run.packs.flatMap((pack) => {
+    const { name, precondition } = pack.agreed;
+    if (pack.state === 'noAnswer') return [{ name, replaced: 'ifMatch' in precondition }];
+    const result = resultOf(pack);
+    return pack.state === 'succeeded' ? [{ name, replaced: result?.outcome === 'replaced', notices: result?.notices }] : [];
   });
 }
 
@@ -157,6 +158,12 @@ export function problemOf({ inHand }: RunPack): Problem | null {
   const result = inHand?.result;
   if (result?.kind === 'refused') return result.problem;
   return (result?.kind === 'ok' && result.data.problem) || null;
+}
+
+/** What Charter registered for a pack of a run, once it succeeded. */
+export function resultOf(pack: RunPack | null): PackRegistrationResult | undefined {
+  const result = pack?.inHand?.result;
+  return result?.kind === 'ok' ? result.data.result : undefined;
 }
 
 const namesIn = (run: RegistrationRun, state: RunPack['state']) => run.packs.filter((p) => p.state === state).map((p) => p.agreed.name);

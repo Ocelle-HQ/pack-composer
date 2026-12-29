@@ -5,7 +5,7 @@ import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 import { CharterPort } from '../data-access/charter-port';
 import { refused, unavailable } from '../data-access/result';
 import { RegistrationState } from '../state/registration.state';
-import { EVENT_DRIVEN_INDEX, HoldingFixturePort } from '../testing';
+import { EVENT_DRIVEN_INDEX, HoldingFixturePort, type PackAnswers } from '../testing';
 import { RegistrationPage } from './registration.page';
 
 const PACKS = EVENT_DRIVEN_INDEX.index.packs;
@@ -62,6 +62,8 @@ async function open(port: HoldingFixturePort) {
     rowButton,
     state: fixture.debugElement.injector.get(RegistrationState),
     h1: () => el.querySelector('h1'),
+    /** What the list says that Charter holds of each pack. */
+    holds: () => Array.from(panel()?.querySelectorAll('tbody td:nth-child(4)') ?? []).map(text),
     heading: () => panel()?.querySelector('h2'),
     title: () => text(panel()?.querySelector('h2')),
     lead: () => text(panel()?.querySelector('h2 + p')),
@@ -307,6 +309,75 @@ describe('RegistrationPage, with the packs a pack builds on', () => {
       await p.press(p.button('Show what is still missing'));
       expect(p.stands()[1]).toBe('would be registered new There was no answer about it earlier: Charter may still be finishing it.');
       expect(p.stands()[2]).toBe('would be registered new');
+    });
+  });
+
+  describe('what Charter holds, once a run ended,', () => {
+    /** The page with a run that ends at `testing`, after which reading what is held waits for `answer`. */
+    async function endedAt(testing: PackAnswers) {
+      const port = new HoldingFixturePort(['foundation'], { testing });
+      const p = await listed(port);
+      const read = port.offering.bind(port);
+      let answer = () => {};
+      port.offering = () => new Promise((resolve) => (answer = () => resolve(read())));
+      await p.press(p.button('Register these 5 packs'));
+      await p.pass(10_000);
+      expect(p.heading()?.textContent).toMatch(/testing/);
+      return { ...p, answer: async () => (answer(), p.pass()) };
+    }
+    const FOUNDATION = '4.0.0 registered ==4.0.0 asked by testing ==4.0.0 asked by writing ==4.0.0 asked by refactoring ==4.0.0 asked by architecture';
+
+    it('is what is read after it, for a pack that was held, sent or not sent', async () => {
+      const p = await endedAt({ request: refused({ title: 'Precondition Failed', status: 412 }) });
+      expect(p.holds()).toEqual([FOUNDATION, 'not known', 'not held', 'not held', 'not held', 'not held']);
+      p.port.hold('foundation', { version: '4.0.1', registrationState: 'modified' });
+      p.port.hold('testing', { version: '4.9.0' });
+      p.port.hold('writing', { descriptorPackId: 'D-OTHER' });
+      p.port.hold('mine', { descriptorPackId: PACKS[4].descriptor_pack_id! });
+      await p.answer();
+      expect(p.holds()).toEqual([
+        FOUNDATION.replace('4.0.0 registered', '4.0.1 modified'),
+        '4.9.0 registered ==4.0.0 asked by refactoring',
+        'another pack holds this id its descriptor id D-OTHER',
+        'not held',
+        'held as mine 1.0.0 registered >=4.0,<5 asked by event-driven',
+        'not held',
+      ]);
+      // What was agreed to stays as it was.
+      expect(p.stands()).toEqual(['left as it is', 'refused reason below', 'not sent', 'not sent', 'not sent', 'not sent']);
+    });
+
+    it('is read too for a pack without an answer', async () => {
+      const p = await endedAt({ request: unavailable('charter', 'connection reset') });
+      expect(p.holds()[1]).toBe('not known');
+      p.port.hold('testing');
+      await p.answer();
+      expect(p.holds()[1]).toContain('4.0.0 registered');
+      expect(p.stands()[1]).toBe('no answer may or may not be registered');
+    });
+
+    it('stays as it was agreed to when reading it fails, and is read again on request', async () => {
+      const port = new HoldingFixturePort(['foundation'], { testing: { request: unavailable('charter', 'connection reset') } });
+      const p = await listed(port);
+      const read = port.offering.bind(port);
+      port.offering = () => Promise.resolve(unavailable('charter', 'down')) as never;
+      await p.press(p.button('Register these 5 packs'));
+      await p.pass(10_000);
+      expect(p.holds().slice(0, 3)).toEqual([FOUNDATION, 'not known', 'not held']);
+      port.offering = read;
+      await p.press(p.button('Read it again'));
+      expect(p.holds().slice(0, 3)).toEqual([FOUNDATION, 'not held', 'not held']);
+    });
+
+    it('is only the version for a pack that was registered, or that it is gone again', async () => {
+      const port = new HoldingFixturePort(['foundation']);
+      const p = await listed(port);
+      const read = port.offering.bind(port);
+      port.offering = () => (port.held.delete('writing'), port.hold('testing', { version: '5.0.0' }), read());
+      await p.press(p.button('Register these 5 packs'));
+      await p.pass(20_000);
+      expect(p.title()).toBe('All 5 packs are registered');
+      expect(p.holds()).toEqual([FOUNDATION, '5.0.0', 'not held', '4.0.0', '4.0.0', '4.2.0']);
     });
   });
 
