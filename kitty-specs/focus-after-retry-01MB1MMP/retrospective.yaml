@@ -1,0 +1,94 @@
+schema_version: 1
+mission_id: 01MB1MMPMTNZYQ5VVDWZV2ERY5
+mission_slug: focus-after-retry-01MB1MMP
+mission_number: 2
+friendly_name: Focus after asking again
+mission_type: software-dev
+target_branch: claude/mission-focus-after-retry
+created_at: '2026-12-29T20:29:53.507215+00:00'
+created_by:
+  kind: runtime
+  id: spec-kitty-generator
+  display: Spec Kitty Generator
+provenance:
+  kind: runtime_post_completion
+  invoked_at: '2026-12-29T20:29:53.507215+00:00'
+  policy_resolved_from:
+    enabled: <default>
+    timing: <default>
+    failure_policy: <default>
+    write_record: <default>
+    generate_proposals: <default>
+    apply_proposals: <default>
+    permissions.write_record: <default>
+    permissions.inspect_mission_artifacts: <default>
+    permissions.propose_glossary_changes: <default>
+    permissions.propose_drg_changes: <default>
+    permissions.propose_doctrine_changes: <default>
+    permissions.apply_low_risk_changes: <default>
+    permissions.apply_structural_changes: <default>
+    precedence: <default>
+    generator: <default>
+policy_source:
+  enabled: <default>
+  timing: <default>
+  failure_policy: <default>
+  write_record: <default>
+  generate_proposals: <default>
+  apply_proposals: <default>
+  permissions.write_record: <default>
+  permissions.inspect_mission_artifacts: <default>
+  permissions.propose_glossary_changes: <default>
+  permissions.propose_drg_changes: <default>
+  permissions.propose_doctrine_changes: <default>
+  permissions.apply_low_risk_changes: <default>
+  permissions.apply_structural_changes: <default>
+  precedence: <default>
+  generator: <default>
+findings_status: has_findings
+helped: []
+not_helpful:
+- id: n-002
+  category: doc
+  summary: analysis-report.md present; findings not machine-readable
+  evidence_refs:
+  - e-008
+  details: An analysis-report.md artifact is present for this mission and its frontmatter carries a machine-readable
+    findings count, but no resolved verdict (the verdict key is absent or records the legacy 'unknown' marker), so the
+    count is not asserted; review it manually.
+- id: n-001
+  category: review_loop
+  summary: WP01 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-007
+  details: WP WP01 was sent back to an earlier lane with documented review feedback 1 time(s).
+gaps: []
+proposals: []
+evidence_refs:
+- id: e-001
+  kind: file
+  path: kitty-specs/focus-after-retry-01MB1MMP/meta.json
+- id: e-002
+  kind: file
+  path: kitty-specs/focus-after-retry-01MB1MMP/spec.md
+- id: e-003
+  kind: file
+  path: kitty-specs/focus-after-retry-01MB1MMP/plan.md
+- id: e-004
+  kind: file
+  path: kitty-specs/focus-after-retry-01MB1MMP/tasks.md
+- id: e-005
+  kind: file
+  path: kitty-specs/focus-after-retry-01MB1MMP/tasks/WP01-focus-after-asking-again.md
+- id: e-006
+  kind: file
+  path: kitty-specs/focus-after-retry-01MB1MMP/status.events.jsonl
+- id: e-007
+  kind: event_range
+  path: kitty-specs/focus-after-retry-01MB1MMP/status.events.jsonl
+  range: 01MB1PP0474PSG7ZQ4JBPAW1AB
+- id: e-008
+  kind: file
+  path: kitty-specs/focus-after-retry-01MB1MMP/analysis-report.md
+generator_version: '1.0'
+provenance_history: []

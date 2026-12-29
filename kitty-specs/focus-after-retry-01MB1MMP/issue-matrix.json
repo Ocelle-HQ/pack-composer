@@ -1,7 +1,7 @@
 {
   "rows": {
     "#62": {
-      "evidence_ref": "",
+      "evidence_ref": "WP01 and red-proof.md",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -9,11 +9,11 @@
       "scope": null,
       "source_file": null,
       "title": "Asking again after a failed read loses the keyboard focus, and in a long list also the reason",
-      "verdict": "in-mission",
+      "verdict": "fixed",
       "wp": "WP01"
     },
     "#63": {
-      "evidence_ref": "",
+      "evidence_ref": "WP01 and red-proof.md",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -21,7 +21,7 @@
       "scope": null,
       "source_file": null,
       "title": "The first press of \"Load more\" loses the keyboard focus",
-      "verdict": "in-mission",
+      "verdict": "fixed",
       "wp": "WP01"
     }
   },
