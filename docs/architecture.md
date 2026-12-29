@@ -65,8 +65,11 @@ Rules the code keeps:
   and the form's notice, also say why Charter refuses that pack's closure. A registration under a held id sends
   `If-Match` with the revision (so it replaces only what the page showed), and any other sends `If-None-Match: *` (so
   it never replaces a pack the page did not know of). A row of the index compares the index's descriptor id with the
-  held one when both are there, and otherwise says it matched by id only; where another pack holds the id, the row
-  says so and still leaves the decision to Charter. A `412` is reported as stale, also when it ends an accepted
+  held one when both are there, and otherwise says it matched by id only. Where another pack holds the id, the row
+  offers no write: "Replace" would be untrue of a pack that the row itself shows to be another one. That is no
+  prediction of Charter's answer: the row does not say what Charter would do, Preview still asks it, and "A pack of
+  your own", where the page cannot compare, can still send the pack. A pack held only under another id keeps
+  "Register", which is true of it. A `412` is reported as stale, also when it ends an accepted
   registration; no registration is retried. The revisions are read again together with the offering, and nothing is
   sent meanwhile, nor until the holdings are known. The page says when the holdings are being read, and when they
   cannot be, why, with a button that reads them again; if the answer takes the button away, focus that would be lost

@@ -92,13 +92,14 @@ export function archiveContentType(fileName: string): string | null {
             <span class="block break-words">Charter refuses its closure: {{ h.refusedClosure }}</span>
           }
           @if (h.revision) {
-            Registering replaces it whole, and only if it is still at revision
+            Registering asks Charter to replace it whole, and only if it is still at revision
             <span class="font-mono break-all">{{ h.revision }}</span>.
           } @else {
             Its revision could not be read, so nothing would be sent.
           }
           @if (h.pack.descriptorPackId) {
-            The held pack has descriptor id <span class="font-mono break-all">{{ h.pack.descriptorPackId }}</span>.
+            The held pack has descriptor id <span class="font-mono break-all">{{ h.pack.descriptorPackId }}</span>
+            (<span class="font-mono">pack_id</span> in its pack.yaml). If yours has another, it is another pack.
           }
         </p>
       }
