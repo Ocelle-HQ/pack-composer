@@ -1,6 +1,6 @@
 diff --git a/web-ui/e2e/focus-while-changing.spec.ts b/web-ui/e2e/focus-while-changing.spec.ts
 new file mode 100644
-index 0000000..d6395b1
+index 0000000..58b1590
 --- /dev/null
 +++ b/web-ui/e2e/focus-while-changing.spec.ts
 @@ -0,0 +1,346 @@
@@ -79,7 +79,7 @@ index 0000000..d6395b1
 +          revision: `r${revision}`,
 +          summary: { active: ids.length - excluded.size, excluded: excluded.size },
 +          items: ids
-+            .map((artifactId) => ({ kind: 'directive', artifactId, packId: 'foundation', state: excluded.has(artifactId) ? 'excluded' : 'active' }))
++            .map((artifactId) => ({ kind: 'directive', artifactId, packId: 'foundation', state: excluded.has(artifactId) ? 'excluded' : 'active', _links: { 'effective-artifact': { href: artifactId } } }))
 +            .filter((a) => !query.state || a.state === query.state)
 +            .sort((a, b) => (turned ? b.artifactId.localeCompare(a.artifactId) : 0)),
 +        }))();

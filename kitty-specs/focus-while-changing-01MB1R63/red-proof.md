@@ -97,6 +97,8 @@ The first round found three breaks that no test noticed: a row that moves, "Dele
 
 ## With the repair
 
+The rows in the tests carry the links that Charter gives them, so that the tests also hold with `claude/readable-links`.
+
 Each commit alone:
 
 | Commit | Web UI tests | Host tests | Build |

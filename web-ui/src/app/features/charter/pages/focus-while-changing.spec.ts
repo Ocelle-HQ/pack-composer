@@ -72,7 +72,7 @@ describe('The focus while an activation is changed', () => {
         ok({
           ...FIXTURES.effective,
           pageInfo: undefined,
-          items: rows.map((artifactId) => ({ kind: 'directive', artifactId, packId: 'foundation', state: 'active' }) as EffectiveArtifact),
+          items: rows.map((artifactId) => ({ kind: 'directive', artifactId, packId: 'foundation', state: 'active', _links: { 'effective-artifact': { href: artifactId } } }) as EffectiveArtifact),
         }),
       ),
     );
