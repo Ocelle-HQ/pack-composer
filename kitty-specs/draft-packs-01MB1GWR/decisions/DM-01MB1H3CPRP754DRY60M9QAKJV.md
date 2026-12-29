@@ -4,9 +4,10 @@
 - **Origin flow:** `specify`
 - **Slot key:** `direction`
 - **Input key:** `direction`
-- **Status:** `deferred`
+- **Status:** `resolved`
 - **Created:** `2026-12-29T18:30:46.744421+00:00`
-- **Resolved:** `2026-12-29T18:31:18.964101+00:00`
+- **Resolved:** `2026-12-29T19:01:26.262651+00:00`
+- **Resolved by:** `operator`
 - **Opened by:** `cli`
 - **Other answer:** `false`
 
@@ -22,13 +23,13 @@ Which direction: A a workbench of its own, B editing in place in the explorer, C
 
 ## Final answer
 
-_(none)_
+Direction A, the workbench
 
 ## Rationale
 
-Design phase: the operator chooses from the delivered design; two of these need the maintainer.
+The operator took the recommended picks on 29 December 2026; passed on by the orchestrating session.
 
 ## Change log
 
 - `2026-12-29T18:30:46.744421+00:00` - opened
-- `2026-12-29T18:31:18.964101+00:00` - deferred
+- `2026-12-29T19:01:26.262651+00:00` - resolved (final_answer="Direction A, the workbench")

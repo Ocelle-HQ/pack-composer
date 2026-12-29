@@ -4,9 +4,10 @@
 - **Origin flow:** `specify`
 - **Slot key:** `yaml-dependency`
 - **Input key:** `yaml-dependency`
-- **Status:** `deferred`
+- **Status:** `resolved`
 - **Created:** `2026-12-29T18:30:49.063522+00:00`
-- **Resolved:** `2026-12-29T18:31:21.763713+00:00`
+- **Resolved:** `2026-12-29T19:01:28.961560+00:00`
+- **Resolved by:** `operator`
 - **Opened by:** `cli`
 - **Other answer:** `false`
 
@@ -21,13 +22,13 @@ May the web UI take the yaml package (ISC, no dependencies, 30 kB compressed, lo
 
 ## Final answer
 
-_(none)_
+Yes, add the yaml package
 
 ## Rationale
 
-Design phase: the operator chooses from the delivered design; two of these need the maintainer.
+The operator took the recommended picks on 29 December 2026; passed on by the orchestrating session.
 
 ## Change log
 
 - `2026-12-29T18:30:49.063522+00:00` - opened
-- `2026-12-29T18:31:21.763713+00:00` - deferred
+- `2026-12-29T19:01:28.961560+00:00` - resolved (final_answer="Yes, add the yaml package")

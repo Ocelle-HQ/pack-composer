@@ -4,9 +4,10 @@
 - **Origin flow:** `specify`
 - **Slot key:** `profile-relation`
 - **Input key:** `profile-relation`
-- **Status:** `deferred`
+- **Status:** `resolved`
 - **Created:** `2026-12-29T18:30:55.977339+00:00`
-- **Resolved:** `2026-12-29T18:31:29.336072+00:00`
+- **Resolved:** `2026-12-29T19:01:37.522543+00:00`
+- **Resolved by:** `operator`
 - **Opened by:** `cli`
 - **Other answer:** `false`
 
@@ -22,13 +23,13 @@ Does the profile guide write a requires relation beside each reference?
 
 ## Final answer
 
-_(none)_
+Yes, a new profile brings in the rules it follows, unless unticked
 
 ## Rationale
 
-Design phase: the operator chooses from the delivered design; two of these need the maintainer.
+The operator took the recommended picks on 29 December 2026; passed on by the orchestrating session.
 
 ## Change log
 
 - `2026-12-29T18:30:55.977339+00:00` - opened
-- `2026-12-29T18:31:29.336072+00:00` - deferred
+- `2026-12-29T19:01:37.522543+00:00` - resolved (final_answer="Yes, a new profile brings in the rules it follows, unless unticked")

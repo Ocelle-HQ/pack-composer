@@ -3,7 +3,7 @@
 **Branch**: `claude/mission-6-draft-packs` | **Date**: 2026-12-29 | **Spec**: [spec.md](spec.md)
 **Input**: Mission specification from `kitty-specs/draft-packs-01MB1GWR/spec.md`
 
-The plan is for direction A, the recommended one. What changes for B or C is at the end. No tasks are made until the operator has chosen.
+The operator chose direction A on 29 December 2026. What B or C would have changed is kept at the end.
 
 ## Summary
 
@@ -12,7 +12,7 @@ A new area "Drafts" opens an archive into memory, or starts an empty pack. Peopl
 ## Technical Context
 
 **Language/Version**: TypeScript, Angular 22 (standalone components, signals)
-**Primary Dependencies**: those present, and `yaml` (ISC, no dependencies, 30 kB compressed) at run time and `ajv` for development (two small helpers of it ship inside the generated validators), both if the operator agrees
+**Primary Dependencies**: those present, and `yaml` (ISC, no dependencies, 30 kB compressed) at run time and `ajv` for development (two small helpers of it ship inside the generated validators), both agreed by the operator
 **Storage**: N/A; a draft is in memory
 **Testing**: Vitest through `npm test` in `web-ui`, with the fixture port; axe through the setup of `claude/15-axe-checks`; a round trip over a fixture set made from Open Packs; one run against a real Charter per pull request
 **Target Platform**: current browsers (compression needs Chrome 80, Firefox 113, Safari 16.4), served by the local host
@@ -36,11 +36,11 @@ A new area "Drafts" opens an archive into memory, or starts an empty pack. Peopl
 | PC-010 Documentation | In the commit that changes behaviour |
 | PC-014 The operator decides | Direction, the two dependencies, the exception |
 
-**The exception to PC-001.** Checking a file's shape in the browser is a check before Charter's. The maintainer allowed it on 29 December 2026: until charter #918 is built, the published JSON schemas may be used in the browser for one item. It is limited to this: the schemas unchanged, the result under "This page found", nothing blocked, and it goes when #918 comes. It is a pull request of its own (5), so that a "no" drops that one and nothing else.
+**The exception to PC-001.** Checking a file's shape in the browser is a check before Charter's. The maintainer allowed it on 29 December 2026: until charter #918 is built, the published JSON schemas may be used in the browser for one item. It is limited to this: the schemas unchanged, the result under "This page found", nothing blocked, and it goes when #918 comes. It is a pull request of its own (5), so that a "no" drops that one and nothing else. The operator agreed on 29 December 2026 and sees this wording once more before pull request 5.
 
 ## Text proposed for `docs/architecture.md`
 
-The maintainer decides on these words. Each pull request brings its part, with the change it describes.
+**Waiting for the maintainer**, who decides on these words. Each pull request brings its part, with the change it describes.
 
 **With 1.** "No pack-source authoring." becomes:
 
@@ -78,13 +78,13 @@ Wayfinder says "Administration is not authoring. Pack source is authored and ver
 | `/drafts/register` | Held beside draft, what it does, the press |
 | `/drafts/new-profile?step=…` | The guide (pull request 7) |
 
-A file is a query parameter, so no address needs a new shape in the host. After a reload these addresses find no draft and say so, with a way to `/drafts`. The Register page gets one line that leads to Drafts, and `/drafts` one that leads to the archives of Open Packs. Its flow is not touched.
+A file is a query parameter, so no address needs a new shape in the host. After a reload these addresses find no draft and say so, with a way to `/drafts`. With 3, the Register page gets one line that leads to Drafts; `/drafts` has one that leads to the archives of Open Packs. Its flow is not touched.
 
 ### The draft
 
 `DraftState` is provided by the parent route of the area. Angular keeps such a provider after the route is left, which is what is wanted (tried with Angular 22 in a browser); a test holds it to that. It has the files as opened, the files now, where it started, what was last saved, and the last answer with the number of the state it was about. Each change makes a new number, so "this answer is about the draft before your last change" is one comparison. Shapes are in [data-model.md](data-model.md).
 
-`beforeunload` is set only while there is something unsaved. "Unsaved" compares contents, not a flag. Saving offers a file named `java-3.2.0-draft.tar.gz` and says "handed to the browser at 14:05".
+`beforeunload` is set only while there is something unsaved. "Unsaved" compares contents, not a flag. Saving offers a file named after the one opened, `java-v3.1.0-draft.tar.gz`. Until 2 brings `yaml`, the page does not read the pack's name and version and calls the draft by that file and says "handed to the browser at 14:05".
 
 ### Archives
 
@@ -145,7 +145,7 @@ Four steps and a review over one value in memory: the profile. The review writes
 | "Next" with a required field empty | that field |
 | A draft page after a reload | the heading, which says that there is no draft |
 
-One polite announcer in the area. `ProblemView` is used with its `quiet` input. Tab leaves the text field, and a line beside it says so. The text editor is a plain text field with line numbers beside it; a code editor package would add weight and a keyboard trap.
+One polite announcer in the area. `ProblemView` is used with its `quiet` input. Tab leaves the text field, and a line beside it says so. A text field turns every line end into `\n`; an edit is therefore spliced into the file's own text, so that line ends elsewhere stay. The text editor is a plain text field with line numbers beside it; a code editor package would add weight and a keyboard trap.
 
 On narrow windows the file list becomes one selection field. The header of today is too wide for phones; that is being fixed elsewhere, and one more link has to fit into that fix.
 
@@ -188,13 +188,12 @@ FR-013, FR-026, NFR-001 to 004 and NFR-009 hold for every one. By hand with a sc
 
 | Branch | Why | For |
 |---|---|---|
-| `claude/15-axe-checks` (22) | the axe setup | 1 |
-| `claude/filter-and-dot-ids` (33) | addresses with dots; the header and routes change there too | 1 |
+| `claude/15-axe-checks` (22) | the axe setup | none to build. The axe entries for the drafts pages follow when it is in |
 | `claude/18-registration-display` (21) | matching by descriptor id, `stale` | 3 |
 | `claude/8-parent-packs` (40, draft) | `followRegistration` as a function; quiet `ProblemView`; reading refused closures | 3 |
-| `claude/markdown-fixes` (30) | the preview of Markdown files | 1, only the preview |
+| `claude/markdown-fixes` (30) | the preview of Markdown files, which comes with the guide's text field | 4 |
 
-`claude/16-test-gaps`, `explorer-fixes`, `17-https-allowlist`, `mission-type-page`, `readable-links` and `5-graph-view` are not needed. Several touch `docs/architecture.md` and the navigation, so they will conflict there in small ways. If 40 waits long, its first commit, which only takes the function out, could land alone.
+Pull request 1 stands on `main` alone. `claude/filter-and-dot-ids` (33) was named here before; its code touches only the activation page, and a file name is a query parameter. `claude/16-test-gaps`, `explorer-fixes`, `17-https-allowlist`, `mission-type-page`, `readable-links` and `5-graph-view` are not needed. Several touch `docs/architecture.md` and the navigation, so they will conflict there in small ways. If 40 waits long, its first commit, which only takes the function out, could land alone.
 
 ## Risks
 
@@ -215,12 +214,12 @@ FR-013, FR-026, NFR-001 to 004 and NFR-009 hold for every one. By hand with a sc
 
 ## Decisions open
 
-The seven in the spec. None was made here.
+Five were made by the operator. Two wait for the maintainer: pull request 1 is built with the text as proposed and does not merge before the maintainer agrees; pull request 4 does not start before the word on the schemas.
 
-[NEEDS CLARIFICATION: which direction is built. Recommended: A] <!-- decision_id: 01MB1H3CPRP754DRY60M9QAKJV -->
-[NEEDS CLARIFICATION: the `yaml` package. Recommended: yes] <!-- decision_id: 01MB1H3EZ78VXARW10BH1TP1CA -->
-[NEEDS CLARIFICATION: the page's own checks of shape, and the exception to PC-001. Recommended: yes] <!-- decision_id: 01MB1H3H7SJK26693TC55N94DH -->
-[NEEDS CLARIFICATION: no start from a held pack until #919. Recommended: yes] <!-- decision_id: 01MB1H3KFV97XKAB4NM3H87EB8 -->
-[NEEDS CLARIFICATION: a relation beside each reference. Recommended: yes, can be unticked] <!-- decision_id: 01MB1H3NQ9SK751SJ10H2GMW36 -->
+- Decided by the operator, 29 December 2026: **Direction A, a workbench**, is built (`01MB1H3CPRP754DRY60M9QAKJV`).
+- Decided by the operator, 29 December 2026: The web UI takes the `yaml` package as a runtime dependency (`01MB1H3EZ78VXARW10BH1TP1CA`).
+- Decided by the operator, 29 December 2026: The page checks shape itself, labelled as its own findings and never blocking, with a written exception to PC-001. The operator sees its exact wording before pull request 5 (`01MB1H3H7SJK26693TC55N94DH`).
+- Decided by the operator, 29 December 2026: Starting from a held pack waits for charter #919 (`01MB1H3KFV97XKAB4NM3H87EB8`).
+- Decided by the operator, 29 December 2026: The profile guide writes a relation beside each reference, unless it is unticked (`01MB1H3NQ9SK751SJ10H2GMW36`).
 [NEEDS CLARIFICATION: **maintainer**: the architecture text above] <!-- decision_id: 01MB1H3QVARVZ94HEXV9F6QW50 -->
 [NEEDS CLARIFICATION: **maintainer**: copies of the published schemas] <!-- decision_id: 01MB1H3T50PSDZS6293KW7KVA5 -->

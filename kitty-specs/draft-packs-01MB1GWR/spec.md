@@ -2,7 +2,7 @@
 
 **Mission Branch**: `claude/mission-6-draft-packs`
 **Created**: 2026-12-29
-**Status**: Design. The operator chooses the direction
+**Status**: Direction A chosen by the operator on 29 December 2026. Two points wait for the maintainer
 **Input**: Upstream issues #6 "Editing and authoring capability for doctrine packs" and #7 "Agent profile creation". The needs are kept: change existing content, create packs and artefacts, with forms; and a guided way to make a profile from what a pack holds. Their technical text describes an earlier version and is not followed. The maintainer's answers of 29 December 2026 on both are.
 
 The pictures are in `design/`. What was measured is in `research.md` (R1 to R8).
@@ -262,10 +262,10 @@ A person opens `java`, made by the Open Kitty Community, to change it for their 
 
 Recorded in `decisions/`. Those marked "maintainer" cannot be made by the operator alone.
 
-- [NEEDS CLARIFICATION: which direction is built: A a workbench, B editing in place, C one question at a time. Recommended: A] <!-- decision_id: 01MB1H3CPRP754DRY60M9QAKJV -->
-- [NEEDS CLARIFICATION: whether the web UI may take the `yaml` package as a new runtime dependency. Recommended: yes. If no: pull request 1, and checking and registering without a way to the field; no forms and no guide] <!-- decision_id: 01MB1H3EZ78VXARW10BH1TP1CA -->
-- [NEEDS CLARIFICATION: whether the page checks shape itself, which needs a written exception to project rule PC-001. Recommended: yes, with validators made from the published schemas at build time with Ajv; two small helpers of Ajv ship with them. If no: the forms stay, pull request 5 is dropped, and problems are seen only when Charter is asked] <!-- decision_id: 01MB1H3H7SJK26693TC55N94DH -->
-- [NEEDS CLARIFICATION: whether the first version leaves out starting from a held pack. Recommended: yes, until charter #919] <!-- decision_id: 01MB1H3KFV97XKAB4NM3H87EB8 -->
-- [NEEDS CLARIFICATION: whether the profile guide writes a relation beside each reference. If yes, putting the profile in force with what it requires brings these items along; if no, they stay a mention. Recommended: yes by default, with that said, and can be unticked; Open Packs does it for 160 of 194] <!-- decision_id: 01MB1H3NQ9SK751SJ10H2GMW36 -->
+- Decided by the operator, 29 December 2026: **Direction A, a workbench**, is built (`01MB1H3CPRP754DRY60M9QAKJV`).
+- Decided by the operator, 29 December 2026: The web UI takes the `yaml` package as a runtime dependency (`01MB1H3EZ78VXARW10BH1TP1CA`).
+- Decided by the operator, 29 December 2026: The page checks shape itself, labelled as its own findings and never blocking, with a written exception to PC-001. The operator sees its exact wording before pull request 5 (`01MB1H3H7SJK26693TC55N94DH`).
+- Decided by the operator, 29 December 2026: Starting from a held pack waits for charter #919 (`01MB1H3KFV97XKAB4NM3H87EB8`).
+- Decided by the operator, 29 December 2026: The profile guide writes a relation beside each reference, unless it is unticked (`01MB1H3NQ9SK751SJ10H2GMW36`).
 - [NEEDS CLARIFICATION: **maintainer**, three questions: (a) is the new text for "No pack-source authoring" right (plan.md); (b) does saving a draft as a file agree with Q-4, which was asked about drafts of *activations*; recommended: yes, the file is the person's and nothing is stored here; (c) who changes Wayfinder's sentence "Administration is not authoring. Pack source is authored and versioned where it lives, in a pack's own repository"; recommended: the maintainer, before the first pull request lands] <!-- decision_id: 01MB1H3QVARVZ94HEXV9F6QW50 -->
 - [NEEDS CLARIFICATION: **maintainer**: whether the published pack schemas may be copied into this repository. Recommended: the MIT release that fits rc.10 now; later ones after a word on the licence] <!-- decision_id: 01MB1H3T50PSDZS6293KW7KVA5 -->
