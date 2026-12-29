@@ -17,6 +17,8 @@ Two fresh reviewers read the whole change as a maintainer would, one for correct
 
 The first form of the second repair changed a line that `claude/explorer-fixes` moves. It now uses the lock the page already has, and merges.
 
+A third fresh reviewer read the pushed mission branch: land, with no change to the code. They found that the acceptance matrix still had placeholders (filled in), and named two things that are left: the answer lost during the switch, listed above, and that one map of outcomes by id would be simpler.
+
 The reviews of the plan, of the tests and of the work package are in [research.md](research.md).
 
 ## The review gate
@@ -24,6 +26,8 @@ The reviews of the plan, of the tests and of the work package are in [research.m
 The reviewer of the work package judged it fit to approve, with no finding that must be fixed. Spec Kitty has not accepted that verdict, so the package still stands at "in review".
 
 It refused three times: once because the issue matrix was not filled in, and twice with `SINGLE_BRANCH_REVIEW_NOT_INDEPENDENT`. The implementer's first claim recorded the tool's name but no profile. The implementer and the reviewer were separate agents, but the log cannot prove it. Between the two refusals the package was handed in again with the implementer's profile (`--as-implementer`); Spec Kitty does not count a profile that is given after the review was claimed.
+
+So the acceptance matrix names each criterion and its evidence, but every result stays "pending": a mission is accepted only after its package is approved.
 
 No force option was used. The event log says `"force": true` for the second hand-in: Spec Kitty writes it itself when a package goes back from review.
 

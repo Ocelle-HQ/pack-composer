@@ -6,73 +6,73 @@
   "criteria": [
     {
       "criterion_id": "FR-001",
-      "description": "Verify FR-001 is satisfied",
+      "description": "The page of another activation tells nothing of an answer that is not about it, and is not read again for it",
       "proof_type": "automated_test",
-      "evidence": null,
+      "evidence": "web-ui/src/app/features/charter/pages/late-answers.spec.ts",
       "pass_fail": "pending",
       "verified_by": null,
       "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "notes": "Red on the unfixed code: see red-proof.md"
     },
     {
       "criterion_id": "FR-002",
-      "description": "Verify FR-002 is satisfied",
+      "description": "A delete that is done late leads nobody away from another activation or page, also while that page is still loading or not drawn yet",
       "proof_type": "automated_test",
-      "evidence": null,
+      "evidence": "web-ui/src/app/features/charter/pages/late-answers.spec.ts",
       "pass_fail": "pending",
       "verified_by": null,
       "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "notes": "Red on the unfixed code: see red-proof.md"
     },
     {
       "criterion_id": "FR-003",
-      "description": "Verify FR-003 is satisfied",
+      "description": "When the page shows the activation again, it tells once how the change ended, and reads the activation again",
       "proof_type": "automated_test",
-      "evidence": null,
+      "evidence": "web-ui/src/app/features/charter/pages/late-answers.spec.ts",
       "pass_fail": "pending",
       "verified_by": null,
       "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "notes": "Red on the unfixed code: see red-proof.md"
     },
     {
       "criterion_id": "FR-004",
-      "description": "Verify FR-004 is satisfied",
+      "description": "Another activation can be changed while an answer is awaited; only the one asked about is locked, and each answer is told in its own place",
       "proof_type": "automated_test",
-      "evidence": null,
+      "evidence": "web-ui/src/app/features/charter/pages/late-answers.spec.ts",
       "pass_fail": "pending",
       "verified_by": null,
       "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "notes": "Red on the unfixed code: see red-proof.md"
     },
     {
       "criterion_id": "FR-005",
-      "description": "Verify FR-005 is satisfied",
+      "description": "Back before the answer, the page does what it does without the detour, and no second change can be sent",
       "proof_type": "automated_test",
-      "evidence": null,
+      "evidence": "web-ui/src/app/features/charter/pages/late-answers.spec.ts",
       "pass_fail": "pending",
       "verified_by": null,
       "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "notes": "Guards: each is proved by a break, see red-proof.md. One of the four tests is also red on the unfixed code"
     },
     {
       "criterion_id": "FR-006",
-      "description": "Verify FR-006 is satisfied",
+      "description": "An activation that is created late leads nobody away; who waits is led to it, also when the other page never came, and no second one can be created meanwhile",
       "proof_type": "automated_test",
-      "evidence": null,
+      "evidence": "web-ui/src/app/features/charter/pages/late-create.spec.ts",
       "pass_fail": "pending",
       "verified_by": null,
       "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "notes": "Red on the unfixed code: see red-proof.md. That a person who waits is led on is a guard, proved by a break"
     },
     {
       "criterion_id": "FR-007",
-      "description": "Verify FR-007 is satisfied",
+      "description": "An open confirmation closes when the page shows another activation, and nothing is deleted",
       "proof_type": "automated_test",
-      "evidence": null,
+      "evidence": "web-ui/src/app/features/charter/pages/late-answers.spec.ts",
       "pass_fail": "pending",
       "verified_by": null,
       "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "notes": "Red on the unfixed code: see red-proof.md"
     }
   ],
   "negative_invariants": []
