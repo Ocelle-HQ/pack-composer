@@ -18,10 +18,10 @@
       "criterion_id": "FR-002",
       "description": "A button there reads the facts again, and only them, and keeps the reason and the focus",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "web-ui/src/app/features/charter/pages/activation-facts.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T22:23:55.681866+00:00",
       "notes": "Red proof or break: see red-proof.md"
     },
     {
