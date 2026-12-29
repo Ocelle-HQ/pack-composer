@@ -23,10 +23,11 @@ On a row of the index whose match is `other`, the table leaves out the write but
 Is it within the rules to withhold an action because the page compared two ids?
 
 - **What the rules forbid** (`docs/architecture.md`, PC-001): predicting whether Charter will allow a write, and copying its rules. "The page offers select or unselect, exclude or reactivate, by what the stored document lists; it does not predict whether Charter will allow it."
-- **What this does**: it chooses which intention a row offers from facts the page already shows, as that sentence describes. "Replace" on a row means "put this release in place of the one held". Where both ids are there and differ, the held pack is not an earlier release of this pack, so the word is untrue, whatever Charter would answer. The page already said so ("another pack holds this id") and offered the opposite next to it.
+- **What this does**: it chooses which intention a row offers from facts the page already shows, as that sentence describes. "Replace" on a row means "put this release in place of the one held". Where both ids are there and differ, the held pack is not an earlier release of this pack, so the word is untrue. The page already said so ("another pack holds this id") and offered the opposite next to it.
+- **The strongest objection**: the button goes because Charter refuses, which is a pre-check in disguise. The test is a row Charter refuses too: a pack held under another id. It keeps "Register", because that word is true there. Only a word that the page itself shows to be untrue goes.
 - **What would be against the rules**: withholding Preview, or a sentence such as "Charter refuses to replace another pack". Both would put the page's guess in the place of Charter's answer.
 - **If a later Charter changes this**: nothing on the page becomes untrue. The row speaks only of itself. Preview asks Charter and shows the new answer. The own-pack form can still send the pack at the held revision.
-- **Open**: the operator decided the opposite on 2026-12-28 (`01MAYYCCXQ1JSYBWDTGEWYAPG7`). PC-014 leaves that to the operator; decision `01MB1GTT2PAB9V4B6XARZWG7B9` asks again. `docs/architecture.md` says that the row "still leaves the decision to Charter"; that sentence changes with the code.
+- **Open**: on 2026-12-28 the operator was offered "Say so, withhold register, keep preview", which is this plan, and chose to keep the button, because "the page does not predict whether Charter will allow a write" (`01MAYYCCXQ1JSYBWDTGEWYAPG7`). New since then: issue #42 reports the offer as a bug. PC-014 leaves that to the operator; decision `01MB1GTT2PAB9V4B6XARZWG7B9` asks again. `docs/architecture.md` says that the row "still leaves the decision to Charter"; that sentence changes with the code.
 
 ## Project Structure
 
@@ -49,11 +50,15 @@ web-ui/src/app/features/charter/
 
 Words of the row, after the two descriptor ids:
 
-> This row does not offer to replace it; Preview asks Charter about it. The id is free only once that pack is removed. That is done in Charter, not here, and Charter decides whether it can go.
+> No replacement is offered here. Preview asks Charter about it. The other pack can be removed through Charter's API, not here, if Charter allows it.
+
+The second sentence is left out where Preview would send nothing: the held revision could not be read, or the index names no address for archives. The Preview button of the row is described by these words (`aria-describedby`).
 
 Notice of the form (changed parts):
 
-> Registering **asks Charter to replace it** whole, and only if it is still at revision …. The held pack has descriptor id …. **If your pack.yaml has another pack_id, yours is another pack.**
+> Registering **asks Charter to replace it** whole, and only if it is still at revision …. The held pack has descriptor id … **(pack_id in its pack.yaml). If yours has another, it is another pack.**
+
+The last two sentences appear only where the held descriptor id is known.
 
 `writeLabel` loses its `other` case. `preconditionFor` is unchanged.
 

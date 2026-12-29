@@ -18,9 +18,9 @@ A person opens "Register packs". Charter holds a pack under the name of one in t
 **Acceptance Scenarios**:
 
 1. **Given** Charter holds another pack under the index name, **When** the page is read, **Then** the row says so, shows both descriptor ids, and has no button that registers or replaces.
-2. **Given** the same row, **When** the person looks for a way on, **Then** it says that Preview asks Charter, and that the id is free only once the held pack is removed, which is done in Charter and not here, and which Charter decides.
+2. **Given** the same row, with a held revision that was read, **When** the person looks for a way on, **Then** it says that Preview asks Charter, and that the other pack can be removed through Charter's API, not here, if Charter allows it.
 3. **Given** the same row, **When** the person presses Preview, **Then** Charter is asked for a dry run at the held revision, and its answer is shown as it came.
-4. **Given** the held pack was removed from Charter, **When** the page is read again, **Then** the row says "not held" and offers "Register".
+4. **Given** the held pack was removed from Charter and the index's pack is held under no other id, **When** the page is read again, **Then** the row says "not held" and offers "Register".
 
 ---
 
@@ -34,14 +34,14 @@ A person enters the id of a held pack under "A pack of your own". The page has n
 
 **Acceptance Scenarios**:
 
-1. **Given** Charter holds a pack under the id entered, **When** the notice is shown, **Then** it says that registering asks Charter to replace it, at which revision, and that a `pack.yaml` with another `pack_id` is another pack.
+1. **Given** Charter holds a pack under the id entered, **When** the notice is shown, **Then** it says that registering asks Charter to replace it, at which revision, and, where the held descriptor id is known, that it is the `pack_id` in `pack.yaml` and that a pack with another one is another pack.
 2. **Given** the same, **When** the person presses "Replace held pack", **Then** the request is sent at the held revision, as before.
 
 ### Edge Cases
 
 - The index or the held pack gives no descriptor id: nothing was compared, and the row behaves as before.
 - Another pack holds the name and the index's pack is held under a third id: the row says both, and offers no replacement.
-- The held revision could not be read: the row says why, as before; where the offering names another descriptor id, it offers no replacement either.
+- The held revision could not be read: the row says why, as before; where the offering names another descriptor id, it offers no replacement either. Nothing is sent then, a dry run included, so the row does not say that Preview asks Charter; nor when the index names no address for archives.
 - Charter refuses the held pack's closure: the row says why, as before.
 - A later Charter allows such a replacement, or the index names a wrong descriptor id: Preview shows it, and the person can send the pack from "A pack of your own".
 
@@ -61,14 +61,14 @@ A person enters the id of a held pack under "A pack of your own". The page has n
 
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
-| NFR-001 | Accessible | The missing offer is explained in text in the row; 0 new axe violations on the page. | Accessibility | High | Open |
+| NFR-001 | Accessible | The missing offer is explained in text in the row, and read with that row's Preview button; 0 new axe violations on the page. | Accessibility | High | Open |
 | NFR-002 | No regressions | 100% of the web UI and host tests pass. A test that pinned the old offer changes only with its reason in research.md. | Quality | High | Open |
 
 ### Constraints
 
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
-| C-001 | Charter decides | The page does not say what Charter would answer, and states none of its rules. | Architecture | High | Open |
+| C-001 | Charter decides | The page does not say what Charter would answer to a replacement, nor what a removal would make possible. | Architecture | High | Open |
 | C-002 | Promise only what exists | The page names no action that neither Pack Composer nor Charter offers. | Product | High | Open |
 | C-003 | Small diff | Pull request 40 reworks the same table: only the lines this needs change. | Scope | High | Open |
 
