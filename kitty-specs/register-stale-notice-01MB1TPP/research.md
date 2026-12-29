@@ -54,7 +54,7 @@ One window replaces `foundation`, then the other does. A small server stands in 
 | Step | Before | After |
 |---|---|---|
 | The page reads by itself | asks for the reading, with the button | says what happened, asks nothing |
-| It has read; the row shows the new revision | still asks | says why nothing was registered, and that it has read again |
+| It has read; the row shows the new revision | still asks | says that it had changed, that nothing was registered, and that the page has read again |
 | "Read it again" pressed there | the notice stays as it was | there is no such button |
 | Register again | succeeds at the new revision | the same |
 | The reading fails | asks, with the button | the same |
