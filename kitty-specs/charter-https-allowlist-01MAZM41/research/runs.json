@@ -1,5 +1,5 @@
 {
- "note": "Settings leave out the configuration root, which was new and empty for every run.",
+ "note": "Settings leave out the configuration root, which was new and empty for every run. The screenshot names are those of the original captures; run-a.png to run-d.png are the four kept here, cropped.",
  "runs": [
   {
    "run": "A",

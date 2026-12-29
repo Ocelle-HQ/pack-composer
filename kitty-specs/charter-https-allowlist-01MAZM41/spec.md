@@ -17,7 +17,7 @@ A person runs Pack Composer on their own machine and wants to register a pack fr
 
 **Acceptance Scenarios**:
 
-1. **Given** Charter started with the README's command and the Open Packs release the README names, **When** the person registers `foundation` and then `testing` from the index, **Then** both succeed and are in the offering.
+1. **Given** a person who followed steps 1 to 3 and then restarted Charter and the host with the section's two commands, **When** the person registers `foundation` and then `testing` from the index, **Then** both succeed and are in the offering.
 2. **Given** a person who has only `github.com` on the allowlist, **When** they read the section, **Then** they find which second host is needed and why.
 
 ### Edge Cases
@@ -33,15 +33,15 @@ A person runs Pack Composer on their own machine and wants to register a pack fr
 | ID | Title | User Story | Priority | Status | Delivery | No-op passable? |
 |----|-------|------------|----------|--------|----------|-----------------|
 | FR-001 | Name the hosts | As an operator, I want the README to name the two hosts that Charter must allow, so that registering from the index works the first time. | High | Open | [build] | no |
-| FR-002 | A command to copy | As an operator, I want one start command with registration, the https source and both hosts, so that I need not assemble it. | High | Open | [build] | no |
+| FR-002 | A command to copy | As an operator, I want one start command with registration, the https source and both hosts, and to be told that it takes the place of the Charter from step 1 and uses the same token, so that I need not assemble it. | High | Open | [build] | no |
 | FR-003 | Say why | As an operator, I want to know that the second host is GitHub's redirect and that GitHub can change it, so that I understand a later refusal. | High | Open | [build] | no |
-| FR-004 | Say what was tested | As an operator, I want the Charter and Open Packs versions it was tested with, and how to list that release, so that I do not combine versions that do not fit. | High | Open | [build] | no |
+| FR-004 | Say what was tested | As an operator, I want the Charter and Open Packs versions it was tested with, and a command that starts the host with that release, so that I do not combine versions that do not fit. | High | Open | [build] | no |
 
 ### Non-Functional Requirements
 
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
-| NFR-001 | Proven | The command, copied from the README unchanged, registers 2 of 2 packs (`foundation`, `testing`) through the Register page. | Quality | High | Open |
+| NFR-001 | Proven | Following the README in order, with every Charter and host command taken from it, registers 2 of 2 packs (`foundation`, `testing`) through the Register page. | Quality | High | Open |
 | NFR-002 | Merges cleanly | 0 conflicts with each of the five open pull request branches, and with all of them together. | Quality | High | Open |
 
 ### Constraints
@@ -55,7 +55,7 @@ A person runs Pack Composer on their own machine and wants to register a pack fr
 
 | ID | Criterion | Delivery | No-op passable? |
 |----|-----------|----------|-----------------|
-| SC-001 | A person who copies the command and names the tested release registers both packs without a refusal. | [build] | no |
+| SC-001 | A person who copies the section's two commands registers both packs without a refusal. | [build] | no |
 
 ## Out of scope
 

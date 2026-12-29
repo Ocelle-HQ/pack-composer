@@ -46,7 +46,7 @@ follows. GitHub answers with one redirect, to `release-assets.githubusercontent.
 ## F is not about the allowlist
 
 Charter fetched the archive and then refused its content. rc.10 reads packs contract `0.1.0-rc.5`; the packs of v0.6.0
-use keys it does not know. The host lists the latest Open Packs release unless `OPEN_PACKS_RELEASE` is set, so with
+use keys and values it does not accept. The host lists the latest Open Packs release unless `OPEN_PACKS_RELEASE` is set, so with
 rc.10 the release has to be named.
 
 ## Do the page's words make sense?
