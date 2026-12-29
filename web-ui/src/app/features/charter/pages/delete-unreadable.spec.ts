@@ -306,6 +306,31 @@ describe('Deleting an activation Charter cannot read', () => {
     });
   });
 
+  describe('is announced in short, in the live region that was there before', () => {
+    const live = () => el.querySelector('[aria-live="polite"]')!;
+    const cases: [string, Result<ActivationList>, string][] = [
+      ['it can be deleted', listed(), 'This activation can be deleted.'],
+      ['it cannot be deleted', ok({ items: [], unreadable: [ID] }), 'This activation cannot be deleted here.'],
+    ];
+    for (const [what, list, words] of cases) {
+      it(`when ${what}`, async () => {
+        await open({ ...unread(PACK_GONE), activations: list });
+        const region = live();
+        expect(text(region).trim()).toBe(words);
+        expect(region.querySelector('[role="alert"], section')).toBeNull();
+        const said = region.querySelector('p');
+        await press(buttonIn(el, 'Read again'));
+        expect(live()).toBe(region);
+        expect(region.querySelector('p')).toBe(said);
+      });
+    }
+
+    it('not for a readable activation', async () => {
+      await open({});
+      expect(text(live()).trim()).toBe('');
+    });
+  });
+
   describe('is not offered', () => {
     const others: [string, Result<never>][] = [
       ...[401, 403, 404, 503].map((status): [string, Result<never>] => [`Charter answers ${status}`, refused({ title: 'Refused', status })]),

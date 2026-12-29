@@ -82,6 +82,9 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
     }
 
     <div aria-live="polite" aria-atomic="false">
+      @if (state.listed()) {
+        <p class="sr-only">{{ state.listedTarget() ? 'This activation can be deleted.' : 'This activation cannot be deleted here.' }}</p>
+      }
       @if (state.busy()) {
         <p class="text-muted-foreground text-sm">Asking Charter…</p>
       }
