@@ -54,3 +54,15 @@ Two reviewers, one for correctness and one for the interface. Each tried the pla
 | "Only after the button was pressed" could mean for ever | a press counts until its own answer; tested |
 | A disabled button would lose focus in a browser and not in jsdom | never disabled; tested |
 | Guards and red tests were mixed; waiting for a pending read could time out; "another list" was unclear for a pack | said in the task |
+
+## Review of the code
+
+One reviewer, who did not write it: approved, with 25 breaks of the code tried.
+
+| Finding | Outcome |
+|---|---|
+| "Read again" after an unavailable answer was not tested | tested; red with a break |
+| The organism injected the document | taken from the filter's own element |
+| The fallback from the problem's detail to the reason could not be reached | the reason alone, which the adapter already takes from the detail |
+| The wording of the status line | "The kinds still could not be read." |
+| Found in the trial merge: `claude/readable-links` offers a pack only the kinds with a link, and the kinds of the tests had none | the tests give them the links Charter gives |

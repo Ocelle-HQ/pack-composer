@@ -2,7 +2,7 @@
 
 **Mission Branch**: `claude/mission-filter-choices`
 **Created**: 2026-12-29
-**Status**: Draft
+**Status**: Implemented
 **Input**: Two bugs of open-kitty/pack-composer: #41 "The State filter of an activation offers choices Charter refuses" and #45 "The Kind filters say nothing when Charter cannot answer which kinds exist". The orchestrator's brief replaces the discovery interview: it states the goals, the limits and the proof wanted.
 
 ## Intent Summary
@@ -63,31 +63,31 @@ A person opens a pack, or an activation, while Charter cannot list the kinds. At
 
 | ID | Title | User Story | Priority | Status | Delivery | No-op passable? |
 |----|-------|------------|----------|--------|----------|-----------------|
-| FR-001 | Only states are offered | As a person filtering an activation, I want the State filter to offer only what Charter can be asked for. | High | Open | [fix] #41 | no |
-| FR-002 | The six counts stay | As a person reading an activation, I want Charter's whole summary above the list, as today. | High | Open | [ratchet] #41 | yes, paired with FR-001 |
-| FR-003 | Unread kinds are said | As a person filtering by kind, I want to see at the filter that the kinds were refused or could not be had, and why. | High | Open | [fix] #45 | no |
-| FR-004 | Ask again | As a person filtering by kind, I want to ask for the kinds again and keep my place on the page. | High | Open | [fix] #45 | no |
-| FR-005 | Reading is said | As a person filtering by kind, I want the filter to say that the kinds are being read. | Medium | Open | [fix] #45 | no |
-| FR-006 | The list does not wait | As a person reading a pack or an activation, I want the list to work whatever became of the kinds. | High | Open | [ratchet] #45 | yes, paired with FR-003 |
+| FR-001 | Only states are offered | As a person filtering an activation, I want the State filter to offer only what Charter can be asked for. | High | Done | [fix] #41 | no |
+| FR-002 | The six counts stay | As a person reading an activation, I want Charter's whole summary above the list, as today. | High | Done | [ratchet] #41 | yes, paired with FR-001 |
+| FR-003 | Unread kinds are said | As a person filtering by kind, I want to see at the filter that the kinds were refused or could not be had, and why. | High | Done | [fix] #45 | no |
+| FR-004 | Ask again | As a person filtering by kind, I want to ask for the kinds again and keep my place on the page. | High | Done | [fix] #45 | no |
+| FR-005 | Reading is said | As a person filtering by kind, I want the filter to say that the kinds are being read. | Medium | Done | [fix] #45 | no |
+| FR-006 | The list does not wait | As a person reading a pack or an activation, I want the list to work whatever became of the kinds. | High | Done | [ratchet] #45 | yes, paired with FR-003 |
 
 ### Non-Functional Requirements
 
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
-| NFR-001 | Red first | 100% of the tests of a defect fail on the unfixed code on the assertion they are about. Tests that pin what already works are guards, listed as such and each proved by a break. | Quality | High | Open |
-| NFR-002 | Existing suites pass | All 85 web UI tests and all 39 host tests still pass unedited, those of the State filter included. | Reliability | High | Open |
-| NFR-003 | Merges with the open changes | The branch is merged with the open pull request branches, each conflict is resolved and described, and web UI tests, host tests and browser accessibility checks show no failure this mission causes. | Compatibility | High | Open |
-| NFR-004 | Seen in a browser | Both repairs are seen in Chromium against a running Charter 0.1.0-rc.10, and axe finds nothing new in the new states in light and dark, judged on the merged tree. | Quality | High | Open |
+| NFR-001 | Red first | 100% of the tests of a defect fail on the unfixed code on the assertion they are about. Tests that pin what already works are guards, listed as such and each proved by a break. | Quality | High | Done |
+| NFR-002 | Existing suites pass | All 85 web UI tests and all 39 host tests still pass unedited, those of the State filter included. | Reliability | High | Done |
+| NFR-003 | Merges with the open changes | The branch is merged with the open pull request branches, each conflict is resolved and described, and web UI tests, host tests and browser accessibility checks show no failure this mission causes. | Compatibility | High | Done |
+| NFR-004 | Seen in a browser | Both repairs are seen in Chromium against a running Charter 0.1.0-rc.10, and axe finds nothing new in the new states in light and dark, judged on the merged tree. | Quality | High | Done |
 
 ### Constraints
 
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
-| C-001 | New test files | Tests go into new spec files whose names the open branches do not use. | Compatibility | High | Open |
-| C-002 | One commit per bug | One product commit for each bug, each green by itself. | Process | High | Open |
-| C-003 | Documentation follows | `docs/architecture.md` changes in the commit that changes the behaviour. | Documentation | High | Open |
-| C-004 | No new dependency | None is added. | Technical | High | Open |
-| C-005 | Neighbours left alone | The Packs tab, the top bar and the Register page do not change. | Process | High | Open |
+| C-001 | New test files | Tests go into new spec files whose names the open branches do not use. | Compatibility | High | Done |
+| C-002 | One commit per bug | One product commit for each bug, each green by itself. | Process | High | Done |
+| C-003 | Documentation follows | `docs/architecture.md` changes in the commit that changes the behaviour. | Documentation | High | Done |
+| C-004 | No new dependency | None is added. | Technical | High | Done |
+| C-005 | Neighbours left alone | The Packs tab, the top bar and the Register page do not change. | Process | High | Done |
 
 ## Success Criteria
 
