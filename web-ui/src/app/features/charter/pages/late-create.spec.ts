@@ -18,6 +18,8 @@ describe('An activation that Charter creates late', () => {
   let created: () => void;
   let arrive: (() => void) | undefined;
   let fail: () => void;
+  /** Whether the page of the new activation opens. */
+  let opens: boolean;
 
   const router = () => TestBed.inject(Router);
   const page = () => harness.fixture.nativeElement as HTMLElement;
@@ -25,6 +27,7 @@ describe('An activation that Charter creates late', () => {
 
   beforeEach(async () => {
     arrive = undefined;
+    opens = true;
     const port = new FixtureCharterPort();
     let answer!: (result: Awaited<ReturnType<CharterPort['createActivation']>>) => void;
     const create = vi.spyOn(port, 'createActivation').mockReturnValue(new Promise((resolve) => (answer = resolve)));
@@ -41,7 +44,7 @@ describe('An activation that Charter creates late', () => {
                 fail = () => reject(new Error('not loaded'));
               }),
           },
-          { path: 'activations/:activationId', component: Elsewhere },
+          { path: 'activations/:activationId', component: Elsewhere, canActivate: [() => opens] },
         ]),
         provideSpartanHlm(),
         { provide: CharterPort, useValue: port },
@@ -113,5 +116,14 @@ describe('An activation that Charter creates late', () => {
     created();
     await settle();
     expect(router().navigate).toHaveBeenCalledExactlyOnceWith(['/activations', 'mine']);
+  });
+
+  it('is tried once when its page does not open, and then the page is free again', async () => {
+    opens = false;
+    created();
+    await settle();
+    expect(router().navigate).toHaveBeenCalledTimes(1);
+    expect(router().url).toBe('/new');
+    expect(createButton()?.disabled).toBe(false);
   });
 });
