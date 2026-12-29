@@ -10,7 +10,7 @@ import { ActivationPage } from './activation.page';
 
 const NONE = 'Charter holds no packs to build on yet.';
 const REFUSED = 'Charter refuses 1 pack closure';
-const CLOSURE = { code: 'dependency_missing', detail: 'java needs foundation', root: { packId: 'java' } };
+const CLOSURE = { code: 'dependency_missing', detail: 'java needs foundation', root: 'java' };
 const { packs } = FIXTURES.offering;
 
 /** Opens an activation and looks only at the section "The packs it builds on". */
