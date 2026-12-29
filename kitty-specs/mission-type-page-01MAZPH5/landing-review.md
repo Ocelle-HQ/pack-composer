@@ -40,7 +40,7 @@ was followed.
 
 | Page under the activation | Before | After |
 |---|---|---|
-| mission types `software-dev` and `research` | "mission_type under"; State and both revisions empty, dashes, "Required: no"; the link ends in `undefined` and leads to 404 `mission_type_not_found` | "mission_type under my-project"; only "From pack: foundation"; the link opens the mission type |
+| mission types `software-dev` and `research` | "mission_type under"; State, Revision and Governance fingerprint empty, a dash for Reason and Policy, "Required: no"; the link ends in `undefined` and leads to 404 `mission_type_not_found` | "mission_type under my-project"; only "From pack: foundation"; the link opens the mission type |
 | an asset | State empty, Reason a dash, "Required: no" | pack, policy, revision, fingerprint |
 | a directive, an agent profile, a glossary, a routing catalog | complete | the same rows |
 

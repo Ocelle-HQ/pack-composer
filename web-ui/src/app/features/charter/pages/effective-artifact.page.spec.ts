@@ -174,15 +174,16 @@ describe('EffectiveArtifactPage', () => {
 
     let answer!: (result: Result<EffectiveArtifactDetail>) => void;
     port.effectiveArtifact = () => new Promise((resolve) => (answer = resolve));
-    fixture.componentRef.setInput('artifactId', 'DIRECTIVE_002');
+    fixture.componentRef.setInput('kind', 'asset');
+    fixture.componentRef.setInput('artifactId', 'structural-lint');
     fixture.detectChanges();
     await Promise.resolve();
     fixture.detectChanges();
     expect(el.querySelector('header')).toBeNull();
 
-    answer(ok({ kind: 'directive', packId: 'writing', state: 'active' }));
+    answer(ok(ASSET as EffectiveArtifactDetail));
     await fixture.whenStable();
-    expect(packLink(el)).toBe('/packs/writing/directive/DIRECTIVE_002');
+    expect(packLink(el)).toBe('/packs/writing/asset/structural-lint');
   });
 
   describe('with the fixture port', () => {
