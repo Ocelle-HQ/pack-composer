@@ -6,7 +6,7 @@ Waiting for the maintainer: the text in `docs/architecture.md` is the proposal f
 
 | Check | Result |
 |---|---|
-| Web suite, host suite, production build | 174 and 20 tests pass; no budget warning; first load 676.3 kB (it warns at 700), and no other page loads the drafts' code |
+| Web suite, host suite, production build | 175 and 20 tests pass; no budget warning; first load 676.3 kB (it warns at 700), and no other page loads the drafts' code |
 | All 19 archives of Open Packs, opened, `pack_version` changed, saved, read with another tar program | in each, `pack.yaml` differs in that value only, the manifest is left out, all else is the same, the executable bit too |
 | Time to open and save | about 0.2 seconds each for the largest pack |
 | A saved `java` with a new version, dry run on Charter 0.2.0-rc.10 | accepted as a replacement |
@@ -17,12 +17,13 @@ Waiting for the maintainer: the text in `docs/architecture.md` is the proposal f
 
 ## What the reviews found
 
-Two fresh reviewers looked at correctness and at accessibility, twice each. All of this is mended:
+Two fresh reviewers looked at correctness and at accessibility, three times each, and both approve. The first approved WP01 before the last commit of code ("say when another draft takes the place of the open one"); the second read that commit for correctness too. All of this is mended:
 
 - A small archive could fill the memory or freeze the tab, and an open draft with it. It is unpacked bit by bit now, and paths have Charter's own limit.
 - An archive that opened slowly could replace a draft changed meanwhile, or pull the person off another page.
 - A file the browser cannot read was refused without a word. A second save in the same minute was silent. A refusal was announced as an old save.
 - The top bar covered what had the focus. Files beside the pack's folder could be lost. A byte order mark in a name was dropped.
+- A draft that took the place of the open one was not announced, took the focus away, and undo could have brought the old text into it.
 - Smaller ones: history filled by the arrow keys, news that stayed, long lists of empty folders, a sentence on the Register page.
 
 Own finding: Charter minds the manifest only when a file it lists changed, not for `pack.yaml`. The page said more than that; page, spec and research are corrected.
@@ -33,7 +34,7 @@ Accepted, both rare and small: in a file with two kinds of line ends, a deleted 
 
 ## Together with the other open branches
 
-Step 1 starts from `main`. In trial merges with every open branch the tests pass: with each of the branches on explorer fixes, mission types, no false replace, delete unreadable, registration display, unlisted roots and Markdown alone, and with thirteen branches at once (1196 tests).
+Step 1 starts from `main`. In trial merges with every open branch the tests pass: with each of the branches on explorer fixes, mission types, no false replace, delete unreadable, registration display, unlisted roots, focus after retry, reread after change and Markdown alone, and with thirteen branches at once (1197 tests).
 
 | Where it conflicts | What to do |
 |---|---|

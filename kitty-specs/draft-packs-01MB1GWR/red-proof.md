@@ -23,6 +23,7 @@ Each line of behaviour was broken in a copy of the code, one at a time, and the 
 | No replacement of a draft changed meanwhile | does not replace a draft that was changed or discarded while the archive was read |
 | The person stays where they went; the refusal is said later | leaves the person where they went ... |
 | The refusal is on the draft's page too, and not forgotten there | says on the page of the draft, too, that another archive was not opened ... |
+| Another draft in place of the open one: said, focused, with a field of its own | says when another draft takes the place of the one the person looks at |
 | A change typed back, with another line end than usual | is as it was opened when a line is typed back ... |
 | A byte order mark in a text; in a name | keeps a byte order mark ...; refuses a byte order mark and names it |
 | Files beside the pack's folder are named | finds the pack beside the file macOS adds, and names that file |
