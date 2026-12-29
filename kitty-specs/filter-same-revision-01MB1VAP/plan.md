@@ -5,7 +5,7 @@
 
 ## Summary
 
-Each time a list is begun, the page compares the marks of its first page with those of the facts. When they differ, or it cannot find out, a note above the tabs says so and one button reads everything again. An activation has the marks in its answers. A pack needs its revision, which the check of `claude/mission-one-pack-revision` finds out already for lists with a next page.
+Each time a list is begun, the page compares the marks of its first page with those of the facts. When they differ, or it cannot find out, a note above the list says so and one button reads everything again. An activation has the marks in its answers. A pack needs its revision, which the way of `claude/mission-one-pack-revision` finds out.
 
 ## Technical Context
 
@@ -45,55 +45,61 @@ The first row decides for the activation: writing over what was not seen is the 
 
 ### Decision: what is compared
 
-- **Activation**: `revision` and `governanceFingerprint` of the first page of the list with those of `summary`, the read that stands above the list and is the same operation without filters. Everything else around is read together with it. No request.
+- **Activation**: `revision` and `governanceFingerprint` of the first page of the list with those of `summary`, the same operation without filters, whose marks stand above the list; and `revision` with that of `activation`, because a write names its entity tag. The two are separate reads and can differ. No request.
+- Tensions and skipped carry the marks as well, and presets and document of a pack an entity tag. They are not compared: they are read together with the facts, and what happens between those reads is not a matter of the list.
 - **Pack**: the revision found for the first page with that of the facts on screen. How it is found is the way of `claude/mission-one-pack-revision`: the latest read of the pack, when it has the source fingerprint of the page; otherwise the pack is read once, after the page came. That answer is kept, so the next filter costs nothing when nothing moved since.
-  - If the two fingerprints differ even then, that check calls the revision of the page unknown. For this note the answer is good enough: what was read after the page has the revision of the facts, or the facts are old.
+  - The same source fingerprint on the page and on the facts that are shown proves that they match, whatever a check found before.
+  - If the fingerprints of page and check differ, that way calls the revision of the page unknown. For this note the answer is good enough: what was read after the page has the revision of the facts, or the facts are old.
   - No answer, or a refusal: unknown, so the note is shown.
 
-`follow` is asked today only for a list with a next page. It is asked for the first page of every list from now on.
+The list says which page it begins with: a signal with the first page's result, set in one step with the rows and empty while there are none. So an answer that was overtaken never counts. The state compares from there. `follow` stays as the base has it; where it and the note ask about the same page, they share one request.
 
 ### Decision: when it is said
 
 Facts and list are read apart, so for a moment they differ without a reason to say so. A helper in `state/` gives a signal:
 
-1. No facts on screen: no.
-2. The facts, the list or the revision of its first page are being read: as before.
+1. Another pack or activation than before: no.
+2. Facts or list are not there, are being read, or the revision of the first page is being asked for, or a write is under way: as before.
 3. Otherwise: whether the marks differ.
 
-So the note does not flash after a write or a list that starts over, and with its button it stays in place while the press is answered. A mark belongs to a pack id, so nothing of it reaches the next pack. The answer of a check that a newer list overtook is dropped.
+So the note does not flash after a write or a list that starts over, does not speak of the person's own write, does not come because something could not be read, and keeps its button until all is in.
 
 ### Decision: the button
 
 "Read again" reads the facts and the list. Reading the facts alone would not do: if Charter changed once more, they would be newer than the list, and pressing again could never help. An activation has `reloadAll()` for it. A pack gets one: the pack, presets, document, list. The list keeps its length and filter, as with every reading again.
 
-The choice of packs that is not saved then stays when the stored packs are the same, as with "Read again" at the top today. If the stored packs changed, it starts anew from them; the person asked for it.
+The choice of packs that is not saved then stays when the stored packs are the same, as with "Read again" at the top today. If the stored packs changed, or the document cannot be read, it is lost as today; that needs a press, never a filter.
 
 ### Decision: place, words and focus
 
-The note stands between the facts and the tabs, because it concerns the presets, the document and the other tabs too. It looks like the note about a stale write (caution colours) and is said politely by `app-announced-note`:
+The note stands in the tab of the list, below the filters and above the frame of the list. There the person looks after a filter, and the filter does not move when it comes. It looks like the note about a stale write (caution colours, `text-foreground text-sm`, for the contrast) and is said politely by `app-announced-note`:
 
-- Pack: "The pack may have changed while this page was open. The list and the rest of the page may show different revisions."
-- Activation: "The activation or one of its packs may have changed while this page was open. The list and the rest of the page may show different revisions."
+- Pack: "This pack may have changed while the page was open. The list below and the rest of the page may not match. Read again to bring them together."
+- Activation: "This activation or one of its packs may have changed while the page was open." and the same two sentences.
 
-The focus stays on the filter: nothing around it is drawn anew. After a press it stays on the button while Charter is asked. When the answer takes the button away, the focus goes to the facts by `focusPart()`: on a pack the frame around them, which is there in each state, on an activation the header. If the note stays, so does the focus. Focus that is elsewhere is left alone.
+"Revisions" is not said: when only a pack changed, the revision of the activation is the same.
+
+While a press is answered, "Reading Charter again…" stands in the place of the sentence, beside the button. If the sentence still holds it comes back, so it is said again.
+
+The focus stays on the filter: nothing around it is drawn anew. After a press it stays on the button while Charter is asked. If the note stays, also because something could not be read, so does the focus. When the note goes, the focus goes to the frame of the list by `focusPart()`, named "Artefacts" on a pack and "Effective artefacts" on an activation. It is right below and there in each state. Focus that is elsewhere is left alone.
 
 ### Parts
 
 | Point | Change |
 |---|---|
 | `state/may-differ.ts` (new) | the helper above |
-| `state/paged-list.ts` | `follow` is called for the first page of every reading, not only when more follows |
-| `state/pack.state.ts` | keeps what `follow` finds, with the pack id; `mayDiffer`; `reloadAll()` |
-| `state/activation.state.ts` | keeps the marks of the first page; `mayDiffer` |
+| `state/paged-list.ts` | a signal with the first page's result |
+| `state/pack.state.ts` | finds the revision for each first page, sharing the read with `follow`; `mayDiffer`; `reloadAll()` |
+| `state/activation.state.ts` | `mayDiffer` |
 | `organisms/changed-note.ts` (new), `organisms/index.ts` | the note, its button and the focus |
 | `pages/pack.page.ts`, `pages/activation.page.ts` | show it |
 | `docs/architecture.md` | the rule, under "Reading again" |
 
-How `follow` hands the first page to an activation, which has no check for later pages, is settled on the final code of the base: the smallest change to its signature.
-
 ### The base
 
-`claude/mission-one-pack-revision` is not settled. Product code starts when it is. If `follow` ends up in another shape, this plan is brought up to date first.
+`claude/mission-one-pack-revision` is not settled. Product code starts when it is. If its way to find a revision ends up in another shape, this plan is brought up to date first.
+
+`claude/mission-stale-notice-goes` takes the note about a stale write away once the page was read again. Without it that note outlives this button, as it outlives "Read again" today.
 
 ## Project Structure
 
@@ -123,7 +129,7 @@ web-ui/src/app/features/charter/
 ### IC-01 — A page says when its list and its facts may be of different revisions
 
 - **Purpose**: nobody takes the rows of one revision for those of another.
-- **Relevant requirements**: FR-001 to FR-006
+- **Relevant requirements**: FR-001 to FR-007
 - **Affected surfaces**: as above
 - **Sequencing/depends-on**: the code of `claude/mission-one-pack-revision`
 - **Risks**: open branches change the same two pages; stand-ins in their tests may answer list and facts with marks that do not match, or without a source fingerprint.

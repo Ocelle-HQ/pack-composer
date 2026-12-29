@@ -28,3 +28,25 @@ So an activation can be judged from what the page has already. A pack needs its 
 ## Who has a filter
 
 The pages of a pack (kind) and of an activation (kind, state). Both use `pagedList()`.
+
+## Review of the specification and the plan
+
+Two fresh reviewers: one with the profile of an architect, one with that of a designer.
+
+| Finding | Outcome |
+|---|---|
+| The revision that a write names comes from another read than the one above the list, so it can be newer without a word | compared as well |
+| Presets, tensions, skipped and documents can differ among themselves | not a matter of the list; the specification now says what is compared and what is not |
+| A list that fails after a write would bring a note that no press ends | nothing comes or goes while facts or list are missing |
+| A failed check would be held against facts that were read later with the same source fingerprint | the same source fingerprint always decides |
+| A filter during a write would report the person's own change | a write under way counts as reading |
+| The summary of an activation that cannot be read says nothing | true today; reported on its own. The note and its button stay |
+| A list that starts over and fails, then another filter: the rest of the page is read again without a press | in the code of the base; reported on its own |
+| The note would move the filter that is in use, and could be out of sight | it stands between filter and list |
+| A press that does not help is silent | the sentence gives way while Charter is asked, and is said again |
+| "Different revisions" is wrong when only a pack changed | "may not match" |
+| The focus after each outcome was not said | written down; follows from the place and from the note that stays |
+| Small muted text lacks contrast on the caution colour in the fallback theme | the text of the note about a stale write |
+| The button can lose a choice of packs that is not saved | as "Read again" does today, and never by a filter; put to the orchestrator |
+| "Focus stays on the filter" passes today | a guard of its own, FR-006 |
+| `follow` need not change | the list says its first page instead |
