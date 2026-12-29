@@ -21,7 +21,7 @@ The reviews of the plan, of the tests and of the work package are in [research.m
 
 ## The review gate
 
-The first claim of the work package recorded the tool's name, but not the implementer's profile. Spec Kitty then could not tell the implementer from the reviewer and refused the approval. The package was handed in again with the implementer's profile, and the reviewer entered the verdict. Nothing was forced.
+The first claim of the work package recorded the tool's name, but not the implementer's profile. Spec Kitty then could not tell the implementer from the reviewer and refused the approval. The package was handed in again with the implementer's profile (`--as-implementer`), and the reviewer entered the verdict. No force option was used. The event log still says `"force": true` for that step: Spec Kitty writes it itself when a package goes back from review.
 
 ## Not repaired here
 
