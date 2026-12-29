@@ -60,3 +60,7 @@ A fresh reviewer, with a prototype of the change. The design is right; changes r
 | No test for focus that is moved while the answer is drawn | one for each repair |
 | `preventScroll` on the frame's button is not tested | tested |
 | The lines for `docs/architecture.md` no longer fit the base | written anew |
+
+## Seen in Chromium with the final code
+
+As with the prototype, on the page of a pack (refused, unavailable and first press) and on the list of activations. One limit: the reason is taller than "Load more". When the person pressed at the lower edge of the window, the reason comes into view there and its button, which has the focus, can stand just below the edge. The page does not scroll there by itself, by the rule of the specification.
