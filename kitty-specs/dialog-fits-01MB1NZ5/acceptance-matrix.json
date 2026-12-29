@@ -18,11 +18,11 @@
       "criterion_id": "FR-002",
       "description": "Where the dialog must scroll it opens at the question, with the focus on it; Tab and Shift+Tab reach both buttons, each on screen.",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": ""
+      "evidence": "web-ui/e2e/confirm-dialog.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude::frontend-freddy",
+      "verified_at": "2026-12-29T20:44:35.335156+00:00",
+      "notes": "Red on the unfixed code and green with the change, in light and dark, in Chromium."
     },
     {
       "criterion_id": "FR-003",
