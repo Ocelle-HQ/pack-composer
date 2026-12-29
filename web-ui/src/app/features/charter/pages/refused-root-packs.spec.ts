@@ -54,6 +54,9 @@ describe('The packs an activation can build on', () => {
     expect(section.textContent).not.toContain(NONE);
     expect(chooser()!.querySelectorAll('input[type="checkbox"]')).toHaveLength(packs.length);
     expect(closures()!.compareDocumentPosition(chooser()!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    // Under the section's own h2, so that the boxes below do not seem to belong to the refusal.
+    expect(closures()!.querySelector('h2')).toBeNull();
+    expect(closures()!.querySelector('h3')!.textContent).toContain(REFUSED);
   });
 
   it('are offered without a word of refusal when Charter refuses none', async () => {

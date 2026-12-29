@@ -162,7 +162,7 @@ import { ActivationState, type ActivationIntent } from '../state';
             >
               @if (state.offering.view().data; as offering) {
                 @if (offering.refusedClosures?.length) {
-                  <app-refused-closures class="mb-4" [closures]="offering.refusedClosures!" />
+                  <app-refused-closures class="mb-4" [headingLevel]="3" [closures]="offering.refusedClosures!" />
                 } @else if (!offering.packs.length) {
                   <app-empty-state class="mb-4" message="Charter holds no packs to build on yet." />
                 }

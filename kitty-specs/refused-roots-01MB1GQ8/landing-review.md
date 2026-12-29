@@ -1,12 +1,12 @@
 # Landing review: refused-roots
 
-The last check before the clean branch is offered for a pull request. The product commit of the clean branch is `2d592ff`.
+The last check before the clean branch is offered for a pull request. The product commit of the clean branch is `4b495aa`.
 
 ## The product commit alone
 
-In a fresh clone after `npm ci`: 85 web UI tests (77 before) and 20 host tests pass, and the production build passes without a budget warning. After that run only the wording of one sentence in `docs/architecture.md` changed.
+In a fresh clone after `npm ci`: 87 web UI tests (77 before) and 20 host tests pass, and the production build passes without a budget warning.
 
-Of the 8 new tests, 5 fail on the unfixed code on the assertion they are about; 3 are guards, each proved by breaking the code it guards. See `red-proof.md`.
+Of the 10 new tests, 6 fail on the unfixed code on the assertion they are about; 4 are guards, each proved by breaking the code it guards. See `red-proof.md`.
 
 ## With the open changes (NFR-003)
 
@@ -30,7 +30,7 @@ Merged on `main` at `8d72e3f` in this order, then this branch, and tested as one
 
 | Checked | Without | With |
 |---|---|---|
-| web UI tests | 1042 pass | 1050 pass |
+| web UI tests | 1042 pass | 1052 pass |
 | host tests | 39 pass | 39 pass |
 | browser checks | 93 pass, 6 fail, 19 skipped | the same, and the same 6 |
 
@@ -47,14 +47,22 @@ The built page through the real host, with `service-v0.1.0-rc.10` refusing `pyth
 
 ## Second opinion on the whole change
 
-Two fresh reviewers: one for correctness and accessibility, one for design and the record. Both approve.
+First round, before the branch was first pushed: two fresh reviewers, one for correctness and accessibility, one for design and the record. Both of this round approve.
 
 | Finding | Outcome |
 |---|---|
-| "Charter refuses …" is a heading of the same level as the section it now stands in, so by headings the boxes seem to belong to it | not changed: no level is skipped and axe is content; the level is fixed in a part that three pages share. Reported as a follow-up |
+| "Charter refuses …" is a heading of the same level as the section it now stands in, so by headings the boxes seem to belong to it | left for a follow-up at first; repaired in the second round |
 | The requirement for red-first tests claimed one guard too many; that for axe named three cases, not four | corrected |
 | The sentence in the documentation was hard to read | reworded |
-| The pull request did not say that "Read again" leaves the refusals as they were | added |
+| The pull request text did not say that "Read again" leaves the refusals as they were | added |
+
+Second round, the orchestrator's landing pass on `7589dc1`: two further fresh reviewers. Both say "land"; nothing blocks. They repeated the tests, the red proof and the breaks of the guards.
+
+| Finding | Outcome |
+|---|---|
+| The level of the heading comes in with this branch, so it belongs here | `RefusedClosures` takes the level: 2 unless told otherwise, 3 on the Packs tab, as a real `h3`; two tests and an assertion on the page. The other pages stay as they are |
+| The sentence in the documentation could be clearer | reworded |
+| This record did not say which text and which round it meant | said |
 
 ## Still needed, still fitting
 
