@@ -1,7 +1,7 @@
 {
-  "event_count": 2,
-  "last_event_id": "01MAZP3W7146SS28Z91GM0R1H9",
-  "materialized_at": "2026-12-29T01:19:56.641483+00:00",
+  "event_count": 3,
+  "last_event_id": "01MAZP3X3NEGC6BBJBWXGGX7CX",
+  "materialized_at": "2026-12-29T01:19:57.557585+00:00",
   "mission_number": "",
   "mission_slug": "parent-packs-01MAZMR1",
   "mission_type": "software-dev",
@@ -15,7 +15,7 @@
     "for_review": 0,
     "in_progress": 0,
     "in_review": 0,
-    "planned": 2
+    "planned": 3
   },
   "work_packages": {
     "WP01": {
@@ -31,6 +31,13 @@
       "lane": "planned",
       "last_event_id": "01MAZP3W7146SS28Z91GM0R1H9",
       "last_transition_at": "2026-12-29T01:19:56.641483+00:00"
+    },
+    "WP03": {
+      "actor": "finalize-tasks",
+      "force_count": 0,
+      "lane": "planned",
+      "last_event_id": "01MAZP3X3NEGC6BBJBWXGGX7CX",
+      "last_transition_at": "2026-12-29T01:19:57.557585+00:00"
     }
   }
 }
