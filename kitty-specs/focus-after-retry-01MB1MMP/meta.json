@@ -29,6 +29,7 @@
   "purpose_context": "When a section or the next page of a list could not be read, the page offers a button to ask again. Pressing it can remove the reason and drop the keyboard focus. This mission keeps both until the answer is there, and then puts the focus where the answer is.",
   "purpose_tldr": "Asking again after a failed read keeps the reason until the answer is there, and never loses the keyboard focus.",
   "slug": "focus-after-retry-01MB1MMP",
+  "status_phase": "1",
   "target_branch": "claude/mission-focus-after-retry",
   "topology": "single_branch",
   "topology_source": "explicit"
