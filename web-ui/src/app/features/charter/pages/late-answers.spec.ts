@@ -102,7 +102,7 @@ describe('The answer to a change of an activation that comes late', () => {
 
   afterEach(() => TestBed.resetTestingModule());
 
-  /** Each answer but a done delete, with the words that tell it, and whether the activation may have changed. */
+  /** Each answer but a done delete, with the words that tell it. */
   const failures: [string, Result<never>, string][] = [
     ['a stale revision', NOT_CURRENT, 'The activation changed since this page read it. Nothing was written.'],
     ['a refusal', LOCKED, 'Delete the activation was refused'],
@@ -143,6 +143,20 @@ describe('The answer to a change of an activation that comes late', () => {
     expect(leaves).not.toHaveBeenCalled();
     expect(text()).toContain('Delete the activation: done');
     expect(text()).toContain('Activation not found');
+  });
+
+  it('does not take the person away when the delete is done before the page has drawn the other activation', async () => {
+    await open();
+    await askToDelete();
+    const deleted = answers[0];
+    await TestBed.inject(Router).navigateByUrl(TWO);
+    deleted(ok(null, 204));
+    // Let the answer through, but no drawing: that waits for a timer or a frame.
+    for (let i = 0; i < 20; i++) await Promise.resolve();
+    expect(page().querySelector('h1')?.textContent).toBe('one');
+    await settle();
+    expect(leaves).not.toHaveBeenCalled();
+    expect(page().querySelector('h1')?.textContent).toBe('two');
   });
 
   it('does not take the person away from another page when the delete is done', async () => {

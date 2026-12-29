@@ -147,9 +147,9 @@ export class ActivationState {
   }
 
   /**
-   * Submits one intention to Charter with the revision last read, then
-   * re-reads. A stale revision (412) is reported, not retried. Null when
-   * nothing was sent, or the page shows the activation no more.
+   * Submits one intention to Charter with the revision last read, then reads
+   * again what it may have changed. A stale revision (412) is reported, not
+   * retried. Null when nothing was sent, or the page shows the activation no more.
    */
   async perform(intent: ActivationIntent): Promise<WriteOutcome | null> {
     const id = this.activationId();
