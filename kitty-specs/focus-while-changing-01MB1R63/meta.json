@@ -1,17 +1,38 @@
 {
+  "accept_commit": "46946e2db739fea283252236eb22e05dedeb3da6",
+  "acceptance_history": [
+    {
+      "accept_commit": "46946e2db739fea283252236eb22e05dedeb3da6",
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-29T21:42:35.364474+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "38e6c87739b51e447cc2a0c20ec772a237988ed9",
+      "path_conventions_waived": {
+        "reason": "This project keeps its code and tests in web-ui/ and host/; its approved Spec Kitty configuration is shared with open branches and is not changed here."
+      }
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-29T21:42:35.364474+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "38e6c87739b51e447cc2a0c20ec772a237988ed9",
+  "baseline_merge_commit": "0be2cf04fab4a4a7fe8cff30d3b2481281b7e026",
   "contracts": "none",
   "contracts_rationale": "No interface to Charter or the host changes.",
   "created_at": "2026-12-29T20:34:36.108292+00:00",
   "flattened": false,
   "friendly_name": "Focus while an activation is changed",
+  "merged_at": "2026-12-29T21:42:46.345570+00:00",
+  "merged_commit": "0be2cf04fab4a4a7fe8cff30d3b2481281b7e026",
   "mid8": "01MB1R63",
   "mission_id": "01MB1R638VS9714Q0NKZGXES92",
-  "mission_number": null,
+  "mission_number": 3,
   "mission_slug": "focus-while-changing-01MB1R63",
   "mission_type": "software-dev",
   "purpose_context": "When a person changes an activation, every button that writes is switched off until Charter has answered, and the browser then drops the keyboard focus. This mission keeps the focus on the button while Charter is asked and, after the answer, on the button or on what took its place.",
   "purpose_tldr": "Changing an activation with the keyboard keeps the person's place on the page.",
   "slug": "focus-while-changing-01MB1R63",
+  "status_phase": "1",
   "target_branch": "claude/mission-focus-while-changing",
   "topology": "single_branch",
   "topology_source": "explicit"

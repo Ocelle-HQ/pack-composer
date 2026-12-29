@@ -38,7 +38,7 @@ export function viewOf<T>(result: Result<T> | undefined, isEmpty?: (data: T) => 
 
 export interface CharterResource<T> {
   readonly view: Signal<CharterView<T>>;
-  /** How often `reload()` was called. A view that is not refreshing answers the last call. */
+  /** How often `reload()` was called. A view that is neither loading nor refreshing answers the last call. */
   readonly reloads: Signal<number>;
   reload(): void;
 }

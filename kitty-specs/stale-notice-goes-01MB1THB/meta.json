@@ -1,15 +1,38 @@
 {
+  "accept_commit": "6521b44d7b9d14a869c81f8f7a1eb12be1905a0f",
+  "acceptance_history": [
+    {
+      "accept_commit": "6521b44d7b9d14a869c81f8f7a1eb12be1905a0f",
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-29T21:42:35.029809+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "078db13ba029c07b54809844a96f970b250cfffe",
+      "path_conventions_waived": {
+        "reason": "The code is in web-ui/src and host/src, with the tests beside it."
+      }
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-29T21:42:35.029809+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "078db13ba029c07b54809844a96f970b250cfffe",
+  "baseline_merge_commit": "92bfce5b9f346e9e09e801202b7e58cae4d0c226",
+  "contracts": "none",
+  "contracts_rationale": "No interface to Charter or the host changes.",
   "created_at": "2026-12-29T21:15:41.961129+00:00",
   "flattened": false,
   "friendly_name": "The notice about an old state goes",
+  "merged_at": "2026-12-29T21:52:37.132684+00:00",
+  "merged_commit": "92bfce5b9f346e9e09e801202b7e58cae4d0c226",
   "mid8": "01MB1THB",
   "mission_id": "01MB1THB9ZE5438XEASQBCP434",
-  "mission_number": null,
+  "mission_number": 4,
   "mission_slug": "stale-notice-goes-01MB1THB",
   "mission_type": "software-dev",
   "purpose_context": "When a change is refused because the activation changed meanwhile, the page asks the person to read it again. If they use the button at the top of the page, the notice stays although the new state is on screen. This mission takes it away once the activation has been read again, whichever button was used, and keeps it when that fails.",
   "purpose_tldr": "Once an activation has been read again, the page no longer says that it shows an old state.",
   "slug": "stale-notice-goes-01MB1THB",
+  "status_phase": "1",
   "target_branch": "claude/mission-stale-notice-goes",
   "topology": "single_branch",
   "topology_source": "explicit"

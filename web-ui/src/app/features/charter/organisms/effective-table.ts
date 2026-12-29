@@ -89,7 +89,7 @@ export class EffectiveTable implements OnChanges {
   protected readonly labels = { select: 'Select', unselect: 'Unselect', exclude: 'Exclude', reactivate: 'Reactivate' } as const;
   protected readonly ignoreHeldEnter = ignoreHeldEnter;
   protected readonly actionClass =
-    'border-border hover:bg-muted focus-visible:ring-ring ml-1 rounded-md border px-2 py-0.5 text-xs outline-none focus-visible:ring-2 disabled:opacity-50';
+    'border-border hover:bg-muted focus-visible:ring-ring ml-1 rounded-md border px-2 py-0.5 text-xs outline-none focus-visible:ring-2';
 
   private readonly rows = viewChildren<ElementRef<HTMLElement>>('row');
 
@@ -115,8 +115,12 @@ export class EffectiveTable implements OnChanges {
       {
         // Before the section looks, which takes the focus only when nothing here did.
         write: () => {
-          // A row that only moved still has its button.
-          if (lost() && pressed?.isConnected) (pressed as HTMLElement).focus();
+          // A row that only moved still has its button. The move took the focus
+          // from it, so it can be disabled by now, and would not take it back.
+          if (lost() && pressed?.isConnected) {
+            if (pressed instanceof HTMLButtonElement) pressed.disabled = false;
+            (pressed as HTMLElement).focus();
+          }
           if (!lost()) return;
           const rows = this.rows();
           const now = rows.findIndex((r) => r.nativeElement === row);

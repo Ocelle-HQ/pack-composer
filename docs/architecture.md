@@ -54,12 +54,12 @@ Rules the code keeps:
   exclude, reactivate, apply a preset, set the packs, delete) maps to exactly one Charter operation. A write names the
   entity tag the page last read (`If-Match`; a create under a chosen id sends `If-None-Match: *`). After a write the
   page reads again what it may have changed; a `412` is reported as stale and never retried. That notice goes once the
-  activation has been read again, by whichever button, and stays when that fails; no other notice goes by reading. An
-  answer is told only on the page of the activation it is about, and only that one is read again. If the page shows
-  another activation by then, it keeps the answer until it shows the right one again; once the page is left, the answer
-  is lost. A done delete or create leads only a person who is still there to the next page. The page offers select or
-  unselect, exclude or reactivate, by what the stored document lists; it does not predict whether Charter will allow
-  it.
+  activation has been read again, by whichever button, and stays when that fails; after a delete at the revision of
+  Charter's list, reading that list again is enough. No other notice goes by reading. An answer is told only on the
+  page of the activation it is about, and only that one is read again. If the page shows another activation by then, it
+  keeps the answer until it shows the right one again; once the page is left, the answer is lost. A done delete or
+  create leads only a person who is still there to the next page. The page offers select or unselect, exclude or
+  reactivate, by what the stored document lists; it does not predict whether Charter will allow it.
 - **Registration names a precondition too.** The page reads the revision of each pack Charter holds. A registration
   under a held id sends `If-Match` with that revision (so it replaces only what the page showed), and any other sends
   `If-None-Match: *` (so it never replaces a pack the page did not know of). A `412` is reported as stale and the
@@ -109,6 +109,7 @@ A person reads something again with "Read again" or a button in a section; the p
   older answer is not shown. A paged list starts anew at once instead.
 - **The focus is not lost.** When the answer takes away what had it, such as the button that asked, it goes to the
   section, or to the button that asks again now. The page does not scroll, and focus that is elsewhere is left alone.
+  In the list of an activation it goes to the row that is there now, and the page scrolls to it.
 - **The next page of a list is asked for in place.** Below the list stands one button. It stays while the page is read,
   and so does the reason when the page could not be read before. When rows come, focus that was on the button goes to
   the first of them.
@@ -120,8 +121,8 @@ A person reads something again with "Read again" or a button in a section; the p
 
 - **The place on the page is kept.** A browser takes the focus from a button that is disabled. So the button that asked
   for a change of an activation is not disabled while it has the focus: it says that it is unavailable, looks so, and a
-  press or a held key sends nothing (`ui/hold-focus.ts`). Every other button that changes the activation is disabled
-  meanwhile.
+  press or a held key sends nothing (`ui/hold-focus.ts`). Nor does a press that began then and ends after the
+  answer. Every other button that changes the activation is disabled meanwhile.
 - **One change at a time, from what is shown.** The next one can be made once the page has read again what the last one
   was made from. In between, it would name a revision already used up.
 - **What an answer takes away hands the focus on.** In the list of an activation it goes to the row that is there now, to
