@@ -1,7 +1,7 @@
 import { EMPTY, concat, defer, from, map, of, repeat, scan, switchMap, takeUntil, takeWhile, tap, timer, type Observable } from 'rxjs';
 
 import type { CharterPort } from '../data-access/charter-port';
-import type { PackRegistrationStatus, PackSource, RegistrationPrecondition } from '../data-access/charter.models';
+import type { PackRegistrationStatus, PackSource, Problem, RegistrationPrecondition } from '../data-access/charter.models';
 import type { Result } from '../data-access/result';
 
 /** What the person asks Charter to register. */
@@ -27,14 +27,23 @@ export interface RegistrationInHand {
   readonly accepted?: boolean;
   /** Charter refused the registration because its copy changed since the page read it (412). */
   readonly stale?: boolean;
+  /** A pack of the person's own, sent from its form. */
+  readonly own?: boolean;
   /** Nothing was sent to Charter; the result's reason says why. */
   readonly unsent?: boolean;
-  /** A word on how following stands, when it is not plain. */
+  /** A word on how following stands, when it is not plain; at its end, why the page stopped. */
   readonly note?: string;
 }
 
+/** Charter's problem about a registration, wherever it gave it: its answer to a request, or in the status of the registration. */
+export function problemIn(inHand: RegistrationInHand | null): Problem | null {
+  const result = inHand?.result;
+  if (result?.kind === 'refused') return result.problem;
+  return (result?.kind === 'ok' && result.data.problem) || null;
+}
+
 const POLL_MS = 1000;
-/** How long a registration is followed after Charter accepted it, by the clock. */
+/** How long a registration is followed after Charter accepted it. The browser's timer stands still while the machine sleeps. */
 const FOLLOW_MS = 600_000;
 /** Status reads in a row that may go unanswered before the page stops following. */
 const MAX_MISSES = 5;
@@ -109,7 +118,7 @@ export function followRegistration(
           const note =
             result.kind === 'unavailable'
               ? end
-                ? `Charter did not answer ${misses} status reads in a row; this page stopped following${request.dryRun ? '.' : '. The registration may still finish: read the offering.'}`
+                ? `Charter did not answer ${misses} status reads in a row; this page stopped following.`
                 : 'Charter did not answer the last status read; still following.'
               : undefined;
           // A 412 to the status read itself is not about the pack.
@@ -126,7 +135,7 @@ export function followRegistration(
               ...last,
               following: false,
               end: 'noAnswer',
-              note: `This page stopped following after ten minutes${request.dryRun ? '.' : '; the registration may still finish. Read the offering.'}`,
+              note: 'This page stopped following after ten minutes.',
             })
           : EMPTY,
       );

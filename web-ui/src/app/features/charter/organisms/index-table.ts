@@ -3,12 +3,19 @@ import { HlmTableImports } from '@spartan-ng/helm/table';
 
 import { ToneBadge } from '../../../ui';
 import type { IndexPack } from '../data-access/charter.models';
-import type { HeldMatch } from '../state/registration.state';
+import type { HeldMatch, RegistrationList } from '../state/registration.state';
+import { replacement } from './registration-list-words';
 import { toneOf } from './tones';
 
 export interface IndexPackIntent {
   pack: IndexPack;
   dryRun: boolean;
+}
+
+/** The person wants the list of what this pack builds on; `opener` is the button they pressed. */
+export interface OpenListIntent {
+  pack: IndexPack;
+  opener: HTMLElement;
 }
 
 /**
@@ -18,7 +25,8 @@ export interface IndexPackIntent {
  * fetch the archive the index names, checked against its digest; a held pack
  * is replaced only at the revision shown. Where another pack holds the id, the
  * row says so and offers no replacement, because it would be none; Preview
- * still asks Charter.
+ * still asks Charter. Where packs it builds on are not held, the row's button
+ * opens the list of them instead, and sends nothing.
  */
 @Component({
   selector: 'app-index-table',
@@ -41,8 +49,8 @@ export interface IndexPackIntent {
           </tr>
         </thead>
         <tbody hlmTBody>
-          @for (p of packs(); track p.name; let i = $index) {
-            @let m = matches()?.get(p.name);
+          @for (p of packs(); track $index; let i = $index) {
+            @let m = matches()?.get(p);
             <tr hlmTr>
               <td hlmTd class="text-muted-foreground font-mono text-xs">{{ i + 1 }}</td>
               <td hlmTd>
@@ -125,7 +133,11 @@ export interface IndexPackIntent {
               <td hlmTd class="whitespace-nowrap text-right">
                 <button type="button" [class]="actionClass" [disabled]="disabled() || !assetBaseUrl()" [attr.aria-label]="'Preview ' + p.name" [attr.aria-describedby]="m?.kind === 'other' ? 'index-other-' + i : null" (click)="intent.emit({ pack: p, dryRun: true })">Preview</button>
                 @if (m?.kind !== 'other') {
-                  <button type="button" [class]="actionClass" [disabled]="disabled() || !assetBaseUrl()" [attr.aria-label]="(m?.kind === 'same' ? 'Replace held ' : 'Register ') + p.name" (click)="intent.emit({ pack: p, dryRun: false })">{{ m?.kind === 'same' ? 'Replace' : 'Register' }}</button>
+                  @if (withOthers(p); as label) {
+                    <button #opener type="button" [class]="actionClass" [disabled]="disabled()" [attr.aria-label]="label + ' ' + p.name" (click)="openList.emit({ pack: p, opener })">{{ label }}</button>
+                  } @else {
+                    <button type="button" [class]="actionClass" [disabled]="disabled() || !assetBaseUrl()" [attr.aria-label]="(m?.kind === 'same' ? 'Replace held ' : 'Register ') + p.name" (click)="intent.emit({ pack: p, dryRun: false })">{{ m?.kind === 'same' ? 'Replace' : 'Register' }}</button>
+                  }
                 }
               </td>
             </tr>
@@ -139,13 +151,23 @@ export class IndexTable {
   readonly packs = input.required<IndexPack[]>();
   readonly tag = input('');
   readonly assetBaseUrl = input<string | null>(null);
-  /** How what Charter holds matches each pack, by name; null while it is not known. */
-  readonly matches = input<ReadonlyMap<string, HeldMatch> | null>(null);
+  /** How what Charter holds matches each pack; null while it is not known. */
+  readonly matches = input<ReadonlyMap<IndexPack, HeldMatch> | null>(null);
+  /** The list each pack would be registered with; null while it is not known. */
+  readonly lists = input<ReadonlyMap<IndexPack, RegistrationList> | null>(null);
   /** Whether what Charter holds is being read. */
   readonly reading = input(false);
   readonly disabled = input(false);
   readonly intent = output<IndexPackIntent>();
+  readonly openList = output<OpenListIntent>();
   protected tone = toneOf;
   protected readonly actionClass =
-    'border-border hover:bg-muted focus-visible:ring-ring ml-1 rounded-md border px-2 py-0.5 text-xs outline-none focus-visible:ring-2 disabled:opacity-50';
+    'scroll-mt-20 border-border hover:bg-muted focus-visible:ring-ring ml-1 rounded-md border px-2 py-0.5 text-xs outline-none focus-visible:ring-2 disabled:opacity-50';
+
+  /** The words of a row's button where others are registered with the pack; null where nothing else is missing. */
+  protected withOthers(pack: IndexPack): string | null {
+    const list = this.lists()?.get(pack);
+    if (!list?.othersMissing) return null;
+    return `${replacement(list) ? 'Replace' : 'Register'} with ${list.othersMissing} ${list.othersMissing === 1 ? 'other' : 'others'}…`;
+  }
 }

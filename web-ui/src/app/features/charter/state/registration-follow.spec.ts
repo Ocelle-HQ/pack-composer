@@ -25,7 +25,7 @@ describe('following a registration in the page state', () => {
   });
 
   /** The state after an upload was sent to a Charter that gives this answer to every status read. */
-  async function sent(registration: Answer, answers: ConstructorParameters<typeof FixtureCharterPort>[0] = {}) {
+  async function sent(registration: Answer, answers: ConstructorParameters<typeof FixtureCharterPort>[0] = {}, dryRun = false) {
     const port = new FixtureCharterPort({ registration, ...answers });
     TestBed.configureTestingModule({ providers: [RegistrationState, { provide: CharterPort, useValue: port }] });
     const state = TestBed.inject(RegistrationState);
@@ -34,7 +34,7 @@ describe('following a registration in the page state', () => {
       TestBed.tick();
       await vi.advanceTimersByTimeAsync(0);
     }
-    state.submit(UPLOAD);
+    state.submit({ ...UPLOAD, dryRun });
     await vi.advanceTimersByTimeAsync(0);
     return { port, state };
   }
@@ -54,26 +54,6 @@ describe('following a registration in the page state', () => {
     expect(statusReads(port)).toBe(5);
   });
 
-  it('stops after ten minutes, with the last status Charter gave', async () => {
-    const { port, state } = await sent(PENDING);
-    await vi.advanceTimersByTimeAsync(599_000);
-    expect(state.inHand()).toMatchObject({ following: true, result: PENDING });
-    await vi.advanceTimersByTimeAsync(1000);
-    expect(state.inHand()).toMatchObject({ following: false, end: 'noAnswer', result: PENDING, note: expect.stringContaining('after ten minutes') });
-    await vi.advanceTimersByTimeAsync(10_000);
-    // One a second; none is sent any more when the ten minutes are over.
-    expect(statusReads(port)).toBe(599);
-  });
-
-  it('ends without an answer at a status read that Charter refuses, with its problem', async () => {
-    const answer = refused({ title: 'Not Found', status: 404, code: 'registration_unknown' });
-    const { port, state } = await sent(answer);
-    await vi.advanceTimersByTimeAsync(1000);
-    expect(state.inHand()).toMatchObject({ following: false, end: 'noAnswer', result: answer });
-    await vi.advanceTimersByTimeAsync(10_000);
-    expect(statusReads(port)).toBe(1);
-  });
-
   it('names no end when nothing was sent', async () => {
     const { port, state } = await sent(PENDING, { pack: refused({ title: 'Internal error', status: 500 }) });
     expect(state.inHand()).toMatchObject({ following: false, unsent: true });
@@ -82,7 +62,8 @@ describe('following a registration in the page state', () => {
   });
 
   it('does not take a 412 to a status read for a changed pack', async () => {
-    const { port, state } = await sent(refused({ title: 'Precondition Failed', status: 412 }));
+    // Of a preview, since what is held is read again after any other registration without an answer.
+    const { port, state } = await sent(refused({ title: 'Precondition Failed', status: 412 }), {}, true);
     const before = port.calls.filter((c) => c.method === 'offering').length;
     await vi.advanceTimersByTimeAsync(1000);
     TestBed.tick();
@@ -179,13 +160,13 @@ describe('followRegistration', () => {
     });
   }
 
-  const previews: [string, Answer, string][] = [
+  const reasons: [string, Answer, string][] = [
     ['five unanswered reads', unavailable('charter', 'blip'), 'Charter did not answer 5 status reads in a row; this page stopped following.'],
     ['ten minutes', PENDING, 'This page stopped following after ten minutes.'],
   ];
-  for (const [when, answer, note] of previews) {
-    it(`says of a preview only that it stopped following after ${when}`, async () => {
-      expect((await follow({ status: answer }, true)).at(-1)?.note).toBe(note);
+  for (const [when, answer, note] of reasons) {
+    it(`says why it stopped following after ${when}, of a preview too`, async () => {
+      for (const dryRun of [false, true]) expect((await follow({ status: answer }, dryRun)).at(-1)?.note).toBe(note);
     });
   }
 
@@ -205,9 +186,10 @@ describe('what the page says at the end of following', () => {
     TestBed.resetTestingModule();
   });
 
-  const NOT_KNOWN =
-    'No answer: it is not known how the registration stands; it may or may not be registered. Read what Charter holds before trying again.';
-  const PREVIEW_NOT_KNOWN = 'No answer: the result of this preview is not known.';
+  const NOT_SAID = 'Charter has not said how this ended.';
+  const CHECK = 'The pack may be registered all the same: check what Charter holds before trying again.';
+  const FIVE = 'Charter did not answer 5 status reads in a row; this page stopped following.';
+  const TEN = 'This page stopped following after ten minutes.';
   const problem = refused({ title: 'Something broke', status: 500, code: 'internal_error', detail: 'In its own words.' });
 
   /** The status view once a registration with these answers has ended. */
@@ -220,52 +202,50 @@ describe('what the page says at the end of following', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     const texts = (selector: string) => Array.from(el.querySelectorAll(selector)).map((e) => e.textContent?.replace(/\s+/g, ' ').trim() ?? '');
-    return { text: texts(':scope > section')[0], problems: texts('app-problem-view h3'), badges: texts('app-tone-badge') };
+    return { text: texts(':scope > section')[0], problems: texts('app-problem-view :is(h2, h3)'), badges: texts('app-tone-badge'), paragraphs: texts(':scope > section > p, :scope > section > div p') };
   }
 
   it('says a refused status read is no answer, with its problem', async () => {
     const page = await shown({ registration: problem });
-    expect(page.text).toContain(NOT_KNOWN);
+    expect(page.text).toContain(`${NOT_SAID} ${CHECK}`);
     expect(page.problems).toEqual(["Charter's answer to the status read: Something broke"]);
-    expect(page.text.indexOf('In its own words.')).toBeGreaterThan(page.text.indexOf(NOT_KNOWN));
+    expect(page.text.indexOf('In its own words.')).toBeGreaterThan(page.text.indexOf(CHECK));
     expect(page.text).not.toContain('refused the request');
   });
 
   it('says a request answered 500 is no answer, with its problem', async () => {
     const page = await shown({ registerFromArchive: problem });
-    expect(page.text).toContain(NOT_KNOWN);
+    expect(page.text).toContain(`${NOT_SAID} ${CHECK}`);
     expect(page.problems).toEqual(["Charter's answer to the request: Something broke"]);
     expect(page.text).not.toContain('refused the request');
   });
 
-  it('says it is not known after five unanswered reads, beside the note', async () => {
+  it('says it is not known after five unanswered reads, once', async () => {
     const page = await shown({ registration: unavailable('charter', 'blip') });
-    expect(page.text).toContain(NOT_KNOWN);
-    expect(page.text).toContain('did not answer 5 status reads in a row');
+    expect(page.paragraphs).toEqual([`${FIVE} ${CHECK}`]);
     expect(page.problems).toEqual([]);
   });
 
-  it("says it is not known after ten minutes, beside the note and Charter's last state", async () => {
+  it("says it is not known after ten minutes, once, beside Charter's last state", async () => {
     const page = await shown({ registration: PENDING });
-    expect(page.text).toContain(NOT_KNOWN);
-    expect(page.text).toContain('after ten minutes');
+    expect(page.paragraphs).toEqual([`${TEN} ${CHECK}`]);
     expect(page.badges).toEqual(['pending']);
   });
 
   it('says of a preview only that its result is not known', async () => {
     const page = await shown({ registration: problem }, true);
-    expect(page.text).toContain(PREVIEW_NOT_KNOWN);
-    expect(page.text).not.toContain('may or may not be registered');
+    expect(page.text).toContain(`${NOT_SAID} The result of this preview is not known.`);
+    expect(page.text).not.toContain('may be registered');
   });
 
   it('still says that Charter refused the request when it did', async () => {
     const page = await shown({ registerFromArchive: refused({ title: 'Pack source unavailable', status: 503 }) });
     expect(page.problems).toEqual(['Charter refused the request: Pack source unavailable']);
-    expect(page.text).not.toContain('No answer');
+    expect(page.text).not.toContain('has not said');
   });
 
   it('says no such thing of a registration that ended', async () => {
-    expect((await shown({})).text).not.toContain('No answer');
+    expect((await shown({})).text).not.toContain('has not said');
     TestBed.resetTestingModule();
     expect((await shown({ registration: status('refused', { title: 'Refused', status: 422 }) })).problems).toEqual(['Charter refused the registration: Refused']);
   });

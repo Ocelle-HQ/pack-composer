@@ -319,8 +319,19 @@ describe('RegistrationPage', () => {
   it('says it is not known how a registration stands when a sent one gets no answer', async () => {
     const row = await firstRow(holding({ foundation: 'D-F' }, { registerFromSource: unavailable('charter', 'blip') }));
     await row.click('Replace');
-    expect(await row.page()).toContain('it is not known how the registration stands');
+    expect(await row.page()).toContain('Charter has not said how this ended. The pack may be registered all the same: check what Charter holds before trying again.');
   });
+
+  // Refused so: a replacement of a pack that was changed or removed, and a new pack where one was registered.
+  for (const [held, press] of [[{ foundation: 'D-F' }, 'Replace'], [{}, 'Register']] as const) {
+    it(`says of a stale refusal of "${press}" that what is held under the id changed`, async () => {
+      const row = await firstRow(holding(held, { registerFromSource: refused({ title: 'Precondition Failed', status: 412 }) }));
+      await row.click(press);
+      const says = await row.page();
+      expect(says).toContain('What Charter holds under this id changed since this page read it. Nothing was registered.');
+      expect(says).not.toContain("Charter's copy of this pack");
+    });
+  }
 
   it('reads what Charter holds once more from the "Read it again" of a stale refusal', async () => {
     const port = holding({ foundation: 'D-F' }, { registerFromSource: refused({ title: 'Precondition Failed', status: 412 }) });
@@ -338,6 +349,96 @@ describe('RegistrationPage', () => {
     el.querySelector<HTMLButtonElement>('app-registration-status button')!.click();
     await update();
     expect(reads(port, 'offering')).toBe(before + 1);
+  });
+
+  for (const [press, offered] of [['Replace held foundation', 1], ['Preview foundation', 0]] as const) {
+    it(`${offered ? 'offers' : 'does not offer'} to read what Charter holds again when "${press}" got no answer`, async () => {
+      const port = holding({ foundation: 'D-F' }, { registerFromSource: unavailable('charter', 'blip') });
+      const fixture = setup(port);
+      document.body.append(fixture.nativeElement);
+      const el = fixture.nativeElement as HTMLElement;
+      const update = async () => {
+        await settle();
+        fixture.detectChanges();
+      };
+      fixture.detectChanges();
+      await update();
+      el.querySelector<HTMLButtonElement>(`[aria-label="${press}"]`)!.click();
+      await update();
+      const status = el.querySelector('app-registration-status')!;
+      expect(status.textContent).toContain('Charter has not said how this ended.');
+      const buttons = Array.from(status.querySelectorAll('button'));
+      expect(buttons.map((b) => b.textContent?.trim())).toEqual(Array(offered).fill('Read it again'));
+      const before = reads(port, 'offering');
+      for (const button of buttons) {
+        // Said aloud is the sentence, not the button.
+        expect(button.closest('[role="alert"]')).toBeNull();
+        button.focus();
+        button.click();
+        await update();
+        expect(reads(port, 'offering')).toBe(before + 1);
+        expect(document.activeElement).toBe(button);
+      }
+    });
+  }
+
+  describe('with one name twice in the index, sends for each row what that row says', () => {
+    const entry = (id: string) => ({ name: 'twin', asset: `${id}.tar.gz`, sha256: id.repeat(32), descriptor_pack_id: id, version: '1.0.0', depends_on: [] });
+    const openPacksIndex = ok({ source: { kind: 'url', location: 'l' }, assetBaseUrl: 'https://example.test', index: { schema_version: 1, tag: 'v1', packs: [entry('D1'), entry('D2')] } });
+    const SAME = 'Replace held twin';
+    /** No button but Preview. */
+    const NO_WRITE = null;
+    const AT = { ifMatch: '"sha256:p"' };
+    const NEW = { ifNoneMatch: '*' };
+    const cases: [string, Record<string, string>, [string, string | null, object][]][] = [
+      ['the first is held', { twin: 'D1' }, [['4.0.0', SAME, AT], ['another pack holds this id', NO_WRITE, AT]]],
+      ['the second is held', { twin: 'D2' }, [['another pack holds this id', NO_WRITE, AT], ['4.0.0', SAME, AT]]],
+      ['the first is held under another id', { mine: 'D1' }, [['held as mine', 'Register twin', NEW], ['not held', 'Register twin', NEW]]],
+      ['a third pack holds the name', { twin: 'D3' }, [['another pack holds this id', NO_WRITE, AT], ['another pack holds this id', NO_WRITE, AT]]],
+    ];
+    for (const [when, held, rows] of cases) {
+      for (const [i, [holds, label, precondition]] of rows.entries()) {
+        it(`row ${i + 1}, when ${when}`, async () => {
+          // Refused at once, so that the next press may follow.
+          const port = holding(held, { openPacksIndex, registerFromSource: refused({ title: 'No', status: 422 }) });
+          const fixture = setup(port);
+          fixture.detectChanges();
+          await settle();
+          fixture.detectChanges();
+          const row = (fixture.nativeElement as HTMLElement).querySelectorAll('app-index-table tbody tr')[i];
+          expect(row.querySelectorAll('td')[4].textContent).toContain(holds);
+          const [preview, write] = Array.from(row.querySelectorAll('button'));
+          expect(write?.getAttribute('aria-label') ?? NO_WRITE).toBe(label);
+          for (const [button, dryRun] of [[preview, true], ...(write ? [[write, false] as const] : [])] as const) {
+            port.calls.length = 0;
+            button.click();
+            await settle();
+            const [source, dry, sent] = port.calls.find((c) => c.method === 'registerFromSource')!.args;
+            expect([(source as { sha256: string }).sha256, dry, sent]).toEqual([entry(`D${i + 1}`).sha256, dryRun, precondition]);
+            fixture.detectChanges();
+          }
+        });
+      }
+    }
+
+    it('notes a missing answer about the row that was pressed', async () => {
+      const port = holding({}, { openPacksIndex, registerFromSource: unavailable('charter', 'blip') });
+      const fixture = setup(port);
+      const update = async () => {
+        await settle();
+        fixture.detectChanges();
+      };
+      fixture.detectChanges();
+      await update();
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('[aria-label="Register twin"]')[1].click();
+      await update();
+      const state = fixture.debugElement.injector.get(RegistrationState);
+      const noted = ['D1', 'D2'].map((id) => {
+        state.openList([id]);
+        return state.list()?.entries.map((e) => [e.key, e.unanswered]);
+      });
+      expect(noted).toEqual([[['D1', false]], [['D2', true]]]);
+    });
   });
 
   it('says when the identity could not be compared', async () => {
