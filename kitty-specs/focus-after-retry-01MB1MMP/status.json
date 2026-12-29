@@ -30,7 +30,8 @@
       "last_transition_at": "2026-12-29T20:13:11.447094+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Both commits are in, each green by itself; red-proof.md holds the proof."
+        "Both commits are in, each green by itself; red-proof.md holds the proof.",
+        "The first review is folded: the frame looks before the page removes anything, with red-first tests."
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
