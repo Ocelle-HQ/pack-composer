@@ -10,7 +10,7 @@ export interface PagedList<T> {
   readonly moreView: Signal<CharterView<unknown> | null>;
   readonly hasMore: Signal<boolean>;
   loadMore(): void;
-  /** The index of the first item that came by the button below the list; null when none came by it since the list was read. */
+  /** The index of the first item that the latest press of the button below the list brought; null when it brought none since the list was read. */
   lastPageStart(): number | null;
   reload(): void;
 }
