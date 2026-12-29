@@ -94,7 +94,7 @@ export interface IndexPackIntent {
                     <div class="mt-1" [id]="'index-other-' + i">
                       No replacement is offered here.
                       @if (m.held.revision && assetBaseUrl()) {
-                        Preview asks Charter about it.
+                        Preview asks Charter how it would answer a replacement.
                       }
                       The other pack can be removed through Charter's API, not here, if Charter allows it.
                     </div>

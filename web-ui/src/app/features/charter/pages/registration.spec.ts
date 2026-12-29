@@ -48,7 +48,7 @@ async function firstRow(port: FixtureCharterPort) {
     const id = buttons[0].getAttribute('aria-describedby');
     return id && fixture.nativeElement.querySelector(`[id="${id}"]`)?.textContent.replace(/\s+/g, ' ').trim();
   };
-  return { cell, previewIsDescribedAs, text: row.textContent ?? '', labels: buttons.map((b) => b.getAttribute('aria-label')), click, page };
+  return { cell, previewIsDescribedAs, disabled: buttons.map((b) => b.disabled), text: row.textContent ?? '', labels: buttons.map((b) => b.getAttribute('aria-label')), click, page };
 }
 
 /** Lets reads and answers that are already due arrive. */
@@ -75,7 +75,7 @@ const UPLOAD = { via: 'archive', packId: 'foundation', archive: new Blob(['x']),
 const reads = (port: FixtureCharterPort, method: string) => port.calls.filter((c) => c.method === method).length;
 
 const NO_REPLACEMENT = 'No replacement is offered here.';
-const ASKS_CHARTER = 'Preview asks Charter about it.';
+const ASKS_CHARTER = 'Preview asks Charter how it would answer a replacement.';
 /** Charter's answer to a registration over a pack with another descriptor id. */
 const ANOTHER_PACK_REFUSED = {
   kind: 'ok',
@@ -209,6 +209,13 @@ describe('RegistrationPage', () => {
     if (answer.kind !== 'ok') throw new Error('fixture index');
     const row = await firstRow(holding({ foundation: 'D-X' }, { openPacksIndex: ok({ ...answer.data, assetBaseUrl: null }) }));
     expect(row.previewIsDescribedAs()).toBe(`${NO_REPLACEMENT} ${REMOVAL}`);
+    expect(row.disabled).toEqual([true]);
+  });
+
+  it('keeps the register button, disabled, while what Charter holds is not known', async () => {
+    const row = await firstRow(new FixtureCharterPort({ offering: unavailable('charter', 'blip') }));
+    expect(row.labels).toEqual(['Preview foundation', 'Register foundation']);
+    expect(row.disabled).toEqual([true, true]);
   });
 
   it('describes Preview by the words of its own row', async () => {
@@ -360,8 +367,8 @@ describe('RegistrationPage', () => {
     input.dispatchEvent(new Event('input'));
     await fixture.whenStable();
     const notice = form.textContent!.replace(/\s+/g, ' ');
-    expect(notice).toContain('Registering replaces it whole, if Charter accepts yours, and only if it is still at revision sha256:p');
-    expect(notice).toContain('The held pack has descriptor id D-F (pack_id in its pack.yaml). If yours has another, it is another pack.');
+    expect(notice).toContain('Registering replaces it whole, if Charter accepts your pack, and only if it is still at revision sha256:p');
+    expect(notice).toContain('The held pack has descriptor id D-F (pack_id in its pack.yaml). If your pack has a different one, it is not the same pack.');
   });
 
   it('says nothing of a descriptor id the held pack does not name', async () => {
