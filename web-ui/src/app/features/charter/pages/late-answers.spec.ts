@@ -153,6 +153,7 @@ describe('The answer to a change of an activation that comes late', () => {
     deleted(ok(null, 204));
     // Let the answer through, but no drawing: that waits for a timer or a frame.
     for (let i = 0; i < 20; i++) await Promise.resolve();
+    expect(leaves).not.toHaveBeenCalled();
     expect(page().querySelector('h1')?.textContent).toBe('one');
     await settle();
     expect(leaves).not.toHaveBeenCalled();

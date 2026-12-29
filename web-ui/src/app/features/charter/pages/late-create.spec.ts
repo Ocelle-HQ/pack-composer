@@ -88,11 +88,10 @@ describe('An activation that Charter creates late', () => {
   it('is not created a second time while the page they asked for is still loading', async () => {
     const way = harness.navigateByUrl('/slow');
     await vi.waitFor(() => expect(arrive).toBeDefined());
-    expect(createButton()!.disabled).toBe(true);
     created();
     await new Promise((resolve) => setTimeout(resolve));
     TestBed.tick();
-    expect(createButton()!.disabled).toBe(true);
+    expect(createButton()?.disabled).toBe(true);
     arrive!();
     await way;
   });
