@@ -21,8 +21,8 @@
     "WP01": {
       "actor": "claude",
       "agent": "claude",
-      "agent_profile": "implementer-ivan",
-      "agent_profile_version": "1.0",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
       "lane": "for_review",
@@ -31,7 +31,8 @@
       "model": "__resolved_model_absent__",
       "notes": [
         "Ready for review: 88 web UI and 20 host tests and the build pass; red proof in red-proof.md",
-        "Changes needed: see the feedback"
+        "Changes needed: see the feedback",
+        "Ready again: all seven findings folded; 89 web UI tests pass"
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
