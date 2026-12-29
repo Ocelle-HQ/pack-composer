@@ -1,0 +1,91 @@
+# Implementation Plan: Delete an activation Charter cannot read
+
+**Branch**: `claude/mission-delete-unreadable` | **Date**: 2026-12-29 | **Spec**: [spec.md](spec.md)
+**Input**: Mission specification from `kitty-specs/delete-unreadable-01MB1H8S/spec.md`
+
+## Summary
+
+When Charter refuses the read of an activation with `500` or `422`, the page asks for Charter's list. If the list holds the activation with a revision, the page shows it and offers "Delete" at exactly that revision. If not, it says what the list says. Every other write keeps its present condition.
+
+## Technical Context
+
+**Language/Version**: TypeScript 6.0 with Angular 22.1
+**Primary Dependencies**: none added
+**Storage**: N/A
+**Testing**: Vitest 4 through `ng test` with jsdom and `TestBed`; Chromium against the released Charter; axe on the page in this state
+**Target Platform**: browser UI
+**Project Type**: web
+**Performance Goals**: no further request for a readable activation, one for one refused as unreadable
+**Constraints**: small edits that merge with 11 open branches and four mission branches on the same page and state; tests in a new file
+**Scale/Scope**: 4 product files changed, 1 new organism, 2 documents, 1 new spec file
+
+## Charter Check
+
+- PC-001: the list decides what can be deleted; Charter decides whether the delete happens.
+- PC-002: Charter's refusal stays on the page as it came.
+- PC-003: the list has its own loading, refused and unavailable state on the page.
+- PC-004: the revision sent is the one the confirmation showed, for the activation it named; `412` is reported and nothing is sent again.
+- PC-006: the state asks the port; the new organism takes types only.
+- PC-007: a section with a heading; axe in light and dark.
+- PC-009, PC-010: red-first tests; both documents in the same commit.
+- PC-015: no change to the port, the adapter, the host or any other write.
+
+No violations.
+
+## Design
+
+| Part | Change | Not chosen |
+|---|---|---|
+| `activation.state.ts`: `listed` | a read of Charter's list whose parameter is the activation's id while its read is refused with `500` or `422`, else nothing. `reloadAll()` reads it again too | asking the list always: a request for nothing. Charter's codes: C-002 |
+| `activation.state.ts`: `standing` | what the list says of this activation: a revision, `unreadable`, no revision, or not there | the list as such on the page: the rule would sit in the template |
+| `activation.state.ts`: `deleteListed(target)` | deletes at the target's revision, if the target is the activation in hand and nothing is in flight. Shares the part of `perform()` that marks busy, keeps the outcome and reads again | widening `etag`: every other write would open too |
+| `activation-editor.ts` | `deleteAtRevision()` puts the revision in quotes and maps the answer as `performIntent()` does, through one shared function. `ActivationOutcome` is a `WriteOutcome` that may say that its revision came from the list | a member on the `refused` line of `WriteOutcome`: an open branch changes that line |
+| `write-outcome.ts` | on `412` after a delete at the list's revision: "The activation is no longer at the revision Charter's list gave. Nothing was deleted. Read again, then decide." | the words of today: this page did not read the activation |
+| `organisms/listed-activation.ts` | new: says what the standing means, with the revision | more text in the page's template |
+| `activation.page.ts` | the section under the header; "Delete" opens the confirmation with the target it will name, kept until it closes; a change of the address closes it | reading the revision when confirmed: the list may have been read again in between |
+
+The confirmation keeps its target (`activationId` and `revision`) from the moment it opens. Its words and the write both use that target, so what is sent is what was shown.
+
+Documents: in `docs/architecture.md` one bullet after "Writes are intentions"; in `README.md` one sentence in "Administer activations".
+
+One product commit.
+
+## Project Structure
+
+### Documentation (this mission)
+
+```
+kitty-specs/delete-unreadable-01MB1H8S/
+├── spec.md, plan.md, research.md, tasks.md
+├── quickstart.md, red-proof.md, landing-review.md
+└── traces/              # approach, design decisions, tooling friction
+```
+
+No interface to Charter changes, so there is no `contracts/` and no `data-model.md`.
+
+### Source Code (repository root)
+
+```
+README.md
+docs/architecture.md
+web-ui/src/app/features/charter/
+├── organisms/index.ts
+├── organisms/listed-activation.ts           # new
+├── organisms/write-outcome.ts
+├── pages/activation.page.ts
+├── pages/delete-unreadable.spec.ts          # new
+├── state/activation-editor.ts
+└── state/activation.state.ts
+```
+
+**Structure Decision**: the tests are in a new file whose name no open branch uses.
+
+## Implementation Concern Map
+
+### IC-01 — Delete at the revision of the list
+
+- **Purpose**: an activation Charter cannot read can be removed without writing anything unseen.
+- **Relevant requirements**: FR-001 to FR-007
+- **Affected surfaces**: the files above
+- **Sequencing/depends-on**: none
+- **Risks**: a revision sent that was not shown, or for another activation; the other writes opened by accident; the readable path changed.
