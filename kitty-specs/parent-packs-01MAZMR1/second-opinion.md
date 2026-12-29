@@ -78,3 +78,23 @@ On 29 December 2026 the operator decided, as relayed by the orchestrator, that t
 | Tests | Those that held the old behaviour change, because the decision they held was replaced; the claims that still hold are kept |
 
 This replaces, in the tables above, what P6 and the landing pass say about a taken id.
+
+### Tests that held the old behaviour
+
+| Tests | Change | Reason |
+|---|---|---|
+| `pages/registration.spec.ts`, one name twice in the index (4 cases) | expect no write in the row of the pack whose id is taken | The row offers none |
+| `pages/registration-list.spec.ts`, the wanted pack asked for alone and refused | replaced by tests of the blocked list, of asking for the wanted pack alone, and of an id taken later | A pack whose id is known to be taken is not sent any more |
+| `state/registration-list.spec.ts` (6) | the action is `taken` instead of `create`; nothing is sent | The decision |
+| `state/registration.state.spec.ts` (1) | nothing is sent; that a new pack is only ever created is held by a test of its own, with a free id | As above |
+| `organisms/registration-list.spec.ts` (3), `organisms/registration-list-words.spec.ts` (2) | say that the pack is not sent; what was said after its refusal is gone | A run with a pack whose id was known to be taken cannot happen any more |
+
+### Review
+
+A fresh reviewer approved the change: 19 breaks of the code, all caught by tests; 200,000 random lists without a request for a pack whose id was known to be taken; and the running Charter rc.10 with a taken wanted pack, one and two taken packs it builds on, a taken pack in the list for a pack of one's own, removal by the README's command and going on, and an id taken during a run.
+
+| Finding | Disposition |
+|---|---|
+| Where the index gives one name to two packs, one taken id was named twice | Fixed, with a test |
+| After an id was taken during a run, the page still says "look at what is still missing and agree again", though that list cannot be agreed to | Left, as decided above: the list it leads to says why, and what can be done |
+| Going on after a removal needs the page to be loaded again; an open list has no button for it | Left: the README says so. A button would be a new part of the screen |

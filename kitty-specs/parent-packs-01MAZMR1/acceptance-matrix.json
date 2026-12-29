@@ -168,7 +168,7 @@
       "criterion_id": "FR-015",
       "description": "Verify FR-015 is satisfied",
       "proof_type": "automated_test",
-      "evidence": "registration-list.spec.ts (organism): 'cannot be agreed to, and says why, when the revision to replace could not be read' and '... when the index names no address for its archives'; registration.state.spec.ts: 'says why there is no list when what is held could not be read, and reads it again'",
+      "evidence": "registration-list.spec.ts (organism): 'cannot be agreed to, and says why, when the revision to replace could not be read' and '... when the index names no address for its archives'; registration-list.spec.ts (state): 'names every pack whose id another pack holds, before every other reason'; registration.state.spec.ts: 'says why there is no list when what is held could not be read, and reads it again'",
       "pass_fail": "pass",
       "verified_by": "orchestrator",
       "verified_at": "2026-12-29T06:15:44.168470+00:00",
