@@ -23,6 +23,18 @@
       "title": "Try again gives no sign that Pack Composer is asking again",
       "verdict": "in-mission",
       "wp": "WP02"
+    },
+    "#54": {
+      "evidence_ref": "",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Presets of an activation fall back to loading on every Read again",
+      "verdict": "in-mission",
+      "wp": "WP03"
     }
   },
   "schema_version": 1
