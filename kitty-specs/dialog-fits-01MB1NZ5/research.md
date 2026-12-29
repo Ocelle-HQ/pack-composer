@@ -27,3 +27,9 @@ Measured in Chromium only, on the fixture build of the parent branch.
 ## Update of the copied code
 
 `libs/ui` is written by the spartan-ng generator. `HlmAlertDialogContent` sets its classes with `classes()`, which merges the classes of its user and lets those win, so `max-h-dvh` and the others do not need a change there.
+
+## The checks
+
+- On the unfixed code 18 of the 24 checks of `e2e/confirm-dialog.spec.ts` fail in one theme (Cancel in view: 23%, 0% and 0%; the dialog ends at 581 in 500 and 300, at 333 in 200). The six that pass are those that say what stays: where it fits, Escape and the return of the focus, axe.
+- With the change all pass in both themes.
+- By hand, with the browser's own text size at 32 px: at 320 x 500, 640 x 200 and 320 x 120 the dialog opens at the title and Tab brings Cancel wholly on screen.
