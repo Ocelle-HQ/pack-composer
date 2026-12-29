@@ -108,7 +108,7 @@ class Charter {
     return {
       ...marks,
       summary: { active: 3 },
-      items: items.map((artifactId) => ({ kind: query.get('kind') ?? 'directive', artifactId, packId: 'foundation', state: 'active' })),
+      items: items.map((artifactId) => ({ kind: query.get('kind') ?? 'directive', artifactId, packId: 'foundation', state: 'active', _links: { 'effective-artifact': { href: '' } } })),
       pageInfo,
     };
   }
@@ -296,7 +296,8 @@ describe.each([...PAGES, OF_ACTIVATION_PACK])('After a filter on $of that change
     const { charter, pressNote, note, letAllThrough, times, expectTogether } = await filtered();
     const list = shown.narrowed('tactic');
     charter.slow = (path) => path === list;
-    expect(await pressNote()).toEqual(shown.all(list).sort());
+    // The packs on offer are of no revision of the activation, so it is left open whether they are read, too.
+    expect((await pressNote()).filter((path) => path !== 'offering')).toEqual(shown.all(list).sort());
     expect(note()).toBe(READING);
     expect(document.activeElement?.textContent?.trim()).toBe('Read again');
     await letAllThrough(list);
@@ -305,6 +306,19 @@ describe.each([...PAGES, OF_ACTIVATION_PACK])('After a filter on $of that change
     expect(document.activeElement?.contains(el.querySelector('tbody'))).toBe(true);
     expect(document.activeElement?.getAttribute('aria-label')).toBe(shown.input === 'packId' ? 'Artefacts' : 'Effective artefacts');
     expect(times(shown.note)).toBe(1);
+  });
+
+  it.each(['on the filter', 'nowhere'])('the focus stays where it was put after the press: %s', async (place) => {
+    const { charter, filter, pressNote, letAllThrough, expectTogether } = await filtered();
+    const list = shown.narrowed('tactic');
+    charter.slow = (path) => path === list;
+    await pressNote();
+    if (place === 'nowhere') (document.activeElement as HTMLElement).blur();
+    else filter().focus();
+    const chosen = document.activeElement;
+    await letAllThrough(list);
+    expectTogether('two', shown.rows('two', 2));
+    expect(document.activeElement).toBe(chosen);
   });
 
   it('the same for a list of one page and for an empty one', async () => {

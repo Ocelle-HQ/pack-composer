@@ -18,9 +18,9 @@ import { focusPart } from './focus-part';
       <div class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-caution-border bg-caution-surface p-3">
         <!-- While a press is answered the sentence gives way, so it is said again if it still holds. -->
         @if (pressed()) {
-          <app-announced-note class="text-foreground text-sm" message="Reading Charter again…" />
+          <app-announced-note class="text-foreground! text-sm!" message="Reading Charter again…" />
         } @else {
-          <app-announced-note class="text-foreground text-sm" [message]="message()" />
+          <app-announced-note class="text-foreground! text-sm!" [message]="message()" />
         }
         <button hlmBtn size="sm" type="button" (click)="press()">Read again</button>
       </div>
@@ -54,13 +54,7 @@ export class ChangedNote {
     // This runs before the change is drawn, while the button is still there.
     effect(() => {
       if (this.show() || !host.contains(host.ownerDocument.activeElement)) return;
-      afterNextRender(
-        () => {
-          // Unless somebody chose another place meanwhile.
-          if (host.ownerDocument.activeElement === host.ownerDocument.body) focusPart(this.list()(), this.listName());
-        },
-        { injector },
-      );
+      afterNextRender(() => focusPart(this.list()(), this.listName()), { injector });
     });
   }
 
