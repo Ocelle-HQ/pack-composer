@@ -66,3 +66,20 @@ Two fresh reviewers. The plan was then written for the code of `claude/mission-l
 | What the plan says of the page size is no longer true | corrected |
 
 `pages/changed-row-stays.spec.ts` and `state/paged-list-keeps-rows.spec.ts` of the base use a 400 without a code for a re-read that stopped half-way. That still starts over; only the name of the button changes there.
+
+## The base after its own review
+
+The base then took the same rule: half-way, too, a list starts over only after a 400 without a code. Its `isCursorRefused()` takes the place of the function this mission had for it, and `inPart` goes as planned.
+
+One of its tests changes: `state/paged-list-keeps-rows.spec.ts`, "shows what came when Charter no longer takes the cursor, says why, and then starts anew". Its last step expected that, outside of a re-read, a refused place is sent again. That is the fault this mission repairs, so the step now expects the start of the list.
+
+## Review of WP01
+
+Approved. The reviewer repeated the red run and broke the fix in 15 ways, each noticed by a test. In 8000 random orders of presses, re-reads, filters, changes and outages, no refused place was sent again and no rows of two states were mixed. The findings are all low:
+
+| Finding | Outcome |
+|---|---|
+| `docs/architecture.md` says of every list what is true of an activation's only | corrected |
+| Another activation on the same page, chosen while the list starts over, is read once more than needed | accepted: nothing wrong is shown, and no link leads from one activation to another. After another filter the same memory is right |
+| "Read again" at the top while the list starts over reads the rest of the page twice | accepted: one more read, nothing wrong is shown |
+| After an outage, "Try again" takes the focus to the section, not to the first added row | accepted: the way of every section, see "The focus is not lost" in `docs/architecture.md` |

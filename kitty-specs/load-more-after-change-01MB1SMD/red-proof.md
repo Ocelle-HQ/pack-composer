@@ -21,7 +21,7 @@ The new and changed tests were run on the code before the fix. For that, `starts
 | It tells its owner: once the rows are in; of a part; after the next try (3 tests) | expected "vi.fn()" to be called 1 times, but got 0 times; expected 0 to be greater than 0; expected 'ready' to be 'unavailable' |
 | Half-way, it goes on where it stopped after 400 with a code, 401, 404 and 500 (4 tests) | expected … to deeply equal { params: 'a', cursor: 'new-1', … } |
 
-The mixed rows appear where the test lets Charter answer the old cursor with rows, which Charter itself does not do. The last 4 tests are about the rule of the branch below this one, which started over half-way after every refusal.
+The mixed rows appear where the test lets Charter answer the old cursor with rows, which Charter itself does not do. The last 4 tests are about the rule of the branch below this one, which started over half-way after every refusal. That branch has since taken the narrower rule, so with its newest state they are guards.
 
 Guards, which pass before the fix: after another refusal there is no such sentence and the button says "Load more" (2 pages); another choice forgets it; after 400 with a code, 401, 404, 500 and unavailable the same page is asked for again (5 tests), after unavailable also half-way.
 
@@ -56,7 +56,7 @@ One more break, in a line that learnt the page size from later pages, failed no 
 
 ## With the fix
 
-225 web UI tests and 20 host tests pass; the production build has no budget warning.
+225 web UI tests and 20 host tests pass, and 228 with the newest state of the branch below; the production build has no budget warning.
 
 In Chromium, light and dark, with a stand-in for Charter that refuses a cursor once the activation has changed:
 
