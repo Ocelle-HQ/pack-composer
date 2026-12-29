@@ -12,7 +12,7 @@
       "pass_fail": "pass",
       "verified_by": "claude",
       "verified_at": "2026-12-29T18:50:00.326327+00:00",
-      "notes": "TODO: replace with a real acceptance criterion"
+      "notes": "A row whose two descriptor ids are known and differ has no replace or register button."
     },
     {
       "criterion_id": "FR-002",
@@ -22,7 +22,7 @@
       "pass_fail": "pass",
       "verified_by": "claude",
       "verified_at": "2026-12-29T18:50:03.490023+00:00",
-      "notes": "TODO: replace with a real acceptance criterion"
+      "notes": "That row says what a person can do, and that the other pack is not removed here."
     },
     {
       "criterion_id": "FR-003",
@@ -32,7 +32,7 @@
       "pass_fail": "pass",
       "verified_by": "claude",
       "verified_at": "2026-12-29T18:50:06.531603+00:00",
-      "notes": "TODO: replace with a real acceptance criterion"
+      "notes": "Preview stays on that row, is sent at the held revision, and Charter's answer is shown as it came."
     },
     {
       "criterion_id": "FR-004",
@@ -42,7 +42,7 @@
       "pass_fail": "pass",
       "verified_by": "claude",
       "verified_at": "2026-12-29T18:50:09.582957+00:00",
-      "notes": "TODO: replace with a real acceptance criterion"
+      "notes": "The notice for a pack of your own says that Charter must accept it, and how to compare the ids where the held one is known."
     },
     {
       "criterion_id": "FR-005",
@@ -52,7 +52,7 @@
       "pass_fail": "pass",
       "verified_by": "claude",
       "verified_at": "2026-12-29T18:50:12.594465+00:00",
-      "notes": "TODO: replace with a real acceptance criterion"
+      "notes": "Every other row, and a held pack without a readable descriptor id, offers what it offered before."
     }
   ],
   "negative_invariants": []
