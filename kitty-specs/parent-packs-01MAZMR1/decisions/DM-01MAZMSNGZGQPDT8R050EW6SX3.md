@@ -4,9 +4,10 @@
 - **Origin flow:** `specify`
 - **Slot key:** `specify.flow.direction`
 - **Input key:** `direction`
-- **Status:** `deferred`
+- **Status:** `resolved`
 - **Created:** `2026-12-29T00:56:53.535618+00:00`
-- **Resolved:** `2026-12-29T00:56:55.742225+00:00`
+- **Resolved:** `2026-12-29T01:14:42.187717+00:00`
+- **Resolved by:** `operator`
 - **Opened by:** `cli`
 - **Other answer:** `false`
 
@@ -23,13 +24,13 @@ How much may one click do when packs a pack builds on are missing?
 
 ## Final answer
 
-_(none)_
+One agreed list: show every missing pack, ask once, register in order, stop at the first refusal
 
 ## Rationale
 
-The operator chooses from the pictures. Recommended: one agreed list.
+The user saw the pictures and approved the screens, as relayed by the orchestrator on 2026-12-29.
 
 ## Change log
 
 - `2026-12-29T00:56:53.535618+00:00` - opened
-- `2026-12-29T00:56:55.742225+00:00` - deferred
+- `2026-12-29T01:14:42.187717+00:00` - resolved (final_answer="One agreed list: show every missing pack, ask once, register in order, stop at the first refusal")

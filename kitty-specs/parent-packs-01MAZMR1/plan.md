@@ -3,7 +3,7 @@
 **Branch**: `claude/mission-8-parent-packs` | **Date**: 2026-12-29 | **Spec**: [spec.md](spec.md)
 **Input**: Mission specification from `kitty-specs/parent-packs-01MAZMR1/spec.md`
 
-The plan is written for the recommended direction (A). If the operator chooses another, "What changes with another direction" says which parts stand.
+The plan is for direction A, which the user approved on 29 December 2026.
 
 ## Summary
 
@@ -36,7 +36,7 @@ The Register page gets a list between the press and the first registration. A pu
 | PC-007 Accessible | One announcer, a written focus table, axe on every state |
 | PC-008 Untrusted content | Index and refusal text is bound as text; an id is matched against the index's ids, never turned into a link or address |
 | PC-010 Documentation | `docs/architecture.md` and `README.md` change in the commits that change behaviour |
-| PC-014 The operator decides | Three decisions deferred, below |
+| PC-014 The operator decides | Two decided, one awaits the Architect, below |
 
 **One conflict to settle first.** `docs/architecture.md` says "Dependencies are labelled by the names the same offering gives them, nothing more". The list goes further. If the operator agrees, the text becomes:
 
@@ -46,11 +46,11 @@ The Register page gets a list between the press and the first registration. A pu
 
 **The rulings of 24 December 2026** (Q-4, Q-5, Q-6, quoted in the spec) are kept as they stand: nothing stored, the index for discovery, no version matching and no ordering in the page. Whether following `depends_on` from pack to pack is "resolution logic" in the sense of Q-6 is not settled by it. The spec has the question for the Architect and what is built if the answer is no: the walk in the list function is replaced by adding packs by hand, a small part of IC-02, and the architecture text above is then not changed.
 
-**Decisions deferred to the operator**
+**Decisions**
 
-[NEEDS CLARIFICATION: how much one click may do] <!-- decision_id: 01MAZMSNGZGQPDT8R050EW6SX3 -->
-[NEEDS CLARIFICATION: whether the page may follow the dependencies an index publishes, and the text above] <!-- decision_id: 01MAZMSSTQYSNMGCZJ0S8BBXVF -->
-[NEEDS CLARIFICATION: whether the page may label descriptor ids found in Charter's sentence] <!-- decision_id: 01MAZMSYCYQ2JND7PHS6RHKP28 -->
+**Decided** (the user, 29 December 2026): one agreed list, direction A, as drawn. <!-- decision 01MAZMSNGZGQPDT8R050EW6SX3 -->
+[NEEDS CLARIFICATION: whether following the index's `depends_on` from pack to pack agrees with Q-6. The user approved the screen that needs it; the wording of Q-6 is the Architect's, whose answer is awaited. It is built as drawn, with the gathering in one small pure function, so that the "no" variant stays a small change] <!-- decision_id: 01MAZMSSTQYSNMGCZJ0S8BBXVF -->
+**Decided** (the user, 29 December 2026): the page may show names for the descriptor ids in Charter's sentence, as a label beside the unchanged refusal and nothing else. <!-- decision 01MAZMSYCYQ2JND7PHS6RHKP28 -->
 
 ## Design
 

@@ -4,9 +4,10 @@
 - **Origin flow:** `specify`
 - **Slot key:** `specify.own-pack.recognise-ids`
 - **Input key:** `own_pack_ids`
-- **Status:** `deferred`
+- **Status:** `resolved`
 - **Created:** `2026-12-29T00:57:02.622418+00:00`
-- **Resolved:** `2026-12-29T00:57:04.934012+00:00`
+- **Resolved:** `2026-12-29T01:14:44.396228+00:00`
+- **Resolved by:** `operator`
 - **Opened by:** `cli`
 - **Other answer:** `false`
 
@@ -22,13 +23,13 @@ May the page recognise descriptor ids inside the sentence of Charter's refusal, 
 
 ## Final answer
 
-_(none)_
+Yes, as a label beside the unchanged refusal only
 
 ## Rationale
 
-Charter gives the missing id only in prose. Recommended: yes, as a label that disappears if the sentence changes.
+The user approved the own-pack screen, as relayed by the orchestrator on 2026-12-29. The page decides nothing from the ids.
 
 ## Change log
 
 - `2026-12-29T00:57:02.622418+00:00` - opened
-- `2026-12-29T00:57:04.934012+00:00` - deferred
+- `2026-12-29T01:14:44.396228+00:00` - resolved (final_answer="Yes, as a label beside the unchanged refusal only")

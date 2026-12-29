@@ -2,10 +2,10 @@
 
 **Mission Branch**: `claude/mission-8-parent-packs`
 **Created**: 2026-12-29
-**Status**: Draft, waiting for the operator's choice of direction
+**Status**: Direction A approved by the user; one question awaits the Architect
 **Input**: Upstream issue #8, "Automatic parent pack resolution and download". Its need is kept: register a pack without finding and registering every pack it builds on by hand, and understand what is missing and why. Its technical text describes an earlier version and is not followed.
 
-This specification describes the recommended direction. Three decisions belong to the operator and are marked where they apply. The pictures are in `design/`.
+This specification describes direction A, which the user approved from the pictures. One question awaits the Architect and is marked. The pictures are in `design/`.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -105,11 +105,11 @@ Charter holds a pack the wanted one builds on, but at another version, under ano
 
 ## Requirements *(mandatory)*
 
-[NEEDS CLARIFICATION: how much one click may do. Recommended: one agreed list (FR-001 to FR-010 describe it)] <!-- decision_id: 01MAZMSNGZGQPDT8R050EW6SX3 -->
+**Decided** (the user, 29 December 2026): one agreed list, direction A, as drawn. <!-- decision 01MAZMSNGZGQPDT8R050EW6SX3 -->
 
-[NEEDS CLARIFICATION: whether the page may follow the dependency names an index publishes, and docs/architecture.md says so. Recommended: yes, for which packs and in what order only (FR-002, C-002)] <!-- decision_id: 01MAZMSSTQYSNMGCZJ0S8BBXVF -->
+[NEEDS CLARIFICATION: whether following the index's `depends_on` from pack to pack agrees with Q-6. The user approved the screen that needs it; the wording of Q-6 is the Architect's, whose answer is awaited. It is built as drawn, with the gathering in one small pure function, so that the "no" variant stays a small change] <!-- decision_id: 01MAZMSSTQYSNMGCZJ0S8BBXVF -->
 
-[NEEDS CLARIFICATION: whether the page may recognise descriptor ids inside the sentence of Charter's refusal. Charter's contract calls that sentence "for a person to read" and tells a client never to branch on it; there is no field for the id. Recommended: yes, as a label beside the unchanged refusal (FR-012), and ask Charter for a field] <!-- decision_id: 01MAZMSYCYQ2JND7PHS6RHKP28 -->
+**Decided** (the user, 29 December 2026): the page may show names for the descriptor ids in Charter's sentence, as a label beside the unchanged refusal and nothing else. <!-- decision 01MAZMSYCYQ2JND7PHS6RHKP28 -->
 
 ### Functional Requirements
 
