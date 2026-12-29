@@ -52,7 +52,7 @@
     },
     "WP02": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": "claude::reviewer-renata",
       "agent_profile": "reviewer-renata",
       "agent_profile_version": "1.0",
       "force_count": 1,
@@ -63,7 +63,8 @@
       "model": "__resolved_model_absent__",
       "notes": [
         "261 web tests pass, build without warnings. Index table 1432 px before, 1248 px after, in a 1248 px container.",
-        "Findings 1 to 3 of review 1 fixed (f431d9b, eefdd25, c2a5e93); 264 web tests pass. state/held-match.ts is new, taken out of registration.state.ts."
+        "Findings 1 to 3 of review 1 fixed (f431d9b, eefdd25, c2a5e93); 264 web tests pass. state/held-match.ts is new, taken out of registration.state.ts.",
+        "Approved in review 2, no remaining findings. For WP04: a pack in no index can have the match 'other' with the action 'none', and its row must not say that anything is asked of Charter; the new list needs the ligature setting."
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
