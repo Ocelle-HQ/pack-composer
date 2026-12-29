@@ -18,11 +18,11 @@
       "criterion_id": "FR-002",
       "description": "Verify FR-002 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "web-ui/src/app/features/charter/pages/registration.spec.ts: 'says that the page has read again once it has, beside the refusal', and the cases of a creation, a preview and an unlisted pack; red on the unfixed code.",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T21:35:11.728587+00:00",
+      "notes": "The notice says that nothing was registered and why, and that the page has read again; Charter's refusal stays."
     },
     {
       "criterion_id": "FR-003",
