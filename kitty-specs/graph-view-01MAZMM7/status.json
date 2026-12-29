@@ -30,7 +30,8 @@
       "last_transition_at": "2026-12-29T01:52:24.187216+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Ready for review"
+        "Ready for review",
+        "Review passed: suite 145/145, host 21/21, both type checks and build clean. Recorded files equal the real answers apart from the cuts the README names. Races, failed re-reads and read counts hold; the existing artefact page reads as before. 31 of 34 deliberate breaks fail a test. Wishes, not blocking: tests for (1) a later page of titles from another moment, (2) no old titles after a failed re-read, (3) an encoded kind in a link. For the page: status none also holds while the graph is loading or failed, so show title notices only with a graph."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
