@@ -20,7 +20,7 @@ A person who needs large text, or has a low window, presses Delete on an activat
 1. **Given** a window in which the dialog does not fit, **When** it opens, **Then** no part of it is outside the window, and it scrolls from the title to the last button.
 2. **Given** the same, **When** it opens, **Then** the title is on screen and the focus is on the title, with a visible mark for a person who uses the keyboard. The arrow keys scroll the dialog.
 3. **Given** the same, **When** the person goes on with Tab or Shift+Tab, **Then** the focus goes round the controls of the dialog in both directions as before, and the one that has it is wholly on screen.
-4. **Given** an open dialog with the focus on a button, **When** the window becomes smaller or the text larger, **Then** that button is still on screen.
+4. **Given** an open dialog and a person who uses the keyboard and has the focus on a button, **When** the window becomes smaller or the text larger, **Then** that button is still on screen, with the ring around it.
 5. **Given** the same, **When** the person presses Enter on Cancel, or Delete, **Then** what happened before happens, and the focus goes where it went before.
 
 ---
@@ -48,8 +48,8 @@ The question names the activation. A person with a long id sees all of it before
 ### Edge Cases
 
 - Where the dialog does not fit, the focus no longer starts on Cancel. That button is the last thing in the dialog on a narrow window: with the focus on it the question would be scrolled out of sight. Enter then does nothing until a button is chosen, which is the safe side.
-- A window that becomes smaller while the title has the focus: nothing scrolls by itself, so that a person who is reading keeps their place.
-- The two lower corners of the dialog are drawn a trace differently (at most 8 of 255 in a colour), because a part that can scroll cuts its corners itself. The eye does not see it.
+- A window that becomes smaller while the title has the focus, or while a person uses the mouse: nothing scrolls by itself, so that a person who is reading keeps their place.
+- The two lower corners of the dialog are drawn a trace differently (at most 5 of 255 in a colour, in some 40 pixels), because a part that can scroll cuts its corners itself. The eye does not see it.
 - The dialog can show a switch above the buttons. Nothing uses it today; it was checked by hand by a reviewer.
 - A window lower than one button: the button is as high as it is; it can be scrolled through.
 - Escape does not close this dialog today, and a click beside it does not either. That stays.
@@ -79,7 +79,7 @@ The question names the activation. A person with a long id sees all of it before
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
 | C-001 | Small | The repair is in one product file. No new dependency. | Scope | High | Open |
-| C-002 | Stands alone | The product change uses nothing that only pull request 22 brings; only its browser checks do. | Technical | High | Open |
+| C-002 | Stands alone | The product change uses nothing that only pull request 22 brings; only its browser checks and their line in `docs/architecture.md` do. | Technical | High | Open |
 
 ## Success Criteria *(mandatory)*
 
@@ -90,4 +90,4 @@ The question names the activation. A person with a long id sees all of it before
 ## Assumptions
 
 - "Text at 200%" is measured by the size of the page's root text, as in the missions before. A browser whose own text size is 200% also stacks the buttons at 640 px; that is checked by hand.
-- An id may break at any character where it has no better place, as on the pages (mission enlarged-text).
+- An id may break at any character where it has no better place, as the open branch of the mission enlarged-text does it on the pages.

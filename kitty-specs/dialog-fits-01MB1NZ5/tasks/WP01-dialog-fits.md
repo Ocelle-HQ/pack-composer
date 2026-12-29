@@ -31,6 +31,7 @@ execution_mode: code_change
 owned_files:
 - web-ui/src/app/ui/confirm-dialog.ts
 - web-ui/e2e/confirm-dialog.spec.ts
+- docs/architecture.md
 role: implementer
 tags: []
 tracker_refs:
