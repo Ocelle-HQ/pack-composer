@@ -3,45 +3,13 @@ import { provideRouter } from '@angular/router';
 import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 
 import type { PackRegistrationStatus } from '../data-access/charter.models';
-import { ok, refused, unavailable, type Result } from '../data-access/result';
+import { refused, unavailable, type Result } from '../data-access/result';
 import type { HeldPack } from '../state/held-match';
-import { agreed, registrationList, type ListInput, type RegistrationList } from '../state/registration-list';
-import type { RegistrationRun, RunEnd, RunPackState } from '../state/registration-run';
-import { EVENT_DRIVEN_INDEX } from '../testing';
+import { agreed } from '../state/registration-list';
+import { DIGEST, EVENT_DRIVEN_INDEX, answered, held, listOf, runOf } from '../testing';
 import { RegistrationListView } from './registration-list';
 
 const PACKS = EVENT_DRIVEN_INDEX.index.packs;
-const DIGEST = { title: 'Pack source refused', status: 422, code: 'pack_source_refused', detail: 'digest_mismatch' };
-
-/** What Charter holds: this pack of the index, but for what is given. */
-function held(name: string, pack: Partial<HeldPack['pack']> = {}, but: Partial<HeldPack> = {}): [string, HeldPack] {
-  const { descriptor_pack_id: descriptorPackId, version } = PACKS.find((p) => p.name === name)!;
-  return [pack.packId ?? name, { pack: { packId: name, descriptorPackId, version, registrationState: 'registered', ...pack }, revision: `sha256:held-${name}`, ...but }];
-}
-
-function listOf(holds: [string, HeldPack][] = [], but: Partial<ListInput> = {}): RegistrationList {
-  return registrationList({ wanted: ['event-driven'], index: PACKS, held: new Map(holds), assetBaseUrl: EVENT_DRIVEN_INDEX.assetBaseUrl, ...but });
-}
-
-/** Charter's answer about one registration, in this state. */
-function answered(state: string, more: Partial<PackRegistrationStatus> = {}): Result<PackRegistrationStatus> {
-  const result = { packId: 'p', descriptorPackId: 'D', name: 'p', version: '9.9.9', revision: 'sha256:r', registrationState: 'registered', outcome: 'created' };
-  return ok({ registrationId: 'R', state, packId: 'p', acceptedAt: 't', ...(state === 'succeeded' ? { result } : {}), ...more });
-}
-
-/** A run of this list whose pack at this position has this state and this latest answer; those before it succeeded. */
-function runOf(list: RegistrationList, at: number, state: RunPackState, result: Result<PackRegistrationStatus> | null, end: RunEnd | null, accepted = true): RegistrationRun {
-  return {
-    at,
-    end,
-    packs: agreed(list).map((a, i) => {
-      const inHand = (r: typeof result) => ({ label: a.name, dryRun: false, packId: a.name, result: r, following: !end, accepted });
-      if (i < at) return { agreed: a, state: 'succeeded', inHand: inHand(answered('succeeded')) };
-      if (i === at) return { agreed: a, state, inHand: inHand(result) };
-      return { agreed: a, state: end ? 'notSent' : 'notSentYet', inHand: null };
-    }),
-  };
-}
 
 function render(inputs: Record<string, unknown>) {
   TestBed.configureTestingModule({ providers: [provideRouter([]), provideSpartanHlm()] });
@@ -206,7 +174,7 @@ describe('RegistrationListView, before the person agrees', () => {
   });
 
   it('says that it came out different', () => {
-    const said = 'What Charter holds changed while this list was open';
+    const said = 'The list changed while it was open';
     expect(render({ list: listOf() }).text()).not.toContain(said);
     TestBed.resetTestingModule();
     expect(render({ list: listOf(), changed: true }).text()).toContain(said);
@@ -215,7 +183,7 @@ describe('RegistrationListView, before the person agrees', () => {
   it('after a run, notes the pack without an answer and that the list is a new one', () => {
     const v = render({ list: listOf([held('foundation')], { keepHeld: true, unanswered: new Set([PACKS[2].descriptor_pack_id!]) }), again: true });
     expect(v.lead()).toContain('The list is made from what Charter holds now. Nothing of it has been sent yet.');
-    expect(v.row('writing')[4]).toBe('would be registered new There was no answer about it in the run before: Charter may still be finishing it.');
+    expect(v.row('writing')[4]).toBe('would be registered new There was no answer about it earlier: Charter may still be finishing it.');
     expect(v.row('testing')[4]).toBe('would be registered new');
   });
 
@@ -311,7 +279,7 @@ describe('RegistrationListView, in a run', () => {
   it('shows the state Charter gives a registration it refused later', () => {
     const v = render({ list, run: runOf(list, 0, 'refused', answered('refused', { problem: DIGEST }), 'refused') });
     expect(v.badges()).toEqual(['registered', 'refused']);
-    expect(v.lead()).toContain('No pack was registered. writing, refactoring, architecture and event-driven were not sent.');
+    expect(v.lead()).toContain('This run registered no pack. writing, refactoring, architecture and event-driven were not sent.');
     expect(v.text()).toContain('Charter refused testing: Pack source refused');
   });
 
@@ -348,8 +316,8 @@ describe('RegistrationListView, in a run', () => {
   const changed = refused({ title: 'Precondition Failed', status: 412 });
   const outOfRange = { pointer: '', code: 'pack_dependency_out_of_range', detail: 'd' };
   const nexts: [string, [string, HeldPack][], string, Result<PackRegistrationStatus>, string][] = [
-    ['somebody registered the pack meanwhile', [held('foundation')], 'writing', changed, `Somebody else registered writing after the list was made; it was not replaced. ${GO_ON}`],
-    ['another pack held the id', [held('foundation'), held('writing', { descriptorPackId: 'D-OTHER' })], 'writing', changed, 'Another pack holds the id writing: asking again gives the same list while it does.'],
+    ['somebody registered the pack meanwhile', [held('foundation')], 'writing', changed, `writing was registered after the list was made, and was not replaced. ${GO_ON}`],
+    ['another pack held the id', [held('foundation'), held('writing', { descriptorPackId: 'D-OTHER' })], 'writing', changed, 'Another pack holds the id writing and was not replaced. Asking again gives the same refusal while it does.'],
     ['the pack to replace changed', [held('foundation'), held('event-driven')], 'event-driven', changed, `event-driven was changed in Charter after the list was made, and was not replaced. ${GO_ON}`],
     [
       'a held pack is out of range',
@@ -368,6 +336,26 @@ describe('RegistrationListView, in a run', () => {
       expect(v.lead().endsWith(next)).toBe(true);
     });
   }
+
+  it('does not know what Charter holds of a pack that changed since the list was made', () => {
+    const run = (l: typeof list, name: string) => runOf(l, agreed(l).findIndex((p) => p.name === name), 'refused', changed, 'refused', false);
+    expect(render({ list, run: run(list, 'writing') }).row('writing')[3]).toBe('not known');
+    TestBed.resetTestingModule();
+    const replacing = listOf([held('foundation'), held('event-driven')]);
+    expect(render({ list: replacing, run: run(replacing, 'event-driven') }).row('event-driven')[3]).toBe('not known');
+    TestBed.resetTestingModule();
+    const taken = listOf([held('foundation'), held('writing', { descriptorPackId: 'D-OTHER' })]);
+    expect(render({ list: taken, run: run(taken, 'writing') }).row('writing')[3]).toContain('another pack holds this id');
+    TestBed.resetTestingModule();
+    expect(render({ list, run: runOf(list, 1, 'refused', refused(DIGEST), 'refused', false) }).row('writing')[3]).toBe('not held');
+  });
+
+  it('says beside the pack that a status read goes unanswered', () => {
+    const run = runOf(list, 1, 'inHand', answered('running'), null);
+    const note = 'Charter did not answer the last status read; still following.';
+    const v = render({ list, run: { ...run, packs: run.packs.map((p, i) => (i === 1 ? { ...p, inHand: { ...p.inHand!, note } } : p)) } });
+    expect(v.row('writing')[4]).toBe(`running ${note}`);
+  });
 
   it('is no live region, whatever it shows', () => {
     for (const run of [null, runOf(list, 1, 'inHand', answered('running'), null), runOf(list, 1, 'refused', refused(DIGEST), 'refused', false)]) {

@@ -7,6 +7,7 @@ import { LoadingIndicator, StructuredValue, ToneBadge, isBlank } from '../../../
 import type { ListEntry, RegistrationList, RegistrationRun, RunPack, UnreadSource } from '../state/registration.state';
 import { ProblemView } from './problem-view';
 import {
+  NOT_IN_FORCE,
   agreeLabel,
   isTaken,
   listHeading,
@@ -55,7 +56,7 @@ interface Row {
           <p class="text-muted-foreground max-w-4xl text-sm">{{ text }}</p>
         }
         @if (changed()) {
-          <p class="text-sm">What Charter holds changed while this list was open: this is the list as it is now.</p>
+          <p class="text-sm">The list changed while it was open: this is the list as it is now.</p>
         }
       </div>
 
@@ -111,7 +112,7 @@ interface Row {
                   <td hlmTd class="align-top text-xs whitespace-normal">
                     @if (row.sent?.state === 'succeeded') {
                       <span class="font-mono">{{ resultOf(row.sent)?.version ?? e.pack?.version }}</span>
-                    } @else if (row.sent?.state === 'noAnswer') {
+                    } @else if (row.sent?.state === 'noAnswer' || changedSince(row)) {
                       <span class="text-muted-foreground">not known</span>
                     } @else {
                       @if (e.match.kind === 'other') {
@@ -221,7 +222,7 @@ interface Row {
                         }
                       }
                       @if (e.unanswered && row.position) {
-                        <div class="mt-1 max-w-md text-xs">There was no answer about it in the run before: Charter may still be finishing it.</div>
+                        <div class="mt-1 max-w-md text-xs">There was no answer about it earlier: Charter may still be finishing it.</div>
                       }
                     }
                   </td>
@@ -249,7 +250,7 @@ interface Row {
         } @else if (!left()) {
           <ul class="text-muted-foreground list-disc space-y-0.5 pl-5 text-sm">
             <li>Charter is asked for one pack at a time, and decides on each. The first one that does not succeed ends it.</li>
-            <li>A pack that is registered stays registered, also when a later one is refused. Registering puts a new pack in force nowhere; an activation does.</li>
+            <li>A pack that is registered stays registered, also when a later one is refused. {{ notInForce }}</li>
             <li>Leaving this page ends it: nothing more is sent. Charter finishes the pack it has already accepted.</li>
             @if (holdsOthers()) {
               <li>
@@ -335,6 +336,7 @@ export class RegistrationListView {
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
   protected readonly tone = toneOf;
   protected readonly taken = isTaken;
+  protected readonly notInForce = NOT_IN_FORCE;
   protected readonly noAnswer = noAnswerReason;
 
   /** The run is not at its end yet: nothing here may lead away from the page. */
@@ -361,7 +363,7 @@ export class RegistrationListView {
   protected readonly lead = computed(() => {
     const [list, run] = [this.list(), this.run()];
     if (!list) return null;
-    return run ? runLead(list, run) : listLead(list, this.again());
+    return run ? runLead(list, run, this.stopAsked()) : listLead(list, this.again());
   });
 
   protected readonly left = computed(() => {
@@ -419,6 +421,11 @@ export class RegistrationListView {
   /** Charter's word for the state of a registration, while it gives one. */
   protected stateOf({ inHand }: RunPack): string | null {
     return inHand?.result?.kind === 'ok' ? inHand.result.data.state : null;
+  }
+
+  /** Whether Charter's refusal says that it holds something else by now than the list shows. */
+  protected changedSince({ entry, sent }: Row): boolean {
+    return sent?.state === 'refused' && problemOf(sent)?.status === 412 && !isTaken(entry);
   }
 
   protected resultOf(pack: RunPack | null) {

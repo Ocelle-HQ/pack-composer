@@ -208,7 +208,7 @@ describe('RegistrationPage, with the packs a pack builds on', () => {
     p.port.hold('testing');
     p.state.reread();
     await p.pass(1000);
-    expect(p.said).toEqual(['The list changed: Charter holds something else by now.']);
+    expect(p.said).toEqual(['The list changed.']);
     await p.press(p.button('Register these 3 packs'));
     // Registered by somebody else during the run, and read by the page: it is still only created.
     p.port.hold('architecture');
@@ -263,7 +263,7 @@ describe('RegistrationPage, with the packs a pack builds on', () => {
       expect(p.title()).toBe('No answer about testing: 1 of 6 packs registered');
       expect(text(p.panel())).toContain('Charter did not answer 5 status reads in a row; this page stopped following testing. Charter may still finish it.');
       await p.press(p.button('Show what is still missing'));
-      expect(p.stands()[1]).toBe('would be registered new There was no answer about it in the run before: Charter may still be finishing it.');
+      expect(p.stands()[1]).toBe('would be registered new There was no answer about it earlier: Charter may still be finishing it.');
       expect(p.stands()[2]).toBe('would be registered new');
     });
   });

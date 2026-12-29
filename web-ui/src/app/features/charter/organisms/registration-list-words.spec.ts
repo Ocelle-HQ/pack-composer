@@ -1,0 +1,185 @@
+import type { PackRegistrationStatus } from '../data-access/charter.models';
+import { refused, unavailable, type Result } from '../data-access/result';
+import type { HeldPack } from '../state/held-match';
+import { agreed, type RegistrationList } from '../state/registration-list';
+import type { RegistrationRun } from '../state/registration-run';
+import { DIGEST, EVENT_DRIVEN_INDEX, answered, held, listOf, runOf } from '../testing';
+import { agreeLabel, listHeading, listLead, runAnnouncement, runHeading, runLead } from './registration-list-words';
+
+/*
+ * Every text in full, so that it can be read as the person reads it: the
+ * heading and what stands below it, then what a screen reader says.
+ */
+
+const PACKS = EVENT_DRIVEN_INDEX.index.packs;
+const idOf = (name: string) => PACKS.find((p) => p.name === name)!.descriptor_pack_id!;
+const wanting = (...names: string[]) => names.map(idOf);
+/** The index, but that `testing` also builds on these packs, which are in no index. */
+const lacking = (...names: string[]) =>
+  PACKS.map((p) => (p.name === 'testing' ? { ...p, depends_on: [...p.depends_on!, ...names.map((name) => ({ name, descriptor_pack_id: `D-${name}`, range: '>=1' }))] } : p));
+
+const ORDER = 'These are the packs the index names, in the order it publishes them.';
+const REFUSES = 'Charter refuses a pack while a pack it builds on is not held.';
+const NEW_LIST = 'The list is made from what Charter holds now. Nothing of it has been sent yet.';
+
+describe('the words of a list', () => {
+  const unanswered = (...names: string[]) => new Set(wanting(...names));
+  const lists: [string, RegistrationList, boolean, string, string, string][] = [
+    // when, the list, whether it comes after a run, heading, text, button
+    ['others are missing', listOf([held('foundation')]), false,
+      'event-driven builds on packs Charter does not hold', `${REFUSES} ${ORDER} Nothing has been sent yet.`, 'Register these 5 packs'],
+    ['one other is missing', listOf(['foundation', 'testing', 'writing', 'refactoring'].map((n) => held(n))), false,
+      'event-driven builds on a pack Charter does not hold', `${REFUSES} ${ORDER} Nothing has been sent yet.`, 'Register these 2 packs'],
+    ['others are missing for a held pack', listOf([held('foundation'), held('event-driven')]), false,
+      'event-driven builds on packs Charter does not hold', `${REFUSES} ${ORDER} Nothing has been sent yet.`, 'Register 4 packs and replace event-driven'],
+    ['only the pack itself is left', listOf([held('architecture')]), true,
+      'event-driven is still to be registered', `${ORDER} ${NEW_LIST}`, 'Register event-driven'],
+    ['only its replacement is left', listOf([held('architecture'), held('event-driven')]), true,
+      'event-driven is still to be replaced', `${ORDER} ${NEW_LIST}`, 'Replace event-driven'],
+    ['its replacement got no answer', listOf([held('architecture'), held('event-driven')], { unanswered: unanswered('event-driven') }), true,
+      'It is not known whether event-driven was replaced', `${ORDER} ${NEW_LIST}`, 'Replace event-driven'],
+    ['another pack got no answer', listOf([held('architecture'), held('event-driven')], { unanswered: unanswered('testing') }), true,
+      'event-driven is still to be replaced', `${ORDER} ${NEW_LIST}`, 'Replace event-driven'],
+    ['nothing is left', listOf([held('event-driven')], { keepHeld: true }), true,
+      'Nothing is left to send', 'Charter holds event-driven. There is nothing to agree to.', 'Register these 0 packs'],
+    ['several are wanted and nothing else is missing', listOf([], { wanted: wanting('foundation', 'testing'), keepHeld: true }), false,
+      'foundation and testing are still to be registered', `${ORDER} Nothing has been sent yet.`, 'Register these 2 packs'],
+    ['several are wanted and others are missing', listOf([], { wanted: wanting('foundation', 'refactoring'), keepHeld: true }), false,
+      '3 packs are still to be registered', `${REFUSES} ${ORDER} Nothing has been sent yet.`, 'Register these 3 packs'],
+    ['several are wanted, and one of them is held', listOf([held('foundation')], { wanted: wanting('foundation', 'refactoring'), keepHeld: true }), false,
+      'refactoring builds on a pack Charter does not hold', `${REFUSES} ${ORDER} Nothing has been sent yet.`, 'Register these 2 packs'],
+    ['several were wanted and nothing is left', listOf([held('foundation'), held('testing')], { wanted: wanting('foundation', 'testing'), keepHeld: true }), true,
+      'Nothing is left to send', 'Charter holds foundation and testing. There is nothing to agree to.', 'Register these 0 packs'],
+  ];
+  for (const [when, list, again, heading, lead, button] of lists) {
+    it(`when ${when}`, () => {
+      expect(listHeading(list)).toBe(heading);
+      expect(listLead(list, again)).toBe(lead);
+      // With nothing left there is no such button.
+      if (list.toSend) expect(agreeLabel(list)).toBe(button);
+    });
+  }
+});
+
+describe('the words of a run', () => {
+  const F: [string, HeldPack] = held('foundation');
+  const LEAVING = 'Leaving this page ends it; Charter finishes the pack it has accepted. The table below still shows what was held before; it is read again at the end.';
+  const FORCE = 'Registering puts a new pack in force nowhere; an activation does. Nothing is sent again by itself.';
+  const GO_ON = 'To go on, look at what is still missing and agree again.';
+  const READ = 'Show what is still missing to read again what Charter holds.';
+  const LAST_THREE = 'refactoring, architecture and event-driven were not sent.';
+
+  const all = listOf();
+  const five = listOf([F]);
+  const replacing = listOf([F, held('event-driven')]);
+  const one = listOf([held('architecture')]);
+  const two = listOf([], { wanted: wanting('foundation', 'testing') });
+  const taken = listOf([F, held('writing', { descriptorPackId: 'D-OTHER' })]);
+  const changed = refused({ title: 'Precondition Failed', status: 412 });
+  const faults = (...codes: string[]) => answered('refused', { problem: { title: 'Several faults', status: 422, violations: codes.map((code) => ({ pointer: '', code, detail: 'd' })) } });
+  const refusedWith = (code: string) => refused({ title: 'Refused', status: 422, code });
+
+  /** The run of this list in which this pack ended, or is in hand with, this answer. */
+  const run = (list: RegistrationList, name: string, state: 'inHand' | 'succeeded' | 'refused' | 'noAnswer', result: Result<PackRegistrationStatus> | null = null, stop = false, accepted = result?.kind === 'ok') => {
+    const packs = agreed(list);
+    const at = packs.findIndex((p) => p.name === name);
+    const end = state === 'inHand' ? null : state !== 'succeeded' ? state : at === packs.length - 1 ? 'completed' : 'stopped';
+    return { list, run: runOf(list, at, state, state === 'succeeded' ? answered('succeeded') : result, end, accepted), stop };
+  };
+
+  const runs: [string, { list: RegistrationList; run: RegistrationRun; stop: boolean }, string, string, string][] = [
+    // when, the run, heading, text, what is said
+    ['the first pack is in hand', run(five, 'testing', 'inHand'),
+      'Registering 5 packs: 1 of 5, testing', `The next pack is sent when Charter says this one succeeded. ${LEAVING}`,
+      'Registering 5 packs, one after the other, starting with testing.'],
+    ['a later pack is in hand', run(five, 'writing', 'inHand'),
+      'Registering 5 packs: 2 of 5, writing', `The next pack is sent when Charter says this one succeeded. ${LEAVING}`,
+      'testing is registered, 1 of 5.'],
+    ['the last pack is in hand', run(five, 'event-driven', 'inHand'),
+      'Registering 5 packs: 5 of 5, event-driven', LEAVING,
+      'architecture is registered, 4 of 5.'],
+    ['a stop was asked for', run(five, 'writing', 'inHand', null, true),
+      'Registering 5 packs: 2 of 5, writing', LEAVING,
+      'Stopping after writing: no other pack is sent.'],
+    ['it stopped as asked', run(five, 'writing', 'succeeded', null, true),
+      'Stopped after writing: 2 of 5 packs registered', `testing and writing stay registered; nothing is removed here. ${LAST_THREE} ${FORCE} ${GO_ON}`,
+      `writing is registered, 2 of 5. Stopped as you asked. 2 of 5 packs registered, 3 not sent. ${GO_ON}`],
+
+    ['every pack is registered', run(five, 'event-driven', 'succeeded'),
+      'All 5 packs are registered', 'Charter holds event-driven and every pack the index says it builds on.',
+      'event-driven is registered, 5 of 5. All 5 packs are registered. Browse event-driven, or create an activation with it.'],
+    ['the only pack is registered', run(one, 'event-driven', 'succeeded'),
+      'event-driven is registered', 'Charter holds event-driven and every pack the index says it builds on.',
+      'event-driven is registered. Browse event-driven, or create an activation with it.'],
+    ['every pack is registered, for several wanted', run(two, 'testing', 'succeeded'),
+      'All 2 packs are registered', 'Charter holds foundation and testing and every pack the index says they build on.',
+      'testing is registered, 2 of 2. All 2 packs are registered. Browse foundation and testing, or create an activation with them.'],
+    ['every pack is registered, but one it builds on is in no index', run(listOf([F], { index: lacking('lost') }), 'event-driven', 'succeeded'),
+      'All 5 packs are registered', 'Charter holds event-driven.',
+      'event-driven is registered, 5 of 5. All 5 packs are registered. Browse event-driven, or create an activation with it.'],
+
+    ['the first pack got no answer', run(all, 'foundation', 'noAnswer', unavailable('charter', 'connection reset')),
+      'No answer about foundation', `foundation may or may not be registered. testing, writing, ${LAST_THREE} ${FORCE} ${READ}`,
+      `No answer about foundation, 1 of 6. The request for foundation got no answer: connection reset. Charter may still have accepted it. 5 not sent. ${READ}`],
+    ['the only pack got no answer', run(one, 'event-driven', 'noAnswer', unavailable('charter', 'connection reset')),
+      'No answer about event-driven', `event-driven may or may not be registered. ${FORCE} ${READ}`,
+      `No answer about event-driven, 1 of 1. The request for event-driven got no answer: connection reset. Charter may still have accepted it. ${READ}`],
+    ['a later pack got no answer', run(five, 'writing', 'noAnswer', unavailable('charter', 'connection reset')),
+      'No answer about writing: 1 of 5 packs registered', `testing stays registered; nothing is removed here. writing may or may not be. ${LAST_THREE} ${FORCE} ${READ}`,
+      `No answer about writing, 2 of 5. The request for writing got no answer: connection reset. Charter may still have accepted it. 1 of 5 packs registered, 3 not sent. ${READ}`],
+    ['the pack was followed for ten minutes', run(five, 'writing', 'noAnswer', answered('running')),
+      'No answer about writing: 1 of 5 packs registered', `testing stays registered; nothing is removed here. writing may or may not be. ${LAST_THREE} ${FORCE} ${READ}`,
+      `No answer about writing, 2 of 5. This page stopped following writing after ten minutes. Charter may still finish it. 1 of 5 packs registered, 3 not sent. ${READ}`],
+    ['following broke off before an answer', run(five, 'writing', 'noAnswer', null),
+      'No answer about writing: 1 of 5 packs registered', `testing stays registered; nothing is removed here. writing may or may not be. ${LAST_THREE} ${FORCE} ${READ}`,
+      `No answer about writing, 2 of 5. This page lost track of writing. Charter may still finish it. 1 of 5 packs registered, 3 not sent. ${READ}`],
+
+    ['the first pack was refused', run(five, 'testing', 'refused', refused(DIGEST)),
+      'Stopped at testing: 0 of 5 packs registered', `This run registered no pack. writing, ${LAST_THREE} ${FORCE} ${GO_ON}`,
+      `Charter refused testing, 1 of 5: Pack source refused. 0 of 5 packs registered, 4 not sent. ${GO_ON}`],
+    ['a later pack was refused', run(five, 'writing', 'refused', refused(DIGEST)),
+      'Stopped at writing: 1 of 5 packs registered', `testing stays registered; nothing is removed here. ${LAST_THREE} ${FORCE} ${GO_ON}`,
+      `Charter refused writing, 2 of 5: Pack source refused. 1 of 5 packs registered, 3 not sent. ${GO_ON}`],
+    ['the pack is held by now', run(all, 'foundation', 'refused', changed),
+      'Stopped at foundation: 0 of 6 packs registered', `This run registered no pack. testing, writing, ${LAST_THREE} ${FORCE} foundation was registered after the list was made, and was not replaced. ${GO_ON}`,
+      `Charter refused foundation, 1 of 6: Precondition Failed. 0 of 6 packs registered, 5 not sent. foundation was registered after the list was made, and was not replaced. ${GO_ON}`],
+    ['the pack to replace changed', run(replacing, 'event-driven', 'refused', changed),
+      'Stopped at event-driven: 4 of 5 packs registered', `testing, writing, refactoring and architecture stay registered; nothing is removed here. ${FORCE} event-driven was changed in Charter after the list was made, and was not replaced. ${GO_ON}`,
+      `Charter refused event-driven, 5 of 5: Precondition Failed. 4 of 5 packs registered. event-driven was changed in Charter after the list was made, and was not replaced. ${GO_ON}`],
+    ['another pack holds the id', run(taken, 'writing', 'refused', changed),
+      'Stopped at writing: 1 of 5 packs registered', `testing stays registered; nothing is removed here. ${LAST_THREE} ${FORCE} Another pack holds the id writing and was not replaced. Asking again gives the same refusal while it does.`,
+      'Charter refused writing, 2 of 5: Precondition Failed. 1 of 5 packs registered, 3 not sent. Another pack holds the id writing and was not replaced. Asking again gives the same refusal while it does.'],
+    ...(['pack_dependency_out_of_range', null] as const).map((own): [string, ReturnType<typeof run>, string, string, string] => {
+      const title = own ? 'Refused' : 'Several faults';
+      const next = 'Held packs are left as they are: asking again gives the same list while the pack Charter names is held. The README says what remains, under "Running locally".';
+      return [`a held pack is out of range, ${own ? 'as the problem itself' : 'among several faults'}`,
+        run(five, 'testing', 'refused', own ? refusedWith(own) : faults('manifest_invalid', 'pack_dependency_out_of_range')),
+        'Stopped at testing: 0 of 5 packs registered', `This run registered no pack. writing, ${LAST_THREE} ${FORCE} ${next}`,
+        `Charter refused testing, 1 of 5: ${title}. 0 of 5 packs registered, 4 not sent. ${next}`];
+    }),
+    ['a pack in no index is missing', run(listOf([F], { index: lacking('lost') }), 'testing', 'refused', refusedWith('pack_dependency_unknown')),
+      'Stopped at testing: 0 of 5 packs registered', `This run registered no pack. writing, ${LAST_THREE} ${FORCE} testing builds on lost, which this index does not have: asking again gives the same refusal until Charter holds it.`,
+      'Charter refused testing, 1 of 5: Refused. 0 of 5 packs registered, 4 not sent. testing builds on lost, which this index does not have: asking again gives the same refusal until Charter holds it.'],
+    ['several packs in no index are missing', run(listOf([F], { index: lacking('lost', 'gone') }), 'testing', 'refused', faults('pack_dependency_unknown')),
+      'Stopped at testing: 0 of 5 packs registered', `This run registered no pack. writing, ${LAST_THREE} ${FORCE} testing builds on lost and gone, which this index does not have: asking again gives the same refusal until Charter holds them.`,
+      'Charter refused testing, 1 of 5: Several faults. 0 of 5 packs registered, 4 not sent. testing builds on lost and gone, which this index does not have: asking again gives the same refusal until Charter holds them.'],
+    ['a pack it builds on is gone, but is in the index', run(listOf([F], { index: lacking('lost') }), 'writing', 'refused', refusedWith('pack_dependency_unknown')),
+      'Stopped at writing: 1 of 5 packs registered', `testing stays registered; nothing is removed here. ${LAST_THREE} ${FORCE} ${GO_ON}`,
+      `Charter refused writing, 2 of 5: Refused. 1 of 5 packs registered, 3 not sent. ${GO_ON}`],
+  ];
+  for (const [when, { list, run: r, stop }, heading, lead, said] of runs) {
+    it(`when ${when}`, () => {
+      expect(runHeading(r)).toBe(heading);
+      expect(runLead(list, r, stop)).toBe(lead);
+      expect(runAnnouncement(list, r, stop)).toBe(said);
+    });
+  }
+
+  it('when following broke off after Charter accepted the pack', () => {
+    const { list, run: r } = run(five, 'writing', 'noAnswer', answered('running'));
+    const broken = { ...r, packs: r.packs.map((p) => (p.state === 'noAnswer' ? { ...p, inHand: { ...p.inHand!, end: undefined } } : p)) };
+    expect(runAnnouncement(list, broken, false)).toBe(
+      `No answer about writing, 2 of 5. This page lost track of writing. Charter may still finish it. 1 of 5 packs registered, 3 not sent. ${READ}`,
+    );
+  });
+});

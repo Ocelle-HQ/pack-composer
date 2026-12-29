@@ -11,6 +11,18 @@ export function namesOf(names: readonly string[]): string {
   return names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 }
 
+/** The sentence on what registering does not do, the same before and after a run. */
+export const NOT_IN_FORCE = 'Registering puts a new pack in force nowhere; an activation does.';
+
+/** Why asking for a pack whose id another pack holds comes to nothing. */
+export function takenId(name: string): string {
+  return `Another pack holds the id ${name} and was not replaced. Asking again gives the same refusal while it does.`;
+}
+
+function itOrThem(names: readonly string[]): string {
+  return names.length === 1 ? 'it' : 'them';
+}
+
 function counted(n: number): string {
   return `${n} ${n === 1 ? 'pack' : 'packs'}`;
 }
@@ -37,10 +49,17 @@ export function nothingLeft(list: RegistrationList): boolean {
 
 export function listHeading(list: RegistrationList): string {
   if (nothingLeft(list)) return 'Nothing is left to send';
-  const wanted = wantedNames(list);
-  const several = wanted.length > 1;
-  if (!list.othersMissing) return `${namesOf(wanted)} ${several ? 'are' : 'is'} still to be ${replacement(list) ? 'replaced' : 'registered'}`;
-  return `${namesOf(wanted)} ${several ? 'build' : 'builds'} on ${list.othersMissing === 1 ? 'a pack' : 'packs'} Charter does not hold`;
+  // Only what would be sent: another wanted pack may be held by now.
+  const wanted = list.entries.filter((e) => e.wanted && e.action.kind !== 'leave');
+  const names = wanted.map((e) => e.name ?? e.key);
+  if (list.othersMissing) {
+    // Not each of several wanted packs need be the one that builds on a missing one.
+    if (names.length > 1) return `${counted(list.toSend)} are still to be registered`;
+    return `${names[0]} builds on ${list.othersMissing === 1 ? 'a pack' : 'packs'} Charter does not hold`;
+  }
+  const replaced = replacement(list);
+  if (replaced?.unanswered) return `It is not known whether ${replaced.name} was replaced`;
+  return `${namesOf(names)} ${names.length > 1 ? 'are' : 'is'} still to be ${replaced ? 'replaced' : 'registered'}`;
 }
 
 export function listLead(list: RegistrationList, again: boolean): string {
@@ -74,9 +93,10 @@ export function problemOf({ inHand }: RunPack): Problem | null {
 
 const namesIn = (run: RegistrationRun, state: RunPack['state']) => run.packs.filter((p) => p.state === state).map((p) => p.agreed.name);
 
-/** "2 of 5 packs registered". */
-function registeredCount(run: RegistrationRun): string {
-  return `${namesIn(run, 'succeeded').length} of ${counted(run.packs.length)} registered`;
+/** "2 of 5 packs registered"; null where that would be "0" although the pack in hand may be registered. */
+function registeredCount(run: RegistrationRun): string | null {
+  const registered = namesIn(run, 'succeeded').length;
+  return registered || run.end !== 'noAnswer' ? `${registered} of ${counted(run.packs.length)} registered` : null;
 }
 
 function allRegistered(run: RegistrationRun): string {
@@ -85,24 +105,25 @@ function allRegistered(run: RegistrationRun): string {
 
 export function runHeading(run: RegistrationRun): string {
   const { name } = packInHand(run).agreed;
+  const count = registeredCount(run);
   switch (run.end) {
     case null:
       return `Registering ${counted(run.packs.length)}: ${run.at + 1} of ${run.packs.length}, ${name}`;
     case 'completed':
       return allRegistered(run);
     case 'refused':
-      return `Stopped at ${name}: ${registeredCount(run)}`;
+      return `Stopped at ${name}: ${count}`;
     case 'noAnswer':
-      return `No answer about ${name}: ${registeredCount(run)}`;
+      return `No answer about ${name}${count ? `: ${count}` : ''}`;
     case 'stopped':
-      return `Stopped after ${name}: ${registeredCount(run)}`;
+      return `Stopped after ${name}: ${count}`;
   }
 }
 
 /** Why there is no answer about the pack in hand, as far as the page knows. */
 export function noAnswerReason({ agreed: { name }, inHand }: RunPack): string {
   const result = inHand?.result;
-  if (!inHand || !result) return `This page lost track of ${name}. Charter may still finish it.`;
+  if (!inHand?.end || !result) return `This page lost track of ${name}. Charter may still finish it.`;
   if (!inHand.accepted) {
     return result.kind === 'unavailable'
       ? `The request for ${name} got no answer: ${result.reason.replace(/\.$/, '')}. Charter may still have accepted it.`
@@ -128,32 +149,41 @@ function nextStep(list: RegistrationList, run: RegistrationRun): string {
   const { name, precondition } = pack.agreed;
   if (problem.status === 412) {
     const entry = list.entries.find((e) => e.key === pack.agreed.key);
-    if (entry && isTaken(entry)) return `Another pack holds the id ${name}: asking again gives the same list while it does.`;
+    if (entry && isTaken(entry)) return takenId(name);
     return 'ifMatch' in precondition
       ? `${name} was changed in Charter after the list was made, and was not replaced. ${goOn}`
-      : `Somebody else registered ${name} after the list was made; it was not replaced. ${goOn}`;
+      : `${name} was registered after the list was made, and was not replaced. ${goOn}`;
   }
-  if ([problem, ...(problem.violations ?? [])].some((p) => p.code === 'pack_dependency_out_of_range')) {
+  const says = (code: string) => [problem, ...(problem.violations ?? [])].some((p) => p.code === code);
+  if (says('pack_dependency_out_of_range')) {
     return 'Held packs are left as they are: asking again gives the same list while the pack Charter names is held. The README says what remains, under "Running locally".';
+  }
+  const inNoIndex = list.entries.filter((e) => e.action.kind === 'none' && e.askedBy.some((a) => a.name === name)).map((e) => e.name ?? e.key);
+  if (says('pack_dependency_unknown') && inNoIndex.length) {
+    return `${name} builds on ${namesOf(inNoIndex)}, which this index does not have: asking again gives the same refusal until Charter holds ${itOrThem(inNoIndex)}.`;
   }
   return goOn;
 }
 
-export function runLead(list: RegistrationList, run: RegistrationRun): string {
+export function runLead(list: RegistrationList, run: RegistrationRun, stopAsked: boolean): string {
   if (run.end === null) {
-    return 'The next pack is sent when Charter says this one succeeded. Leaving this page ends it; Charter finishes the pack it has accepted. The table below still shows what was held before; it is read again at the end.';
+    const next = !stopAsked && run.at + 1 < run.packs.length ? 'The next pack is sent when Charter says this one succeeded. ' : '';
+    return next + 'Leaving this page ends it; Charter finishes the pack it has accepted. The table below still shows what was held before; it is read again at the end.';
   }
   if (run.end === 'completed') {
-    const wanted = namesOf(wantedNames(list));
-    return list.entries.some((e) => e.action.kind === 'none') ? `Charter holds ${wanted}.` : `Charter holds ${wanted} and every pack the index says it builds on.`;
+    const wanted = wantedNames(list);
+    const others = list.entries.some((e) => e.action.kind === 'none') ? '' : ` and every pack the index says ${wanted.length === 1 ? 'it builds' : 'they build'} on`;
+    return `Charter holds ${namesOf(wanted)}${others}.`;
   }
   const registered = namesIn(run, 'succeeded');
   const notSent = namesIn(run, 'notSent');
+  const unknown = namesIn(run, 'noAnswer');
   return [
-    registered.length ? `${namesOf(registered)} ${registered.length === 1 ? 'stays' : 'stay'} registered; nothing is removed here.` : 'No pack was registered.',
-    ...namesIn(run, 'noAnswer').map((name) => `${name} may or may not be${registered.length ? '' : ' registered'}.`),
+    ...(registered.length ? [`${namesOf(registered)} ${registered.length === 1 ? 'stays' : 'stay'} registered; nothing is removed here.`] : []),
+    ...unknown.map((name) => `${name} may or may not be${registered.length ? '' : ' registered'}.`),
+    ...(registered.length || unknown.length ? [] : ['This run registered no pack.']),
     ...(notSent.length ? [`${namesOf(notSent)} ${notSent.length === 1 ? 'was' : 'were'} not sent.`] : []),
-    'Registering puts a new pack in force nowhere; an activation does. Nothing is sent again by itself.',
+    `${NOT_IN_FORCE} Nothing is sent again by itself.`,
     nextStep(list, run),
   ].join(' ');
 }
@@ -168,14 +198,18 @@ export function runAnnouncement(list: RegistrationList, run: RegistrationRun, st
     if (stopAsked) return stopping(run);
     return run.at === 0 ? `Registering ${counted(total)}, one after the other, starting with ${name}.` : `${run.packs[run.at - 1].agreed.name} is registered, ${run.at} of ${total}.`;
   }
-  if (run.end === 'completed') return `${name} is registered, ${place}. ${allRegistered(run)}. Browse ${namesOf(wantedNames(list))}, or create an activation with it.`;
+  if (run.end === 'completed') {
+    const wanted = wantedNames(list);
+    return `${total > 1 ? `${name} is registered, ${place}. ` : ''}${allRegistered(run)}. Browse ${namesOf(wanted)}, or create an activation with ${itOrThem(wanted)}.`;
+  }
   const why = {
     refused: `Charter refused ${name}, ${place}: ${problemOf(pack)?.title ?? 'no reason given'}.`,
     noAnswer: `No answer about ${name}, ${place}. ${noAnswerReason(pack)}`,
     stopped: `${name} is registered, ${place}. Stopped as you asked.`,
   }[run.end];
   const notSent = namesIn(run, 'notSent').length;
-  return `${why} ${registeredCount(run)}${notSent ? `, ${notSent} not sent` : ''}. ${nextStep(list, run)}`;
+  const counts = [registeredCount(run), notSent ? `${notSent} not sent` : null].filter((c) => c);
+  return [why, ...(counts.length ? [`${counts.join(', ')}.`] : []), nextStep(list, run)].join(' ');
 }
 
 export function stopping(run: RegistrationRun): string {

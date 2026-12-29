@@ -153,7 +153,7 @@ export class RegistrationPage {
   protected readonly announcement = computed(() => {
     const [list, run] = [this.state.list(), this.state.run()];
     if (list && run) return runAnnouncement(list, run, this.state.stopAsked());
-    return this.state.listChanged() ? 'The list changed: Charter holds something else by now.' : '';
+    return this.state.listChanged() ? 'The list changed.' : '';
   });
 
   /** Moves focus once the answer to a "Read it again" the person pressed is in; null when they pressed none. */
