@@ -12,16 +12,14 @@ export interface PagedList<T> {
   /** Whether the list cannot go on from where it stopped, so that `loadMore()` reads it anew. */
   readonly startsOver: Signal<boolean>;
   loadMore(): void;
-  /** The index of the first item of the latest later page; null when there is none since the list was read. */
+  /** The index of the first item that the latest press of the button below the list brought; null when it brought none since the list was read. */
   lastPageStart(): number | null;
+  /** Asks once more for a list that could not be read. */
+  retry(): void;
+  /** Reads the list again, by an owner that reads again all that belongs to it. */
   reload(): void;
 }
 
-/**
- * A list Charter answers page by page, as a signal. Pages are fetched by the
- * cursor Charter gives; the list restarts whenever `params` changes. Reading
- * the same list again brings as many rows as were shown.
- */
 /** The paging of a page, under the member name the operation uses (page or pageInfo). */
 function pagingOf(page: { page?: PageInfo; pageInfo?: PageInfo }): PageInfo | undefined {
   return page.page ?? page.pageInfo;
@@ -37,12 +35,8 @@ interface Stopped {
   readonly view: CharterView<unknown> & { readonly lost?: boolean };
 }
 
-/**
- * Whether Charter refused the cursor. Its contract gives that a 400 without a
- * code, for a list that has changed as for a cursor it cannot read, and says
- * not to go by the detail. Another refusal says nothing of the cursor.
- */
-function cursorRefused(result: Result<unknown>): boolean {
+/** Charter answers a cursor of another state of the list with a `400` without a code. */
+function isCursorRefused(result: Result<unknown>): boolean {
   return result.kind === 'refused' && result.problem.status === 400 && !result.problem.code;
 }
 
@@ -51,6 +45,11 @@ function nextCursor(page: { page?: PageInfo; pageInfo?: PageInfo }): string | nu
   return paging?.hasNextPage ? paging.nextPageCursor : null;
 }
 
+/**
+ * A list Charter answers page by page, as a signal. Pages are fetched by the
+ * cursor Charter gives; the list restarts whenever `params` changes. Reading
+ * the same list again brings as many rows as were shown.
+ */
 export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInfo?: PageInfo }>(options: {
   params: () => P | undefined;
   /** Reads a page: the first without a cursor, in the size Charter chooses without a size. */
@@ -72,19 +71,22 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
   let generation = 0;
   let current: P | undefined;
   let lastPageStart: number | null = null;
-  /** The most rows shown for these params, and how many pages were asked for to see them. */
+  /**
+   * How many rows a list read again asks for, and in how many requests at most:
+   * what "Load more" brought, and one page more once the list starts over.
+   */
   let wanted = 0;
   let pages = 1;
   /** How many rows Charter gives in a page when it is asked for no size. */
   let pageSize = 0;
-  /** Whether the list starts over, and no row of that is in yet. */
+  /** Whether the list starts over, and no row of that is in yet. `retry()` goes on with it; any other reading ends it. */
   let startingOver = false;
   /** The check of the latest reading, if it has one. */
   let belongs: ((later: Ok<R>) => Promise<Result<boolean>>) | undefined;
 
   const readLater = async (params: P, gen: number, from: string, size?: number): Promise<Ok<R> | Stopped> => {
     const result = await options.load(params, from, size);
-    if (result.kind !== 'ok') return { kind: 'stopped', view: { ...viewOf(result), lost: cursorRefused(result) } };
+    if (result.kind !== 'ok') return { kind: 'stopped', view: { ...viewOf(result), lost: isCursorRefused(result) } };
     if (!belongs || gen !== generation) return result;
     const answer = await belongs(result);
     if (answer.kind !== 'ok') return { kind: 'stopped', view: viewOf(answer) };
@@ -92,9 +94,9 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
   };
 
   /**
-   * Reads as many rows as were shown, from the first page on: a cursor from
-   * before a change is refused after it. The new rows are shown once all are in,
-   * so old and new never mix. It takes no more requests than there were before.
+   * Reads `wanted` rows in at most `pages` requests, from the first page on: a
+   * cursor from before a change is refused after it. The new rows are shown once
+   * all are in, so old and new never mix.
    * Rows after the first `shownBefore` count as a later page.
    */
   const read = async (params: P, gen: number, shownBefore: number) => {
@@ -104,7 +106,7 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
     let result: Result<R> | Stopped;
     do {
       const missing = wanted - items.length;
-      const size = pages > 1 && missing > 0 ? Math.min(missing, MAX_PAGE_SIZE) : undefined;
+      const size = missing > 0 ? Math.min(missing, MAX_PAGE_SIZE) : undefined;
       result = await (next === null ? options.load(params, undefined, size) : readLater(params, gen, next, size));
       if (gen !== generation) return;
       asked++;
@@ -127,7 +129,6 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
     }
     if (items.length > shownBefore) lastPageStart = shownBefore;
     cursor.set(next);
-    wanted = Math.max(wanted, items.length);
     if (startingOver && (result.kind === 'ok' || asked > 1)) {
       startingOver = false;
       options.startedOver?.();
@@ -142,6 +143,7 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
     if (!again) {
       wanted = 0;
       pages = 1;
+      startingOver = false;
     }
     // Reading the same list again keeps the rows shown, marked as refreshing;
     // a read for other params starts empty, so two choices never mix.
@@ -198,6 +200,10 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
       });
     },
     lastPageStart: () => lastPageStart,
-    reload: () => reloadToken.update((n) => n + 1),
+    retry: () => reloadToken.update((n) => n + 1),
+    reload: () => {
+      startingOver = false;
+      reloadToken.update((n) => n + 1);
+    },
   };
 }

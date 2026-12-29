@@ -1,7 +1,7 @@
 {
   "rows": {
     "#74": {
-      "evidence_ref": "",
+      "evidence_ref": "WP01; red-proof.md; landing-review.md",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -9,7 +9,7 @@
       "scope": null,
       "source_file": null,
       "title": "\"Load more\" is refused for ever once the activation has changed",
-      "verdict": "in-mission",
+      "verdict": "fixed",
       "wp": "WP01"
     }
   },

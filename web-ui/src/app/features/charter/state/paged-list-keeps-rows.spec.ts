@@ -156,7 +156,7 @@ describe('pagedList, read again after more than one page', () => {
     expect(asked.at(-1)).toEqual({ params: 'a', cursor: 'newer-1', size: 100 });
   });
 
-  it('shows what came when a later part is refused, says why, and then starts anew', async () => {
+  it('shows what came when Charter no longer takes the cursor, says why, and then starts anew', async () => {
     const { list, asked, answer, show, reload } = setup();
     await show(3, 100);
     reload();
@@ -182,9 +182,38 @@ describe('pagedList, read again after more than one page', () => {
     // From then on it reads on as ever.
     list.loadMore();
     expect(asked.at(-1)?.cursor).toBe('newer-2');
+    await answer(EXPIRED);
+    list.loadMore();
+    expect(asked.at(-1)?.cursor).toBeUndefined();
   });
 
-  it('starts anew too when the part that was unavailable is refused then', async () => {
+  for (const [name, refusal] of [
+    ['a failure of Charter', refused({ title: 'Storage failed', status: 500 })],
+    ['a token without the right', refused({ title: 'Forbidden', status: 403 })],
+    ['a 400 with a code', refused({ title: 'Bad Request', status: 400, code: 'SOME_CODE' })],
+  ] as const) {
+    it(`reads on from there after any other refusal: ${name}`, async () => {
+      const { list, asked, answer, show, reload } = setup();
+      await show(3, 100);
+      reload();
+      await answer(rows(some('new', 200), 'new-1'));
+      await answer(refusal);
+
+      // Refused again, the rows stay, and the button leads to the same place.
+      for (const result of [refusal, rows(some('new', 100, 201), 'new-2')]) {
+        list.loadMore();
+        expect(asked.at(-1)).toEqual({ params: 'a', cursor: 'new-1', size: undefined });
+        expect(list.view()).toEqual({ status: 'ready', data: some('new', 200) });
+        expect(list.moreView()).toMatchObject({ status: 'refused', refreshing: true });
+        await answer(result);
+      }
+      expect(list.view().data).toEqual(some('new', 300));
+      expect(list.moreView()).toBeNull();
+      expect(list.lastPageStart()).toBe(200);
+    });
+  }
+
+  it('starts anew too when the cursor of a part that was unavailable is refused then', async () => {
     const { list, asked, answer, show, reload } = setup();
     await show(3, 100);
     reload();
@@ -205,7 +234,7 @@ describe('pagedList, read again after more than one page', () => {
 
   it('brings as many rows back once a list that failed can be read', async () => {
     const { list, asked, answer, show, reload } = setup();
-    await show(2, 2);
+    await show(3, 100);
     reload();
     await answer(DOWN);
     expect(list.view().status).toBe('unavailable');
@@ -213,9 +242,11 @@ describe('pagedList, read again after more than one page', () => {
     expect(list.hasMore()).toBe(false);
 
     reload();
-    expect(asked.at(-1)?.size).toBe(4);
-    await answer(rows(some('new', 4)));
-    expect(list.view().data).toEqual(some('new', 4));
+    expect(asked.at(-1)).toEqual({ params: 'a', cursor: undefined, size: 200 });
+    await answer(rows(some('new', 200), 'new-1'));
+    expect(asked.at(-1)).toEqual({ params: 'a', cursor: 'new-1', size: 100 });
+    await answer(rows(some('new', 100, 201), 'new-2'));
+    expect(list.view().data).toEqual(some('new', 300));
   });
 
   it('starts anew when it is read again meanwhile, and asks no further for the one before', async () => {
@@ -244,6 +275,23 @@ describe('pagedList, read again after more than one page', () => {
     await answer(rows(some('new', 4), 'new-1'));
     expect(list.view().data).toEqual(some('new', 4));
     expect(list.hasMore()).toBe(true);
+  });
+
+  it('counts the pages of each choice for itself', async () => {
+    const { list, asked, answer, show, choose, reload } = setup();
+    await show(5, 2);
+    choose('b');
+    await answer(rows(['b1', 'b2'], 'b-1'));
+    list.loadMore();
+    await answer(rows(['b3', 'b4'], 'b-2'));
+    asked.length = 0;
+
+    // Charter answers fewer rows than asked for: two pages were asked for before, so it is asked twice.
+    reload();
+    await answer(rows(['b1'], 'b-1'));
+    await answer(rows(['b2'], 'b-2'));
+    expect(asked).toHaveLength(2);
+    expect(list.view()).toMatchObject({ data: ['b1', 'b2'], refreshing: false });
   });
 
   it('starts with the first page for another choice, also when the person comes back', async () => {
