@@ -75,21 +75,16 @@ export function heldElsewhere(entry: ListEntry): readonly string[] {
   return (action.kind === 'create' || action.kind === 'taken') && match.kind !== 'none' ? match.elsewhere : [];
 }
 
-/** How many of these packs have an id that another pack holds. */
-function takenCount(list: RegistrationList): number {
-  return list.entries.filter((e) => e.action.kind === 'taken').length;
-}
-
-/** What the person can do where that keeps the list from being agreed to. */
+/** What the person can do where another pack's hold on an id keeps the list from being agreed to. */
 export function removalHelp(list: RegistrationList): string | null {
-  const taken = takenCount(list);
+  const taken = list.takenIds.length;
   if (!taken) return null;
   return `The other ${taken === 1 ? 'pack' : 'packs'} can be removed through Charter's API, not here, if Charter allows it. The README says how, under "Registering packs".`;
 }
 
 /** How many packs the list is there to send, also those that cannot be sent while another pack holds their id. */
 export function stillToSend(list: RegistrationList): number {
-  return list.toSend + takenCount(list);
+  return list.toSend + list.entries.filter((e) => e.action.kind === 'taken').length;
 }
 
 /** The entry that takes the place of a held pack, if there is one: only ever a wanted pack. */

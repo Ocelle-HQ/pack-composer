@@ -135,6 +135,8 @@ export interface RegistrationList {
   readonly toSend: number;
   /** Packs that are neither held nor wanted, in the index or not. */
   readonly othersMissing: number;
+  /** The ids another pack holds that packs of the list would be registered under, each once. */
+  readonly takenIds: readonly string[];
   /** Why it cannot be agreed to; never because a held version does not fit. */
   readonly blocked: string | null;
   /** What is sent when the wanted pack is asked for alone, whatever stands in the way of the others; null where it cannot be, or several are wanted. */
@@ -177,9 +179,9 @@ function wantedEntry(wanted: WantedPack, index: readonly IndexPack[]): IndexPack
 }
 
 /** Why the list cannot be agreed to while other packs hold these ids; null where there is none. */
-function takenIds(names: readonly (string | null)[]): string | null {
-  if (!names.length) return null;
-  return `This list cannot be agreed to while ${names.length === 1 ? 'another pack holds the id' : 'other packs hold these ids:'} ${names.join(', ')}.`;
+function whileTaken(ids: readonly string[]): string | null {
+  if (!ids.length) return null;
+  return `This list cannot be agreed to while ${ids.length === 1 ? 'another pack holds the id' : 'other packs hold these ids:'} ${ids.join(', ')}.`;
 }
 
 /**
@@ -211,7 +213,7 @@ export function registrationList({ wanted, index: published, held, assetBaseUrl,
   });
 
   const sent = entries.filter((e) => e.action.kind === 'create' || e.action.kind === 'replace');
-  const taken = takenIds(entries.filter((e) => e.action.kind === 'taken').map((e) => e.name));
+  const takenIds = [...new Set(entries.flatMap((e) => (e.action.kind === 'taken' && e.name ? [e.name] : [])))];
   const unread = entries.map((e) => e.action).find((a) => a.kind === 'blocked');
   const other = unread?.reason ?? (sent.some((e) => !e.url) ? 'The index names no address for its archives' : null);
   const wantedEntries = entries.filter((e) => e.wanted);
@@ -219,7 +221,8 @@ export function registrationList({ wanted, index: published, held, assetBaseUrl,
     entries,
     toSend: sent.length,
     othersMissing: entries.filter((e) => !e.wanted && e.action.kind !== 'leave').length,
-    blocked: [taken, other].filter((reason) => reason).join(' ') || null,
+    takenIds,
+    blocked: [whileTaken(takenIds), other].filter((reason) => reason).join(' ') || null,
     alone: wantedEntries.length === 1 ? agreedPack(wantedEntries[0]) : null,
   };
 }

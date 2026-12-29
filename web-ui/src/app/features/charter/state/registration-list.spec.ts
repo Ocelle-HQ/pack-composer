@@ -328,6 +328,15 @@ describe('registrationList', () => {
     expect(listFor(INDEX, [holds('base', { revision: null })]).blocked).toBeNull();
   });
 
+  it('names an id that another pack holds once, also when the index gives it to two packs', () => {
+    const index = [{ ...entry('twin'), descriptor_pack_id: 'D-1' }, { ...entry('twin'), descriptor_pack_id: 'D-2' }, entry('top', 'one', 'two')];
+    index[2] = { ...index[2], depends_on: ['D-1', 'D-2'].map((id) => ({ name: 'twin', descriptor_pack_id: id })) };
+    const list = listFor(index, [holds('twin', { pack: { packId: 'twin', descriptorPackId: 'D-x' } })]);
+    expect(actions(list)).toEqual([['D-1', 'taken'], ['D-2', 'taken'], ['D-top', 'create']]);
+    expect(list.blocked).toBe('This list cannot be agreed to while another pack holds the id twin.');
+    expect(list.takenIds).toEqual(['twin']);
+  });
+
   it('names every pack whose id another pack holds, before every other reason', () => {
     const squatter = (name: string) => holds(name, { pack: { packId: name, descriptorPackId: 'D-x' } });
     const both = 'This list cannot be agreed to while other packs hold these ids: base, middle.';
