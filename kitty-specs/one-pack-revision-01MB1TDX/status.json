@@ -20,7 +20,7 @@
   "work_packages": {
     "WP01": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": "claude::reviewer-renata",
       "agent_profile": "reviewer-renata",
       "agent_profile_version": "1.0",
       "force_count": 0,
@@ -30,7 +30,8 @@
       "last_transition_at": "2026-12-29T21:43:45.718136+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Ready for review"
+        "Ready for review",
+        "Approved with four low findings: the spec omits that failed early reads of the pack let one change of another pack show the sentence; old facts can stand above new rows when the pack is replaced while the page opens; opening another pack while the list is read again reads its facts, presets and document twice; four small parts of the fix are held by no test."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
