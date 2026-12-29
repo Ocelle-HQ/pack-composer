@@ -89,6 +89,8 @@ export class DraftState {
   });
   readonly busy = signal<'opening' | 'packing' | null>(null);
   readonly refused = signal<RefusedArchive | null>(null);
+  /** Why the last save gave no file; null when it did. */
+  readonly notSaved = signal<string | null>(null);
   /** The last thing that happened, for the one announcer of each page. */
   readonly news = signal('');
   /** Whether the page still shows what was handed over. Until the person hides it, so that nothing moves while they type. */
@@ -124,6 +126,10 @@ export class DraftState {
       this.held.set(draftOf(file.name, opened.archive));
       this.news.set(`${file.name} is open.`);
       return true;
+    } catch {
+      this.refused.set({ name: file.name, problems: [{ entry: null, reason: 'The browser failed while opening it.' }] });
+      this.news.set(`${file.name} was not opened.`);
+      return false;
     } finally {
       this.busy.set(null);
     }
@@ -149,16 +155,20 @@ export class DraftState {
     if (!draft || this.busy()) return;
     const nth = this.nth();
     this.busy.set('packing');
+    this.notSaved.set(null);
     try {
       const packed = await writeArchive(filesToSave(draft), draft.topFolder);
       if (nth !== this.nth()) return;
+      if (!packed.ok) return this.sayNotSaved(packed.reason);
       const name = savedName(draft);
-      this.download(name, packed);
+      this.download(name, packed.bytes);
       const contents = new Map(draft.files.map((f) => [f.path, f.now]));
       const at = clock(new Date());
       this.held.update((now) => now && { ...now, handedOver: { at, name, contents, withoutManifest: leavesOutManifest(draft) } });
       this.telling.set(true);
       this.news.set(`${name} was handed to the browser at ${at}.`);
+    } catch {
+      if (nth === this.nth()) this.sayNotSaved('The browser could not make the file.');
     } finally {
       this.busy.set(null);
     }
@@ -168,6 +178,7 @@ export class DraftState {
     this.nth.update((n) => n + 1);
     this.held.set(null);
     this.telling.set(false);
+    this.notSaved.set(null);
     this.forgetNews();
   }
 
@@ -175,6 +186,11 @@ export class DraftState {
   forgetNews(): void {
     this.refused.set(null);
     this.news.set('');
+  }
+
+  private sayNotSaved(reason: string): void {
+    this.notSaved.set(reason);
+    this.news.set(`The draft was not saved. ${reason}`);
   }
 
   private of<T>(look: (draft: Draft) => T, none: T): T {

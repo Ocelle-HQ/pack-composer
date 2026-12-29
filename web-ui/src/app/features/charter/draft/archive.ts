@@ -20,6 +20,8 @@ export type OpenedArchive =
   | { readonly ok: true; readonly archive: PackArchive }
   | { readonly ok: false; readonly problems: readonly ArchiveProblem[] };
 
+export type WrittenArchive = { readonly ok: true; readonly bytes: Uint8Array<ArrayBuffer> } | { readonly ok: false; readonly reason: string };
+
 /** Opens a `.tar.gz` of a pack: whole, or not at all. */
 export async function readArchive(file: Pick<Blob, 'size' | 'arrayBuffer'>): Promise<OpenedArchive> {
   const refuse = (reason: string): OpenedArchive => ({ ok: false, problems: [{ entry: null, reason }] });
@@ -38,12 +40,15 @@ export async function readArchive(file: Pick<Blob, 'size' | 'arrayBuffer'>): Pro
   return { ok: true, archive: fromTop(read.files, read.emptyFolders) };
 }
 
-/** The same files as a `.tar.gz`, in the folder they came in. */
-export async function writeArchive(files: PackFiles, topFolder: string): Promise<Uint8Array<ArrayBuffer>> {
+/** The same files as a `.tar.gz`, in the folder they came in. One that `readArchive` would refuse for its size is not written. */
+export async function writeArchive(files: PackFiles, topFolder: string): Promise<WrittenArchive> {
   const placed = topFolder ? new Map([...files].map(([path, file]) => [`${topFolder}/${path}`, file])) : files;
-  const packed = await through(new CompressionStream('gzip'), writeTar(placed), Infinity);
+  const tar = writeTar(placed);
+  if (tar.length > MAX_BYTES) return { ok: false, reason: 'It would hold more than 32 MiB when unpacked, which neither this page nor Charter opens.' };
+  const packed = await through(new CompressionStream('gzip'), tar, Infinity);
   if (typeof packed === 'string') throw new Error(`Packing failed: ${packed}`);
-  return packed;
+  if (packed.length > MAX_BYTES) return { ok: false, reason: 'It would be larger than 32 MiB, which neither this page nor Charter opens.' };
+  return { ok: true, bytes: packed };
 }
 
 function gunzip(packed: Uint8Array): Promise<Uint8Array | 'too large' | 'damaged'> {

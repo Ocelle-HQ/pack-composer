@@ -90,8 +90,19 @@ describe('readArchive', () => {
 describe('writeArchive', () => {
   it('gives an archive with the same files in the same folder', async () => {
     const before = await opened(await teamRules());
-    const after = await opened(await writeArchive(before.files, before.topFolder));
+    const written = await writeArchive(before.files, before.topFolder);
+    if (!written.ok) throw new Error(written.reason);
+    const after = await opened(written.bytes);
     expect(after.topFolder).toBe('team-rules');
     expect(new Map([...after.files].sort())).toEqual(new Map([...before.files].sort()));
   });
+
+  it('writes up to the limit that opening has, and not a byte more', async () => {
+    // One header before the file and two empty blocks after it.
+    const most = MAX_BYTES - 3 * 512;
+    const pack = (size: number) => new Map([['pack.yaml', { bytes: new Uint8Array(size), executable: false }]]);
+    const full = await writeArchive(pack(most), '');
+    expect(full.ok && (await reasonFor(full.bytes))).toBeUndefined();
+    expect(await writeArchive(pack(most + 1), '')).toEqual({ ok: false, reason: expect.stringContaining('more than 32 MiB when unpacked') });
+  }, 30_000);
 });

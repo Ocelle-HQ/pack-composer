@@ -20,6 +20,7 @@ import { DISCARD } from './drafts.page';
         [unsaved]="state.unsaved()"
         [busy]="state.busy() !== null"
         [news]="state.news()"
+        [notSaved]="state.notSaved()"
         [telling]="state.telling()"
         (hidden)="state.telling.set(false)"
         (save)="state.handOver()"

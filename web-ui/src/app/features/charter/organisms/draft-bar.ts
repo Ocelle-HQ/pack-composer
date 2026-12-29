@@ -31,6 +31,13 @@ import type { Draft } from '../draft/draft-files';
 
     <p class="sr-only" role="status">{{ news() }}</p>
 
+    @if (notSaved(); as reason) {
+      <section class="border-destructive/40 bg-destructive/5 rounded-md border p-4 text-sm" aria-labelledby="draft-not-saved">
+        <h2 id="draft-not-saved" class="text-destructive font-semibold">The draft was not saved</h2>
+        <p class="mt-1">{{ reason }} The draft is still here, in this browser tab only.</p>
+      </section>
+    }
+
     @if (told(); as h) {
       <section class="border-border bg-muted/40 rounded-md border p-4 text-sm" aria-labelledby="draft-handed-over">
         <h2 id="draft-handed-over" class="font-semibold">
@@ -72,6 +79,8 @@ export class DraftBar {
   readonly busy = input(false);
   /** What to announce. The page has no other announcer. */
   readonly news = input('');
+  /** Why the last save gave no file. */
+  readonly notSaved = input<string | null>(null);
   /** Whether to show what was handed over. */
   readonly telling = input(false);
   readonly save = output<void>();

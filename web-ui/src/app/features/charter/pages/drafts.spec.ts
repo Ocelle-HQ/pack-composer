@@ -74,6 +74,7 @@ describe('the drafts area', () => {
     await harness.navigateByUrl('/drafts');
     harness.routeDebugElement!.injector.get(DraftState).discard();
     TestBed.tick();
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
     TestBed.resetTestingModule();
   });
@@ -191,6 +192,23 @@ describe('the drafts area', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('shows and announces that a save failed, and that the draft is still here', async () => {
+    await open();
+    type((t) => t.replace('1.0.0', '1.1.0'));
+    vi.stubGlobal('CompressionStream', undefined);
+    button('Save as a file').click();
+    await until(() => text().includes('The draft was not saved'));
+    expect(el().querySelector('app-draft-bar section')!.textContent!.replace(/\s+/g, ' ')).toContain(
+      'The draft was not savedThe browser could not make the file. The draft is still here, in this browser tab only.',
+    );
+    expect(el().querySelector('[role=status]')!.textContent).toBe('The draft was not saved. The browser could not make the file.');
+    expect(text()).toContain('1 file changed since you opened it.');
+    vi.unstubAllGlobals();
+    button('Save as a file').click();
+    await until(() => text().includes('was handed to the browser'));
+    expect(text()).not.toContain('was not saved');
   });
 
   it('does not say that the manifest is missing when it is not', async () => {

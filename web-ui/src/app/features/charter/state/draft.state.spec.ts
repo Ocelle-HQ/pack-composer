@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { readArchive } from '../draft/archive';
+import { MAX_BYTES, readArchive } from '../draft/archive';
 import { textOf } from '../draft/draft-files';
 import { teamRules, TEAM_RULES } from '../testing/archives';
 import { DraftState } from './draft.state';
@@ -45,6 +45,7 @@ describe('DraftState', () => {
     state = TestBed.inject(DraftState);
   });
   afterEach(() => {
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
     TestBed.resetTestingModule();
   });
@@ -157,6 +158,54 @@ describe('DraftState', () => {
     state.edit('pack.yaml', 'x'.repeat(1024 * 1024 + 1));
     expect(state.file('pack.yaml')!.text).toHaveLength(1024 * 1024 + 1);
   });
+
+  /** A browser whose own packing or unpacking fails for a reason nobody foresaw. */
+  const breaks = (name: 'CompressionStream' | 'DecompressionStream') =>
+    vi.stubGlobal(
+      name,
+      class {
+        constructor() {
+          throw new Error('out of memory');
+        }
+      },
+    );
+
+  it('says so when a save fails, keeps the draft as unsaved, and forgets it with the next save', async () => {
+    const handed = downloads();
+    await state.open(await archive());
+    editNames('Names', 'Good names');
+    breaks('CompressionStream');
+    await state.handOver();
+    expect(handed).toEqual([]);
+    expect(state.notSaved()).toBe('The browser could not make the file.');
+    expect(state.news()).toBe('The draft was not saved. The browser could not make the file.');
+    expect(state.unsaved()).toBe(1);
+    expect(state.busy()).toBeNull();
+    vi.unstubAllGlobals();
+    await state.handOver();
+    expect(handed).toHaveLength(1);
+    expect(state.notSaved()).toBeNull();
+  });
+
+  it('says so when opening fails for an unforeseen reason, and keeps the open draft', async () => {
+    await state.open(await archive());
+    breaks('DecompressionStream');
+    expect(await state.open(await archive('other.tar.gz'))).toBe(false);
+    expect(state.refused()).toEqual({ name: 'other.tar.gz', problems: [{ entry: null, reason: 'The browser failed while opening it.' }] });
+    expect(state.news()).toBe('other.tar.gz was not opened.');
+    expect(state.draft()!.from).toBe('team-rules-v1.0.0.tar.gz');
+    expect(state.busy()).toBeNull();
+  });
+
+  it('does not save what no page could open again', async () => {
+    const handed = downloads();
+    await state.open(await archive());
+    state.edit('README.md', 'x'.repeat(MAX_BYTES));
+    await state.handOver();
+    expect(handed).toEqual([]);
+    expect(state.notSaved()).toBe('It would hold more than 32 MiB when unpacked, which neither this page nor Charter opens.');
+    expect(state.unsaved()).toBe(1);
+  }, 30_000);
 
   it('says so when the browser cannot read the file any more', async () => {
     const gone = new File(['x'], 'gone.tar.gz');
