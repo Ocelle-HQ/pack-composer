@@ -108,11 +108,11 @@
       "criterion_id": "FR-009",
       "description": "Verify FR-009 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "registration-list.spec.ts (page): 'shows a refusal, and sends only what a second agreement says'; registration-list-words.spec.ts: table 'advises / does not advise to ask again'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:15:25.215427+00:00",
+      "notes": "Also done with the finished page, the real host, Charter rc.10 and published archives"
     },
     {
       "criterion_id": "FR-010",
