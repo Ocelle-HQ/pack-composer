@@ -2,7 +2,7 @@
 
 ## Icons of the kinds
 
-The shapes in `web-ui/src/app/features/charter/organisms/kind-icon.ts` are copied from [Lucide](https://lucide.dev),
+The shapes in `src/app/features/charter/organisms/kind-icon.ts` are copied from [Lucide](https://lucide.dev),
 under the ISC License:
 
 ```text
