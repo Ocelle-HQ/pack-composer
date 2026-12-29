@@ -96,7 +96,7 @@ export function charterResource<P, T>(options: {
       if (now.status !== 'loading' || !previous || previous.source.params !== p) return now;
       // The same read again (after a write, or "Read again"): keep showing the
       // previous answer, marked as refreshing, so the section and its focus stay.
-      return { ...previous.value, refreshing: true };
+      return previous.value.status === 'loading' ? now : { ...previous.value, refreshing: true };
     },
   });
 

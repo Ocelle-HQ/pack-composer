@@ -173,6 +173,18 @@ describe('charterResource', () => {
     expect(reads).toHaveLength(3);
   });
 
+  it('is only loading when a choice left before its answer is made again', async () => {
+    const choice = signal<string | undefined>('a');
+    const res = read(() => choice());
+    await settle();
+    expect(res.view()).toEqual({ status: 'loading' });
+    for (const next of [undefined, 'a']) {
+      choice.set(next);
+      await settle();
+    }
+    expect(res.view()).toEqual({ status: 'loading' });
+  });
+
   it('does not send the read that waited once the page is left', async () => {
     const page: EnvironmentInjector = createEnvironmentInjector([], TestBed.inject(Injector) as EnvironmentInjector);
     const res = read(() => 'a', page);

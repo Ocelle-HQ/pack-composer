@@ -52,7 +52,7 @@ describe('The presets of an activation whose packs could not be read', () => {
   }
 
   for (const [failure, reason, label] of [
-    [refused({ title: 'Forbidden', status: 403, code: 'scope_missing' }), '403 scope_missing', 'Read it again'],
+    [refused({ title: 'Forbidden', status: 403, code: 'scope_missing' }), "Charter refused to list this activation's packs: Forbidden", 'Read it again'],
     [unavailable('charter', 'down'), 'Charter is unavailable.', 'Try again'],
   ] as const) {
     it(`say why when that was ${failure.kind}, and "${label}" there reads the packs again`, async () => {
