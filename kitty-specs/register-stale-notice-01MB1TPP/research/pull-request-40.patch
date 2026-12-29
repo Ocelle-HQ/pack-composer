@@ -1,5 +1,5 @@
 diff --git a/docs/architecture.md b/docs/architecture.md
-index e3f3361..0800e91 100644
+index e3f3361..0baa116 100644
 --- a/docs/architecture.md
 +++ b/docs/architecture.md
 @@ -75,7 +75,10 @@ Rules the code keeps:
@@ -9,13 +9,13 @@ index e3f3361..0800e91 100644
 -  registration; no registration is retried. The revisions are read again together with the offering, and nothing is
 +  registration; no registration is retried. The page then reads the holdings again by itself. Its notice says that
 +  nothing was registered and why for as long as that registration is in hand, but asks for a reading, with a button,
-+  only while the holdings or the revision of the pack could not be read. When that button goes, focus lost with it goes to
-+  the registration's heading. The revisions are read again together with the offering, and nothing is
++  only while the holdings or the revision of the pack could not be read. When that button goes, focus lost with it
++  goes to the registration's heading. The revisions are read again together with the offering, and nothing is
    sent meanwhile, nor until the holdings are known. The page says when the holdings are being read, and when they
    cannot be, why, with a button that reads them again; if the answer takes the button away, focus that would be lost
    with it goes to the page's heading. After a registration is sent, focus lost with the disabled button goes to the
 diff --git a/web-ui/src/app/features/charter/organisms/registration-status.ts b/web-ui/src/app/features/charter/organisms/registration-status.ts
-index 12e26b4..245243c 100644
+index 12e26b4..89e4243 100644
 --- a/web-ui/src/app/features/charter/organisms/registration-status.ts
 +++ b/web-ui/src/app/features/charter/organisms/registration-status.ts
 @@ -41,8 +41,18 @@ import { toneOf } from './tones';
@@ -33,7 +33,7 @@ index 12e26b4..245243c 100644
 +              <span>What Charter holds under this id changed since this page read it. Nothing was registered.</span>
 +            }
 +            @case ('read') {
-+              <span>Nothing was registered, because what Charter holds under this id had changed. This page has read it again since: check what it shows now, then decide.</span>
++              <span>What Charter holds under this id had changed, and nothing was registered. This page has read it again since: check what it shows now, then decide.</span>
 +            }
 +          }
          </div>
@@ -49,7 +49,7 @@ index 12e26b4..245243c 100644
    private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
    protected tone = toneOf;
 diff --git a/web-ui/src/app/features/charter/pages/registration-list.spec.ts b/web-ui/src/app/features/charter/pages/registration-list.spec.ts
-index a6b7df5..370aba6 100644
+index a6b7df5..0fbaab2 100644
 --- a/web-ui/src/app/features/charter/pages/registration-list.spec.ts
 +++ b/web-ui/src/app/features/charter/pages/registration-list.spec.ts
 @@ -291,8 +291,8 @@ describe('RegistrationPage, with the packs a pack builds on', () => {
@@ -58,7 +58,7 @@ index a6b7df5..370aba6 100644
        expect(p.sent()).toEqual([request('event-driven', CREATE)]);
 -      expect(text(status)).toContain('What Charter holds under this id changed since this page read it. Nothing was registered.');
 -      expect(Array.from(status!.querySelectorAll('button')).map(text)).toEqual(['Read it again']);
-+      expect(text(status)).toContain('Nothing was registered, because what Charter holds under this id had changed. This page has read it again since: check what it shows now, then decide.');
++      expect(text(status)).toContain('What Charter holds under this id had changed, and nothing was registered. This page has read it again since: check what it shows now, then decide.');
 +      expect(Array.from(status!.querySelectorAll('button')).map(text)).toEqual([]);
        expect(Array.from(p.rowButton('event-driven').closest('tr')!.querySelectorAll('button')).map(text)).toEqual(['Preview']);
      });
@@ -97,7 +97,7 @@ index dbbd4ff..07f37bc 100644
    }
  
 diff --git a/web-ui/src/app/features/charter/pages/registration.spec.ts b/web-ui/src/app/features/charter/pages/registration.spec.ts
-index 4ff11c2..41e6590 100644
+index 4ff11c2..afd0224 100644
 --- a/web-ui/src/app/features/charter/pages/registration.spec.ts
 +++ b/web-ui/src/app/features/charter/pages/registration.spec.ts
 @@ -328,7 +328,7 @@ describe('RegistrationPage', () => {
@@ -105,7 +105,7 @@ index 4ff11c2..41e6590 100644
        await row.click(press);
        const says = await row.page();
 -      expect(says).toContain('What Charter holds under this id changed since this page read it. Nothing was registered.');
-+      expect(says).toContain('Nothing was registered, because what Charter holds under this id had changed. This page has read it again since: check what it shows now, then decide.');
++      expect(says).toContain('What Charter holds under this id had changed, and nothing was registered. This page has read it again since: check what it shows now, then decide.');
        expect(says).not.toContain("Charter's copy of this pack");
      });
    }
@@ -142,7 +142,7 @@ index 4ff11c2..41e6590 100644
 +    const CHANGED = 'What Charter holds under this id changed since this page read it. Nothing was registered.';
 +    const ASKS = `${CHANGED} Read what Charter holds, then decide.`;
 +    const READ =
-+      'Nothing was registered, because what Charter holds under this id had changed. This page has read it again since: check what it shows now, then decide.';
++      'What Charter holds under this id had changed, and nothing was registered. This page has read it again since: check what it shows now, then decide.';
 +    type Offering = Parameters<typeof scripted>[0];
 +    const stale = refused({ title: 'Precondition Failed', status: 412, detail: 'foundation is not at that revision' });
 +    const none = ok({ packs: [] });
@@ -171,7 +171,7 @@ index 4ff11c2..41e6590 100644
 +        return port.calls.filter((c) => c.method === 'registerFromSource').at(-1)?.args[2];
 +      };
 +      await send(press);
-+      const notice = () => Array.from(p.el.querySelectorAll('app-registration-status [role="alert"]')).find((a) => a.textContent?.includes('Nothing was registered'));
++      const notice = () => Array.from(p.el.querySelectorAll('app-registration-status [role="alert"]')).find((a) => /nothing was registered/i.test(a.textContent ?? ''));
 +      return {
 +        p,
 +        port,

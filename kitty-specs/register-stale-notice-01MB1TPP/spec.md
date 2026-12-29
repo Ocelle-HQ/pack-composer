@@ -43,7 +43,7 @@ The same refusal comes, but what Charter holds cannot be read. The notice asks f
 
 - Charter lists the pack, but the pack itself cannot be read: the page has no revision for it and would send nothing. The notice asks for the reading and keeps its button.
 - Charter no longer holds the pack: that was read, so the notice says that the page has read again.
-- The page knew of no pack under the id, and somebody registered one meanwhile: the same. The words fit this too: there was no copy that changed.
+- The page knew of no pack under the id, and somebody registered one meanwhile: the same. The notice must fit this too: it cannot speak of a copy that changed, because the page knew of none.
 - Charter holds a pack that its offering does not name (a refused closure without a root): the page still does not know of it after reading. The notice must not claim that the page shows what Charter holds, only that it has read.
 - The registration was accepted first and refused with 412 later: the same as a refusal of the request.
 - A preview is refused with 412: the same. Nothing was registered then either.

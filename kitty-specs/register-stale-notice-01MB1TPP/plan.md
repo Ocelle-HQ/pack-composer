@@ -60,11 +60,11 @@ A flag that `reread()` takes back would be wrong in both directions: it would go
 |---|---|
 | `unread` | "What Charter holds under this id changed since this page read it. Nothing was registered. Read what Charter holds, then decide." and the button "Read it again" |
 | `reading` | "What Charter holds under this id changed since this page read it. Nothing was registered." |
-| `read` | "Nothing was registered, because what Charter holds under this id had changed. This page has read it again since: check what it shows now, then decide." |
+| `read` | "What Charter holds under this id had changed, and nothing was registered. This page has read it again since: check what it shows now, then decide." |
 
 - "What Charter holds under this id" replaces "Charter's copy of this pack". Charter refuses with 412 also when the page knew of no pack and somebody registered one meanwhile. Pull request 40 has the same first sentence.
 
-- "Changed since this page read it" is untrue once the page has read again; it is what makes the page look old. So the last wording puts it in the past.
+- "Changed since this page read it" is untrue once the page has read again; it is what makes the page look old. So the last wording puts it in the past. It does not say "because": a preview registers nothing anyway.
 - "This page" and not "the table": a pack of the person's own need not be in the index. The form says what is held under its id, or offers to register when nothing is.
 - "Check what it shows now, then decide" and no advice: the other registration may have done what this person wanted.
 - The box and its colour stay: what the person asked for did not happen.

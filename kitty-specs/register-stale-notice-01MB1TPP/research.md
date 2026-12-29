@@ -72,14 +72,14 @@ All together, conflicts between the other branches resolved by hand in a throwaw
 |---|---|
 | Web tests | 1494 of 1494 |
 | Host tests | 39 of 39 |
-| Browser checks | 154 passed, 19 skipped, 7 failed. The 7 are the known ones: six from 15-axe-checks with explorer-fixes over `activations/new`, one in `relations.spec.ts` with narrow-top-bar. This run had mission-focus-while-changing at f09edd8 |
+| Browser checks | 154 passed, 19 skipped, 7 failed. The 7 are the known ones: six from 15-axe-checks with explorer-fixes over `activations/new`, one in `relations.spec.ts` with narrow-top-bar. |
 
 ## What pull request 40 needs
 
 The same fault is there: its notice goes on asking too. `research/pull-request-40.patch` is this change on top of its head f7efb04. It applies there as it is, and gives what a merge gives once the two conflicts are resolved: 612 of 612 web tests pass.
 
 - `afterStale` holds there by its own reasoning: its `heldSince` also counts on the reading that a refusal starts.
-- The button of the notice goes through `readAgain(toStatus)`. The button after a missing answer shares that event; it stays, so its focus does.
+- The button of the notice goes through `readAgain(toStatus)`. The button after a missing answer shares that event; it stays, so its focus does (read in the code; no test there).
 - Three of its tests expected the old notice after a reading that had succeeded: "says of a stale refusal of "Replace"" and ""Register"" in `registration.spec.ts`, and "since the list was shown, reads as a pack that changed…" in `registration-list.spec.ts`. The patch gives them the new words, and the last one no button.
 
 ## The same rule on the page of an activation
