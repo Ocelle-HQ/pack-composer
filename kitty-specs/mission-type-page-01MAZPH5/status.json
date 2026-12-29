@@ -31,7 +31,8 @@
       "model": "__resolved_model_absent__",
       "notes": [
         "Ready for review",
-        "Review findings folded"
+        "Review findings folded",
+        "Review passed: cycle 2, findings 1 to 3 folded"
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
