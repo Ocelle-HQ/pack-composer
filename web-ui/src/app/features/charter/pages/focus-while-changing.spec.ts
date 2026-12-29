@@ -367,4 +367,47 @@ describe('The focus while an activation is changed', () => {
     expect(focused()).toBe('b');
     expect(path).toEqual(['Exclude directive b', 'b']);
   });
+
+  describe('on a button of the notice that says how it ended', () => {
+    async function openNotice(result: Result<unknown>, tab = 'Effective'): Promise<void> {
+      await open('/activations/one');
+      await press(button('Exclude directive b'));
+      await answer(result);
+      await openTab(tab);
+      path = [];
+    }
+
+    for (const [name, how, result] of [
+      ['Dismiss', 'done', CHANGED],
+      ['Dismiss', 'refused', LOCKED],
+      ['Read it again', 'stale', NOT_CURRENT],
+    ] as const) {
+      it(`goes to the chosen tab when "${name}" closes it (${how})`, async () => {
+        await openNotice(result, 'Packs');
+        await press(button(name));
+        expect(page().querySelector('app-write-outcome')).toBeNull();
+        expect(path).toEqual([name, 'Packs']);
+        expect(focused()).toBe('Packs');
+        expect(document.activeElement?.getAttribute('aria-selected')).toBe('true');
+      });
+    }
+
+    it('is not given to the tab when nothing had it', async () => {
+      await openNotice(LOCKED);
+      (document.activeElement as HTMLElement).blur();
+      button('Dismiss').click();
+      await settle();
+      expect(path).toEqual([]);
+      expect(focused()).toBe('nothing');
+    });
+
+    it('is left alone when it was elsewhere', async () => {
+      await openNotice(LOCKED);
+      const there = button('Read again');
+      there.focus();
+      button('Dismiss').click();
+      await settle();
+      expect(document.activeElement).toBe(there);
+    });
+  });
 });

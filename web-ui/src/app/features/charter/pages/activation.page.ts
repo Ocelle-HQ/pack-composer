@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, Injector, afterNextRender, effect, inject, input, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
@@ -92,7 +92,7 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
         <p class="text-muted-foreground text-sm">Asking Charter…</p>
       }
       @if (state.outcome(); as outcome) {
-        <app-write-outcome [outcome]="outcome" (reread)="rereadAfterStale()" (dismiss)="state.outcome.set(null)" />
+        <app-write-outcome [outcome]="outcome" (reread)="rereadAfterStale()" (dismiss)="closeNotice()" />
       }
     </div>
 
@@ -277,7 +277,24 @@ export class ActivationPage {
   }
 
   protected rereadAfterStale(): void {
-    this.state.outcome.set(null);
+    this.closeNotice();
     this.state.reloadAll();
+  }
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
+
+  /** The button pressed goes with the notice. Its focus goes to the chosen tab, the first control below. */
+  protected closeNotice(): void {
+    const { activeElement: pressed, body } = this.host.ownerDocument;
+    this.state.outcome.set(null);
+    if (pressed === body) return;
+    afterNextRender(
+      () => {
+        if (this.host.ownerDocument.activeElement !== body) return;
+        this.host.querySelector<HTMLElement>('[role=tab][aria-selected=true]')?.focus({ preventScroll: true });
+      },
+      { injector: this.injector },
+    );
   }
 }
