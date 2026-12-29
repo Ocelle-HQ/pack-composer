@@ -32,9 +32,18 @@ interface Side {
 @Component({
   selector: 'app-node-relations',
   imports: [NodeCard, NodeRows, TensionNote],
-  host: {
-    class: 'grid gap-y-6 lg:grid-cols-[minmax(0,1fr)_4.5rem_19rem_4.5rem_minmax(0,1fr)]',
-  },
+  host: { class: 'grid' },
+  // Here and not as classes: those are in the styles that every page loads first.
+  styles: `
+    :host {
+      row-gap: 1.5rem;
+    }
+    @media (min-width: 64rem) {
+      :host {
+        grid-template-columns: minmax(0, 1fr) 4.5rem 19rem 4.5rem minmax(0, 1fr);
+      }
+    }
+  `,
   template: `
     @let id = relations().node.id;
     <div class="flex min-w-0 flex-col gap-3 lg:col-start-3 lg:row-start-1 lg:mt-8 lg:self-start">
