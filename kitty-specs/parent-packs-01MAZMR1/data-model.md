@@ -29,8 +29,8 @@ One function gives both, from the match the index table already makes (`HeldMatc
 | the same pack | leave | replace, `If-Match` the revision shown | left as it is / would replace the held one |
 | the same pack, revision not readable | leave | nothing can be sent | why |
 | the same pack, matched by id only (a descriptor id is missing, or a closure's root could not be read) | leave | replace, or nothing if the revision is not readable | matched by id only |
-| the same pack under another id, whatever holds this one | leave | create, as the row does today; Charter answers `409`, or `412` if this id is taken | held as … |
-| another pack under this id, and the same pack nowhere | create, `If-None-Match: *`; Charter answers `412` | the same | another pack holds this id; it is not replaced |
+| the same pack under another id, whatever holds this one | leave | create while this id is free, as the row does; Charter answers `409`. Nothing is sent if another pack holds this id | held as … |
+| another pack under this id, and the same pack nowhere | nothing is sent, and the list cannot be agreed to | the same | another pack holds this id; it is not replaced from here |
 
 A dependency that is held but not in the index has its own row, `leave`. One that is neither is `none`. Where the index gives no descriptor id, its name is looked up in the index, as the table does.
 

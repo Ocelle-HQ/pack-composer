@@ -94,7 +94,7 @@ stateDiagram-v2
 | What happens | The pack reads | Those after it | Next step the page names |
 |---|---|---|---|
 | all succeeded | Charter's `succeeded` and outcome | none | browse it, or create an activation |
-| request refused (4xx, or Charter's own 503) | refused, with the problem | not sent | what the problem says; for 412: somebody registered it, show the list again; for 412 on an id the row already showed as taken: another pack holds it, asking again gives the same list |
+| request refused (4xx, or Charter's own 503) | refused, with the problem | not sent | what the problem says; for 412: somebody registered it, show the list again |
 | accepted, then `refused` | refused, with the problem | not sent | show what is still missing; for `pack_dependency_out_of_range`: asking again gives the same list, link to the guide |
 | the request got no answer | no answer | not sent | read again what Charter holds |
 | the request got 500, 502 or 504 | no answer, with Charter's problem | not sent | the same |

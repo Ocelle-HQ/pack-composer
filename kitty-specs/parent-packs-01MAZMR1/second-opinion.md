@@ -63,3 +63,18 @@ Two fresh reviewers looked at the finished tree as a maintainer would. What is s
 A fresh reviewer approved these changes: 16 breaks of the new code, of which the three that no test caught change nothing for a correct index; 3,000 random indexes with the same lists and requests as before; and rc.10 tried again. On the finished tree: 560 web UI and 20 host tests, 98 axe checks in the copy with pull request 22, and 1,042 web UI and 39 host tests merged on trial with all nine open branches.
 
 Left as it is: when Charter holds the wanted pack under another id and yet another pack holds its own id, the row names both before agreeing, but after the refusal the page advises only to remove the other pack. Asking for the list again then says that nothing is left to send, because Charter holds the pack.
+
+## After issue 42
+
+On 29 December 2026 the operator decided, as relayed by the orchestrator, that the page no longer offers to replace a pack where Charter holds a different one under the same id, and that this pull request is to match. Issue #42 does it for the index table; its mission, `no-false-replace`, lists what this one needs. What is decided here within that:
+
+| Point | Decision |
+|---|---|
+| The wanted pack's id is taken | No write in its row, with or without others; Preview stays. A list for it, as after a run, cannot be agreed to |
+| The id of a pack that is only built on is taken | The list opens, says so, and cannot be agreed to. The page only ever asks to create there, so that pack could only fail, after the ones before it were registered for good |
+| "Ask Charter for ... alone" in such a list | Not possible, as in every list that cannot be agreed to |
+| The id gets taken after the person agreed | As before: Charter's `412` ends the run, and the next list says so |
+| The wanted pack is held under another id and its own is free | As before: offered as new, with the sentence that Charter refuses a second id. The decision was about another pack under the id |
+| Tests | Those that held the old behaviour change, because the decision they held was replaced; the claims that still hold are kept |
+
+This replaces, in the tables above, what P6 and the landing pass say about a taken id.
