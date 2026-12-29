@@ -5,3 +5,5 @@ One entry per finding: `YYYY-MM-DD · actor · <text>`.
 ---
 
 2026-12-29 · orchestrator · One more read after the one under way, not a new one at once: one Read again on an activation sends seven requests, and a browser sends about six at a time.
+
+2026-12-29 · orchestrator · Breaks of the prototype that no test noticed led to removing code, not to more tests: forgetting an answered read and two checks in the view did nothing.
