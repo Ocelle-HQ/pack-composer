@@ -3,8 +3,8 @@ import { refused, unavailable, type Result } from '../data-access/result';
 import type { HeldPack } from '../state/held-match';
 import { agreed, type RegistrationList } from '../state/registration-list';
 import type { RegistrationRun } from '../state/registration-run';
-import { DIGEST, EVENT_DRIVEN_INDEX, answered, held, listOf, runOf } from '../testing';
-import { agreeLabel, listHeading, listLead, runAnnouncement, runHeading, runLead, showNeedsLabel, showNeedsNote } from './registration-list-words';
+import { DIGEST, EVENT_DRIVEN_INDEX, NOTICES, answered, held, listOf, runOf } from '../testing';
+import { agreeLabel, forceSentence, listHeading, listLead, runAnnouncement, runHeading, runLead, showNeedsLabel, showNeedsNote } from './registration-list-words';
 
 /*
  * Every text in full, so that it can be read as the person reads it: the
@@ -21,6 +21,21 @@ const lacking = (...names: string[]) =>
 const ORDER = 'These are the packs the index names, in the order it publishes them.';
 const REFUSES = 'Charter refuses a pack while a pack it builds on is not held.';
 const NEW_LIST = 'The list is made from what Charter holds now. Nothing of it has been sent yet.';
+
+describe('the sentence on what is in force', () => {
+  const affected = { activationsAffected: ['my-project'] };
+  const none = { activationsAffected: [], locksAdded: [] };
+  const cases: [string, Parameters<typeof forceSentence>[0], string][] = [
+    ['nothing was registered', [], 'as drawn'],
+    ['packs were created', [{ name: 'a', replaced: false, notices: NOTICES }, { name: 'b', replaced: false }], 'as drawn'],
+    ['a pack was replaced', [{ name: 'a', replaced: false, notices: NOTICES }, { name: 'b', replaced: true, notices: none }], 'Activations that use b may have changed.'],
+    ['a pack was replaced and there are notices about it', [{ name: 'b', replaced: true, notices: NOTICES }], 'Activations that use b may have changed. See “What this changes for force”.'],
+    ['a notice names an activation', [{ name: 'a', replaced: false, notices: affected }, { name: 'b', replaced: true }], 'Activations that use a and b may have changed. See “What this changes for force”.'],
+  ];
+  for (const [when, registered, sentence] of cases) {
+    it(`when ${when}`, () => expect(forceSentence(registered, 'as drawn')).toBe(sentence));
+  }
+});
 
 describe('the words of a list', () => {
   const unanswered = (...names: string[]) => new Set(wanting(...names));
@@ -173,6 +188,11 @@ describe('the words of a run', () => {
       expect(runAnnouncement(list, r, stop)).toBe(said);
     });
   }
+
+  it('when a pack that may have been replaced got no answer', () => {
+    const { list, run: r } = run(replacing, 'event-driven', 'noAnswer', unavailable('charter', 'connection reset'));
+    expect(runLead(list, r, false)).toContain('event-driven may or may not be. Activations that use event-driven may have changed. Nothing is sent again by itself.');
+  });
 
   it('when following broke off after Charter accepted the pack', () => {
     const { list, run: r } = run(five, 'writing', 'noAnswer', answered('running'));

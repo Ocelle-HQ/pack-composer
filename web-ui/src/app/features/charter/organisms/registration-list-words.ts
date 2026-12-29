@@ -1,3 +1,4 @@
+import { isBlank } from '../../../ui';
 import type { Problem } from '../data-access/charter.models';
 import type { ListEntry, RegistrationList, RegistrationRun, RunPack } from '../state/registration.state';
 
@@ -12,8 +13,10 @@ export function namesOf(names: readonly string[]): string {
   return names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 }
 
-/** The sentence on what registering does not do, the same before and after a run. */
+/** The sentence on what registering does not do, before a run and after one that ended early. */
 export const NOT_IN_FORCE = 'Registering puts a new pack in force nowhere; an activation does.';
+/** The same beside the next steps. */
+export const NOTHING_IN_FORCE = 'Registering puts nothing in force; an activation does.';
 
 /** What stands above Charter's notices on what a registration changes for force. */
 export const FORCE_NOTICES = 'What this changes for force';
@@ -22,6 +25,33 @@ export const FORCE_NOTICES = 'What this changes for force';
 export function affectsActivation(notices: Readonly<Record<string, unknown>> | undefined): boolean {
   const affected = notices?.['activationsAffected'];
   return Array.isArray(affected) && affected.length > 0;
+}
+
+/** A pack that was registered, or may have been, as far as it matters for what is in force. */
+export interface RegisteredPack {
+  readonly name: string;
+  readonly replaced: boolean;
+  readonly notices?: Readonly<Record<string, unknown>>;
+}
+
+/**
+ * What registering these packs did to what is in force: `otherwise`, unless one
+ * replaced a held pack or Charter names an activation that is affected.
+ */
+export function forceSentence(packs: readonly RegisteredPack[], otherwise: string): string {
+  const changed = packs.filter((p) => p.replaced || affectsActivation(p.notices));
+  if (!changed.length) return otherwise;
+  const see = changed.some((p) => !isBlank(p.notices)) ? ` See “${FORCE_NOTICES}”.` : '';
+  return `Activations that use ${namesOf(changed.map((p) => p.name))} may have changed.${see}`;
+}
+
+/** The packs a run registered, or may have; a replacement without an answer may have been done. */
+export function registeredPacks(run: RegistrationRun): RegisteredPack[] {
+  return run.packs.flatMap(({ agreed: { name, precondition }, state, inHand }) => {
+    if (state === 'noAnswer') return [{ name, replaced: 'ifMatch' in precondition }];
+    const result = inHand?.result?.kind === 'ok' ? inHand.result.data.result : undefined;
+    return state === 'succeeded' ? [{ name, replaced: result?.outcome === 'replaced', notices: result?.notices }] : [];
+  });
 }
 
 /** Why asking for a pack whose id another pack holds comes to nothing. */
@@ -212,7 +242,7 @@ export function runLead(list: RegistrationList, run: RegistrationRun, stopAsked:
     ...unknown.map((name) => `${name} may or may not be${registered.length ? '' : ' registered'}.`),
     ...(registered.length || unknown.length ? [] : ['This run registered no pack.']),
     ...(notSent.length ? [`${namesOf(notSent)} ${notSent.length === 1 ? 'was' : 'were'} not sent.`] : []),
-    `${NOT_IN_FORCE} Nothing is sent again by itself.`,
+    `${forceSentence(registeredPacks(run), NOT_IN_FORCE)} Nothing is sent again by itself.`,
     nextStep(list, run),
     ...ownNotSent(own),
   ].join(' ');

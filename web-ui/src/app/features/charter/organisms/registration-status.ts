@@ -3,9 +3,10 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { RouterLink } from '@angular/router';
 
 import { LoadingIndicator, StructuredValue, ToneBadge, isBlank } from '../../../ui';
+import type { PackRegistrationResult } from '../data-access/charter.models';
 import type { RegistrationInHand } from '../state/registration.state';
 import { ProblemView } from './problem-view';
-import { FORCE_NOTICES, takenId } from './registration-list-words';
+import { FORCE_NOTICES, NOTHING_IN_FORCE, forceSentence, takenId } from './registration-list-words';
 import { toneOf } from './tones';
 
 /**
@@ -84,7 +85,7 @@ import { toneOf } from './tones';
             <nav aria-label="Next" class="flex flex-wrap gap-3 text-sm">
               <a class="underline-offset-4 hover:underline" [routerLink]="['/packs', r.packId]">Browse {{ r.packId }}</a>
               <a class="underline-offset-4 hover:underline" routerLink="/activations/new">Create an activation with it</a>
-              <span class="text-muted-foreground">Registering puts nothing in force; an activation does.</span>
+              <span class="text-muted-foreground">{{ force(r) }}</span>
             </nav>
           }
         }
@@ -139,6 +140,11 @@ export class RegistrationStatusView {
     if (h.end !== 'noAnswer') return 'Charter refused the request';
     return h.accepted ? "Charter's answer to the status read" : "Charter's answer to the request";
   });
+
+  /** What the registration did to what is in force. */
+  protected force({ packId, outcome, notices }: PackRegistrationResult): string {
+    return forceSentence([{ name: packId, replaced: outcome === 'replaced', notices }], NOTHING_IN_FORCE);
+  }
 
   focusHeading(options: FocusOptions): void {
     this.heading().nativeElement.focus(options);

@@ -8,10 +8,12 @@ import type { ListEntry, RegistrationList, RegistrationRun, RunPack, UnreadSourc
 import { ProblemView } from './problem-view';
 import {
   FORCE_NOTICES,
+  NOTHING_IN_FORCE,
   NOT_IN_FORCE,
   affectsActivation,
   agreeLabel,
   counted,
+  forceSentence,
   isTaken,
   listHeading,
   listLead,
@@ -19,6 +21,7 @@ import {
   nothingLeft,
   packInHand,
   problemOf,
+  registeredPacks,
   replacement,
   runHeading,
   runLead,
@@ -291,7 +294,7 @@ interface Row {
                 <a class="underline underline-offset-4" [routerLink]="['/packs', p]">Browse {{ p }}</a>
               }
               <a class="underline underline-offset-4" routerLink="/activations/new">Create an activation with {{ wantedPacks().length === 1 ? 'it' : 'them' }}</a>
-              <span class="text-muted-foreground">Registering puts nothing in force; an activation does.</span>
+              <span class="text-muted-foreground">{{ force() }}</span>
             </nav>
           } @else if (r) {
             <button hlmBtn size="sm" type="button" (click)="showMissing.emit()">Show what is still missing</button>
@@ -433,6 +436,12 @@ export class RegistrationListView {
   );
 
   protected readonly affected = computed(() => this.notices().some((n) => affectsActivation(n.notices)));
+
+  /** What the run did to what is in force. */
+  protected readonly force = computed(() => {
+    const run = this.run();
+    return run && forceSentence(registeredPacks(run), NOTHING_IN_FORCE);
+  });
 
   /** Charter's word for the state of a registration, while it gives one. */
   protected stateOf({ inHand }: RunPack): string | null {

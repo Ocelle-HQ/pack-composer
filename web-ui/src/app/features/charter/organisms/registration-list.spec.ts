@@ -272,6 +272,21 @@ describe('RegistrationListView, in a run', () => {
     expect(render({ list, run: { ...noticed, end: null } }).text()).not.toContain('notice');
   });
 
+  it('says that activations may have changed when the run replaced a pack, whether it completed or ended early', () => {
+    const replacing = listOf([held('foundation'), held('event-driven')]);
+    const replaced = answered('succeeded');
+    if (replaced.kind === 'ok') Object.assign(replaced.data.result!, { outcome: 'replaced', notices: { activationsAffected: ['my-project'] } });
+    const changed = 'Activations that use event-driven may have changed. See “What this changes for force”.';
+    const v = render({ list: replacing, run: runOf(replacing, 4, 'succeeded', replaced, 'completed') });
+    expect(v.text()).toContain(changed);
+    expect(v.text()).not.toContain('Registering puts');
+    TestBed.resetTestingModule();
+    // An odd index: the pack that is replaced comes before others.
+    const early = render({ list: replacing, run: { ...runOf(replacing, 4, 'succeeded', replaced, 'completed'), end: 'stopped' } });
+    expect(early.lead()).toContain(`${changed} Nothing is sent again by itself.`);
+    expect(early.text()).not.toContain('Registering puts');
+  });
+
   it('folds what changes for force into one part, last, which is open only when an activation is affected', () => {
     const run = withNotices(runOf(list, 4, 'succeeded', answered('succeeded'), 'completed'));
     const v = render({ list, run });
