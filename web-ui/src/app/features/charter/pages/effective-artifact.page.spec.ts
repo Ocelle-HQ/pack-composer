@@ -4,7 +4,7 @@ import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 
 import { CharterPort } from '../data-access/charter-port';
 import type { ArtifactEnvelope, EffectiveArtifactDetail } from '../data-access/charter.models';
-import { ok } from '../data-access/result';
+import { ok, type Result } from '../data-access/result';
 import { FixtureCharterPort } from '../testing';
 import { EffectiveArtifactPage } from './effective-artifact.page';
 
@@ -157,6 +157,32 @@ describe('EffectiveArtifactPage', () => {
       ['Revision', 'sha256:aaa'],
       ['Governance fingerprint', 'sha256:fff'],
     ]);
+  });
+
+  it('never pairs the answer for one artefact with the address of another', async () => {
+    const port = new FixtureCharterPort();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideSpartanHlm(), { provide: CharterPort, useValue: port }],
+    });
+    const fixture = TestBed.createComponent(EffectiveArtifactPage);
+    fixture.componentRef.setInput('activationId', 'my-project');
+    fixture.componentRef.setInput('kind', 'directive');
+    fixture.componentRef.setInput('artifactId', 'DIRECTIVE_001');
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(packLink(el)).toBe('/packs/foundation/directive/DIRECTIVE_001');
+
+    let answer!: (result: Result<EffectiveArtifactDetail>) => void;
+    port.effectiveArtifact = () => new Promise((resolve) => (answer = resolve));
+    fixture.componentRef.setInput('artifactId', 'DIRECTIVE_002');
+    fixture.detectChanges();
+    await Promise.resolve();
+    fixture.detectChanges();
+    expect(el.querySelector('header')).toBeNull();
+
+    answer(ok({ kind: 'directive', packId: 'writing', state: 'active' }));
+    await fixture.whenStable();
+    expect(packLink(el)).toBe('/packs/writing/directive/DIRECTIVE_002');
   });
 
   describe('with the fixture port', () => {

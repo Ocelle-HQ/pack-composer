@@ -237,8 +237,9 @@ export interface EffectiveArtifactPage {
  * kind: a mission type is answered in the envelope of a pack's artefact, with
  * none of the members from `state` to `governanceFingerprint`; an asset has no
  * state, reason or required.
- * The activation and the artefact's id are left out here, because not every
- * answer repeats them under one name: take them from what was asked for.
+ * The activation and the artefact's id are left out here: a mission type's
+ * answer has no activation and calls its id `id`. Take both from what was
+ * asked for.
  */
 export interface EffectiveArtifactDetail {
   kind: string;
