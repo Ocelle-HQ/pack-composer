@@ -57,7 +57,8 @@ Guards: focus elsewhere stays, and the tab does not take focus that nothing had.
 |---|---|---|
 | not repaired | light | 19 of 19 fail |
 | before the review of the package | light | 3 more fail: the space bar held across the answer, with and without Shift, and Enter held with Shift |
-| repaired | light and dark | 44 of 44 pass |
+| before the landing review | light | 1 more fails: a row that moves before the activation is read loses the focus of its button |
+| repaired | light and dark | 46 of 46 pass |
 | before that review, with every other check of that branch | light and dark | 84 of 84 pass |
 
 On the code that is not repaired, 18 of the 19 fail with "expect(locator).toBeFocused() failed … Received: inactive", at the pressed button or at what should take its place. "Create activation" fails with "expect(locator).toHaveAttribute(expected) failed", as nothing said that it is unavailable.
