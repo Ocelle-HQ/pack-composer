@@ -2,8 +2,9 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 
 import { CharterPort } from '../data-access/charter-port';
 import type { EffectiveArtifact, EffectiveArtifactPage } from '../data-access/charter.models';
-import type { ActivationList, PresetList, Problem } from '../data-access/charter.models';
+import type { PresetList } from '../data-access/charter.models';
 import { ok, type Result } from '../data-access/result';
+import type { ActivationList, Problem } from '../data-access/charter.models';
 import { deleteAtRevision, performIntent, type ActivationIntent, type ActivationOutcome, type WriteOutcome } from './activation-editor';
 import { charterResource } from './charter-view';
 import { pagedList } from './paged-list';
@@ -97,6 +98,16 @@ export class ActivationState {
   readonly etag = computed(() => this.activation.view().etag ?? null);
   readonly canWrite = computed(() => this.etag() !== null && this.busy() === null);
 
+  /** The packs the stored document builds on, in its order. */
+  readonly rootPackIds = computed(
+    () => this.activation.view().data?.config.packs.map((p) => p.packId) ?? [],
+    { equal: (a, b) => a.length === b.length && a.every((id, i) => id === b[i]) },
+  );
+
+  /** What the stored document selects and excludes, by `kind/id`. */
+  readonly selectedKeys = computed(() => keysOf(this.activation.view().data?.config.selected));
+  readonly excludedKeys = computed(() => keysOf(this.activation.view().data?.config.deactivated));
+
   /**
    * The activation, while Charter refuses to serve it. A signal of its own, so
    * that reading the activation again does not start the list from loading.
@@ -119,16 +130,6 @@ export class ActivationState {
     return id !== undefined && listed?.held && listed.revision !== null ? { activationId: id, revision: listed.revision } : null;
   });
   readonly canDelete = computed(() => this.canWrite() || (this.listedTarget() !== null && this.busy() === null));
-
-  /** The packs the stored document builds on, in its order. */
-  readonly rootPackIds = computed(
-    () => this.activation.view().data?.config.packs.map((p) => p.packId) ?? [],
-    { equal: (a, b) => a.length === b.length && a.every((id, i) => id === b[i]) },
-  );
-
-  /** What the stored document selects and excludes, by `kind/id`. */
-  readonly selectedKeys = computed(() => keysOf(this.activation.view().data?.config.selected));
-  readonly excludedKeys = computed(() => keysOf(this.activation.view().data?.config.deactivated));
 
   select(activationId: string): void {
     if (activationId !== this.activationId()) this.outcome.set(null);
@@ -159,11 +160,11 @@ export class ActivationState {
   /**
    * Deletes the activation at the revision of Charter's list that the person
    * was shown. Two activations can have the same revision, so a target that is
-   * not the activation in hand is not deleted; and an answer that comes after
+   * not the unread activation in hand is not deleted; and an answer that comes after
    * the page went on to another activation is not reported there.
    */
   async deleteListed(target: ListedTarget): Promise<ActivationOutcome | null> {
-    if (target.activationId !== this.activationId() || this.busy() !== null) return null;
+    if (target.activationId !== this.unreadId() || this.busy() !== null) return null;
     this.busy.set('delete');
     try {
       const outcome = await deleteAtRevision(this.port, target.activationId, target.revision);

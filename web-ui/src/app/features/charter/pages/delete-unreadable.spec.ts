@@ -209,6 +209,18 @@ describe('Deleting an activation Charter cannot read', () => {
       expect(deleteButton().disabled).toBe(true);
     });
 
+    it('takes the confirmation back when Charter reads it after all', async () => {
+      await open({ ...unread(PACK_GONE), activations: listed() });
+      await press(deleteButton());
+      expect(text(dialog())).toContain('Charter refused to read this activation');
+      delete answers.activation;
+      buttonIn(el, 'Read again')!.click();
+      await settle();
+      expect(dialog()).toBeNull();
+      expect(await fixture.debugElement.injector.get(ActivationState).deleteListed({ activationId: ID, revision: REVISION })).toBeNull();
+      expect(calls('deleteActivation')).toEqual([]);
+    });
+
     it('is not deleted for a target that names another activation', async () => {
       await open({ ...unread(PACK_GONE), activations: listed() });
       const state = fixture.debugElement.injector.get(ActivationState);

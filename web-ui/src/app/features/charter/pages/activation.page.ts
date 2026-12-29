@@ -24,12 +24,12 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
     AppBreadcrumb,
     CharterViewFrame,
     ConfirmDialog,
-    UnreadActivation,
     PackChooser,
     PresetApply,
     WriteOutcomeView,
     EffectiveTable,
     OfferingTable,
+    UnreadActivation,
     SkippedReportView,
     StructuredValue,
     TensionsReportView,
@@ -232,7 +232,7 @@ export class ActivationPage {
     effect(() => this.state.select(this.activationId()));
     effect(() => {
       const target = this.deleteTarget();
-      if (target && target.activationId !== this.activationId()) this.confirmDelete.set(false);
+      if (target && target.activationId !== this.state.unreadId()) this.confirmDelete.set(false);
     });
   }
 
