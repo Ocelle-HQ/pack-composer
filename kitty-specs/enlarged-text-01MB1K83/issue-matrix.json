@@ -1,7 +1,7 @@
 {
   "rows": {
     "#57": {
-      "evidence_ref": "<link or commit>",
+      "evidence_ref": "fix(web-ui): keep pages inside a narrow window when text is enlarged; e2e/enlarged-text.spec.ts in research/browser-checks.patch",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -9,8 +9,8 @@
       "scope": null,
       "source_file": "spec.md",
       "title": "<fill at WP-implementation time>",
-      "verdict": "unknown",
-      "wp": null
+      "verdict": "fixed",
+      "wp": "WP01"
     }
   },
   "schema_version": 1
