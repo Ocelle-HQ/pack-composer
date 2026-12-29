@@ -53,10 +53,10 @@ index 0000000..482a1a1
 +}
 diff --git a/web-ui/e2e/top-bar.spec.ts b/web-ui/e2e/top-bar.spec.ts
 new file mode 100644
-index 0000000..ee46993
+index 0000000..9cbc6c3
 --- /dev/null
 +++ b/web-ui/e2e/top-bar.spec.ts
-@@ -0,0 +1,261 @@
+@@ -0,0 +1,264 @@
 +import { expect, test, type Page } from '@playwright/test';
 +
 +/**
@@ -201,7 +201,7 @@ index 0000000..ee46993
 +  }
 +});
 +
-+/** Goes through the page with Tab and back, and names every focused element that starts under the bar. */
++/** Goes through the page with Tab and back, and names every focused element that the bar covers. */
 +async function underTheBar(page: Page): Promise<string[]> {
 +  const found = new Set<string>();
 +  let looked = 0;
@@ -213,7 +213,10 @@ index 0000000..ee46993
 +        if (!element?.closest('main')) return null;
 +        const bar = document.querySelector('header')!.getBoundingClientRect().bottom;
 +        const name = element.getAttribute('aria-label') ?? element.textContent.trim().slice(0, 40);
-+        return { name, covered: element.getBoundingClientRect().top < bar };
++        const { top, bottom, height } = element.getBoundingClientRect();
++        // What is higher than the room below the bar, such as a long table, cannot be below it as a whole.
++        const higher = height > innerHeight - Math.max(0, bar);
++        return { name, covered: higher ? bottom <= bar : top < bar };
 +      });
 +      if (!focus) continue;
 +      looked++;
