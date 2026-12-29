@@ -21,7 +21,8 @@ What it does today:
 
 - **Connect**: which Charter answers, its service and contract versions, and whether the host holds a token.
 - **Browse the offering**: the packs Charter holds, in its order, with their registration state and dependencies, and
-  the pack closures Charter refuses.
+  the pack closures Charter refuses. The packs can also be shown as a picture of which pack depends on which. A chosen
+  pack names the dependencies it declares and the packs that declare it.
 - **Browse a pack**: its artefacts by kind (directives, tactics, agent profiles, skills, mission types and the rest),
   its presets and its document; an artefact's body and references; a mission type's steps and lifecycle, in the order
   Charter gives them.
