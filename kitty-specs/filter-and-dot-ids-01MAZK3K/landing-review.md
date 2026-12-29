@@ -1,7 +1,7 @@
 # Landing review: filter-and-dot-ids
 
 The last check before the clean branch is offered for a pull request. Commit ids of the clean branch: `4166a70` (#31) and
-`107f901` (#32).
+`82c82ff` (#32).
 
 ## Each commit alone
 
@@ -10,7 +10,7 @@ Each in a fresh clone after `npm ci`. The base has 77 web UI tests and 20 host t
 | Commit | Web UI tests | Host tests | Production build |
 |---|---|---|---|
 | `4166a70` | 85 pass | 20 pass | passes, no budget warning |
-| `107f901` | 85 pass | 39 pass | passes, no budget warning |
+| `82c82ff` | 85 pass | 39 pass | passes, no budget warning |
 
 Of the 27 new tests, 20 fail on the unfixed code on the assertion they are about; 7 are guards, each proved by breaking
 the code it guards. See `red-proof.md`.
@@ -26,7 +26,7 @@ Merged on `main` at `8d72e3f` in this order, then tested as one tree:
 | `claude/16-test-gaps` | `d9e075e` |
 | `claude/explorer-fixes` | `4686a20` |
 | `claude/markdown-fixes` | `b806dec` |
-| `claude/filter-and-dot-ids` | `107f901` with the Spec Kitty files |
+| `claude/filter-and-dot-ids` | `82c82ff` with the Spec Kitty files |
 
 - 0 conflicts, and the Spec Kitty project files are the same in all of them.
 - 405 web UI tests, 39 host tests and 46 browser accessibility checks pass, and the production build passes. Without this
@@ -53,6 +53,14 @@ Two fresh reviewers: one for correctness and security, one for design and wordin
 After that repair, 4,000 made-up addresses (dots, encoded separators, backslashes, control characters, queries) were sent
 to the host of `main` and to this one. 436 answers differ. Each is a 404 that became the page, at an address with the shape
 of a pack, an activation or an artefact.
+
+## Maintainer's pass on the open pull request
+
+Approved, with one minor finding.
+
+| Finding | Outcome |
+|---|---|
+| The test with a query stayed green when the query was not cut off before the address is judged | the query holds an encoded slash now, and the test fails without the cut (404 !== 200); no product file changed, and the number of tests is the same |
 
 ## Still needed, still fitting
 

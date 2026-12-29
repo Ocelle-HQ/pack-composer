@@ -33,6 +33,7 @@ On the unfixed code 14 tests fail and 5 pass.
 | Test | Red on | Message seen |
 |---|---|---|
 | The page is answered at each of 14 addresses: a pack, an activation and an artefact of either, with a dot, ending like a file name, with a slash at the end, with a query, and with `@`, `:`, two dots at the front or an encoded dot in the id | unfixed | 404 !== 200 |
+| the same, the address with a query that holds an encoded slash | break: the query not cut off | 404 !== 200 |
 | guard: a file is served as itself | break: the page before the lookup | 404 !== 200 |
 | guard: a missing file is never the page | break: always the page | /main-OLD456.js 200 !== 404 |
 | the same | break: extension read before decoding | /main-OLD456%2ejs 200 !== 404 |
