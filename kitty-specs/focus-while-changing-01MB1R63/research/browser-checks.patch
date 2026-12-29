@@ -1,9 +1,9 @@
 diff --git a/web-ui/e2e/focus-while-changing.spec.ts b/web-ui/e2e/focus-while-changing.spec.ts
 new file mode 100644
-index 0000000..58b1590
+index 0000000..f41b713
 --- /dev/null
 +++ b/web-ui/e2e/focus-while-changing.spec.ts
-@@ -0,0 +1,346 @@
+@@ -0,0 +1,375 @@
 +import { expect, test, type Locator, type Page } from '@playwright/test';
 +import axe, { type AxeResults } from 'axe-core';
 +
@@ -177,6 +177,32 @@ index 0000000..58b1590
 +  expect(await fake(page, (f) => f.sent)).toEqual(['excludeArtifact', 'reactivateArtifact']);
 +});
 +
++for (const shift of ['', 'Shift+'])
++  test(`a space bar that is held across the answer presses nothing${shift && ', with Shift'}`, async ({ page }) => {
++    await open(page, PAGE, 'app-activation-page');
++    await button(page, EXCLUDE).focus();
++    await page.keyboard.press('Enter');
++    await expectHeld(page, button(page, EXCLUDE));
++    if (shift) await page.keyboard.down('Shift');
++    await page.keyboard.down('Space');
++    await page.keyboard.down('Space');
++    await answer(page, 'ok');
++    await page.keyboard.down('Space');
++    await page.keyboard.up('Space');
++    expect(await fake(page, (f) => f.sent)).toEqual(['excludeArtifact']);
++  });
++
++test('a key that is held down with Shift sends one change', async ({ page }) => {
++  await open(page, PAGE, 'app-activation-page');
++  await button(page, EXCLUDE).focus();
++  await page.keyboard.down('Shift');
++  await page.keyboard.down('Enter');
++  await answer(page, 'ok');
++  await page.keyboard.down('Enter');
++  await page.keyboard.up('Enter');
++  expect(await fake(page, (f) => f.sent)).toEqual(['excludeArtifact']);
++});
++
 +test('the focus stays with the artefact when its row moves', async ({ page }) => {
 +  await open(page, PAGE, 'app-activation-page');
 +  await button(page, EXCLUDE).focus();
@@ -315,7 +341,10 @@ index 0000000..58b1590
 +});
 +
 +test('Create activation keeps the focus', async ({ page }) => {
-+  await open(page, '/activations/new', 'app-new-activation-page');
++  // By the link that leads there: its address is another one on some branches.
++  await page.goto('/activations');
++  const there = await page.locator('main a[href$="/new"]').first().getAttribute('href');
++  await open(page, there!, 'app-new-activation-page');
 +  await page.getByRole('checkbox', { name: /^foundation / }).check();
 +  const create = button(page, 'Create activation');
 +  // A button that is still disabled does not take the focus.

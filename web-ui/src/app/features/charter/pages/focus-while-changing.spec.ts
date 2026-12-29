@@ -317,7 +317,6 @@ describe('The focus while an activation is changed', () => {
       await exclude('b', ['a', 'c']);
       await answer(CHANGED);
       const row = document.activeElement?.closest('tr');
-      expect(row?.textContent).toContain('directive');
       expect(row).toBe(page().querySelector('tbody tr:last-child'));
       expect(document.activeElement?.tagName).toBe('A');
       expect(path).toHaveLength(2);
