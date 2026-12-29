@@ -65,4 +65,4 @@ intent: A rule
 enforcement: advisory
 ```
 
-What Charter answers in steps 1 to 5 was recorded from the real service (`research.md`). The page's side is not built yet.
+What Charter answers in steps 1 to 5 was recorded from the real service (`research.md`). All six steps were then done with the finished page, the real host, Charter rc.10 and the archives of the real release: every request was create-only, `writing` in step 3 stayed the other one's, and going on from the new list registered the three packs that were left.

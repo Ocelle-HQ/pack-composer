@@ -157,3 +157,7 @@ One fresh reviewer, planning, ten findings: revise. All folded into the work pac
 ## Review of WP04
 
 Two fresh reviewers, both: reject. The worst: a double click on "Register with n others…" could register or replace the pack of another row, because the list pushes the table down under the pointer. NFR-001 changed: opening and closing a list scroll mouse users too, since a list that opens out of sight looks like a button that does nothing. NFR-002 got one more moment. All findings are in the review record of WP04.
+
+## Review of WP05, and the page against a real Charter
+
+One fresh reviewer: reject. A refusal can be about a pack other than one's own, so the page no longer says who asks for the missing pack. The six steps of `quickstart.md` were done with the real service and the published archives. That showed one thing no fixture had: Charter gives a notice for every pack, and these pushed the next steps of a finished run out of view. They now stand before the notices, as in the approved picture.
