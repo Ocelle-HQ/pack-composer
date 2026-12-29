@@ -46,13 +46,13 @@
     },
     {
       "criterion_id": "FR-005",
-      "description": "Verify FR-005 is satisfied",
+      "description": "A tension shows its condition, reason and what reconciles it",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "web-ui/src/app/features/charter/organisms/node-relations.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T04:31:36.622888+00:00",
+      "notes": "No recorded tension has a condition; that part rests on an answer made by hand"
     },
     {
       "criterion_id": "FR-006",
