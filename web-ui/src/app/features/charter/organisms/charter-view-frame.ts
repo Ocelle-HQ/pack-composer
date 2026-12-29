@@ -1,8 +1,9 @@
-import { Component, input, output } from '@angular/core';
+import { Component, ElementRef, Injector, afterNextRender, effect, inject, input, output, untracked, viewChild } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 import { AnnouncedNote, EmptyState, ErrorState, LoadingIndicator } from '../../../ui';
 import type { CharterView } from '../state/charter-view';
+import { focusPart } from './focus-part';
 import { ProblemView } from './problem-view';
 
 /**
@@ -10,7 +11,8 @@ import { ProblemView } from './problem-view';
  * loading, empty, refused (Charter's problem, rendered) and unavailable
  * (Charter or the host could not answer, which is not the same as empty).
  * Projects its content only when ready. While the same thing is read again,
- * it says so above whatever it shows.
+ * it says so above whatever it shows. Focus on something that an answer takes
+ * away, such as the button that asks again, is not lost.
  */
 @Component({
   selector: 'app-charter-view-frame',
@@ -31,10 +33,11 @@ import { ProblemView } from './problem-view';
       }
       @case ('refused') {
         <app-problem-view [problem]="v.problem!" [context]="refusedContext()" />
-        <button hlmBtn size="sm" variant="outline" type="button" class="mt-2" (click)="retry.emit()">Read it again</button>
+        <button #again hlmBtn size="sm" variant="outline" type="button" class="mt-2" (click)="retry.emit()">Read it again</button>
       }
       @case ('unavailable') {
         <app-error-state
+          #again
           [message]="unavailableMessage(v)"
           retryLabel="Try again"
           (retry)="retry.emit()"
@@ -65,5 +68,30 @@ export class CharterViewFrame {
       default:
         return v.reason ?? 'The local host could not answer.';
     }
+  }
+
+  private readonly again = viewChild<string, ElementRef<HTMLElement>>('again', { read: ElementRef });
+
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const injector = inject(Injector);
+    // This runs before the answer is drawn, while what it takes away is still there.
+    effect(() => {
+      // Content stays while the section is ready, and looks after its own focus.
+      const contentGoes = this.view().status !== 'ready';
+      const { activeElement, body } = host.ownerDocument;
+      const goes = contentGoes ? host : untracked(this.again)?.nativeElement;
+      if (!goes?.contains(activeElement)) return;
+      afterNextRender(
+        () => {
+          // Still where it was, or on what somebody else chose.
+          if (host.ownerDocument.activeElement !== body) return;
+          const next = this.again()?.nativeElement;
+          if (next) (next.querySelector('button') ?? next).focus({ preventScroll: true });
+          else focusPart(host, "Charter's answer");
+        },
+        { injector },
+      );
+    });
   }
 }
