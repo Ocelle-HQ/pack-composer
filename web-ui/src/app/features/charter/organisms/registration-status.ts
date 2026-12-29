@@ -37,8 +37,18 @@ import { toneOf } from './tones';
       }
       @if (h.stale) {
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-caution-border bg-caution-surface p-3 text-sm" role="alert">
-          <span>Charter's copy of this pack changed since this page read it. Nothing was registered. Read what Charter holds, then decide.</span>
-          <button hlmBtn size="sm" type="button" (click)="reread.emit()">Read it again</button>
+          @switch (afterStale()) {
+            @case ('unread') {
+              <span>What Charter holds under this id changed since this page read it. Nothing was registered. Read what Charter holds, then decide.</span>
+              <button hlmBtn size="sm" type="button" (click)="reread.emit()">Read it again</button>
+            }
+            @case ('reading') {
+              <span>What Charter holds under this id changed since this page read it. Nothing was registered.</span>
+            }
+            @case ('read') {
+              <span>Nothing was registered, because what Charter holds under this id had changed. This page has read it again since: check what it shows now, then decide.</span>
+            }
+          }
         </div>
       }
       @if (status(); as s) {
@@ -105,6 +115,8 @@ import { toneOf } from './tones';
 })
 export class RegistrationStatusView {
   readonly inHand = input.required<RegistrationInHand>();
+  /** How reading what Charter holds stands after a stale refusal: it is asked for only while unread. */
+  readonly afterStale = input.required<'unread' | 'reading' | 'read'>();
   readonly reread = output<void>();
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
   protected tone = toneOf;

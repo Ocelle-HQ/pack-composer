@@ -36,7 +36,7 @@ import { RegistrationState, type RegistrationRequest } from '../state';
 
     <div aria-live="polite">
       @if (state.inHand(); as h) {
-        <app-registration-status [inHand]="h" (reread)="state.reread()" />
+        <app-registration-status [inHand]="h" [afterStale]="state.afterStale()" (reread)="readAgain(toStatus)" />
       }
     </div>
 
@@ -109,19 +109,20 @@ export class RegistrationPage {
   private readonly injector = inject(Injector);
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
   private readonly status = viewChild(RegistrationStatusView);
-  /** Whether the holdings are being read because the person pressed "Read it again". */
-  private asked = false;
+  /** Where focus goes if the answer to a "Read it again" the person pressed takes it away; null when they pressed none. */
+  private asked: ((options: FocusOptions) => void) | null = null;
 
   constructor() {
-    // The answer may take that button away: focus that fell to the body with it moves to the heading.
+    // The answer may take that button away: focus that fell to the body with it moves to a heading.
     effect(() => {
       const { refreshing } = this.state.holdingsView();
-      if (!this.asked || refreshing) return;
-      this.asked = false;
+      const move = this.asked;
+      if (!move || refreshing) return;
+      this.asked = null;
       untracked(() =>
         afterNextRender(
           () => {
-            if (this.document.activeElement === this.document.body) this.heading().nativeElement.focus({ preventScroll: true });
+            if (this.document.activeElement === this.document.body) move({ preventScroll: true });
           },
           { injector: this.injector },
         ),
@@ -129,8 +130,11 @@ export class RegistrationPage {
     });
   }
 
-  protected readAgain(): void {
-    this.asked = true;
+  private readonly toHeading = (options: FocusOptions) => this.heading().nativeElement.focus(options);
+  protected readonly toStatus = (options: FocusOptions) => this.status()?.focusHeading(options);
+
+  protected readAgain(move = this.toHeading): void {
+    this.asked = move;
     this.state.reread();
   }
 

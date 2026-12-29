@@ -176,6 +176,17 @@ export class RegistrationState {
   /** A registration can be sent once what Charter holds is known and not being read again, and none is being followed. */
   readonly canSubmit = computed(() => !this.busy() && this.held() !== null && !this.holdings.view().refreshing);
 
+  /**
+   * How reading what Charter holds stands after a stale refusal. The refusal
+   * itself starts that read and nothing is sent during one, so once none is
+   * under way, it is in. A pack that nothing would be sent for is unread.
+   */
+  readonly afterStale = computed<'unread' | 'reading' | 'read'>(() => {
+    const held = this.held();
+    if (!held || !preconditionFor(this.inHand()?.packId ?? '', held)) return 'unread';
+    return this.holdings.view().refreshing ? 'reading' : 'read';
+  });
+
   /** What Charter holds, by pack id, with the revision read; null while that is not known. */
   readonly held = computed<ReadonlyMap<string, HeldPack> | null>(() => {
     const v = this.holdings.view();
