@@ -215,42 +215,67 @@ export function noAnswerReason({ agreed: { name }, inHand }: RunPack): string {
   }
 }
 
-/** Whether another pack holds the id of the pack in hand, as the list already said. */
-function inHandIsTaken(list: RegistrationList, run: RegistrationRun): boolean {
-  const entry = list.entries.find((e) => e.key === packInHand(run).agreed.key);
-  return !!entry && isTaken(entry);
+/** What comes next after a run that ended early. */
+interface NextStep {
+  readonly says: string;
+  /** Whether asking for the same packs again may fare better without anybody doing something else first. */
+  readonly mayHelp: boolean;
+}
+
+/** Charter's codes for a pack that is not held; the index names what a pack depends on, not its parent. */
+const MISSING = ['pack_dependency_unknown', 'pack_parent_unresolved'];
+/** With these a 5xx stands for something that stays until somebody changes it: a kind of source that is off, a stored pack that cannot be read. */
+const LASTING = ['pack_source_unavailable', 'pack_unreadable'];
+
+/** What the person can do after a run that ended early. Each sentence has to hold whatever happened in Charter since the list was made. */
+function nextStep(list: RegistrationList, run: RegistrationRun): NextStep {
+  if (run.end === 'noAnswer') return { says: 'Show what is still missing to read again what Charter holds.', mayHelp: true };
+  const goOn = 'To go on, look at what is still missing and agree again.';
+  const pack = packInHand(run);
+  const problem = problemOf(pack);
+  const { key, name, precondition } = pack.agreed;
+  if (run.end !== 'refused' || !problem) return { says: goOn, mayHelp: true };
+
+  if (problem.status === 412) {
+    const entry = list.entries.find((e) => e.key === key);
+    if (entry && isTaken(entry)) return { says: takenId(name), mayHelp: false };
+    const what = 'ifMatch' in precondition ? `${name} was changed or removed in Charter` : `A pack was registered as ${name}`;
+    return { says: `${what} after the list was made, and was not replaced. ${goOn}`, mayHelp: true };
+  }
+  if (problem.retryable || (problem.status >= 500 && !LASTING.includes(problem.code ?? ''))) return { says: goOn, mayHelp: true };
+
+  const faults = (problem.violations?.length ? problem.violations : [problem]).map((f) => f.code ?? '');
+  if (faults.includes('pack_dependency_out_of_range')) {
+    return {
+      says: 'Charter holds a pack that does not fit, and a list leaves it as it is: asking again helps only once that pack has changed or was removed. The README says what can be done, under "Registering packs".',
+      mayHelp: false,
+    };
+  }
+  const inNoIndex = list.entries.filter((e) => e.action.kind === 'none' && e.askedBy.some((a) => a.name === name)).map((e) => e.name ?? e.key);
+  if (faults.includes('pack_dependency_unknown') && inNoIndex.length) {
+    return {
+      says: `${name} builds on ${namesOf(inNoIndex)}, which ${inNoIndex.length === 1 ? 'is' : 'are'} not in this index; asking again does not add ${itOrThem(inNoIndex)}.`,
+      mayHelp: false,
+    };
+  }
+  if (faults.every((code) => MISSING.includes(code))) {
+    return {
+      says: `A pack that ${name} builds on was not held. Look at what is still missing, and agree again if the list would register it.`,
+      mayHelp: faults.includes('pack_dependency_unknown'),
+    };
+  }
+  if (problem.code === 'registration_conflict') {
+    return {
+      says: 'Look at what is still missing: a pack that Charter holds under another id by now is left out of the list. Otherwise asking again helps only once what Charter names below has changed.',
+      mayHelp: true,
+    };
+  }
+  return { says: 'Asking again helps only once what Charter names below has changed.', mayHelp: false };
 }
 
 /** Whether the same list can fare better when it is agreed to again; false where Charter refused for a reason that asking does not change. */
 export function askingAgainMayHelp(list: RegistrationList, run: RegistrationRun): boolean {
-  const problem = problemOf(packInHand(run));
-  if (run.end !== 'refused' || !problem) return true;
-  if (problem.status === 412) return !inHandIsTaken(list, run);
-  return !!problem.retryable || problem.status === 503;
-}
-
-/** What the person can do after a run that ended early, and whether asking again can help. */
-function nextStep(list: RegistrationList, run: RegistrationRun): string {
-  if (run.end === 'noAnswer') return 'Show what is still missing to read again what Charter holds.';
-  const goOn = 'To go on, look at what is still missing and agree again.';
-  const pack = packInHand(run);
-  const problem = problemOf(pack);
-  const { name, precondition } = pack.agreed;
-  if (askingAgainMayHelp(list, run)) {
-    if (run.end !== 'refused' || problem?.status !== 412) return goOn;
-    const what = 'ifMatch' in precondition ? 'changed in Charter' : 'registered';
-    return `${name} was ${what} after the list was made, and was not replaced. ${goOn}`;
-  }
-  if (problem?.status === 412) return takenId(name);
-  const says = (code: string) => [problem, ...(problem?.violations ?? [])].some((p) => p?.code === code);
-  if (says('pack_dependency_out_of_range')) {
-    return 'Held packs are left as they are, also the one Charter names: asking again helps only once that one has changed. The README says what remains, under "Registering packs".';
-  }
-  const inNoIndex = list.entries.filter((e) => e.action.kind === 'none' && e.askedBy.some((a) => a.name === name)).map((e) => e.name ?? e.key);
-  if (says('pack_dependency_unknown') && inNoIndex.length) {
-    return `${name} builds on ${namesOf(inNoIndex)}, which ${inNoIndex.length === 1 ? 'is' : 'are'} not in this index; asking again does not add ${itOrThem(inNoIndex)}.`;
-  }
-  return 'Asking again helps only once what Charter names below has changed.';
+  return nextStep(list, run).mayHelp;
 }
 
 export function runLead(list: RegistrationList, run: RegistrationRun, stopAsked: boolean, own: string | null = null, toSend: string | null = null): string {
@@ -273,7 +298,7 @@ export function runLead(list: RegistrationList, run: RegistrationRun, stopAsked:
     ...(registered.length || unknown.length ? [] : ['This run registered no pack.']),
     ...(notSent.length ? [`${namesOf(notSent)} ${notSent.length === 1 ? 'was' : 'were'} not sent.`] : []),
     `${forceSentence(registeredPacks(run), NOT_IN_FORCE)} Nothing is sent again by itself.`,
-    nextStep(list, run),
+    nextStep(list, run).says,
     ...ownNotSent(own, toSend),
   ].join(' ');
 }
@@ -299,7 +324,7 @@ export function runAnnouncement(list: RegistrationList, run: RegistrationRun, st
   }[run.end];
   const notSent = namesIn(run, 'notSent').length;
   const counts = [registeredCount(run), notSent ? `${notSent} not sent` : null].filter((c) => c);
-  return [why, ...(counts.length ? [`${counts.join(', ')}.`] : []), nextStep(list, run), ...ownNotSent(own)].join(' ');
+  return [why, ...(counts.length ? [`${counts.join(', ')}.`] : []), nextStep(list, run).says, ...ownNotSent(own)].join(' ');
 }
 
 export function stopping(run: RegistrationRun): string {

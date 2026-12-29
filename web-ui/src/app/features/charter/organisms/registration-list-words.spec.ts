@@ -81,6 +81,8 @@ describe('the words of a run', () => {
   const FORCE = 'Registering puts a new pack in force nowhere; an activation does. Nothing is sent again by itself.';
   const GO_ON = 'To go on, look at what is still missing and agree again.';
   const CHANGED = 'Asking again helps only once what Charter names below has changed.';
+  const MISSED = 'A pack that writing builds on was not held. Look at what is still missing, and agree again if the list would register it.';
+  const CONFLICT = 'Look at what is still missing: a pack that Charter holds under another id by now is left out of the list. Otherwise asking again helps only once what Charter names below has changed.';
   const READ = 'Show what is still missing to read again what Charter holds.';
   const LAST_THREE = 'refactoring, architecture and event-driven were not sent.';
 
@@ -150,17 +152,17 @@ describe('the words of a run', () => {
       'Stopped at writing: 1 of 5 packs registered', `testing stays registered; nothing is removed here. ${LAST_THREE} ${FORCE} ${CHANGED}`,
       `Charter refused writing, 2 of 5: Pack source refused. 1 of 5 packs registered, 3 not sent. ${CHANGED}`],
     ['the pack is held by now', run(all, 'foundation', 'refused', changed),
-      'Stopped at foundation: 0 of 6 packs registered', `This run registered no pack. testing, writing, ${LAST_THREE} ${FORCE} foundation was registered after the list was made, and was not replaced. ${GO_ON}`,
-      `Charter refused foundation, 1 of 6: Precondition Failed. 0 of 6 packs registered, 5 not sent. foundation was registered after the list was made, and was not replaced. ${GO_ON}`],
+      'Stopped at foundation: 0 of 6 packs registered', `This run registered no pack. testing, writing, ${LAST_THREE} ${FORCE} A pack was registered as foundation after the list was made, and was not replaced. ${GO_ON}`,
+      `Charter refused foundation, 1 of 6: Precondition Failed. 0 of 6 packs registered, 5 not sent. A pack was registered as foundation after the list was made, and was not replaced. ${GO_ON}`],
     ['the pack to replace changed', run(replacing, 'event-driven', 'refused', changed),
-      'Stopped at event-driven: 4 of 5 packs registered', `testing, writing, refactoring and architecture stay registered; nothing is removed here. ${FORCE} event-driven was changed in Charter after the list was made, and was not replaced. ${GO_ON}`,
-      `Charter refused event-driven, 5 of 5: Precondition Failed. 4 of 5 packs registered. event-driven was changed in Charter after the list was made, and was not replaced. ${GO_ON}`],
+      'Stopped at event-driven: 4 of 5 packs registered', `testing, writing, refactoring and architecture stay registered; nothing is removed here. ${FORCE} event-driven was changed or removed in Charter after the list was made, and was not replaced. ${GO_ON}`,
+      `Charter refused event-driven, 5 of 5: Precondition Failed. 4 of 5 packs registered. event-driven was changed or removed in Charter after the list was made, and was not replaced. ${GO_ON}`],
     ['another pack holds the id', run(taken, 'writing', 'refused', changed),
       'Stopped at writing: 1 of 5 packs registered', `testing stays registered; nothing is removed here. ${LAST_THREE} ${FORCE} Another pack holds the id writing and was not replaced. Asking again gives the same refusal while it does. To register this one, first remove the other pack through Charter; the README says how, under "Registering packs".`,
       'Charter refused writing, 2 of 5: Precondition Failed. 1 of 5 packs registered, 3 not sent. Another pack holds the id writing and was not replaced. Asking again gives the same refusal while it does. To register this one, first remove the other pack through Charter; the README says how, under "Registering packs".'],
     ...(['pack_dependency_out_of_range', null] as const).map((own): [string, ReturnType<typeof run>, string, string, string] => {
       const title = own ? 'Refused' : 'Several faults';
-      const next = 'Held packs are left as they are, also the one Charter names: asking again helps only once that one has changed. The README says what remains, under "Registering packs".';
+      const next = 'Charter holds a pack that does not fit, and a list leaves it as it is: asking again helps only once that pack has changed or was removed. The README says what can be done, under "Registering packs".';
       return [`a held pack is out of range, ${own ? 'as the problem itself' : 'among several faults'}`,
         run(five, 'testing', 'refused', own ? refusedWith(own) : faults('manifest_invalid', 'pack_dependency_out_of_range')),
         'Stopped at testing: 0 of 5 packs registered', `This run registered no pack. writing, ${LAST_THREE} ${FORCE} ${next}`,
@@ -172,9 +174,13 @@ describe('the words of a run', () => {
     ['several packs in no index are missing', run(listOf([F], { index: lacking('lost', 'gone') }), 'testing', 'refused', faults('pack_dependency_unknown')),
       'Stopped at testing: 0 of 5 packs registered', `This run registered no pack. writing, ${LAST_THREE} ${FORCE} testing builds on lost and gone, which are not in this index; asking again does not add them.`,
       'Charter refused testing, 1 of 5: Several faults. 0 of 5 packs registered, 4 not sent. testing builds on lost and gone, which are not in this index; asking again does not add them.'],
-    ['a pack it builds on is gone, but is in the index', run(listOf([F], { index: lacking('lost') }), 'writing', 'refused', refusedWith('pack_dependency_unknown')),
-      'Stopped at writing: 1 of 5 packs registered', `testing stays registered; nothing is removed here. ${LAST_THREE} ${FORCE} ${CHANGED}`,
-      `Charter refused writing, 2 of 5: Refused. 1 of 5 packs registered, 3 not sent. ${CHANGED}`],
+    ...(['pack_dependency_unknown', 'pack_parent_unresolved'] as const).map((code): [string, ReturnType<typeof run>, string, string, string] =>
+      [`a pack it builds on was removed meanwhile (${code})`, run(listOf([F], { index: lacking('lost') }), 'writing', 'refused', refusedWith(code)),
+        'Stopped at writing: 1 of 5 packs registered', `testing stays registered; nothing is removed here. ${LAST_THREE} ${FORCE} ${MISSED}`,
+        `Charter refused writing, 2 of 5: Refused. 1 of 5 packs registered, 3 not sent. ${MISSED}`]),
+    ['Charter holds it under another id by now', run(five, 'writing', 'refused', refusedWith('registration_conflict')),
+      'Stopped at writing: 1 of 5 packs registered', `testing stays registered; nothing is removed here. ${LAST_THREE} ${FORCE} ${CONFLICT}`,
+      `Charter refused writing, 2 of 5: Refused. 1 of 5 packs registered, 3 not sent. ${CONFLICT}`],
   ];
   for (const [when, { list, run: r, stop }, heading, lead, said] of runs) {
     it(`when ${when}`, () => {
@@ -190,17 +196,27 @@ describe('the words of a run', () => {
     ['the pack changed since the list was made', run(five, 'writing', 'refused', changed), true],
     ['Charter says that it may be retried', run(five, 'writing', 'refused', refused({ ...DIGEST, retryable: true })), true],
     ['Charter was not able to take it', run(five, 'writing', 'refused', refused({ title: 'Unavailable', status: 503 })), true],
+    ["the archive's host did not answer", run(five, 'writing', 'refused', answered('refused', { problem: { title: 'Bad Gateway', status: 502 } })), true],
+    ['Charter took too long over it', run(five, 'writing', 'refused', answered('refused', { problem: { title: 'Timed out', status: 504, code: 'registration_timed_out' } })), true],
+    ['a pack it builds on was removed meanwhile', run(five, 'writing', 'refused', refusedWith('pack_dependency_unknown')), true],
+    ['several were, or its parent too', run(five, 'writing', 'refused', faults('pack_dependency_unknown', 'pack_parent_unresolved')), true],
+    ['Charter holds it under another id by now', run(five, 'writing', 'refused', refusedWith('registration_conflict')), true],
+    ['only its parent is missing, which the index does not name', run(five, 'writing', 'refused', refusedWith('pack_parent_unresolved')), false],
+    ['there are other faults beside a missing pack', run(five, 'writing', 'refused', faults('pack_dependency_unknown', 'manifest_invalid')), false],
     ['Charter refused it', run(five, 'writing', 'refused', refused(DIGEST)), false],
+    ['this kind of source is switched off', run(five, 'writing', 'refused', refused({ title: 'Off', status: 503, code: 'pack_source_unavailable' })), false],
+    ['Charter cannot read a pack it holds', run(five, 'writing', 'refused', answered('refused', { problem: { title: 'Pack unreadable', status: 500, code: 'pack_unreadable' } })), false],
     ['Charter says that it is not to be retried', run(five, 'writing', 'refused', answered('refused', { problem: { ...DIGEST, retryable: false } })), false],
     ['another pack holds the id', run(taken, 'writing', 'refused', changed), false],
     ['a held pack is out of range', run(five, 'writing', 'refused', refusedWith('pack_dependency_out_of_range')), false],
+    ['a held pack is out of range and another is missing', run(five, 'writing', 'refused', faults('pack_dependency_out_of_range', 'pack_dependency_unknown')), false],
     ['a pack in no index is missing', run(listOf([F], { index: lacking('lost') }), 'testing', 'refused', refusedWith('pack_dependency_unknown')), false],
   ];
   for (const [when, { list, run: r }, helps] of again) {
     it(`${helps ? 'advises' : 'does not advise'} to ask again when ${when}`, () => {
       expect(askingAgainMayHelp(list, r)).toBe(helps);
-      // Another sentence says what comes next where asking again would not help by itself.
-      expect([GO_ON, READ].some((advice) => runLead(list, r, false).includes(advice))).toBe(helps);
+      const says = runLead(list, r, false);
+      expect((helps ? [CHANGED] : [GO_ON, READ]).filter((advice) => says.includes(advice))).toEqual([]);
     });
   }
 
