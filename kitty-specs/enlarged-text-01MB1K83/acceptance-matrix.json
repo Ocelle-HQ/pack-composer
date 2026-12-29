@@ -29,9 +29,9 @@
       "description": "A name of 40 characters widens no page at 100% and 200%, but for the two exceptions in the spec; no label of a button breaks.",
       "proof_type": "automated_test",
       "evidence": "research/browser-checks.patch: e2e/enlarged-text.spec.ts",
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "pass_fail": "pass",
+      "verified_by": "claude::implementer-ivan",
+      "verified_at": "2026-12-29T20:22:26.209276+00:00",
       "notes": "Red before and green with the change, in light and dark, in Chromium."
     },
     {
