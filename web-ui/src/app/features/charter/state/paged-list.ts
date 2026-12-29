@@ -35,7 +35,8 @@ function nextCursor(page: { page?: PageInfo; pageInfo?: PageInfo }): string | nu
 
 export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInfo?: PageInfo }>(options: {
   params: () => P | undefined;
-  load: (params: P, cursor?: string) => Promise<Result<R>>;
+  /** Reads a page: the first without a cursor, in the size Charter chooses without a size. */
+  load: (params: P, cursor?: string, size?: number) => Promise<Result<R>>;
   emptyWhenNone?: boolean;
 }): PagedList<T> {
   const first = signal<CharterView<T[]>>({ status: 'loading' });

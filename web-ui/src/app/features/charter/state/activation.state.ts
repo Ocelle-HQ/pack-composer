@@ -56,11 +56,12 @@ export class ActivationState {
       const id = this.activationId();
       return id === undefined ? undefined : { id, kind: this.kind(), state: this.state() };
     },
-    load: (p, cursor) =>
+    load: (p, cursor, size) =>
       this.port.effectiveArtifacts(p.id, {
         kind: p.kind || undefined,
         state: p.state || undefined,
         pageCursor: cursor,
+        pageSize: size,
       }),
   });
 
