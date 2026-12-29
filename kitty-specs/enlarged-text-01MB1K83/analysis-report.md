@@ -4,15 +4,15 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: enlarged-text-01MB1K83
 mission_id: 01MB1K83QXZJ8GYNAV5HRB3KNP
-generated_at: '2026-12-29T20:33:30.290282+00:00'
+generated_at: '2026-12-29T20:47:08.559663+00:00'
 analyzer_agent: claude
 input_artifacts:
   spec.md:
     path: kitty-specs/enlarged-text-01MB1K83/spec.md
-    sha256: e71ca4687db81217fbbe30195ff2f144d7aaacea941534f8cd73ab571c196918
+    sha256: 6457c6a34f1f8c357d97a0a9f5630198612034843e6fd4be8efefe2dfa037fe9
   plan.md:
     path: kitty-specs/enlarged-text-01MB1K83/plan.md
-    sha256: 748723303c9259056717e1acab60f0f1b821bda1e5a747a42e23b39a6744e78d
+    sha256: b457cd4a52715456252dd42069440f4ea0fc010c81dfea778ef185dda8686300
   tasks.md:
     path: kitty-specs/enlarged-text-01MB1K83/tasks.md
     sha256: 25983c4a2049c1b135b617a507b5a1795ade131aa9e1ae2d8580582c70f48438
@@ -21,10 +21,10 @@ input_artifacts:
     sha256: 8f60cfe95ad931bede07fb5c9eca3dee0ae9788dc4cccfdd67c44e1f11a4c29a
 verdict: ready
 issue_counts:
+  medium: 0
   low: 1
   critical: 0
   high: 0
-  medium: 0
   info: 0
 findings:
 - id: C1
@@ -37,7 +37,7 @@ findings:
 
 | ID | Category | Severity | Location(s) | Summary | Recommendation |
 |----|----------|----------|-------------|---------|----------------|
-| C1 | Coverage | LOW | spec.md C-003 | The checks cannot run on main yet | Ask the operator for the exception to PC-009, say so in the pull request, add the patch once 22 is in |
+| C1 | Coverage | LOW | spec.md C-003 | The checks cannot run on main yet | The operator granted the exception to PC-009; say so in the pull request, add the patch once 22 is in |
 
 | Requirement | Tasks |
 |---|---|
@@ -50,4 +50,4 @@ findings:
 
 A reviewer tried to break the plan on a prototype before this. Folded: states after an action, the path at the top, refusals with violations, long codes in results, the box of a pack kept beside its name, room between stacked facts, and what the requirements promise.
 
-Recorded again after the landing review, on the final specification and plan. The look of the violations below 896 px (PC-014) and the exception to PC-009 wait for the operator.
+Recorded again after the landing review, on the final specification and plan. The operator agreed to the look of the violations below 896 px (PC-014) and granted the exception to PC-009.
