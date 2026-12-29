@@ -21,6 +21,9 @@ import { titleOf } from './artifact.page';
         { label: kind() + ' ' + artifactId() },
       ]"
     />
+    @if (state.effective.view().status !== 'ready') {
+      <h1 class="sr-only">{{ artifactId() }}</h1>
+    }
     <app-charter-view-frame [view]="state.effective.view()" refusedContext="Charter refused to read this artefact under the activation" (retry)="state.effective.reload()">
       @if (state.effective.view().data; as e) {
         <header class="flex flex-col gap-2">
