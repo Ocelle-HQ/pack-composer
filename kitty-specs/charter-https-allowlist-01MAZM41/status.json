@@ -29,6 +29,9 @@
       "last_event_id": "01MAZMF76MQG4XSAVN5NNT124J",
       "last_transition_at": "2026-12-29T00:51:11.188917+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "README paragraph in bbbd544. The README's own commands, followed in order, registered foundation and testing (research/evidence.md, T002). No conflict with the five open branches, alone or together (T003)."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 2781473,
