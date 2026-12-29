@@ -2,7 +2,7 @@
 
 **Mission Branch**: `claude/mission-narrow-top-bar`
 **Created**: 2026-12-29
-**Status**: Draft
+**Status**: Implemented and reviewed
 **Input**: Upstream issues #43 (the top bar is too wide for a phone), #48 (the row of tabs of an activation is too wide for a phone) and #49 (in a low window the bar hides the element that has the focus). #48 and #49 were found while #43 was measured and were added to this mission by the orchestrator.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -69,11 +69,11 @@ A person on a wide screen, with text at the normal size, sees the bar and the ta
 ### Edge Cases
 
 - A status longer than any known one goes onto another row on a narrow window. Where the bar stays, such a status breaks inside instead, as before, and the bar keeps its height. A status of 40 characters or more without a place to break still does not fit, as before; Charter gives no such version.
-- From about 615 to 735 px the bar fitted before, with the name broken into two lines, and stayed. Now it moves away with the page there, and has two rows up to about 700 px.
+- From about 615 to 735 px the bar fitted before, with the name broken into two lines, and stayed. Now it moves away with the page there, and has two rows up to about 675 px.
 - With text at 200% in a window of 1280 px the bar fitted before and stayed. Now it has two rows and moves away. Any one point of change costs something here; a bar of two rows that stays would cover a fifth of a low window.
 - A scrollbar that takes room makes the page narrower than the window. At 768 px the bar stays all the same.
 - A menu that is open while the page scrolls moves away with the bar on a narrow window.
-- No page on `main` jumps to a heading by itself. Open work does, and has a margin of its own for it.
+- No page on `main` jumps to a heading by itself. Open work does, and has a margin of its own for it. That margin adds to the room of the page: a little more space above, nothing hidden. It can go once both are in.
 - At 200% text, below about 560 px, lists of facts on the connection, pack and effective artefact pages and the list of packs for a new activation are still too wide. Not repaired here.
 
 ## Requirements *(mandatory)*
@@ -108,7 +108,7 @@ A person on a wide screen, with text at the normal size, sees the bar and the ta
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: At 320, 390 and 600 px, 0 px of the bar are outside the window (today 295, 225 and 15 px). - [build] · no-op passable: no
-- **SC-002**: In the windows named in User Story 2, 0 focused elements are under the bar when the page is walked with Tab and Shift+Tab. Each of these cases has at least one today. - [build] · no-op passable: no
+- **SC-002**: In the windows named in User Story 2, 0 focused elements are under the bar when the page is walked with Tab and Shift+Tab. Each of these cases has at least one today, except Register at 320 x 256 px, where only a table higher than the window is partly covered; that case is red today because the bar does not leave. - [build] · no-op passable: no
 - **SC-003**: Pictures at 768 and 1280 px are the same, pixel for pixel, before and after, on an activation, a pack and Register, in light and dark. - [ratchet] · no-op passable: yes; paired with SC-001
 - **SC-004**: At 320, 360 and 390 px an activation is as wide as the window (today 397 px once the bar fits). - [build] · no-op passable: no
 

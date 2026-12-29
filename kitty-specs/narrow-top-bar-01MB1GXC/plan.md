@@ -41,7 +41,7 @@ kitty-specs/<mission>/design/                         # pictures before and afte
 
 ### The bar (#43)
 
-- **Wrap.** The row gets `flex-wrap`, a minimum height in place of the fixed one, and a small gap between rows. The navigation gets `flex-auto` in place of `flex-1`: a basis of 0 would let it shrink to one column beside the name instead of moving to the next row. Its links may wrap as well.
+- **Wrap.** The row gets `flex-wrap`, padding in place of the fixed height, and a small gap between rows. The navigation gets `flex-auto` in place of `flex-1`: a basis of 0 would let it shrink to one column beside the name instead of moving to the next row. Its links may wrap as well.
 - **Narrower links** below 46rem (8 px of padding in place of 12), so that the four links fit one row from 360 px. The navigation is moved out by the same 8 px, so that its text lines up with the name.
 - **Fixed only where it is one row.** `sticky` applies from 46rem, together with a fixed height and no wrapping. So the bar has one height wherever it stays, whatever the status says. Below that it scrolls away.
 - **Measured against the shell, not the window** (`@container` on the host, `@min-[46rem]:`). In a container query `rem` follows the size of the text on the page. In a media query it follows only the browser's setting. So the bar also adapts when a style or a tool enlarges the text.
