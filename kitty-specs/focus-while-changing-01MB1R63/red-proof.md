@@ -1,0 +1,85 @@
+# Red proof
+
+Each commit's tests were run on the code just before that commit. Messages are shortened with "…".
+
+## In jsdom
+
+jsdom leaves the focus on a disabled button, which a browser does not. So these tests ask for `disabled` and `aria-disabled` as well as for the focus; the check in Chromium below asks for the focus itself.
+
+### Buttons that hold the focus (T001)
+
+15 fail and 15 pass.
+
+| Test | Message seen |
+|---|---|
+| The button stays until the answer is in, and a second press sends nothing: Select, Unselect, Exclude, Reactivate, Apply, Save packs, Create activation (7 tests) | expected { disabled: true, ariaDisabled: null } to deeply equal { disabled: false, … } |
+| The focus is on "Reactivate" once "Exclude" is done, without a move, and the other three ways (4 tests) | expected 'Answer' to be 'Reactivate directive b' |
+| It can be pressed again only once the activation is read again | expected { disabled: false, ariaDisabled: null } to deeply equal { disabled: false, … } |
+| "Delete" for an activation that only the list knows: again only once the list is read again | expected { disabled: false, ariaDisabled: null } to deeply equal { disabled: false, … } |
+| "Save packs" keeps the focus when there is nothing left to save | expected { disabled: true, ariaDisabled: null } to deeply equal … |
+| "Delete" has the focus again when its confirmation closes, and opens no second one | expected { disabled: true, ariaDisabled: null } to deeply equal … |
+
+'Answer' is the name of the section, which took the focus when the button went.
+
+Guards: after a refusal and after no answer the button can be pressed again (14 tests), and "Apply" after it is done. The 8 tests of the directive itself (`hold-focus.spec.ts`) have no code before it; the breaks below show what they notice.
+
+### A row leaves the list (T002)
+
+5 fail and 32 pass.
+
+| Test | Message seen |
+|---|---|
+| The focus goes to the artefact that took the place of the row | expected 'Answer' to be 'c' |
+| It goes to the new last row when the last one left | expected [ 'Exclude directive c', 'Answer' ] to deeply equal [ 'Exclude directive c', 'b' ] |
+| A key that is still held down does not follow the link | expected true to be false |
+| The buttons go and the row stays: to the link of the row | expected 'Answer' to be 'b' |
+| The row moves: the focus stays on its button | expected false to be true (its row does not have the focus) |
+
+Guards: no row is left, so the section takes the focus, once; focus that the person moved stays.
+
+### The notice (T003)
+
+3 fail and 39 pass.
+
+| Test | Message seen |
+|---|---|
+| "Dismiss" after a done and after a refused change: to the chosen tab (2 tests) | expected [ 'Dismiss' ] to deeply equal [ 'Dismiss', 'Packs' ] |
+| "Read it again" after a stale revision: to the chosen tab | expected [ 'Read it again' ] to deeply equal [ 'Read it again', 'Packs' ] |
+
+Guards: focus elsewhere stays, and the tab does not take focus that nothing had.
+
+## In Chromium
+
+`research/browser-checks.patch` adds the check to a copy that includes the runner of `claude/15-axe-checks`. It puts a Charter behind the page that answers when it is told to, presses keys, and asks where the focus is two frames later.
+
+| Code | Theme | Result |
+|---|---|---|
+| not repaired | light | 19 of 19 fail |
+| repaired | light and dark | 38 of 38 pass |
+| repaired, with every other check of that branch | light and dark | 84 of 84 pass |
+
+On the code that is not repaired, 18 of the 19 fail with "expect(locator).toBeFocused() failed … Received: inactive", at the pressed button or at what should take its place. "Create activation" fails with "expect(locator).toHaveAttribute(expected) failed", as nothing said that it is unavailable.
+
+One run of the repaired code failed for "Create activation" in the light theme. The check asked for the focus before the browser had drawn the button as available, and a disabled button does not take it. Forcing that order gave the same message; the check now waits for the button.
+
+axe finds no fault in the page while a change is awaited, in both themes.
+
+## Breaks
+
+Each part of the repair was broken alone, and the whole web suite was run (283 tests).
+
+| Break | Tests that fail |
+|---|---|
+BREAKS
+
+The first round found three breaks that no test noticed: a row that moves, "Delete" by the list, and a notice closed while nothing has the focus. Their tests came then.
+
+## With the repair
+
+| Commit | Web UI tests | Host tests | Build |
+|---|---|---|---|
+| Buttons | 271 pass | 20 pass | no warning |
+| List | 278 pass | 20 pass | no warning |
+| Notice | 283 pass | 20 pass | no warning |
+
+The host is not changed by any commit. Before the repair the suite had 233 tests.
