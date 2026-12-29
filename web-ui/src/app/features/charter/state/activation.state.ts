@@ -5,8 +5,7 @@ import type { EffectiveArtifact, EffectiveArtifactPage } from '../data-access/ch
 import type { PresetList } from '../data-access/charter.models';
 import { ok, type Result } from '../data-access/result';
 import { performIntent, type ActivationIntent, type WriteOutcome } from './activation-editor';
-import { charterResource } from './charter-view';
-import { failedAlike, type CharterView } from './charter-view';
+import { charterResource, failedAlike, type CharterView } from './charter-view';
 import { pagedList } from './paged-list';
 
 /** The activations Charter stores. */
@@ -70,10 +69,11 @@ export class ActivationState {
   /**
    * What the top of the page shows of the summary. When both could not be read
    * for the same reason, this is `ready` without data: the document section
-   * gives the reason, and the top points there. A failure is shown once the
-   * activation is answered too; until then the top stays as it was, so that no
-   * reason comes only to go again. `ready` is never marked as refreshing: the
-   * note would move the whole page, and the sections below have it.
+   * gives the reason, and the top points there. Which of the two it is, is
+   * known once the activation is answered too. Until then facts that are there
+   * stay, marked once their own read has failed, so that no reason comes only
+   * to go again. Otherwise `ready` is not marked as refreshing: the note would
+   * move the whole page.
    */
   readonly facts: Signal<CharterView<EffectiveArtifactPage>> = linkedSignal<
     { id: string | undefined; summary: CharterView<EffectiveArtifactPage>; activation: CharterView<unknown> },
@@ -86,9 +86,11 @@ export class ActivationState {
       if (!summary.refreshing && !activation.refreshing && activation.status !== 'loading') {
         return failedAlike(summary, activation) ? { status: 'ready' } : summary;
       }
-      // Until both are answered, what was there before.
+      // Until both are answered, what was there before, as long as it is true.
       const before: CharterView<EffectiveArtifactPage> = previous && previous.source.id === id ? previous.value : { status: 'loading' };
-      return before.status === 'ready' || before.status === 'loading' ? before : { ...before, refreshing: summary.refreshing };
+      if (before.data) return { ...before, refreshing: true };
+      if (before.status === 'ready') return failedAlike(summary, activation) ? before : { status: 'loading' };
+      return before.status === 'loading' ? before : summary;
     },
   });
   /** The states Charter's summary counts, in its order. */

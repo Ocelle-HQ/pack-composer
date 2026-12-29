@@ -249,31 +249,56 @@ describe('The facts above the sections of an activation', () => {
     expect(header.textContent).not.toContain('Charter is unavailable.');
   });
 
-  it('do not show an old reason when the facts are answered last after an outage', async () => {
+  it.each([
+    ['is there', null, 'sha256:fff'],
+    ['is refused for another reason', FORBIDDEN, '403 scope_missing'],
+  ] as const)('do not point to the Document section any more when it %s and they are answered last', async (_, answer, shown) => {
     const port = new FactsFail();
     port.facts = port.list = port.document = DOWN;
-    const { header, press, settle, counts } = await open(port);
+    const { header, section, press, settle } = await open(port);
     const before = header.textContent;
-    port.facts = port.list = port.document = null;
-    port.slow.add('facts');
+    port.facts = port.list = null;
+    port.document = answer;
+    port.slow.add('facts').add('document');
     await press('Read again');
     expect(header.textContent).toBe(before);
+
+    port.letThrough('document');
+    await settle();
+    expect(section('document').textContent).not.toContain('Charter is unavailable.');
+    expect(header.querySelector('app-loading-indicator')).not.toBeNull();
+    expect(header.textContent).not.toContain('The Document section says why.');
+    expect(header.textContent).not.toContain('Charter is unavailable.');
+    port.facts = answer;
     port.letThrough('facts');
     await settle();
-    expect(header.textContent).toContain('sha256:fff');
-    expect(counts()).not.toBeNull();
+    expect(header.querySelector('app-loading-indicator')).toBeNull();
+    expect((answer ? section('document') : header).textContent).toContain(shown);
   });
 
-  it('stay when they fail before the activation was ever answered', async () => {
+  it('stay when they fail before the activation is answered, and say that it is not settled', async () => {
     const port = new FactsFail();
     port.slow.add('document');
     const { header, press, settle } = await open(port);
     port.facts = DOWN;
     await press('Read again');
     expect(header.textContent).toContain('sha256:fff');
+    expect(header.textContent).toContain(NOTE);
     port.letThrough('document');
     await settle();
     expect(header.textContent).toContain('Charter is unavailable.');
+    expect(header.textContent).not.toContain(NOTE);
+  });
+
+  it('give a new reason at once where an old one stands', async () => {
+    const port = new FactsFail();
+    port.facts = FORBIDDEN;
+    const { header, press } = await open(port);
+    port.facts = DOWN;
+    port.slow.add('document');
+    await press('Read again');
+    expect(header.textContent).toContain('Charter is unavailable.');
+    expect(header.textContent).not.toContain('403 scope_missing');
   });
 
   it('are not said to be read again when only the Document section is', async () => {
