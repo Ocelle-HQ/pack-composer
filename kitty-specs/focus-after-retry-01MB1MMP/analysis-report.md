@@ -4,7 +4,7 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: focus-after-retry-01MB1MMP
 mission_id: 01MB1MMPMTNZYQ5VVDWZV2ERY5
-generated_at: '2026-12-29T19:59:40.313410+00:00'
+generated_at: '2026-12-29T20:12:58.269877+00:00'
 analyzer_agent: claude
 input_artifacts:
   spec.md:
@@ -12,7 +12,7 @@ input_artifacts:
     sha256: b85f27a9099c19fd9a51535e2976b5f5e474afbffa679ff6fc3c1589cb1bc366
   plan.md:
     path: kitty-specs/focus-after-retry-01MB1MMP/plan.md
-    sha256: 5372b2d29d01dbfdd9c09e3faa9ee5e16af1011b1d70a41b7b1e7484529245c3
+    sha256: 6be982cc747e295986112d21ac8f44b3dbe5082eb0970809d2e7f53e074e70f9
   tasks.md:
     path: kitty-specs/focus-after-retry-01MB1MMP/tasks.md
     sha256: 5eb46c2f7ae30d4ab2197c68419ece01b4a5b3f819cb405231268b7f4227f158
@@ -21,11 +21,11 @@ input_artifacts:
     sha256: 8f60cfe95ad931bede07fb5c9eca3dee0ae9788dc4cccfdd67c44e1f11a4c29a
 verdict: unknown
 issue_counts:
+  critical:
+  medium:
   low:
   info:
   high:
-  medium:
-  critical:
 findings: []
 ---
 
