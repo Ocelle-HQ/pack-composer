@@ -43,7 +43,7 @@ Both, in this order. A later page is judged like this:
 
 1. It has the fingerprint of the pages before it: it is added.
 2. Otherwise the pack is read, after the page came.
-   - It has the revision of the pages before: the page is added, and its fingerprint is the one to compare with from then on. The revision was the same before the page and after it, so the two answers need not have one fingerprint; if they had to, a change of another pack between them would be reported.
+   - It has the revision of the pages before: the page is added, and its fingerprint is the one to compare with from then on. The revision was the same before the page and after it, which shows the page to be of it unless the pack was replaced and put back in between (accepted, see the spec). So the two answers need not have one fingerprint; if they had to, a change of another pack between them would be reported.
    - It has another revision, or that of the pages before is not known: the list has lost its place.
    - No answer, or a refusal: that is what "Load more" came to. The place is kept, and the button asks for it again. Between two parts of a list that is read again it is the same: what came is shown, and the button goes on from there.
 
