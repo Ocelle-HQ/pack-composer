@@ -10,16 +10,11 @@ export interface PagedList<T> {
   readonly moreView: Signal<CharterView<unknown> | null>;
   readonly hasMore: Signal<boolean>;
   loadMore(): void;
-  /** The index of the first item of the latest later page; null when there is none since the list was read. */
+  /** The index of the first item that came by the button below the list; null when none came by it since the list was read. */
   lastPageStart(): number | null;
   reload(): void;
 }
 
-/**
- * A list Charter answers page by page, as a signal. Pages are fetched by the
- * cursor Charter gives; the list restarts whenever `params` changes. Reading
- * the same list again brings as many rows as were shown.
- */
 /** The paging of a page, under the member name the operation uses (page or pageInfo). */
 function pagingOf(page: { page?: PageInfo; pageInfo?: PageInfo }): PageInfo | undefined {
   return page.page ?? page.pageInfo;
@@ -39,6 +34,11 @@ function nextCursor(page: { page?: PageInfo; pageInfo?: PageInfo }): string | nu
   return paging?.hasNextPage ? paging.nextPageCursor : null;
 }
 
+/**
+ * A list Charter answers page by page, as a signal. Pages are fetched by the
+ * cursor Charter gives; the list restarts whenever `params` changes. Reading
+ * the same list again brings as many rows as were shown.
+ */
 export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInfo?: PageInfo }>(options: {
   params: () => P | undefined;
   /** Reads a page: the first without a cursor, in the size Charter chooses without a size. */
