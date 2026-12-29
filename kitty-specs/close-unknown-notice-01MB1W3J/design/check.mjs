@@ -130,6 +130,7 @@ async function run(index, colorScheme, how, { width, percent, picture }) {
     await page.getByRole('button', { name: 'Exclude directive commit-messages' }).press('Enter');
     await page.getByText('was refused').first().waitFor();
     await dismiss.press('Enter');
+    await dismiss.waitFor({ state: 'detached' });
     check(say('the focus after closing a refused one'), await focused(), 'tab Effective');
 
     // By pointer, and while Charter is still away.
