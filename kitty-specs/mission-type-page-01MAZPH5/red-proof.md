@@ -23,6 +23,7 @@ without it: 9 tests failed, 3 passed. The same file passes with the fix, 12 of 1
 |---|---|---|
 | Everything Charter answers for a directive, and "no" | "Required" only when it is true | expected [ [ 'State', 'active' ], …(6) ] to deeply equal [ [ 'State', 'active' ], …(7) ] |
 | the same | the link without the kind | expected '/packs/foundation/DIRECTIVE_001' to be '/packs/foundation/directive/DIRECTIVE…' |
+| Asset: the link leads into the pack Charter names (checked after the rows) | the pack fixed to `foundation` | expected '/packs/foundation/asset/structural-lint' to be '/packs/writing/asset/structural-lint' |
 | "yes" when required, and no enforcement | "yes" and "no" swapped | expected [ [ 'State', 'active' ], …(6) ] to deeply equal [ [ 'State', 'active' ], …(6) ] |
 | the same | Enforcement always shown | expected [ [ 'State', 'active' ], …(7) ] to deeply equal [ [ 'State', 'active' ], …(6) ] |
 | Headed by its title, with its steps | the heading ignores the title | expected 'software-dev' to be 'Software Development' |
