@@ -1,0 +1,17 @@
+{
+  "rows": {
+    "#8": {
+      "evidence_ref": null,
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": "Design only; the build follows the operator's choice.",
+      "source_file": null,
+      "title": "Automatic parent pack resolution and download",
+      "verdict": null,
+      "wp": null
+    }
+  },
+  "schema_version": 1
+}
