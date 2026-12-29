@@ -17,7 +17,7 @@ Before a later page is added to the list of a pack, the page makes sure that it 
 **Project Type**: web
 **Performance Goals**: no further request when nothing changed
 **Constraints**: a change of another pack is never reported
-**Scale/Scope**: 6 or 7 product files, 1 document, 1 or 2 new spec files
+**Scale/Scope**: 5 product files, 1 document, 2 new spec files
 
 ## Charter Check
 
@@ -67,11 +67,13 @@ The rows are shown without waiting for this.
 
 ### Decision: what stands above the list
 
-Until the press: the old facts above the old rows, both of one revision. With the press: the facts, the presets and the document are read again with the list, as "Read again" does on the page of an activation. Reading only the list would put new rows below an old revision, which is the bug in another place. This holds for each press of that button, also after a place that Charter refused.
+Until the press: the old facts above the old rows, both of one revision. After the press: once the new rows are in, the facts, the presets and the document are read again, by the option `startedOver` that the parent gave the list for the page of an activation. Reading only the list would put new rows below an old revision, which is the bug in another place. "Once they are in" for the parent's reason: a Charter that cannot be reached would otherwise take the facts off the page. This holds for each press of that button, also after a place that Charter refused.
 
-### Decision: the words
+### Decision: the state and the words
 
-The parent's sentence begins with "Charter does not go on from this place in the list". Here Charter did go on, so that part would be false. The page says: "This pack may have changed meanwhile, so no more rows were added." There is no refusal of Charter's to show beside it. The button, its label and what it does are the parent's.
+The view of the later page gets the status `ready` when a page came that does not belong to the list. `startsOver` is true then, as after a refused place, so the button, its label, what it asks for, the focus and the note while it reads are the parent's. `app-later-page` shows the button inside the frame it already has, because there is no refusal that would bring one.
+
+The parent's sentence begins with "Charter does not continue this list from here." Here Charter did continue it, so that would be false. In this state the page says only: "The pack may have changed meanwhile, so no more rows were added." It is said to screen readers like the parent's.
 
 "May", because it is not certain when the revision of the first page is not known.
 
@@ -81,16 +83,18 @@ The parent's sentence begins with "Charter does not go on from this place in the
 |---|---|
 | `data-access/result.ts` | `Ok` can hold the `fingerprint` of the read |
 | `data-access/charter-http.adapter.ts` | takes it from `Charter-Source-Fingerprint` |
-| `state/paged-list.ts` | an optional `follow(params, firstPage)`: it gives the check that each later page of that reading must pass. Used by "Load more" and by the parts of a list that is read again |
-| `state/pack.state.ts` | the check above, which keeps the latest answer of the pack itself, since a view does not hold the fingerprint; and one way to read everything of the pack again |
-| `organisms/later-page.ts`, `pages/pack.page.ts` | the sentence |
-| `docs/architecture.md` | the rule, under "Reading again" |
+| `state/paged-list.ts` | an option `follow(params, first)`, called with the first page of each reading that has more to come. It gives the check that each later page of that reading must pass: yes, no, or the failure to find out. One helper reads a later page and asks the check, for `loadMore()` and for the parts of `read()`. "No" gives the view the status `ready`, and `startsOver` counts it |
+| `state/pack.state.ts` | the check above; it keeps the latest answer of the pack itself with its id, since a view does not hold the fingerprint. `startedOver` reads facts, presets and document again |
+| `organisms/later-page.ts` | the sentence and the button for that status |
+| `docs/architecture.md` | the rule, under "Reading again", and what "starts over" now covers |
+
+The list of an activation gives no `follow`, so nothing changes there.
+
+A list that fits in one page never asks for its revision: `follow` is not called for it.
 
 ### The base
 
-Written before the code of `claude/mission-list-keeps-pages` and `claude/mission-load-more-after-change` is final. This branch takes both in before any product code is written, and this plan is brought up to date then.
-
-`claude/explorer-fixes` changes `paged-list.ts` where rows are added and where a list counts as empty. The check stands before both.
+This branch holds the code of `claude/mission-list-keeps-pages` and `claude/mission-load-more-after-change`. `claude/explorer-fixes` changes `paged-list.ts` where rows are added and where a list counts as empty. The check stands before both.
 
 ## Project Structure
 
@@ -110,9 +114,9 @@ No interface to Charter changes, so there is no `contracts/` and no `data-model.
 ```
 docs/architecture.md
 web-ui/src/app/features/charter/
-├── data-access/    result.ts, charter-http.adapter.ts
+├── data-access/    result.ts, charter-http.adapter.ts, fingerprint.spec.ts (new)
 ├── organisms/      later-page.ts
-├── pages/          pack.page.ts, pack-replaced.spec.ts (new)
+├── pages/          pack-replaced.spec.ts (new)
 └── state/          paged-list.ts, pack.state.ts
 ```
 

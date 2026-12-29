@@ -26,7 +26,6 @@ owned_files:
 - web-ui/src/app/features/charter/data-access/result.ts
 - web-ui/src/app/features/charter/organisms/later-page.ts
 - web-ui/src/app/features/charter/pages/pack-replaced.spec.ts
-- web-ui/src/app/features/charter/pages/pack.page.ts
 - web-ui/src/app/features/charter/state/pack.state.ts
 - web-ui/src/app/features/charter/state/paged-list.ts
 role: implementer
@@ -55,17 +54,17 @@ Make the repair as `plan.md` describes it. Read `spec.md`, `plan.md`, `research.
 
 ### T002 - The list, FR-001 to FR-005
 
-- `paged-list.ts`, `pack.state.ts`, `later-page.ts` and `pack.page.ts` as in the plan, with the lines in `docs/architecture.md`.
+- `paged-list.ts`, `pack.state.ts` and `later-page.ts` as in the plan, with the lines in `docs/architecture.md`.
 - `pack-replaced.spec.ts`, on the page, through the real adapter, against a stand-in that holds packs with a revision each and a fingerprint over all of them. Red:
-  - the pack is replaced: no row is added, the sentence and the one button, the old facts still above;
-  - the button: list, facts, presets and document of the new revision, then "Load more" to the end;
+  - the pack is replaced: no row is added, the sentence (seen and said) and the one button, the old facts still above;
+  - the button: list, then facts, presets and document of the new revision, the focus on the first new row, then "Load more" to the end;
   - replaced again before the button is pressed, and again after it;
   - a list read again in several parts, replaced between two of them;
   - the pack is replaced between the facts and the first page, in both orders;
   - the question about the revision is not answered, and refused: no row, the reason, and the same place asked for again;
   - the fingerprint is missing, from both reads or from one, and the pack is replaced;
   - another filter is chosen while the revision is asked for: the late page is dropped.
-  Guards, each proved by a break: nothing changed, with the exact requests; another pack changed, once, several times, between the facts and the first page, and between a page and the question about the revision; the facts still under way when the first page comes, with no second read; another pack opened on the same page, with an equal fingerprint; the pack replaced and put back; the fingerprint is missing and nothing changed; a filter chosen while the sentence stands.
+  Guards, each proved by a break: nothing changed, with the exact requests; another pack changed, once, several times, between the facts and the first page, and between a page and the question about the revision; the facts still under way when the first page comes, with no second read; another pack opened on the same page, with an equal fingerprint; the pack replaced and put back; the fingerprint is missing and nothing changed; a filter chosen while the sentence stands; a list of one page, with no second read of the pack.
 
 ### T003 - Proof
 

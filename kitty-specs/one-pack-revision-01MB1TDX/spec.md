@@ -22,7 +22,7 @@
 
 ### User Story 1 - The pack was replaced while I read (Priority: P1)
 
-A person has the first 50 artefacts of a pack on screen, and the revision above them. A colleague replaces the pack. The person presses "Load more". The 50 rows and the revision above them stay as they are. Below the list the page says that the pack may have changed meanwhile, and offers "Read the list again". They press it. The list and what stands above it are read again, and both show the new revision. "Load more" goes on from there.
+A person has the first 50 artefacts of a pack on screen, and the revision above them. A colleague replaces the pack. The person presses "Load more". The 50 rows and the revision above them stay as they are. Below the list the page says that the pack may have changed meanwhile, and offers "Read the list again". They press it. The list is read again, and once its rows are in, what stands above it is read again too. Both show the new revision. "Load more" goes on from there.
 
 **Why this priority**: today rows of both revisions stand in one list, below the old revision, without a word. An artefact can be missing or appear twice, and nothing shows it.
 
@@ -32,7 +32,7 @@ A person has the first 50 artefacts of a pack on screen, and the revision above 
 
 1. **Given** a list with more to come, **When** the pack was replaced and "Load more" is pressed, **Then** no row is added, the page says that the pack may have changed meanwhile, and the one button below the list is "Read the list again".
 2. **Given** that button, **When** it is pressed, **Then** the list is read from its start, as often as after a refused place, and holds only rows of one revision.
-3. **Given** that button, **When** it is pressed, **Then** the pack's facts, its presets and its document are read again too, so that the revision above the list is that of the rows.
+3. **Given** that button, **When** it is pressed, **Then**, once the new rows are in, the pack's facts, its presets and its document are read again too, so that the revision above the list is that of the rows.
 4. **Given** a long list that is read again in several parts, **When** the pack is replaced between two parts, **Then** the parts are not mixed either: what came first is shown, with the same sentence and button.
 
 ### User Story 2 - Something else changed (Priority: P1)
