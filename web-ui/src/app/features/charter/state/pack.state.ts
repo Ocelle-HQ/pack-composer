@@ -1,4 +1,4 @@
-import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Injectable, computed, inject, resource, signal, untracked } from '@angular/core';
 
 import { CharterPort } from '../data-access/charter-port';
 import type { ArtifactPage, ArtifactSummary, Pack } from '../data-access/charter.models';
@@ -14,14 +14,10 @@ export class PackState {
   private readonly packId = signal<string | undefined>(undefined);
   /** The latest read of a pack itself, which may be under way. */
   private latest: { packId: string; answer: Promise<Result<Pack>> } | undefined;
-  /** The answers that gave a pack, since its view does not hold the fingerprint. */
-  private readonly answers = new WeakMap<Pack, Ok<Pack>>();
   /** The pack that was shown when a first page was asked for. */
   private readonly shownBefore = new WeakMap<ArtifactPage, Pack>();
   /** The read of the pack that a first page is compared with, made once for each. */
   private readonly readsFor = new WeakMap<ArtifactPage, Promise<Result<Pack>>>();
-  /** Whether a first page and the pack shown may be of different revisions, once that is known. */
-  private readonly found = signal<{ page: Ok<ArtifactPage>; pack: Pack; differ: boolean } | null>(null);
   /** The kind the artefact list shows; empty for every kind. */
   readonly kind = signal('');
 
@@ -49,26 +45,25 @@ export class PackState {
     (this.kinds.view().data?.kinds ?? []).filter((k) => k.artifact).map((k) => k.kind),
   );
 
-  /** Whether the list and the pack shown above it may be of different revisions. */
-  readonly revisions = mayDiffer(this.packId, () => {
-    const pack = this.pack.view();
-    if (isReading(pack) || isReading(this.artifacts.view())) return 'reading';
-    const page = this.artifacts.firstPage();
-    if (!page || !pack.data) return 'unknown';
-    const found = this.found();
-    if (found?.page !== page || found.pack !== pack.data) return 'reading';
-    return found.differ ? 'differ' : 'same';
-  });
-
-  constructor() {
-    effect(() => {
+  /** Whether the first page of the list and the pack shown may be of different revisions. */
+  private readonly apart = resource({
+    params: () => {
       const packId = this.packId();
       const pack = this.pack.view();
       const page = this.artifacts.firstPage();
-      if (!packId || !page || !pack.data || isReading(pack) || isReading(this.artifacts.view())) return;
-      untracked(() => void this.compare(packId, page, pack.data!));
-    });
-  }
+      if (!packId || !page || !pack.data || isReading(pack) || isReading(this.artifacts.view())) return undefined;
+      return { packId, page, pack: pack.data, fingerprint: pack.fingerprint };
+    },
+    loader: ({ params: { packId, page, pack, fingerprint } }) => this.mayBeApart(packId, page, pack, fingerprint),
+  });
+
+  /** Whether the list and the pack shown above it may be of different revisions. */
+  readonly revisions = mayDiffer(this.packId, () => {
+    const pack = this.pack.view();
+    if (isReading(pack) || isReading(this.artifacts.view()) || this.apart.isLoading()) return 'reading';
+    if (!this.artifacts.firstPage() || !pack.data) return 'unknown';
+    return this.apart.value() ? 'differ' : 'same';
+  });
 
   select(packId: string): void {
     this.packId.set(packId);
@@ -87,10 +82,7 @@ export class PackState {
   }
 
   private readPack(packId: string): Promise<Result<Pack>> {
-    const answer = this.port.pack(packId).then((result) => {
-      if (result.kind === 'ok') this.answers.set(result.data, result);
-      return result;
-    });
+    const answer = this.port.pack(packId);
     this.latest = { packId, answer };
     return answer;
   }
@@ -102,21 +94,16 @@ export class PackState {
     return result;
   }
 
-  /** Finds out whether the list that begins with `page` and the pack shown may be of different revisions. */
-  private async compare(packId: string, page: Ok<ArtifactPage>, pack: Pack): Promise<void> {
-    const conclude = (differ: boolean) => {
-      // Another list or another answer came meanwhile, and is compared on its own.
-      if (this.artifacts.firstPage() === page && this.pack.view().data === pack) this.found.set({ page, pack, differ });
-    };
-    const fingerprint = this.answers.get(pack)?.fingerprint;
-    if (fingerprint && fingerprint === page.fingerprint) return conclude(false);
+  /** Whether the list that begins with `page` and the pack shown may be of different revisions. */
+  private async mayBeApart(packId: string, page: Ok<ArtifactPage>, pack: Pack, fingerprint?: string): Promise<boolean> {
+    if (fingerprint && fingerprint === page.fingerprint) return false;
     const before = this.shownBefore.get(page.data) === pack;
     // Read side by side, only fingerprints can tell which was first.
-    if (!before && !(fingerprint && page.fingerprint)) return conclude(false);
+    if (!before && !(fingerprint && page.fingerprint)) return false;
     const now = await this.readFor(packId, page);
     // The same revision before and after the page, or at its moment, is that of the page.
     const known = now.kind === 'ok' && (before || now.fingerprint === page.fingerprint);
-    conclude(!known || now.data.revision !== pack.revision);
+    return !known || now.data.revision !== pack.revision;
   }
 
   /**

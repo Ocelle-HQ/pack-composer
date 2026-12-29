@@ -8,7 +8,7 @@ import { PackState } from '../state';
 import { ActivationPage } from './activation.page';
 import { PackPage } from './pack.page';
 
-const APART = 'The list below and the rest of the page may not match. Read again to bring them together.';
+const APART = 'The list of artefacts and the rest of the page may not match. Read again to bring them together.';
 const READING = 'Reading Charter again…';
 const PACK = 'packs/foundation';
 const ROWS = `${PACK}/artifacts`;
@@ -530,6 +530,27 @@ describe('A note on a pack', () => {
     await show('extra');
     await letAllThrough(PACK);
     expect(note()).toBe('');
+    expect(wasSeen()).toBe(false);
+  });
+});
+
+describe('Nothing is said on a pack that did not change', () => {
+  it('when another pack changes once more before the question is answered', async () => {
+    const { charter, choose, comparing, letAllThrough, wasSeen } = await open(OF_PACK);
+    charter.packs['extra'] = 'two';
+    charter.slow = (path) => path === PACK;
+    await choose('tactic');
+    charter.packs['extra'] = 'three';
+    await letAllThrough(PACK);
+    expect(comparing()).toBe(false);
+    expect(wasSeen()).toBe(false);
+  });
+
+  it('when no fingerprint comes with the answers, and it is asked about once', async () => {
+    const charter = new Charter();
+    charter.unmarked = true;
+    const { choose, wasSeen } = await open(OF_PACK, charter);
+    expect(await choose('tactic')).toEqual([OF_PACK.narrowed('tactic'), PACK]);
     expect(wasSeen()).toBe(false);
   });
 });

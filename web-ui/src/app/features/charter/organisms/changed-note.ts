@@ -16,12 +16,15 @@ import { focusPart } from './focus-part';
   template: `
     @if (show()) {
       <div class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-caution-border bg-caution-surface p-3">
-        <!-- While a press is answered the sentence gives way, so it is said again if it still holds. -->
-        @if (pressed()) {
-          <app-announced-note class="text-foreground! text-sm!" message="Reading Charter again…" />
-        } @else {
-          <app-announced-note class="text-foreground! text-sm!" [message]="message()" />
-        }
+        <div class="grid text-sm *:col-start-1 *:row-start-1">
+          <!-- While a press is answered the sentence gives way, so it is said again if it still holds. Its room stays, so that the button does not move. -->
+          @if (pressed()) {
+            <p class="invisible" aria-hidden="true">{{ message() }}</p>
+            <app-announced-note class="text-foreground! text-sm!" message="Reading Charter again…" />
+          } @else {
+            <app-announced-note class="text-foreground! text-sm!" [message]="message()" />
+          }
+        </div>
         <button hlmBtn size="sm" type="button" (click)="press()">Read again</button>
       </div>
     }
@@ -39,7 +42,7 @@ export class ChangedNote {
   readonly again = output<void>();
 
   protected readonly message = computed(
-    () => `${this.what()} may have changed while the page was open. The list below and the rest of the page may not match. Read again to bring them together.`,
+    () => `${this.what()} may have changed while the page was open. The list of artefacts and the rest of the page may not match. Read again to bring them together.`,
   );
   /** Whether what is being read was asked for here. */
   protected readonly pressed = linkedSignal<boolean, boolean>({
