@@ -61,7 +61,8 @@ describe('following a registration in the page state', () => {
     await vi.advanceTimersByTimeAsync(1000);
     expect(state.inHand()).toMatchObject({ following: false, end: 'noAnswer', result: PENDING, note: expect.stringContaining('after ten minutes') });
     await vi.advanceTimersByTimeAsync(10_000);
-    expect(statusReads(port)).toBe(600);
+    // One a second; none is sent any more when the ten minutes are over.
+    expect(statusReads(port)).toBe(599);
   });
 
   it('ends without an answer at a status read that Charter refuses, with its problem', async () => {
@@ -127,7 +128,7 @@ describe('followRegistration', () => {
     ['says refused', status('refused'), 'refused', 1],
     ...[401, 403, 404, 412, 500, 502, 503].map((code): [string, Answer, RegistrationEnd, number] => [`is refused with ${code}`, refusal(code), 'noAnswer', 1]),
     ['goes unanswered five times in a row', unavailable('charter', 'blip'), 'noAnswer', 5],
-    ['says running for ten minutes', status('running'), 'noAnswer', 601],
+    ['says running for ten minutes', status('running'), 'noAnswer', 600],
   ];
   for (const [what, answer, end, later] of statuses) {
     it(`ends as ${end} when the status read ${what}`, async () => {
@@ -163,6 +164,20 @@ describe('followRegistration', () => {
     expect(said.at(-1)).toMatchObject({ following: false, end: 'succeeded' });
     expect(answers).toEqual([]);
   });
+
+  for (const [how, answerAfter] of [['takes half a minute', 30_000], ['never comes', Infinity]] as const) {
+    it(`stops ten minutes after Charter accepted, also when the answer to a status read ${how}`, async () => {
+      const port = new FixtureCharterPort({ registerFromArchive: PENDING });
+      port.registration = () => new Promise((resolve) => (answerAfter < Infinity ? setTimeout(() => resolve(status('running')), answerAfter) : undefined));
+      const said: RegistrationInHand[] = [];
+      const following = followRegistration(port, UPLOAD, { ifNoneMatch: '*' }).subscribe((h) => said.push(h));
+      await vi.advanceTimersByTimeAsync(599_000);
+      expect(said.at(-1)?.following).toBe(true);
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(said.at(-1)).toMatchObject({ following: false, end: 'noAnswer', note: expect.stringContaining('after ten minutes') });
+      expect(following.closed).toBe(true);
+    });
+  }
 
   const previews: [string, Answer, string][] = [
     ['five unanswered reads', unavailable('charter', 'blip'), 'Charter did not answer 5 status reads in a row; this page stopped following.'],

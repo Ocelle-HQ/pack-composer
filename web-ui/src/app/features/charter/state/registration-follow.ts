@@ -1,4 +1,4 @@
-import { EMPTY, concat, defer, from, map, of, repeat, scan, switchMap, takeWhile, tap, timer, type Observable } from 'rxjs';
+import { EMPTY, concat, defer, from, map, of, repeat, scan, switchMap, takeUntil, takeWhile, tap, timer, type Observable } from 'rxjs';
 
 import type { CharterPort } from '../data-access/charter-port';
 import type { PackRegistrationStatus, PackSource, Problem, RegistrationPrecondition } from '../data-access/charter.models';
@@ -45,7 +45,8 @@ export function problemIn(inHand: RegistrationInHand | null): Problem | null {
 }
 
 const POLL_MS = 1000;
-const MAX_POLLS = 600;
+/** How long a registration is followed after Charter accepted it, by the clock. */
+const FOLLOW_MS = 600_000;
 /** Status reads in a row that may go unanswered before the page stops following. */
 const MAX_MISSES = 5;
 
@@ -90,7 +91,8 @@ export function packIdOf(request: RegistrationRequest): string {
 
 /**
  * Sends one registration and follows it: one request, then the status read one
- * at a time, a second after each answer, until it ends. Nothing is sent again.
+ * at a time, a second after each answer, until it ends or ten minutes have
+ * passed. Nothing is sent again.
  */
 export function followRegistration(
   port: CharterPort,
@@ -106,7 +108,7 @@ export function followRegistration(
       const id = answer.data.registrationId;
       let last = first;
       const polls = defer(() => timer(POLL_MS).pipe(switchMap(() => from(port.registration(id))))).pipe(
-        repeat(MAX_POLLS),
+        repeat(),
         scan((acc, result) => ({ result, misses: result.kind === 'unavailable' ? acc.misses + 1 : 0 }), {
           result: answer as Result<PackRegistrationStatus>,
           misses: 0,
@@ -126,6 +128,8 @@ export function followRegistration(
         }),
         takeWhile((inHand) => inHand.following, true),
         tap((inHand) => (last = inHand)),
+        // Also ends while a read is still out: its answer is not waited for.
+        takeUntil(timer(FOLLOW_MS)),
       );
       const giveUp = defer(() =>
         last.following
