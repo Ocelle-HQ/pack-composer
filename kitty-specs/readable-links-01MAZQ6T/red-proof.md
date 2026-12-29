@@ -27,17 +27,20 @@ Guards, green on the unfixed code:
 
 ## Kinds of a pack: `pages/pack-kinds.spec.ts`
 
-Unfixed: `pack.state.ts` as it was, with the fixture port and the type `KindEntry` already changed; the spec reads `_links` and does not compile without the type. 3 failed, 1 passed.
+Unfixed: `pack.state.ts` as it was, with the fixture port and the type `KindEntry` already changed; the spec reads `_links` and does not compile without the type. 4 failed, 1 passed.
 
 | Test | Message |
 |---|---|
 | are those Charter lists in a pack, in Charter's order | `expected [ 'every kind', 'directive', …(15) ] to deeply equal [ 'every kind', 'directive', …(10) ]` → `+ "anti_pattern"`, `+ "template"`, `+ "guard"`, `+ "lifecycle"`, `+ "step_enhancement"` |
 | follow the link in Charter's answer, not the name of the kind | `expected [ 'every kind', 'directive', …(15) ] to not include 'directive'` |
+| leave out a kind that Charter answers without any links | `expected [ 'every kind', 'directive', …(1) ] to deeply equal [ 'every kind', 'directive' ]` → `+ "field_note"` |
 | are the listed ones of the stand-in's answer too (fixture port) | `expected [ 'every kind', 'directive', …(4) ] to deeply equal [ 'every kind', 'directive', …(2) ]` → `+ "anti_pattern"`, `+ "lifecycle"` |
 
 | Guard | Break | Message |
 |---|---|---|
 | are all that can be activated, also those no pack lists (activation) | the activation's filter asks for the link too | `expected [ 'every kind', 'directive', …(9) ] to deeply equal [ 'every kind', 'directive', …(11) ]` → `- "anti_pattern"`, `- "step_enhancement"` |
+
+"Leave out a kind that Charter answers without any links" was added in the second landing pass. It alone fails, with the same message, when the condition takes a row without `_links` for one with a list: `k.artifact && (!k._links || k._links['artifacts'])`.
 
 ## The word of the filters: `pages/kind-filter-word.spec.ts`
 
@@ -61,8 +64,10 @@ The last one fails with the same message when both states translate only the one
 |---|---|---|
 | before | 77 passed | not run |
 | first commit, items | 88 passed | passes, no warning |
-| second commit, kinds of a pack | 92 passed | passes, no warning |
-| third commit, word of the filters | 100 passed | passes, no warning |
-| third commit reverted, in a separate worktree | 92 passed | passes, no warning |
+| second commit, kinds of a pack | 93 passed | passes, no warning |
+| third commit, word of the filters | 101 passed | passes, no warning |
+| third commit reverted, in a separate clone | 93 passed | passes, no warning |
 
 Host tests at the end: 20 passed.
+
+Of the 101 tests 24 are new: 15 failed on the unfixed code and 9 are guards.
