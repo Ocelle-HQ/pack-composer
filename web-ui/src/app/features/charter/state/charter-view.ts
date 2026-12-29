@@ -1,4 +1,4 @@
-import { computed, resource, type Signal } from '@angular/core';
+import { computed, linkedSignal, resource, signal, untracked, type Signal } from '@angular/core';
 
 import type { Problem } from '../data-access/charter.models';
 import type { Result } from '../data-access/result';
@@ -46,22 +46,41 @@ export interface CharterResource<T> {
  * changes; `undefined` params mean "nothing to read yet". The previous answer
  * is not shown while a read for other params loads. Reading the same params
  * again keeps the previous answer, marked as refreshing, until the new one is in.
+ *
+ * `reload()` always leads to a read that starts after it. While the same read
+ * is still under way, the next one waits for it, so Charter is asked one at a
+ * time however often it is called; the answer waited for is older than the
+ * request, so it is not shown.
  */
 export function charterResource<P, T>(options: {
   params: () => P | undefined;
   load: (params: P) => Promise<Result<T>>;
   isEmpty?: (data: T) => boolean;
 }): CharterResource<T> {
+  const params = computed(options.params);
+  const asked = signal(0);
+  /** The latest read sent; its answer may be in. */
+  let latest: { params: P; answer: Promise<unknown> } | undefined;
+
   const res = resource({
-    params: options.params,
-    loader: ({ params }) => options.load(params as P),
+    // A new object for each request to read, so that Angular drops the answer
+    // of the one before. Its own reload() does nothing while a read is under way.
+    params: () => {
+      const request = { params: params(), asked: asked() };
+      return request.params === undefined ? undefined : request;
+    },
+    loader: async ({ params: request, abortSignal }) => {
+      const p = request.params as P;
+      if (latest?.params === p) await latest.answer.catch(() => undefined);
+      // Overtaken while it waited: a later request reads in its place.
+      if (abortSignal.aborted) return undefined;
+      const answer = options.load(p);
+      latest = { params: p, answer };
+      return answer;
+    },
   });
-  const view = computed<CharterView<T>>(() => {
-    if (res.status() === 'reloading' && res.hasValue()) {
-      // The same read again (after a write, or "Read again"): keep showing the
-      // previous answer, marked as refreshing, so the section and its focus stay.
-      return { ...viewOf(res.value(), options.isEmpty), refreshing: true };
-    }
+
+  const current = computed<CharterView<T>>(() => {
     if (res.isLoading()) return { status: 'loading' };
     if (res.status() === 'error') {
       // A port never throws; reaching here is a fault in this interface.
@@ -69,5 +88,23 @@ export function charterResource<P, T>(options: {
     }
     return viewOf(res.hasValue() ? res.value() : undefined, options.isEmpty);
   });
-  return { view, reload: () => res.reload() };
+
+  const view = linkedSignal<{ params: P | undefined; now: CharterView<T> }, CharterView<T>>({
+    source: () => ({ params: params(), now: current() }),
+    computation: ({ params: p, now }, previous) => {
+      if (now.status !== 'loading' || !previous || previous.source.params !== p) return now;
+      // The same read again (after a write, or "Read again"): keep showing the
+      // previous answer, marked as refreshing, so the section and its focus stay.
+      return { ...previous.value, refreshing: true };
+    },
+  });
+
+  return {
+    view: view.asReadonly(),
+    reload: () => {
+      // Signals are lazy: take in the answer that is there, or it could not be kept.
+      untracked(view);
+      asked.update((n) => n + 1);
+    },
+  };
 }

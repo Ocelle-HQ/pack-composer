@@ -45,7 +45,9 @@ Rules the code keeps:
   never shown as empty.
 - **Every view has five states**: loading, ready, empty, refused, unavailable. Reading the same thing again (after a
   write, or "Read again") keeps the previous answer on screen, marked as refreshing, until the new one is in; a read
-  for something else starts from loading. An answer that cannot be read (cut off, not JSON) is unavailable, not empty.
+  for something else starts from loading. When it is asked for while the same thing is still being read, one more read
+  follows that one, and the older answer is not shown. An answer that cannot be read (cut off, not JSON) is
+  unavailable, not empty.
 - **Words are Charter's.** States, reasons, codes and details are shown as Charter answers them. Colour is a display
   choice; an unknown word is neutral.
 - **No composition in the frontend.** The offering is shown in Charter's order; what is in force is read per
