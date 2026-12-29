@@ -24,7 +24,10 @@ describe('CharterViewFrame, reading again', () => {
     return { el, change, notes: () => (el.textContent ?? '').split(NOTE).length - 1 };
   }
 
-  afterEach(() => TestBed.resetTestingModule());
+  afterEach(() => {
+    vi.useRealTimers();
+    TestBed.resetTestingModule();
+  });
 
   for (const state of states) {
     it(`says so beside what it shows when that is ${state.status}`, () => {
@@ -38,6 +41,16 @@ describe('CharterViewFrame, reading again', () => {
       expect(frame.notes()).toBe(0);
     });
   }
+
+  it('is said once for all the sections that are read at the same moment', async () => {
+    vi.useFakeTimers();
+    const frames = states.map(show);
+    frames.forEach((frame, i) => frame.change({ ...states[i], refreshing: true }));
+    await vi.advanceTimersByTimeAsync(200);
+    // The test page holds only the last frame, so the others are looked at as well.
+    const said = new Set([document.body, ...frames.map((frame) => frame.el)].flatMap((root) => Array.from(root.querySelectorAll('[role="status"], [aria-live]'))));
+    expect(Array.from(said, (e) => e.textContent?.trim()).filter((text) => text === NOTE)).toEqual([NOTE]);
+  });
 
   it('keeps the focus on "Try again" when the answer is an error again', () => {
     const down: CharterView<unknown> = { status: 'unavailable', source: 'charter', reason: 'down' };
