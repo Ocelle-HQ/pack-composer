@@ -100,14 +100,15 @@ With the fix: 101 web UI tests, 20 host tests and the production build pass (674
 
 | Test | Red on | Message seen |
 |---|---|---|
-| When the packs were refused, the Presets tab says why, and "Read it again" there reads the packs, then their presets | unfixed, breaks 1, 3 | expected ' A preset adds its members to what th…' to contain '403 scope_missing' |
-| The same for packs that were unavailable, with "Try again" | unfixed, breaks 1, 2 | expected ' A preset adds its members to what th…' to contain 'Charter is unavailable.' |
+| When the packs were refused, the Presets tab says why, and "Read it again" there reads the packs, then their presets | unfixed, break 3; break 1 with "expected 1 to be 2" | expected ' A preset adds its members to what th…' to contain '403 scope_missing' |
+| The same for packs that were unavailable, with "Try again" | unfixed, break 2; break 1 with "expected 1 to be 2" | expected ' A preset adds its members to what th…' to contain 'Charter is unavailable.' |
+| The tab says it also after the presets were shown, and "Read again" for the page brings them back with one read of each (added after the review) | unfixed, break 2 | the same |
 
 | | Break | Tests that fail |
 |---|---|---|
 | 1 | the button reads only the presets | 2 |
-| 2 | only a refusal of the packs is shown | 1 |
+| 2 | only a refusal of the packs is shown | 2 |
 | 3 | only packs that are unavailable are shown | 1 |
 | 4 | the presets always read the packs instead of themselves | 1, of WP03 |
 
-With the fix: 103 web UI tests, 20 host tests and the production build pass (674 kB at the start, no budget warning).
+With the fix: 104 web UI tests, 20 host tests and the production build pass (674 kB at the start, no budget warning).
