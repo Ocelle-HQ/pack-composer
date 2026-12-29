@@ -50,7 +50,7 @@ import { ActivationState, type ActivationIntent } from '../state';
         @if (unread) {
           <h2 class="mt-1 mb-2 text-sm font-semibold">The revision, the governance fingerprint and the counts by state could not be read</h2>
         }
-        <app-charter-view-frame [view]="facts" refusedContext="Charter refused to read the revision, the fingerprint and the counts" (retry)="state.summary.reload()">
+        <app-charter-view-frame [view]="facts" refusedContext="Charter refused to read the revision, the fingerprint and the counts" readAgainLabel="Read these again" (retry)="state.summary.reload()">
           @if (facts.data; as s) {
             <dl class="text-muted-foreground mt-1 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-0.5 text-xs">
               <dt>Revision</dt><dd class="font-mono break-all">{{ s.revision }}</dd>

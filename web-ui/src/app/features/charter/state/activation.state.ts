@@ -68,11 +68,12 @@ export class ActivationState {
     (this.kinds.view().data?.kinds ?? []).filter((k) => k.activatable).map((k) => k.kind),
   );
   /**
-   * The summary, for the top of the page. When it could not be read, that is
-   * shown once the activation is answered too: for the same reason it is ready
-   * without data, because the document section gives that reason. Ready is not
-   * marked as refreshing: the note would move the whole page, and the sections
-   * below have it.
+   * What the top of the page shows of the summary. When both could not be read
+   * for the same reason, this is `ready` without data: the document section
+   * gives the reason, and the top points there. A failure is shown once the
+   * activation is answered too; until then the top stays as it was, so that no
+   * reason comes only to go again. `ready` is never marked as refreshing: the
+   * note would move the whole page, and the sections below have it.
    */
   readonly facts: Signal<CharterView<EffectiveArtifactPage>> = linkedSignal<
     { id: string | undefined; summary: CharterView<EffectiveArtifactPage>; activation: CharterView<unknown> },

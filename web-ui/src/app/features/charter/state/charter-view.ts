@@ -41,7 +41,7 @@ export function failedAlike(a: CharterView<unknown>, b: CharterView<unknown>): b
   return (a.status === 'refused' || a.status === 'unavailable') && whatIsSaid(a) === whatIsSaid(b);
 }
 
-/** All that is shown of a failure. The address of the read is not, nor is a reason that the host did not give itself. */
+/** What a failure says, to compare two: without the problem's type and address, and with a reason only from the host, because the frame shows no other. */
 function whatIsSaid({ status, source, reason, problem }: CharterView<unknown>): string {
   const { type: _type, instance: _instance, ...words } = problem ?? {};
   return JSON.stringify([status, source, source === 'host' ? reason : null, words]);

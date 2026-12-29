@@ -87,7 +87,7 @@ describe('The facts above the sections of an activation', () => {
   }
 
   for (const [failure, reason, label] of [
-    [FORBIDDEN, 'Charter refused to read the revision, the fingerprint and the counts: Forbidden', 'Read it again'],
+    [FORBIDDEN, 'Charter refused to read the revision, the fingerprint and the counts: Forbidden', 'Read these again'],
     [DOWN, 'Charter is unavailable.', 'Try again'],
   ] as const) {
     it(`say why when they are ${failure.kind}, and "${label}" there reads only them again`, async () => {
@@ -188,7 +188,7 @@ describe('The facts above the sections of an activation', () => {
   const refusal = (problem: Partial<Problem>) => refused({ title: 'Forbidden', status: 403, code: 'scope_missing', ...problem });
 
   it.each([
-    [refusal({ instance: '/activations/my-project/artifacts' }), refusal({ instance: '/activations/my-project' })],
+    [refusal({ type: 'urn:a', instance: '/activations/my-project/artifacts' }), refusal({ type: 'urn:b', instance: '/activations/my-project' })],
     [unavailable('charter', 'Not shown.'), unavailable('charter', 'Not shown either.')],
   ])('take a reason for the same one when they differ in nothing that is shown (%#)', async (facts, activation) => {
     const port = new FactsFail();
