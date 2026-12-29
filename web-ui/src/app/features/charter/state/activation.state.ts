@@ -5,7 +5,8 @@ import type { EffectiveArtifact, EffectiveArtifactPage } from '../data-access/ch
 import type { PresetList } from '../data-access/charter.models';
 import { ok, type Result } from '../data-access/result';
 import { performIntent, type ActivationIntent, type WriteOutcome } from './activation-editor';
-import { charterResource, type CharterResource, type CharterView } from './charter-view';
+import { charterResource } from './charter-view';
+import type { CharterView } from './charter-view';
 import { pagedList } from './paged-list';
 
 /** The activations Charter stores. */
@@ -18,9 +19,6 @@ export class ActivationListState {
     isEmpty: (l) => l.items.length === 0,
   });
 }
-
-/** The presets one pack declares, or why they could not be read. */
-type PackPresets = { packId: string; result: Result<PresetList> };
 
 /**
  * One activation and the governance in force under it. Every read is
@@ -91,7 +89,7 @@ export class ActivationState {
    * Without the packs there are none to ask for: then it is what kept the packs
    * from being read, and reading again starts with the packs.
    */
-  readonly presets: CharterResource<PackPresets[]> = {
+  readonly presets = {
     view: computed(() => this.packsFailure() ?? this.presetsOfPacks.view()),
     reload: () => (this.packsFailure() ? this.packs : this.presetsOfPacks).reload(),
   };
@@ -141,7 +139,7 @@ export class ActivationState {
     }
   }
 
-  private async loadPresets(packIds: string[]): Promise<Result<PackPresets[]>> {
+  private async loadPresets(packIds: string[]): Promise<Result<{ packId: string; result: Result<PresetList> }[]>> {
     const groups = await Promise.all(packIds.map(async (packId) => ({ packId, result: await this.port.packPresets(packId) })));
     return ok(groups);
   }
