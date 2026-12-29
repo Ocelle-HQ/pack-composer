@@ -31,7 +31,8 @@
       "model": "__resolved_model_absent__",
       "notes": [
         "Both commits are in, each green by itself; red-proof.md holds the proof.",
-        "The first review is folded: the frame looks before the page removes anything, with red-first tests."
+        "The first review is folded: the frame looks before the page removes anything, with red-first tests.",
+        "The focus is kept also when the page itself removes the content; tests red before, green now; seen in Chromium"
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
