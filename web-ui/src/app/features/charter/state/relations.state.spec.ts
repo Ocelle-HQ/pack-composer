@@ -367,6 +367,18 @@ describe('RelationsState, the titles of directives', () => {
     expect(port.counts()).toEqual({ effectiveArtifacts: 1 });
   });
 
+  it('are gone and missing when reading them again fails', async () => {
+    const { port, state } = await open('my-project');
+    expect(state.titles().size).toBe(4);
+    vi.spyOn(port, 'effectiveArtifacts').mockResolvedValue(
+      refused({ title: 'Forbidden', status: 403 }),
+    );
+    state.readTitlesAgain();
+    await settled();
+    expect(state.titlesStatus()).toBe('missing');
+    expect(state.titles().size).toBe(0);
+  });
+
   it('are not read again when only the graph is', async () => {
     const { port, state } = await open('my-project');
     port.calls.length = 0;
@@ -447,6 +459,16 @@ describe('RelationsState, answers of two moments', () => {
       new HeldPort({ effectiveArtifacts: ok(titlesPage({}, null, 'sha256:new')) }),
     );
     await choose('action:software-dev/implement');
+    expect(state.differentMoments()).toBe(true);
+  });
+
+  it('are noticed when only the second page of titles carries another revision', async () => {
+    const port = new HeldPort();
+    vi.spyOn(port, 'effectiveArtifacts').mockImplementation(async (_, query) =>
+      ok(query?.pageCursor ? titlesPage({}, null, 'sha256:new') : titlesPage({}, 'c1')),
+    );
+    const { state } = await open('my-project', port);
+    expect(state.titlesStatus()).toBe('complete');
     expect(state.differentMoments()).toBe(true);
   });
 

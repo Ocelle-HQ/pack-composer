@@ -212,6 +212,11 @@ describe('the page of a node', () => {
       artifactId: 'a/b:c',
       step: false,
     });
+    expect(pageOf(linked('odd:x', 'odd%2Fkind%3A1/x'))).toEqual({
+      kind: 'odd/kind:1',
+      artifactId: 'x',
+      step: false,
+    });
   });
 
   it('is that of the mission type for a step', () => {
