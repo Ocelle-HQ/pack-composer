@@ -7,6 +7,9 @@ requirement_refs:
 - FR-002
 - FR-003
 - FR-004
+planning_base_branch: claude/mission-stale-notice-goes
+merge_target_branch: claude/mission-stale-notice-goes
+branch_strategy: Planning artifacts for this mission were generated on claude/mission-stale-notice-goes. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into claude/mission-stale-notice-goes unless the human explicitly redirects the landing branch.
 subtasks:
 - T001
 - T002
