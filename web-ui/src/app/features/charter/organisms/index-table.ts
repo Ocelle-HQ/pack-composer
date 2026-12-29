@@ -50,7 +50,7 @@ export interface IndexPackIntent {
                 }
               </td>
               <td hlmTd class="font-mono text-xs">{{ p.version }}</td>
-              <td hlmTd class="text-xs">
+              <td hlmTd class="text-xs whitespace-normal">
                 @for (d of p.depends_on ?? []; track $index) {
                   <div class="font-mono">
                     {{ d.name ?? d.descriptor_pack_id }}
@@ -105,7 +105,7 @@ export interface IndexPackIntent {
                   }
                 }
               </td>
-              <td hlmTd class="text-xs">
+              <td hlmTd class="text-xs whitespace-normal">
                 @if (assetBaseUrl()) {
                   <a class="font-mono underline-offset-4 hover:underline" [href]="assetBaseUrl() + '/' + p.asset" rel="noopener noreferrer" target="_blank">{{ p.asset }}</a>
                 } @else {
