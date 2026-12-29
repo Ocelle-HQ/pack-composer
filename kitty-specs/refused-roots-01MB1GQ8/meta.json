@@ -29,6 +29,7 @@
   "purpose_context": "On the Packs tab of an activation, the list of packs to build on passes over the pack closures Charter refuses. When Charter refuses every pack, the person sees an empty list and no reason. This mission shows the refused closures there, as the Offering page does, and says so when Charter offers none.",
   "purpose_tldr": "The Packs tab of an activation shows which packs Charter refuses and why.",
   "slug": "refused-roots-01MB1GQ8",
+  "status_phase": "1",
   "target_branch": "claude/mission-refused-roots",
   "topology": "single_branch",
   "topology_source": "explicit"
