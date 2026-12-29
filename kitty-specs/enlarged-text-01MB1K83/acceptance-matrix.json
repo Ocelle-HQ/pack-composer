@@ -19,9 +19,9 @@
       "description": "Where two columns do not fit, each value stands below its name; at 100% from 320 px there are two columns.",
       "proof_type": "automated_test",
       "evidence": "research/browser-checks.patch: e2e/enlarged-text.spec.ts",
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "pass_fail": "pass",
+      "verified_by": "claude::implementer-ivan",
+      "verified_at": "2026-12-29T20:22:23.208858+00:00",
       "notes": "Red before and green with the change, in light and dark, in Chromium."
     },
     {
