@@ -49,6 +49,10 @@ No violations.
 
 That no notice goes by itself is held by `pages/stale-notice.spec.ts` already.
 
+## Known limits
+
+- New activation and Register show outcomes that cannot be closed, whatever the outcome ([research.md](research.md)). That may be intended; the operator decides.
+
 ## Project Structure
 
 ```

@@ -3,7 +3,7 @@
 **Mission Branch**: `claude/mission-close-unknown-notice`
 **Created**: 2026-12-29
 **Status**: Draft
-**Input**: "The notice that a change may not have happened cannot be closed". The orchestrator's brief replaces the discovery interview: it states the bug, its cause, the expected behaviour, the limits and the proof wanted.
+**Input**: "The notice that a change may not have happened cannot be closed". The orchestrator's brief replaces the discovery interview: it states the bug, its cause, the expected behaviour, the limits and the proof wanted. Filed as open-kitty/pack-composer#85.
 
 ## Intent Summary
 

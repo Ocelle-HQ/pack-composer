@@ -18,7 +18,7 @@ Each was made alone in a copy, and the 108 tests of the notice, the focus and th
 | the button is not there | 4 |
 | the button also reads again | 1 |
 | the button stands inside the alert | 1 |
-| the notice goes by itself once the activation is read again | 5 |
+| the notice goes by itself once the activation is read again (`staleReread` true also for the unknown outcome) | 5 |
 
 ## With the fix
 
@@ -31,7 +31,7 @@ Each was made alone in a copy, and the 108 tests of the notice, the focus and th
 - "Dismiss" is there after "Read again", inside the width of the window, and nothing covers it.
 - Tab reaches it after "Delete". Enter closes the notice; the focus is on the chosen tab, where it is after closing a refused change too. Closing sends no request.
 - It closes the notice also with the pointer, while Charter is still away, and after a delete that was not answered.
-- axe reports the same before and after: `label-content-name-mismatch` once, and `color-contrast` five times in light at the normal text size. Neither is about the notice.
+- axe reports the same before and after: `label-content-name-mismatch` once, and `color-contrast` five times in light at the normal text size. Neither is about the notice: the first is the link with the state of the connection at the top, the second the five tabs that are not chosen.
 
 The page itself is wider than the window at 320 pixels (586) and with enlarged text (1170), before and after alike. `claude/enlarged-text` and `claude/narrow-top-bar` deal with that.
 
