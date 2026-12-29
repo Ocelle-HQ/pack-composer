@@ -72,7 +72,7 @@ On 29 December 2026 the operator decided, as relayed by the orchestrator, that t
 |---|---|
 | The wanted pack's id is taken | No write in its row, with or without others; Preview stays. A list for it, as after a run, cannot be agreed to |
 | The id of a pack that is only built on is taken | The list opens, says so, and cannot be agreed to. The page only ever asks to create there, so that pack could only fail, after the ones before it were registered for good |
-| "Ask Charter for ... alone" in such a list | Not possible, as in every list that cannot be agreed to |
+| "Ask Charter for ... alone" in such a list | Possible while only the id of a pack it builds on is taken: the wanted pack replaces nothing, and Charter decides. Not possible when its own id is taken |
 | The id gets taken after the person agreed | As before: Charter's `412` ends the run, and the next list says so |
 | The wanted pack is held under another id and its own is free | As before: offered as new, with the sentence that Charter refuses a second id. The decision was about another pack under the id |
 | Tests | Those that held the old behaviour change, because the decision they held was replaced; the claims that still hold are kept |
