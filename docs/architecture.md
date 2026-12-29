@@ -46,9 +46,9 @@ Rules the code keeps:
 - **Every view has five states**: loading, ready, empty, refused, unavailable. Reading the same thing again (after a
   write, or "Read again") keeps the previous answer on screen, marked as refreshing, until the new one is in. The
   section says so above what it shows, in every state but loading; screen readers hear it once for the whole page. A
-  refused section offers to be read again, as an unavailable one does. A section that needs the answer of another read
-  shows why that read failed. When a new read is asked for while the same thing is still being read, one more read
-  follows that one, and the older answer is not shown. A read
+  refused section offers to be read again, as an unavailable one does. The presets of an activation need its packs, so
+  they show why the packs could not be read. When a new read is asked for while the same thing is still being read,
+  one more read follows that one, and the older answer is not shown. A read
   for something else starts from loading. An answer that cannot be read (cut off, not JSON) is unavailable, not empty.
 - **Words are Charter's.** States, reasons, codes and details are shown as Charter answers them. Colour is a display
   choice; an unknown word is neutral.

@@ -26,7 +26,7 @@ class PacksFail extends FixtureCharterPort {
 describe('The presets of an activation whose packs could not be read', () => {
   afterEach(() => TestBed.resetTestingModule());
 
-  async function open(failure: Result<ActivationPackList>) {
+  async function open(failure: Result<ActivationPackList> | null) {
     const port = new PacksFail(failure);
     TestBed.configureTestingModule({
       providers: [provideRouter([]), provideSpartanHlm(), { provide: CharterPort, useValue: port }],
@@ -48,7 +48,7 @@ describe('The presets of an activation whose packs could not be read', () => {
       button!.click();
       await settle();
     };
-    return { port, section: el.querySelector('[hlmTabsContent="presets"]')!, reads, press };
+    return { port, el, section: el.querySelector('[hlmTabsContent="presets"]')!, reads, press };
   }
 
   for (const [failure, reason, label] of [
@@ -73,4 +73,18 @@ describe('The presets of an activation whose packs could not be read', () => {
       expect(section.textContent).toContain('lean-start');
     });
   }
+
+  it('say it also after they were shown, and are back after "Read again" for the page', async () => {
+    const { port, el, section, reads, press } = await open(null);
+    expect(section.textContent).toContain('lean-start');
+    port.failure = unavailable('charter', 'down');
+    await press('Read again', el);
+    expect(section.textContent).toContain('Charter is unavailable.');
+
+    const before = [reads('activationPacks'), reads('packPresets')];
+    port.failure = null;
+    await press('Read again', el);
+    expect(section.textContent).toContain('lean-start');
+    expect([reads('activationPacks'), reads('packPresets')]).toEqual(before.map((n) => n + 1));
+  });
 });
