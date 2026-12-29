@@ -67,6 +67,7 @@ Red on the unfixed code:
 - For an activation Charter cannot read: told on return; no leaving from another page.
 - The confirmation is open and the program changes the address: it closes, and nothing is deleted.
 - `pages/late-create.spec.ts`: an activation is created after the person went to another page, or while that page is loading: they are not taken away.
+- From the landing pass: a delete that is done after the address names "two" but before "two" is drawn leads nobody away; while "New activation" waits to go on, no second one can be created.
 
 Guards, each proved by a break:
 
