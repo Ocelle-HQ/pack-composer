@@ -29,6 +29,7 @@
   "purpose_context": "People infer from flat lists how directives, tactics, procedures, mission steps and profiles relate and how packs build on each other. This mission adds a read-only view that shows it from Charter's own answers, equally usable by keyboard and screen reader. The operator chose the direction from pictures before anything was built.",
   "purpose_tldr": "A read-only picture of how artefacts in force relate and how packs build on each other.",
   "slug": "graph-view-01MAZMM7",
+  "status_phase": "1",
   "target_branch": "claude/mission-5-graph-view",
   "topology": "single_branch",
   "topology_source": "explicit"

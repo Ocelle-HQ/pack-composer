@@ -50,7 +50,10 @@
         "T004": "done",
         "T005": "done",
         "T006": "done"
-      }
+      },
+      "tracker_refs": [
+        "#5"
+      ]
     },
     "WP02": {
       "actor": "claude",
@@ -85,7 +88,10 @@
         "T011": "done",
         "T012": "done",
         "T013": "done"
-      }
+      },
+      "tracker_refs": [
+        "#5"
+      ]
     },
     "WP03": {
       "actor": "claude",
@@ -118,7 +124,10 @@
         "T016": "done",
         "T017": "done",
         "T018": "done"
-      }
+      },
+      "tracker_refs": [
+        "#5"
+      ]
     },
     "WP04": {
       "actor": "claude",
@@ -150,7 +159,10 @@
         "T020": "done",
         "T021": "done",
         "T022": "done"
-      }
+      },
+      "tracker_refs": [
+        "#5"
+      ]
     }
   }
 }
