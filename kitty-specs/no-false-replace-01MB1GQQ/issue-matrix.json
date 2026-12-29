@@ -1,7 +1,7 @@
 {
   "rows": {
     "#42": {
-      "evidence_ref": "bf0232c (WP01): 8 tests red on the unfixed code, web 170/170, host 20/20; seen on the built page with Charter rc.10.",
+      "evidence_ref": "bf0232c, 5471fca, 1062108 (WP01): 8 tests red on the unfixed code; web 171/171, host 20/20; seen on the built page with Charter rc.10.",
       "fr": null,
       "nfr": null,
       "repo": null,
