@@ -47,24 +47,22 @@ A new state in a later contract would not be offered until the constant names it
 
 ### The Kind filter
 
-A new organism `kind-filter.ts`, used by both pages in place of their two copies of the select. Inputs: the view of the kinds, the names to offer, the chosen kind (`model`). Output: `retry`. It shows:
+A new organism `kind-filter.ts`, used by both pages in place of their two copies of the select. Inputs: the view of the kinds, the names to offer, the chosen kind (`model`). Output: `retry`. It owns the row of filters: the Kind filter first, then what the page puts beside it (the State filter), then "Reading the kinds" while they are read. Below the row, only when the kinds could not be read:
 
-| Kinds | Beside the filter |
+| Kinds | Below the row |
 |---|---|
-| being read | the loading indicator, "Reading the kinds" |
-| refused | Charter's problem in `app-charter-view-frame`, "Charter refused to list the kinds", and a button "Try again", which the frame does not have for a refusal |
-| unavailable | one line that says it is the kinds that could not be read, then the frame's message with its "Try again" |
-| being asked for again | the same message, and "Reading Charter again…" |
-| read | nothing |
+| refused | Charter's problem in `app-problem-view`, "Charter refused to list the kinds" |
+| unavailable | an alert, "The kinds to filter by could not be read.", and the reason: the problem's detail, else the reason of the view |
+| both | one button "Try again", and a status line that says "Reading the kinds again…" and, after another failure, "The kinds could still not be read." |
 
-The select stays usable all the time. Without kinds it offers "every kind", which is what the list then shows. When asking again takes the button away and focus falls to the body, it goes to the select.
+The select stays usable all the time. Without kinds it offers "every kind", which is what the list then shows. The button is the same one for both failures, so focus stays on it when one turns into the other. When the answer takes the button away, and only after that button was pressed, focus that fell to the body goes to the select.
 
-"Read again" on the activation also reads the kinds again, but only when they are not read yet: otherwise the message would outlive its cause.
+Whenever the page of an activation reads again ("Read again", after a write, after a stale write), it also reads the kinds if they are not read yet: otherwise the message would outlive its cause.
 
 | Not chosen | Why |
 |---|---|
+| `app-charter-view-frame` for the message | It says "nothing could be read" above a list that was read, leaves out the reason when Charter gives no problem, and has no button for a refusal |
 | The frame around the filter | Hides the filter while the kinds are missing |
-| A retry button for refusals in the frame itself | Changes every section of every page |
 | Markup in both pages | The same states and the same focus rule twice |
 
 ## Project Structure
@@ -112,4 +110,4 @@ web-ui/src/app/features/charter/
 - **Relevant requirements**: FR-003, FR-004, FR-005, FR-006
 - **Affected surfaces**: `organisms/`, both pages, `state/activation.state.ts`, `docs/architecture.md`
 - **Sequencing/depends-on**: IC-01, because both change one file and one paragraph
-- **Risks**: focus is lost in a browser where jsdom keeps it; the message crowds the filters. Both are looked at in Chromium.
+- **Risks**: focus is lost in a browser where jsdom keeps it; the message crowds the filters. Both are looked at in Chromium. On this branch alone axe reports the order of headings in a refusal (`problem-view` has an `h3` below the `h1`), as on every page with a refusal; `claude/15-axe-checks` repairs that, so it is judged on the merged tree.

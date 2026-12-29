@@ -6,8 +6,8 @@ Checked on upstream `main` at `8d72e3f` and on the parent, `claude/filter-and-do
 
 | Bug | Observed | Cause |
 |---|---|---|
-| States | The unfiltered read answers the summary `active, inactive, excluded, required, locked, skipped`. `?state=` with the first three answers 200; with `required`, `locked` or `skipped` 400: "The query parameter state is "required", which is not one of active, inactive or excluded." | `stateChoices` in `activation.state.ts` offers every name of the summary |
-| Kinds | When the read of `/offering/kinds` fails, or is not in yet, both Kind filters offer "every kind" alone and say nothing | `activatableKinds` and `artifactKinds` read `data?.kinds ?? []`; no page shows the view of the kinds |
+| #41 | The unfiltered read answers the summary `active, inactive, excluded, required, locked, skipped`. `?state=` with the first three answers 200; with `required`, `locked` or `skipped` 400: "The query parameter state is "required", which is not one of active, inactive or excluded." | `stateChoices` in `activation.state.ts` offers every name of the summary |
+| #45 | When the read of `/offering/kinds` fails, or is not in yet, both Kind filters offer "every kind" alone and say nothing | `activatableKinds` and `artifactKinds` read `data?.kinds ?? []`; no page shows the view of the kinds |
 
 No open branch repairs either.
 
@@ -30,3 +30,18 @@ No open branch repairs either.
 ## Found nearby, not in this mission
 
 - When the summary cannot be read, its counts go without a reason and the State filter offers no state. Reported before, by the mission of the parent.
+
+## Review of the spec and the plan
+
+Two reviewers, one for correctness and one for the interface. Each tried the plan on a copy, the second one in Chromium. Both approve with changes.
+
+| Finding | Outcome |
+|---|---|
+| The shared frame says "nothing could be read" above rows that were read, and drops the reason when Charter gives no problem | the organism shows Charter's problem, or a line of its own with the reason |
+| As one item of the row, the message moves the State filter down | the organism owns the row; the message goes below it |
+| With a button for each failure, focus is lost when one turns into the other | one button |
+| Focus could be moved when a write, not the button, brings the kinds | only after the button was pressed; tested |
+| A second failure of the same kind is silent; "Reading Charter again…" is inserted with its text | a status line that stays and changes |
+| The kinds are also read after writes | said in the plan and in `docs/architecture.md` |
+| axe reports the order of headings in a refusal on this branch alone | judged on the merged tree |
+| The source of the names, the behaviour of a reload in each state and the 85 tests are as the plan says | confirmed |
