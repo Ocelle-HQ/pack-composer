@@ -8,7 +8,7 @@
 |----|-------------|----|----------|
 | T001 | Tests for the row over another pack and for the form notice, shown red | WP01 | |
 | T002 | Leave out the write button on such a row and say what can be done | WP01 | |
-| T003 | Let the form notice say what is asked and how to compare | WP01 | |
+| T003 | Let the form notice promise nothing and say how to compare | WP01 | |
 | T004 | README and architecture document | WP01 | |
 
 ## Work Package WP01: Offer no replacement of another pack (Priority: P1)
@@ -20,7 +20,7 @@
 
 T001 Tests for the row over another pack and for the form notice, shown red (WP01)
 T002 Leave out the write button on such a row and say what can be done (WP01)
-T003 Let the form notice say what is asked and how to compare (WP01)
+T003 Let the form notice promise nothing and say how to compare (WP01)
 T004 README and architecture document (WP01)
 
 **Dependencies**: none

@@ -48,7 +48,7 @@ Load the assigned profile (`frontend-freddy`) with `/spk-charter-profile-load` (
 
 ## Objective
 
-A row of the index over another pack (match `other`) offers Preview only and says what the person can do. The notice of "A pack of your own" says what is asked of Charter and how to compare the ids. The words are in `plan.md`, "Design".
+A row of the index over another pack (match `other`) offers Preview only and says what the person can do. The notice of "A pack of your own" says that the held pack is replaced only if Charter accepts the person's pack, and how to compare the ids. The words are in `plan.md`, "Design".
 
 ## Subtasks
 
@@ -66,7 +66,7 @@ In `organisms/registration-form.ts`: the changed words of the plan. The button s
 
 ### T004 - Documents
 
-`docs/architecture.md`, "Registration names a precondition too": the row offers no write there, why that is no prediction, and that Preview still asks Charter. `README.md`, "Register packs": the same for a reader, and that removal is done through Charter.
+`docs/architecture.md`, "Registration names a precondition too": the row offers no write there, why, and that Preview still asks Charter. `README.md`, "Register packs": the same for a reader, and that removal is done through Charter.
 
 ## Rules
 

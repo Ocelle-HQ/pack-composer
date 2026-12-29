@@ -26,7 +26,7 @@ A person opens "Register packs". Charter holds a pack under the name of one in t
 
 ### User Story 2 - A pack of your own promises no more than it knows (Priority: P2)
 
-A person enters the id of a held pack under "A pack of your own". The page has not read their archive, so it cannot know whether it is the same pack. The notice says what is asked of Charter, not what will happen, and how the person can compare.
+A person enters the id of a held pack under "A pack of your own". The page has not read their archive, so it cannot know whether it is the same pack. The notice says that the held pack is replaced only if Charter accepts the person's pack, and how the person can compare.
 
 **Why this priority**: The notice said "Registering replaces it whole", which is untrue when the archive is another pack.
 
@@ -54,7 +54,7 @@ A person enters the id of a held pack under "A pack of your own". The page has n
 | FR-001 | No replacement of another pack | As an operator, I want no replace or register button on a row whose two descriptor ids are known and differ, so that I am not offered what is not a replacement. | High | Open | [build] | no |
 | FR-002 | Say what can be done | As an operator, I want that row to say what I can do, and that Pack Composer does not remove packs, so that I know where to go on. | High | Open | [build] | no |
 | FR-003 | Charter is still asked | As an operator, I want Preview kept on that row and Charter's answer shown as it came, so that Charter and not the page says what is allowed. | High | Open | [ratchet] | yes; paired with FR-001 on the same fixture |
-| FR-004 | Own pack: an intention, not a promise | As an operator, I want the notice for a pack of my own to say what is asked and how to compare the ids, so that it promises nothing the page cannot know. | Medium | Open | [build] | no |
+| FR-004 | Own pack: no promise | As an operator, I want the notice for a pack of my own to say that Charter must accept it, and how to compare the ids, so that it promises nothing the page cannot know. | Medium | Open | [build] | no |
 | FR-005 | Everything else as before | As an operator, I want every other row, and a held pack without a readable id, unchanged. | High | Open | [ratchet] | yes; paired with FR-001 on the same fixture |
 
 ### Non-Functional Requirements
