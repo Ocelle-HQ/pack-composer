@@ -29,6 +29,7 @@
   "purpose_context": "When Charter does not answer a change of an activation, the page says that it is not known whether the change happened. Unlike the notices of a done and of a refused change, this one has no button to close it, so it stays beside the new state until another change or until the page is left. This mission gives it the same button.",
   "purpose_tldr": "A person can close the notice that a change may not have happened.",
   "slug": "close-unknown-notice-01MB1W3J",
+  "status_phase": "1",
   "target_branch": "claude/mission-close-unknown-notice",
   "topology": "single_branch",
   "topology_source": "explicit"
