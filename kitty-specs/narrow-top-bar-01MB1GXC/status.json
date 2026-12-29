@@ -51,7 +51,7 @@
     },
     "WP02": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": "claude::reviewer-renata",
       "agent_profile": "reviewer-renata",
       "agent_profile_version": "1.0",
       "force_count": 0,
@@ -61,7 +61,8 @@
       "last_transition_at": "2026-12-29T18:53:48.697706+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "One commit: the row of tabs (#48). e2e/tabs.spec.ts is red with only the bar repaired (activation: page 397 px at 320, every tab outside; pack and Register: at 320 px with text at 200%) and green with the change, light and dark. The helper of the focus check no longer asks an element higher than the free room to be below the bar as a whole; the red cases stay red. Pictures of three pages at 768, 1280 and (200% text) 1600 px are the same before and after. 77 web UI and 20 host tests pass, build without warnings, axe finds nothing at 320 and 1280 px."
+        "One commit: the row of tabs (#48). e2e/tabs.spec.ts is red with only the bar repaired (activation: page 397 px at 320, every tab outside; pack and Register: at 320 px with text at 200%) and green with the change, light and dark. The helper of the focus check no longer asks an element higher than the free room to be below the bar as a whole; the red cases stay red. Pictures of three pages at 768, 1280 and (200% text) 1600 px are the same before and after. 77 web UI and 20 host tests pass, build without warnings, axe finds nothing at 320 and 1280 px.",
+        "Review passed. Browser checks: 36 of 36 pass with the change; the three tab checks fail in both themes without it, for tabs outside the window. An activation, a pack and Register are the same pixel for pixel at 768 and 1280 px and at 1600 px with text at 200%, also with hover and focus, light and dark. In a wrapped row the active tab, hover, focus ring and disabled state look right, and arrow keys, Home and End work across rows. Vertical tabs and a one-row line variant are unchanged; the list with arrow buttons does not get the new classes. No axe violations at 320 and 1280 px. 77 unit tests pass. The two corrected focus checks are right and not weaker. Checklist: items 1 to 8 pass or do not apply; the files outside the owned one are this mission's records, pictures and check patches."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
