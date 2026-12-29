@@ -1,7 +1,7 @@
 {
   "rows": {
     "#8": {
-      "evidence_ref": null,
+      "evidence_ref": "Packages WP01 to WP05 and second-opinion.md. Web 551/551, host 20/20; quickstart done with Charter rc.10 and published archives.",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -9,8 +9,8 @@
       "scope": "Design only; the build follows the operator's choice.",
       "source_file": null,
       "title": "Automatic parent pack resolution and download",
-      "verdict": "in-mission",
-      "wp": null
+      "verdict": "fixed",
+      "wp": "WP04"
     }
   },
   "schema_version": 1
