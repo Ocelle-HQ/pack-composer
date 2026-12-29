@@ -79,9 +79,27 @@ export function isTaken(entry: ListEntry): boolean {
   return entry.action.kind === 'create' && entry.match.kind === 'other';
 }
 
-/** The other ids under which Charter holds a pack that would be registered new; it refuses a descriptor id under a second one. */
+/** The other ids under which Charter holds a pack that is to be registered new; it refuses a descriptor id under a second one. */
 export function heldElsewhere(entry: ListEntry): readonly string[] {
-  return entry.action.kind === 'create' && entry.match.kind !== 'none' ? entry.match.elsewhere : [];
+  const { action, match } = entry;
+  return (action.kind === 'create' || action.kind === 'taken') && match.kind !== 'none' ? match.elsewhere : [];
+}
+
+/** How many of these packs have an id that another pack holds. */
+function takenCount(list: RegistrationList): number {
+  return list.entries.filter((e) => e.action.kind === 'taken').length;
+}
+
+/** What the person can do where that keeps the list from being agreed to. */
+export function removalHelp(list: RegistrationList): string | null {
+  const taken = takenCount(list);
+  if (!taken) return null;
+  return `The other ${taken === 1 ? 'pack' : 'packs'} can be removed through Charter's API, not here, if Charter allows it. The README says how, under "Registering packs".`;
+}
+
+/** How many packs the list is there to send, also those that cannot be sent while another pack holds their id. */
+export function stillToSend(list: RegistrationList): number {
+  return list.toSend + takenCount(list);
 }
 
 /** The entry that takes the place of a held pack, if there is one: only ever a wanted pack. */
@@ -101,7 +119,7 @@ export function listHeading(list: RegistrationList): string {
   const names = wanted.map((e) => e.name ?? e.key);
   if (list.othersMissing) {
     // Not each of several wanted packs need be the one that builds on a missing one.
-    if (names.length > 1) return `${counted(list.toSend)} are still to be registered`;
+    if (names.length > 1) return `${counted(stillToSend(list))} are still to be registered`;
     return `${names[0]} builds on ${list.othersMissing === 1 ? 'a pack' : 'packs'} Charter does not hold`;
   }
   const replaced = replacement(list);
@@ -145,10 +163,10 @@ export function listLead(list: RegistrationList, again: boolean, own: string | n
   ].join(' ');
 }
 
-/** The words of the button that agrees to the list. */
+/** The words of the button that agrees to the list; it says the same while it is disabled. */
 export function agreeLabel(list: RegistrationList): string {
   const replaced = replacement(list)?.name;
-  const created = list.entries.filter((e) => e.action.kind === 'create');
+  const created = list.entries.filter((e) => e.action.kind === 'create' || e.action.kind === 'taken');
   if (replaced) return created.length ? `Register ${counted(created.length)} and replace ${replaced}` : `Replace ${replaced}`;
   return created.length === 1 ? `Register ${created[0].name}` : `Register these ${created.length} packs`;
 }

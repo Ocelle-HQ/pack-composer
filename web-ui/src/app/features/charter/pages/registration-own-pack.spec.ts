@@ -123,6 +123,21 @@ describe("RegistrationPage, with a pack of one's own that Charter refuses", () =
     expect(p.rows()).toEqual([[idOf('testing'), 'testing 4.0.0']]);
   });
 
+  it('opens a list that cannot be agreed to where another pack holds the id of the one it names', async () => {
+    const p = await filled(acmeMisses(idOf('testing')), { holds: ['foundation'] });
+    p.port.hold('testing', { descriptorPackId: 'D-OTHER' });
+    await p.send();
+    await p.press(p.button('Show what testing needs'));
+    expect(p.title()).toBe('testing is still to be registered');
+    expect(p.button('Register testing')!.disabled).toBe(true);
+    expect(text(p.panel()!.querySelector('#reg-list-reason'))).toBe('This list cannot be agreed to while another pack holds the id testing.');
+    await p.press(p.button('Register testing'));
+    expect(p.sent()).toEqual([]);
+    await p.press(p.button('Close'));
+    expect(document.activeElement).toBe(p.button('Show what testing needs'));
+    expect(p.packId.value).toBe('acme');
+  });
+
   it('does not say that it asks for what another pack it builds on misses', async () => {
     const p = await filled(closureMisses({ name: 'house-rules', id: '01M4P01D5TWB5FKZGNNQG3943S' }, idOf('testing'), LOST_ID));
     await p.send();

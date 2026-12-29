@@ -4,7 +4,7 @@ import type { HeldPack } from '../state/held-match';
 import { agreed, type RegistrationList } from '../state/registration-list';
 import type { RegistrationRun } from '../state/registration-run';
 import { DIGEST, EVENT_DRIVEN_INDEX, NOTICES, answered, held, listOf, runOf } from '../testing';
-import { agreeLabel, askingAgainMayHelp, forceSentence, listHeading, listLead, runAnnouncement, runHeading, runLead, sendAgain, showNeedsLabel, showNeedsNote } from './registration-list-words';
+import { agreeLabel, askingAgainMayHelp, forceSentence, listHeading, listLead, removalHelp, runAnnouncement, runHeading, runLead, sendAgain, showNeedsLabel, showNeedsNote } from './registration-list-words';
 
 /*
  * Every text in full, so that it can be read as the person reads it: the
@@ -39,6 +39,7 @@ describe('the sentence on what is in force', () => {
 
 describe('the words of a list', () => {
   const unanswered = (...names: string[]) => new Set(wanting(...names));
+  const other = (name: string) => held(name, { descriptorPackId: `D-OTHER-${name}` });
   const lists: [string, RegistrationList, boolean, string, string, string?][] = [
     // when, the list, whether it comes after a run, heading, text, button (none with nothing left)
     ['others are missing', listOf([held('foundation')]), false,
@@ -65,6 +66,20 @@ describe('the words of a list', () => {
       'refactoring builds on a pack Charter does not hold', `${REFUSES} ${ORDER} Nothing has been sent yet.`, 'Register these 2 packs'],
     ['several were wanted and nothing is left', listOf([held('foundation'), held('testing')], { wanted: wanting('foundation', 'testing'), keepHeld: true }), true,
       'Nothing is left to send', 'Charter holds foundation and testing. There is nothing to agree to.'],
+
+    // Another pack holds an id: the button is disabled, and still says what the list is for.
+    ['another pack holds the id of one it builds on', listOf([held('foundation'), other('writing')]), false,
+      'event-driven builds on packs Charter does not hold', `${REFUSES} ${ORDER} Nothing has been sent yet.`, 'Register these 5 packs'],
+    ['other packs hold the ids of all it builds on', listOf([held('foundation'), ...['testing', 'writing', 'refactoring', 'architecture'].map(other)]), true,
+      'event-driven builds on packs Charter does not hold', `${REFUSES} ${ORDER} ${NEW_LIST}`, 'Register these 5 packs'],
+    ['another pack holds the id of the only one left', listOf([held('architecture'), other('event-driven')]), true,
+      'event-driven is still to be registered', `${ORDER} ${NEW_LIST}`, 'Register event-driven'],
+    ['another pack holds the id of one that a held pack builds on now', listOf([held('foundation'), held('event-driven'), other('writing')]), false,
+      'event-driven builds on packs Charter does not hold', `${REFUSES} ${ORDER} Nothing has been sent yet.`, 'Register 4 packs and replace event-driven'],
+    ['several are wanted, others are missing, and another pack holds an id', listOf([other('foundation')], { wanted: wanting('foundation', 'refactoring'), keepHeld: true }), false,
+      '3 packs are still to be registered', `${REFUSES} ${ORDER} Nothing has been sent yet.`, 'Register these 3 packs'],
+    ['several are wanted and other packs hold both ids', listOf([other('foundation'), other('testing')], { wanted: wanting('foundation', 'testing'), keepHeld: true }), false,
+      'foundation and testing are still to be registered', `${ORDER} Nothing has been sent yet.`, 'Register these 2 packs'],
   ];
   for (const [when, list, again, heading, lead, button] of lists) {
     it(`when ${when}`, () => {
@@ -73,6 +88,14 @@ describe('the words of a list', () => {
       if (button) expect(agreeLabel(list)).toBe(button);
     });
   }
+
+  it('says what can be done where another pack holds an id, and only there', () => {
+    const how = "can be removed through Charter's API, not here, if Charter allows it. The README says how, under \"Registering packs\".";
+    expect(removalHelp(listOf([other('writing')]))).toBe(`The other pack ${how}`);
+    expect(removalHelp(listOf([other('writing'), other('event-driven')]))).toBe(`The other packs ${how}`);
+    expect(removalHelp(listOf())).toBeNull();
+    expect(removalHelp(listOf([held('event-driven', {}, { revision: null })]))).toBeNull();
+  });
 });
 
 describe('the words of a run', () => {
@@ -91,7 +114,6 @@ describe('the words of a run', () => {
   const replacing = listOf([F, held('event-driven')]);
   const one = listOf([held('architecture')]);
   const two = listOf([], { wanted: wanting('foundation', 'testing') });
-  const taken = listOf([F, held('writing', { descriptorPackId: 'D-OTHER' })]);
   const changed = refused({ title: 'Precondition Failed', status: 412 });
   const faults = (...codes: string[]) => answered('refused', { problem: { title: 'Several faults', status: 422, violations: codes.map((code) => ({ pointer: '', code, detail: 'd' })) } });
   const refusedWith = (code: string) => refused({ title: 'Refused', status: 422, code });
@@ -157,9 +179,6 @@ describe('the words of a run', () => {
     ['the pack to replace changed', run(replacing, 'event-driven', 'refused', changed),
       'Stopped at event-driven: 4 of 5 packs registered', `testing, writing, refactoring and architecture stay registered; nothing is removed here. ${FORCE} event-driven was changed or removed in Charter after the list was made, and was not replaced. ${GO_ON}`,
       `Charter refused event-driven, 5 of 5: Precondition Failed. 4 of 5 packs registered. event-driven was changed or removed in Charter after the list was made, and was not replaced. ${GO_ON}`],
-    ['another pack holds the id', run(taken, 'writing', 'refused', changed),
-      'Stopped at writing: 1 of 5 packs registered', `testing stays registered; nothing is removed here. ${LAST_THREE} ${FORCE} Another pack holds the id writing and was not replaced. Asking again gives the same refusal while it does. To register this one, first remove the other pack through Charter; the README says how, under "Registering packs".`,
-      'Charter refused writing, 2 of 5: Precondition Failed. 1 of 5 packs registered, 3 not sent. Another pack holds the id writing and was not replaced. Asking again gives the same refusal while it does. To register this one, first remove the other pack through Charter; the README says how, under "Registering packs".'],
     ...(['pack_dependency_out_of_range', null] as const).map((own): [string, ReturnType<typeof run>, string, string, string] => {
       const title = own ? 'Refused' : 'Several faults';
       const next = 'Charter holds a pack that does not fit, and a list leaves it as it is: asking again helps only once that pack has changed or was removed. The README says what can be done, under "Registering packs".';
@@ -207,7 +226,6 @@ describe('the words of a run', () => {
     ['this kind of source is switched off', run(five, 'writing', 'refused', refused({ title: 'Off', status: 503, code: 'pack_source_unavailable' })), false],
     ['Charter cannot read a pack it holds', run(five, 'writing', 'refused', answered('refused', { problem: { title: 'Pack unreadable', status: 500, code: 'pack_unreadable' } })), false],
     ['Charter says that it is not to be retried', run(five, 'writing', 'refused', answered('refused', { problem: { ...DIGEST, retryable: false } })), false],
-    ['another pack holds the id', run(taken, 'writing', 'refused', changed), false],
     ['a held pack is out of range', run(five, 'writing', 'refused', refusedWith('pack_dependency_out_of_range')), false],
     ['a held pack is out of range and another is missing', run(five, 'writing', 'refused', faults('pack_dependency_out_of_range', 'pack_dependency_unknown')), false],
     ['a pack in no index is missing', run(listOf([F], { index: lacking('lost') }), 'testing', 'refused', refusedWith('pack_dependency_unknown')), false],

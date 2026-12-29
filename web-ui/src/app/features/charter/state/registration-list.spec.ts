@@ -8,6 +8,7 @@ const UNREADABLE: HeldPack = { ...HELD, revision: null, unreadable: 'Pack unread
 const LEAVE: ListAction = { kind: 'leave' };
 const CREATE: ListAction = { kind: 'create', precondition: { ifNoneMatch: '*' } };
 const REPLACE: ListAction = { kind: 'replace', precondition: { ifMatch: '"sha256:p"' }, revision: 'sha256:p' };
+const TAKEN: ListAction = { kind: 'taken' };
 const BLOCKED: ListAction = { kind: 'blocked', reason: 'The revision of the held pack could not be read: Pack unreadable' };
 
 describe('actionFor', () => {
@@ -20,8 +21,9 @@ describe('actionFor', () => {
     ['the same pack, matched by id only', { kind: 'same', held: HELD, compared: false, elsewhere: [] }, LEAVE, REPLACE],
     ['the same pack, matched by id only, revision not readable', { kind: 'same', held: UNREADABLE, compared: false, elsewhere: [] }, LEAVE, BLOCKED],
     ['the same pack under another id', { kind: 'elsewhere', elsewhere: ['b'] }, LEAVE, CREATE],
-    ['the same pack under another id, another pack under this one', { kind: 'other', held: HELD, elsewhere: ['b'] }, LEAVE, CREATE],
-    ['another pack under this id', { kind: 'other', held: HELD, elsewhere: [] }, CREATE, CREATE],
+    ['the same pack under another id, another pack under this one', { kind: 'other', held: HELD, elsewhere: ['b'] }, LEAVE, TAKEN],
+    ['another pack under this id', { kind: 'other', held: HELD, elsewhere: [] }, TAKEN, TAKEN],
+    ['another pack under this id, revision not readable', { kind: 'other', held: UNREADABLE, elsewhere: [] }, TAKEN, TAKEN],
   ];
   for (const [holds, match, others, wanted] of cases) {
     it(`where Charter holds ${holds}`, () => {
@@ -33,6 +35,7 @@ describe('actionFor', () => {
   it('sends nothing for a pack in no index', () => {
     expect(actionFor({ kind: 'none' }, false, false)).toEqual({ kind: 'none' });
     expect(actionFor({ kind: 'elsewhere', elsewhere: ['b'] }, false, false)).toEqual(LEAVE);
+    expect(actionFor({ kind: 'other', held: HELD, elsewhere: [] }, false, false)).toEqual({ kind: 'none' });
   });
 
   it('says that the revision could not be read when no reason is known', () => {
@@ -255,15 +258,15 @@ describe('registrationList', () => {
     for (const held of [[mine], [mine, squatter]]) {
       const list = listFor([entry('base'), entry('top', 'base')], held);
       expect(list.entries[0]).toMatchObject({ action: LEAVE, heldAs: [{ packId: 'mine', held: mine }] });
-      expect(list.othersMissing).toBe(0);
+      expect(list).toMatchObject({ othersMissing: 0, blocked: null });
     }
   });
 
-  it('counts a pack as missing when only another pack is held under its id', () => {
+  it('counts a pack as missing when only another pack is held under its id, and cannot be agreed to', () => {
     const squatter = holds('base', { pack: { packId: 'base', descriptorPackId: 'D-x' } });
     const list = listFor([entry('base'), entry('top', 'base')], [squatter]);
-    expect(list.entries[0]).toMatchObject({ action: CREATE, heldAs: [] });
-    expect(list).toMatchObject({ toSend: 2, othersMissing: 1, blocked: null });
+    expect(list.entries[0]).toMatchObject({ action: TAKEN, heldAs: [] });
+    expect(list).toMatchObject({ toSend: 1, othersMissing: 1, blocked: 'This list cannot be agreed to while another pack holds the id base.' });
   });
 
   it('shows a pack that is held nowhere and in no index, and does not block on it', () => {
@@ -304,7 +307,7 @@ describe('registrationList', () => {
     const index = [{ ...entry('a'), descriptor_pack_id: 'D-1' }, { ...entry('a'), descriptor_pack_id: 'D-2' }];
     const second = holds('a', { pack: { packId: 'a', descriptorPackId: 'D-2' } });
     for (const inOrder of [index, [...index].reverse()]) {
-      expect(agreed(listFor(inOrder, [second], { wanted: ['D-1'] })).map((a) => a.precondition)).toEqual([{ ifNoneMatch: '*' }]);
+      expect(agreed(listFor(inOrder, [second], { wanted: ['D-1'] })).map((a) => a.precondition)).toEqual([]);
       expect(agreed(listFor(inOrder, [second], { wanted: ['D-2'] })).map((a) => a.precondition)).toEqual([{ ifMatch: '"sha256:a"' }]);
     }
   });
@@ -323,6 +326,15 @@ describe('registrationList', () => {
     expect(list.entries[2].action).toEqual(BLOCKED);
     expect(list.blocked).toBe('The revision of the held pack could not be read: Pack unreadable');
     expect(listFor(INDEX, [holds('base', { revision: null })]).blocked).toBeNull();
+  });
+
+  it('names every pack whose id another pack holds, before every other reason', () => {
+    const squatter = (name: string) => holds(name, { pack: { packId: name, descriptorPackId: 'D-x' } });
+    const both = 'This list cannot be agreed to while other packs hold these ids: base, middle.';
+    expect(listFor(INDEX, [squatter('base'), squatter('middle')])).toMatchObject({ toSend: 1, othersMissing: 2, blocked: both });
+    expect(listFor(INDEX, [squatter('base'), squatter('middle'), holds('top', { revision: null })]).blocked).toBe(`${both} The revision of the held pack could not be read`);
+    expect(listFor(INDEX, [squatter('base'), squatter('middle')], { assetBaseUrl: null }).blocked).toBe(`${both} The index names no address for its archives`);
+    expect(listFor([entry('top')], [squatter('top')])).toMatchObject({ toSend: 0, othersMissing: 0, blocked: 'This list cannot be agreed to while another pack holds the id top.' });
   });
 
   it('cannot be agreed to when an archive to be sent has no address', () => {
@@ -345,22 +357,22 @@ describe('agreed', () => {
   const NEW: RegistrationPrecondition = { ifNoneMatch: '*' };
   const AT_P: RegistrationPrecondition = { ifMatch: '"sha256:p"' };
 
-  /** What is sent for `top` when it is wanted, and when `next`, which builds on it, is; null: nothing. */
-  const cases: [string, HeldPack[], RegistrationPrecondition | null, RegistrationPrecondition | null][] = [
+  /** What is sent for `top` when it is wanted, and when `next`, which builds on it, is; null: nothing. 'none': nothing of the whole list. */
+  const cases: [string, HeldPack[], RegistrationPrecondition | null, RegistrationPrecondition | null | 'none'][] = [
     ['nothing', [], NEW, NEW],
     ['the same pack', [held], AT_P, null],
     ['the same pack, revision not readable', [unread], null, null],
     ['the same pack, matched by id only', [{ ...held, pack: { packId: 'top' } }], AT_P, null],
     ['the same pack, matched by id only, revision not readable', [{ ...unread, pack: { packId: 'top' } }], null, null],
     ['the same pack under another id', [mine], NEW, null],
-    ['the same pack under another id, another pack under this one', [mine, squatter], NEW, null],
-    ['another pack under this id', [squatter], NEW, NEW],
+    ['the same pack under another id, another pack under this one', [mine, squatter], null, null],
+    ['another pack under this id', [squatter], null, 'none'],
   ];
   for (const [holding, packs, asWanted, asOther] of cases) {
     it(`where Charter holds ${holding}`, () => {
       const sent = (wanted: string) => agreed(listFor([entry('top'), entry('next', 'top')], packs, { wanted: [wanted] })).map((a) => [a.key, a.precondition]);
       expect(sent('D-top')).toEqual(asWanted ? [['D-top', asWanted]] : []);
-      expect(sent('D-next')).toEqual([...(asOther ? [['D-top', asOther]] : []), ['D-next', NEW]]);
+      expect(sent('D-next')).toEqual(asOther === 'none' ? [] : [...(asOther ? [['D-top', asOther]] : []), ['D-next', NEW]]);
     });
   }
 
@@ -378,4 +390,32 @@ describe('agreed', () => {
     expect(agreed(listFor(index, [unread]))).toEqual([]);
     expect(agreed(listFor(index, [], { assetBaseUrl: null }))).toEqual([]);
   });
+});
+
+describe('the wanted pack alone', () => {
+  const index = [entry('base'), entry('top', 'base')];
+  const squatter = (name: string) => holds(name, { pack: { packId: name, descriptorPackId: 'D-x' } });
+  const all = [...index, entry('other')];
+
+  it('is what the list would send for the wanted pack', () => {
+    for (const held of [[], [holds('top')], [holds('base')]]) {
+      const list = listFor(index, held);
+      expect(list.alone).toEqual(agreed(list).at(-1));
+    }
+  });
+
+  it('goes by the wanted pack only, where another pack holds the id of one it builds on', () => {
+    expect(agreed(listFor(index, [squatter('base')]))).toEqual([]);
+    expect(listFor(index, [squatter('base')]).alone).toEqual(listFor(index).alone);
+    expect(listFor(index, [squatter('base'), holds('top')]).alone).toMatchObject({ key: 'D-top', precondition: { ifMatch: '"sha256:top"' } });
+  });
+
+  const nothing: [string, ReturnType<typeof listFor>][] = [
+    ['another pack holds its own id', listFor(index, [squatter('top')])],
+    ['its held revision was not read', listFor(index, [holds('top', { revision: null })])],
+    ['the index names no address for archives', listFor(index, [], { assetBaseUrl: null })],
+    ['it is held and left alone', listFor(index, [holds('top')], { keepHeld: true })],
+    ['several are wanted', listFor(all, [], { wanted: ['D-top', 'D-other'] })],
+  ];
+  for (const [when, list] of nothing) it(`is nothing when ${when}`, () => expect(list.alone).toBeNull());
 });

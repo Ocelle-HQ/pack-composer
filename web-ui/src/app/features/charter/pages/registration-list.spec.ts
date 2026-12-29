@@ -220,18 +220,81 @@ describe('RegistrationPage, with the packs a pack builds on', () => {
     expect(Array.from(p.panel()!.querySelectorAll('tbody th')).map((th) => text(th).split(' ').slice(0, 2))).toEqual([['foundation', '4.0.0'], ['refactoring', '5.0.0']]);
   });
 
-  it('says that another pack holds the id when the wanted pack is asked for alone and refused', async () => {
-    const port = new HoldingFixturePort(['foundation'], { 'event-driven': { request: refused({ title: 'Precondition Failed', status: 412 }) } });
-    port.hold('event-driven', { descriptorPackId: 'D-OTHER' });
-    const p = await open(port);
-    // Its row offers no list; one asked for after a run may still want it.
-    p.state.openList([PACKS[5]]);
-    await p.pass();
-    await p.press(p.button('Ask Charter for event-driven alone'));
-    const status = p.el.querySelector('app-registration-status');
-    expect(text(status)).toContain('Another pack holds the id event-driven and was not replaced. Asking again gives the same refusal while it does. To register this one, first remove the other pack through Charter; the README says how, under "Registering packs".');
-    expect(text(status)).not.toContain('changed since this page read it');
-    expect(status!.querySelectorAll('button')).toHaveLength(0);
+  describe('where another pack holds an id of the list', () => {
+    const REMOVE = 'can be removed through Charter\'s API, not here, if Charter allows it. The README says how, under "Registering packs".';
+    const TAKEN = 'not sent Another pack holds this id, and is not replaced from here.';
+    const GONE = refused({ title: 'Precondition Failed', status: 412 });
+
+    it('sends nothing, and once that pack is gone sends what the new list shows', async () => {
+      const port = new HoldingFixturePort(['foundation']);
+      port.hold('refactoring', { descriptorPackId: 'D-OTHER' });
+      const p = await listed(port);
+      expect(text(p.rowButton('event-driven'))).toBe('Register with 4 others…');
+      expect(p.stands()[3]).toBe(TAKEN);
+      await p.press(p.button('Register these 5 packs'));
+      expect(p.sent()).toEqual([]);
+      expect(text(p.panel()!.querySelector('#reg-list-reason'))).toBe('This list cannot be agreed to while another pack holds the id refactoring.');
+
+      expect(text(p.panel())).toContain(`The other pack ${REMOVE}`);
+
+      port.held.delete('refactoring');
+      p.state.reread();
+      await p.pass(1000);
+      expect(p.said).toEqual(['The list changed.']);
+      expect(p.panel()!.querySelector('#reg-list-reason')).toBeNull();
+      await p.press(p.button('Register these 5 packs'));
+      await p.pass(20_000);
+      expect(p.sent()).toEqual(NAMES.slice(1).map((n) => request(n, CREATE)));
+    });
+
+    it('still asks for the wanted pack alone, whose own id is free, and shows what Charter says', async () => {
+      const missing = { title: 'Pack dependency unknown', status: 422, code: 'pack_dependency_unknown', detail: 'It depends on a pack that no configured pack declares' };
+      const port = new HoldingFixturePort(['foundation'], { 'event-driven': { request: refused(missing) } });
+      port.hold('refactoring', { descriptorPackId: 'D-OTHER' });
+      const p = await listed(port);
+      await p.press(p.button('Ask Charter for event-driven alone'));
+      expect(p.sent()).toEqual([request('event-driven', CREATE)]);
+      expect(p.panel()).toBeNull();
+      expect(text(p.el.querySelector('app-registration-status'))).toContain(missing.detail);
+      expect(document.activeElement).toBe(p.el.querySelector('app-registration-status h2'));
+    });
+
+    for (const name of ['writing', 'event-driven']) {
+      it(`since the person agreed, ends the run at ${name} as for any changed pack, and the next list says so`, async () => {
+        const port = new HoldingFixturePort(['foundation'], { [name]: { request: GONE } });
+        const p = await agreedTo(port);
+        port.hold(name, { descriptorPackId: 'D-OTHER' });
+        await p.pass(20_000);
+        const sent = NAMES.slice(1, NAMES.indexOf(name) + 1);
+        expect(p.sentNames()).toEqual(sent);
+        expect(p.lead()).toContain(`A pack was registered as ${name} after the list was made, and was not replaced. To go on, look at what is still missing and agree again.`);
+        expect(p.holds()[NAMES.indexOf(name)]).toBe('another pack holds this id its descriptor id D-OTHER');
+
+        p.said.length = 0;
+        await p.press(p.button('Show what is still missing'));
+        const heading = name === 'writing' ? 'event-driven builds on packs Charter does not hold' : 'event-driven is still to be registered';
+        expect(p.title()).toBe(heading);
+        expect(p.said.at(-1)).toBe(`${heading}.`);
+        expect(document.activeElement).toBe(p.heading());
+        expect(p.stands().filter((s) => s !== 'left as it is' && s !== 'would be registered new')).toEqual([TAKEN]);
+        expect(text(p.panel()!.querySelector('#reg-list-reason'))).toBe(`This list cannot be agreed to while another pack holds the id ${name}.`);
+        const buttons = Array.from(p.panel()!.querySelectorAll('button'));
+        expect(buttons.filter((b) => !b.disabled).map(text)).toEqual(name === 'writing' ? ['Ask Charter for event-driven alone', 'Close'] : ['Close']);
+        expect(p.sentNames()).toEqual(sent);
+      });
+    }
+
+    it('since the list was shown, reads as a pack that changed when the wanted pack is asked for alone, and the row then offers only Preview', async () => {
+      const port = new HoldingFixturePort(['foundation'], { 'event-driven': { request: GONE } });
+      const p = await listed(port);
+      port.hold('event-driven', { descriptorPackId: 'D-OTHER' });
+      await p.press(p.button('Ask Charter for event-driven alone'));
+      const status = p.el.querySelector('app-registration-status');
+      expect(p.sent()).toEqual([request('event-driven', CREATE)]);
+      expect(text(status)).toContain('What Charter holds under this id changed since this page read it. Nothing was registered.');
+      expect(Array.from(status!.querySelectorAll('button')).map(text)).toEqual(['Read it again']);
+      expect(Array.from(p.rowButton('event-driven').closest('tr')!.querySelectorAll('button')).map(text)).toEqual(['Preview']);
+    });
   });
 
   it('forgets that there was no answer about a new pack once Charter holds it', async () => {

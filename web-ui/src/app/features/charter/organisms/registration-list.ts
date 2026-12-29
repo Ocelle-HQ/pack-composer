@@ -17,7 +17,6 @@ import {
   counted,
   forceSentence,
   heldElsewhere,
-  isTaken,
   namesOf,
   listHeading,
   listLead,
@@ -26,10 +25,12 @@ import {
   packInHand,
   problemOf,
   registeredPacks,
+  removalHelp,
   replacement,
   resultOf,
   runHeading,
   runLead,
+  stillToSend,
   stopping,
   wantedNames,
 } from './registration-list-words';
@@ -60,6 +61,7 @@ interface Row {
     @let l = list();
     @let r = run();
     @let reason = cannotAgree();
+    @let noAlone = unread() || !l?.alone;
     <section class="border-border flex flex-col gap-4 rounded-md border p-4" aria-labelledby="reg-list-heading">
       <div class="flex flex-col gap-1">
         <h2 #heading id="reg-list-heading" tabindex="-1" class="scroll-mt-20 text-base font-semibold">{{ title() }}</h2>
@@ -173,12 +175,10 @@ interface Row {
                         }
                         @case ('create') {
                           would be registered new
-                          @if (taken(e)) {
-                            <div class="mt-1 max-w-md text-xs">Another pack holds this id. Charter is asked to create only, so that pack is not replaced.</div>
-                          }
-                          @if (elsewhere(e); as ids) {
-                            <div class="mt-1 max-w-md text-xs">Charter holds this pack as {{ ids }} and refuses it under a second id.</div>
-                          }
+                        }
+                        @case ('taken') {
+                          <span class="text-muted-foreground">not sent</span>
+                          <div class="mt-1 max-w-md text-xs">Another pack holds this id, and is not replaced from here.</div>
                         }
                         @case ('replace') {
                           would replace the held one
@@ -190,6 +190,9 @@ interface Row {
                         @case ('none') {
                           <span class="text-muted-foreground">not sent: this index has no archive of it</span>
                         }
+                      }
+                      @if (elsewhere(e); as ids) {
+                        <div class="mt-1 max-w-md text-xs">Charter holds this pack as {{ ids }} and refuses it under a second id.</div>
                       }
                       @if (e.unanswered && row.position) {
                         <div class="mt-1 max-w-md text-xs">There was no answer about it earlier: Charter may still be finishing it.</div>
@@ -241,7 +244,12 @@ interface Row {
           }
         </div>
       } @else if (reason) {
-        <p id="reg-list-reason" class="text-sm">{{ reason }}</p>
+        <div class="flex flex-col gap-1 text-sm">
+          <p id="reg-list-reason">{{ reason }}</p>
+          @if (removal(); as help) {
+            <p id="reg-list-removal">{{ help }}</p>
+          }
+        </div>
       }
 
       <div class="flex flex-wrap items-center gap-2">
@@ -263,9 +271,9 @@ interface Row {
           } @else if (r) {
             <button hlmBtn size="sm" [variant]="mayHelp() ? 'default' : 'outline'" type="button" (click)="showMissing.emit()">Show what is still missing</button>
           } @else if (l && !left()) {
-            <button hlmBtn size="sm" type="button" [disabled]="!!reason" [attr.aria-describedby]="reason ? 'reg-list-reason' : null" (click)="agree.emit()">{{ agreeText() }}</button>
+            <button hlmBtn size="sm" type="button" [disabled]="!!reason" [attr.aria-describedby]="reason ? describedBy() : null" (click)="agree.emit()">{{ agreeText() }}</button>
             @if (alone(); as name) {
-              <button hlmBtn size="sm" variant="outline" type="button" [disabled]="!!reason" [attr.aria-describedby]="reason ? 'reg-list-reason reg-list-alone' : 'reg-list-alone'" (click)="askAlone.emit()">Ask Charter for {{ name }} alone</button>
+              <button hlmBtn size="sm" variant="outline" type="button" [disabled]="!!noAlone" [attr.aria-describedby]="noAlone ? describedBy() + ' reg-list-alone' : 'reg-list-alone'" (click)="askAlone.emit()">Ask Charter for {{ name }} alone</button>
             }
           }
           <button hlmBtn size="sm" variant="ghost" type="button" (click)="closed.emit()">Close</button>
@@ -319,7 +327,6 @@ export class RegistrationListView {
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
   protected readonly tone = toneOf;
   protected readonly resultOf = resultOf;
-  protected readonly taken = isTaken;
   protected readonly elsewhere = (entry: ListEntry) => namesOf(heldElsewhere(entry));
   protected readonly notInForce = NOT_IN_FORCE;
   protected readonly noAnswer = noAnswerReason;
@@ -358,6 +365,12 @@ export class RegistrationListView {
     return !!list && nothingLeft(list);
   });
   protected readonly cannotAgree = computed(() => (this.run() ? null : (this.unread()?.reason ?? this.list()?.blocked ?? null)));
+  protected readonly removal = computed(() => {
+    const list = this.list();
+    return list && removalHelp(list);
+  });
+  /** The ids of what says why a button is disabled. */
+  protected readonly describedBy = computed(() => (this.removal() && !this.unread() ? 'reg-list-reason reg-list-removal' : 'reg-list-reason'));
   protected readonly agreeText = computed(() => {
     const list = this.list();
     return list && agreeLabel(list);
@@ -370,7 +383,7 @@ export class RegistrationListView {
   protected readonly alone = computed(() => {
     const list = this.own() ? null : this.list();
     const names = list ? wantedNames(list) : [];
-    return list && list.toSend > 1 && names.length === 1 ? names[0] : null;
+    return list && stillToSend(list) > 1 && names.length === 1 ? names[0] : null;
   });
   protected readonly holdsOthers = computed(() => !!this.list()?.entries.some((e) => e.action.kind === 'leave'));
   protected readonly replaced = computed(() => {

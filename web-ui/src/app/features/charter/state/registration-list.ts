@@ -8,6 +8,7 @@ export type ListAction =
   | { kind: 'create'; precondition: { ifNoneMatch: '*' } }
   | { kind: 'replace'; precondition: { ifMatch: string }; revision: string }
   | { kind: 'none' } // held nowhere and in no index
+  | { kind: 'taken' } // another pack holds the id it would be registered under
   | { kind: 'blocked'; reason: string }; // the wanted pack is held, its revision could not be read
 
 /**
@@ -15,12 +16,14 @@ export type ListAction =
  * it: only `leave` means that it is held and left alone. It goes by what is
  * held, never by a version. `sendHeld` is for the wanted pack, which is sent
  * although it is held: it replaces the same pack under its own id at the
- * revision shown. Another pack under its id is never replaced.
+ * revision shown. Another pack under its id is never replaced, so nothing is
+ * sent for it: it could only fail.
  */
 export function actionFor(match: HeldMatch, sendHeld: boolean, inIndex: boolean): ListAction {
   const held = match.kind === 'same' || (match.kind !== 'none' && match.elsewhere.length > 0);
   if (held && !sendHeld) return { kind: 'leave' };
   if (!inIndex) return { kind: 'none' };
+  if (match.kind === 'other') return { kind: 'taken' };
   if (match.kind !== 'same') return { kind: 'create', precondition: { ifNoneMatch: '*' } };
   const { revision, unreadable } = match.held;
   if (revision) return { kind: 'replace', precondition: { ifMatch: `"${revision}"` }, revision };
@@ -134,6 +137,8 @@ export interface RegistrationList {
   readonly othersMissing: number;
   /** Why it cannot be agreed to; never because a held version does not fit. */
   readonly blocked: string | null;
+  /** What is sent when the wanted pack is asked for alone, whatever stands in the way of the others; null where it cannot be, or several are wanted. */
+  readonly alone: AgreedPack | null;
 }
 
 /** An entry of the index, or a descriptor id or name to find one by. */
@@ -171,6 +176,12 @@ function wantedEntry(wanted: WantedPack, index: readonly IndexPack[]): IndexPack
   return index.find((p) => JSON.stringify(p) === text) ?? wantedEntry(keyOf(wanted), index);
 }
 
+/** Why the list cannot be agreed to while other packs hold these ids; null where there is none. */
+function takenIds(names: readonly (string | null)[]): string | null {
+  if (!names.length) return null;
+  return `This list cannot be agreed to while ${names.length === 1 ? 'another pack holds the id' : 'other packs hold these ids:'} ${names.join(', ')}.`;
+}
+
 /**
  * What would be registered for the wanted packs, in the order of the index,
  * beside what Charter holds. A wanted id that is not in the index is passed over.
@@ -200,12 +211,16 @@ export function registrationList({ wanted, index: published, held, assetBaseUrl,
   });
 
   const sent = entries.filter((e) => e.action.kind === 'create' || e.action.kind === 'replace');
-  const blocked = entries.map((e) => e.action).find((a) => a.kind === 'blocked');
+  const taken = takenIds(entries.filter((e) => e.action.kind === 'taken').map((e) => e.name));
+  const unread = entries.map((e) => e.action).find((a) => a.kind === 'blocked');
+  const other = unread?.reason ?? (sent.some((e) => !e.url) ? 'The index names no address for its archives' : null);
+  const wantedEntries = entries.filter((e) => e.wanted);
   return {
     entries,
     toSend: sent.length,
     othersMissing: entries.filter((e) => !e.wanted && e.action.kind !== 'leave').length,
-    blocked: blocked?.reason ?? (sent.some((e) => !e.url) ? 'The index names no address for its archives' : null),
+    blocked: [taken, other].filter((reason) => reason).join(' ') || null,
+    alone: wantedEntries.length === 1 ? agreedPack(wantedEntries[0]) : null,
   };
 }
 
@@ -217,12 +232,14 @@ export interface AgreedPack {
   readonly precondition: RegistrationPrecondition;
 }
 
+/** What is sent for this pack of the list; null where nothing is. */
+function agreedPack({ key, pack, url, action }: ListEntry): AgreedPack | null {
+  if (!pack || !url || (action.kind !== 'create' && action.kind !== 'replace')) return null;
+  const source: PackSource = { kind: 'https_archive', packId: pack.name, url, sha256: pack.sha256 };
+  return { key, name: pack.name, request: { via: 'source', source, dryRun: false }, precondition: action.precondition };
+}
+
 /** What is sent when the person agrees, in order; nothing when the list cannot be agreed to. */
 export function agreed(list: RegistrationList): readonly AgreedPack[] {
-  if (list.blocked) return [];
-  return list.entries.flatMap(({ key, pack, url, action }): AgreedPack[] => {
-    if (!pack || !url || (action.kind !== 'create' && action.kind !== 'replace')) return [];
-    const source: PackSource = { kind: 'https_archive', packId: pack.name, url, sha256: pack.sha256 };
-    return [{ key, name: pack.name, request: { via: 'source', source, dryRun: false }, precondition: action.precondition }];
-  });
+  return list.blocked ? [] : list.entries.flatMap((entry) => agreedPack(entry) ?? []);
 }

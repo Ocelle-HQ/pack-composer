@@ -179,10 +179,37 @@ describe('RegistrationState, with a list or a run in hand', () => {
     expect(s.state.listChanged()).toBe(false);
   });
 
-  it('asks for the wanted pack alone, to be created only, where another pack holds its id', async () => {
+  it('sends nothing, neither the list nor the wanted pack alone, where another pack holds the id of the wanted pack', async () => {
     const port = new HoldingFixturePort();
     port.hold('event-driven', { descriptorPackId: 'D-OTHER' });
     const s = await listed(port);
+    expect(s.rows()).toEqual(NAMES.map((n) => [n, n === 'event-driven' ? 'taken' : 'create']));
+    s.state.agree();
+    s.state.askAlone();
+    await pass(LONG);
+    expect(s.state.stage()).toBe('list');
+    expect(s.sent()).toEqual([]);
+  });
+
+  for (const [held, precondition] of [[[], { ifNoneMatch: '*' }], [['event-driven'], { ifMatch: '"sha256:held-event-driven"' }]] as const) {
+    it(`asks for the wanted pack alone, but not for the list, where another pack holds the id of one it builds on, with ${held.length ? 'it' : 'nothing'} held`, async () => {
+      const port = new HoldingFixturePort(held);
+      port.hold('writing', { descriptorPackId: 'D-OTHER' });
+      const s = await listed(port);
+      s.state.agree();
+      await pass(LONG);
+      expect(s.state.stage()).toBe('list');
+      expect(s.sent()).toEqual([]);
+      s.state.askAlone();
+      expect(s.state.stage()).toBe('single');
+      await pass(LONG);
+      expect(s.sent()).toEqual(['event-driven']);
+      expect(s.preconditions()).toEqual([precondition]);
+    });
+  }
+
+  it('asks for the wanted pack alone, to be created only', async () => {
+    const s = await listed();
     s.state.askAlone();
     expect(s.state.stage()).toBe('single');
     await pass(LONG);

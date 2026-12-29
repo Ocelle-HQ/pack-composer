@@ -130,22 +130,66 @@ describe('RegistrationListView, before the person agrees', () => {
     expect(v.row('foundation')[3]).toContain('matched by id only: a descriptor id is missing');
   });
 
-  it('says that another pack holds the id and is not replaced', () => {
+  const ALONE = 'Alone, event-driven is refused if Charter misses a pack it builds on.';
+  const NOT_SENT = 'not sent Another pack holds this id, and is not replaced from here.';
+  const REMOVE = (packs: string) => `The other ${packs} can be removed through Charter's API, not here, if Charter allows it. The README says how, under "Registering packs".`;
+
+  it('cannot be agreed to, and says why and what can be done, where another pack holds the id of one it builds on', () => {
     const v = render({ list: listOf([held('writing', { descriptorPackId: 'D-OTHER' })]) });
-    expect(v.row('writing').slice(3)).toEqual([
-      'another pack holds this id its descriptor id D-OTHER',
-      'would be registered new Another pack holds this id. Charter is asked to create only, so that pack is not replaced.',
-    ]);
-    expect(v.button('Register these 6 packs').disabled).toBe(false);
+    expect(v.row('writing')[0]).toBe('–');
+    expect(v.row('writing').slice(3)).toEqual(['another pack holds this id its descriptor id D-OTHER', NOT_SENT]);
+    expect(v.button('Register these 6 packs').disabled).toBe(true);
+    expect(v.described('Register these 6 packs')).toBe(`This list cannot be agreed to while another pack holds the id writing. ${REMOVE('pack')}`);
+    // Charter is still asked for the wanted pack: its own id is free.
+    expect(v.button('Ask Charter for event-driven alone').disabled).toBe(false);
+    expect(v.described('Ask Charter for event-driven alone')).toBe(ALONE);
+    expect(v.text().split('can be removed')).toHaveLength(2);
+    expect(v.buttons()).toEqual(['Register these 6 packs', 'Ask Charter for event-driven alone', 'Close']);
+  });
+
+  it('names both where two ids are held by other packs', () => {
+    const v = render({ list: listOf([held('writing', { descriptorPackId: 'D-OTHER' }), held('event-driven', { descriptorPackId: 'D-THIRD' })]) });
+    expect(v.last().filter((l) => l === NOT_SENT)).toHaveLength(2);
+    expect(v.described('Register these 6 packs')).toBe(`This list cannot be agreed to while other packs hold these ids: writing, event-driven. ${REMOVE('packs')}`);
+    // The wanted pack is one of them.
+    expect(v.button('Ask Charter for event-driven alone').disabled).toBe(true);
+    expect(v.described('Ask Charter for event-driven alone')).toBe(`This list cannot be agreed to while other packs hold these ids: writing, event-driven. ${REMOVE('packs')} ${ALONE}`);
+  });
+
+  it('offers the wanted pack alone also where it is the only one that can be sent', () => {
+    const others = PACKS.slice(0, -2).map((p) => held(p.name));
+    const v = render({ list: listOf([...others, held('architecture', { descriptorPackId: 'D-OTHER' })]) });
+    expect(v.buttons()).toEqual(['Register these 2 packs', 'Ask Charter for event-driven alone', 'Close']);
+    expect(v.button('Register these 2 packs').disabled).toBe(true);
+    expect(v.button('Ask Charter for event-driven alone').disabled).toBe(false);
+  });
+
+  it('offers neither where the revision to replace could not be read either, and says both', () => {
+    const v = render({ list: listOf([held('writing', { descriptorPackId: 'D-OTHER' }), held('event-driven', {}, { revision: null, unreadable: 'Pack unreadable' })]) });
+    expect(v.buttons().slice(0, 2).map((b) => v.button(b).disabled)).toEqual([true, true]);
+    for (const b of v.buttons().slice(0, 2)) expect(v.described(b)).toContain(`This list cannot be agreed to while another pack holds the id writing. The revision of the held pack could not be read: Pack unreadable ${REMOVE('pack')}`);
+  });
+
+  it('with only the pack left whose id another pack holds, does not say that nothing is left', () => {
+    const v = render({ list: listOf([held('architecture'), held('event-driven', { descriptorPackId: 'D-OTHER' })]), again: true });
+    expect(v.heading()).toBe('event-driven is still to be registered');
+    expect(v.last()).toEqual(['left as it is', NOT_SENT]);
+    expect(v.buttons()).toEqual(['Register event-driven', 'Close']);
+    expect(v.button('Register event-driven').disabled).toBe(true);
+    expect(v.described('Register event-driven')).toContain('This list cannot be agreed to while another pack holds the id event-driven.');
+  });
+
+  it('says only that it is being read again, while it is', () => {
+    const v = render({ list: listOf([held('writing', { descriptorPackId: 'D-OTHER' })]), unread: { reason: 'What Charter holds is being read again.', failed: false } });
+    expect(v.button('Ask Charter for event-driven alone').disabled).toBe(true);
+    expect(v.described('Register these 6 packs')).toBe('What Charter holds is being read again.');
   });
 
   const TWICE = (ids: string) => `Charter holds this pack as ${ids} and refuses it under a second id.`;
   const mine = held('event-driven', { packId: 'mine' });
-  const TAKEN = 'Another pack holds this id. Charter is asked to create only, so that pack is not replaced.';
   for (const [when, packs, says] of [
     ['another id', [mine], [TWICE('mine')]],
     ['several other ids', [mine, held('event-driven', { packId: 'yours' })], [TWICE('mine and yours')]],
-    ['another id, and another pack holds its own', [mine, held('event-driven', { descriptorPackId: 'D-OTHER' })], [TAKEN, TWICE('mine')]],
   ] as const) {
     it(`says before it is agreed to that Charter refuses the wanted pack where it holds it under ${when}`, () => {
       const v = render({ list: listOf([held('foundation'), ...packs]) });
@@ -154,6 +198,19 @@ describe('RegistrationListView, before the person agrees', () => {
       expect(v.button('Register these 5 packs').disabled).toBe(false);
     });
   }
+
+  it('says so too where another pack holds its own id, and does not send it', () => {
+    const v = render({ list: listOf([held('foundation'), mine, held('event-driven', { descriptorPackId: 'D-OTHER' })]) });
+    expect(v.row('event-driven').slice(3)).toEqual(['another pack holds this id its descriptor id D-OTHER held as mine 4.2.0 registered', `${NOT_SENT} ${TWICE('mine')}`]);
+    expect(v.button('Register these 5 packs').disabled).toBe(true);
+  });
+
+  it('leaves alone a pack that is only built on and held under another id, whatever pack holds its own', () => {
+    const v = render({ list: listOf([held('foundation', { packId: 'base' }), held('foundation', { descriptorPackId: 'D-OTHER' })]) });
+    expect(v.row('foundation')[4]).toBe('left as it is');
+    expect(v.button('Register these 5 packs').disabled).toBe(false);
+    expect(v.text()).not.toContain('can be removed');
+  });
 
   it('says no such thing of a pack that is only built on: held under another id, it is left alone', () => {
     const v = render({ list: listOf([held('foundation', { packId: 'base' })]) });
@@ -399,9 +456,6 @@ describe('RegistrationListView, in a run', () => {
     TestBed.resetTestingModule();
     const replacing = listOf([held('foundation'), held('event-driven')]);
     expect(render({ list: replacing, run: run(replacing, 'event-driven') }).row('event-driven')[3]).toBe('not known');
-    TestBed.resetTestingModule();
-    const taken = listOf([held('foundation'), held('writing', { descriptorPackId: 'D-OTHER' })]);
-    expect(render({ list: taken, run: run(taken, 'writing') }).row('writing')[3]).toContain('another pack holds this id');
     TestBed.resetTestingModule();
     expect(render({ list, run: runOf(list, 1, 'refused', refused(DIGEST), 'refused', false) }).row('writing')[3]).toBe('not held');
   });
