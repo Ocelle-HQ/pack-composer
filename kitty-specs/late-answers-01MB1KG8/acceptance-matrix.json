@@ -9,9 +9,9 @@
       "description": "The page of another activation tells nothing of an answer that is not about it, and is not read again for it",
       "proof_type": "automated_test",
       "evidence": "web-ui/src/app/features/charter/pages/late-answers.spec.ts",
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T20:55:08.023290+00:00",
       "notes": "Red on the unfixed code: see red-proof.md"
     },
     {
