@@ -1,7 +1,7 @@
 {
   "rows": {
     "#46": {
-      "evidence_ref": "",
+      "evidence_ref": "594a2a2; red and green proof in red-proof.md",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -9,7 +9,7 @@
       "scope": null,
       "source_file": null,
       "title": "Saving an activation's packs also sends packs the page does not show",
-      "verdict": "in-mission",
+      "verdict": "fixed",
       "wp": "WP01"
     },
     "#47": {
