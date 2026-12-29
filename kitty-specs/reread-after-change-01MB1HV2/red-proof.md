@@ -47,7 +47,8 @@ Run with the frame of before and with a note that is its own `role="status"`, wh
 |---|---|---|
 | The note beside an empty, a refused and an unavailable section (3 tests) | unfixed | expected +0 to be 1 |
 | Several notes at the same moment are said once, a later one again, and the words do not stay | each note its own status | expected [ Array(1) ] to deeply equal [ 'Asking again' ] |
-| guard: the note beside a ready section | no break found; it was right before | |
+| guard: the note beside a ready section | break 6 | expected +0 to be 1 |
+| guard: sections read at the same moment are said once (added after the review) | break 7 | expected [ 'Reading Charter again…', …(3) ] to deeply equal [ 'Reading Charter again…' ] |
 | guard: the focus stays on "Try again" when the answer is an error again | break 5 | expected `<body>` to be `<button …>` |
 
 | | Break | Tests that fail |
@@ -56,6 +57,8 @@ Run with the frame of before and with a note that is its own `role="status"`, wh
 | 2 | the words stay with the announcer | 1 |
 | 3 | the note is not said | 1 |
 | 4 | only content is marked | 3 |
-| 5 | what the section shows is built again while it is refreshing | 2 |
+| 5 | while it is refreshing, the "unavailable" case shows another error state with other words | 2 |
+| 6 | a ready section is not marked | 1 |
+| 7 | the frame shows a `role="status"` of its own instead of the shared note | 1 |
 
-With the fix: 95 web UI tests, 20 host tests and the production build pass (674 kB at the start, no budget warning).
+With the fix: 96 web UI tests, 20 host tests and the production build pass (674 kB at the start, no budget warning).
