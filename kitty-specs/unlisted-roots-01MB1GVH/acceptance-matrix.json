@@ -38,11 +38,11 @@
       "criterion_id": "FR-004",
       "description": "Verify FR-004 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "web-ui/src/app/features/charter/organisms/pack-chooser-unlisted.spec.ts, web-ui/src/app/features/charter/pages/activation-roots.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T19:02:43.503290+00:00",
+      "notes": "Red proof: see red-proof.md"
     },
     {
       "criterion_id": "FR-005",
