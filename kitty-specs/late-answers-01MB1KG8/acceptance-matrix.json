@@ -39,9 +39,9 @@
       "description": "Another activation can be changed while an answer is awaited; only the one asked about is locked, and each answer is told in its own place",
       "proof_type": "automated_test",
       "evidence": "web-ui/src/app/features/charter/pages/late-answers.spec.ts",
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T20:55:18.491135+00:00",
       "notes": "Red on the unfixed code: see red-proof.md"
     },
     {
