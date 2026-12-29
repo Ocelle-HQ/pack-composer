@@ -29,19 +29,22 @@ async function open(offering: Result<Offering>, activation: Activation = FIXTURE
   const page = fixture.nativeElement as HTMLElement;
   const section = page.querySelector<HTMLElement>('[aria-labelledby="roots-heading"]')!;
   const chooser = () => section.querySelector('app-pack-chooser');
+  /** A list to choose from, with its button, that holds nothing to choose. */
+  const emptyChoosers = () =>
+    Array.from(section.querySelectorAll('app-pack-chooser')).filter((c) => !c.querySelector('input[type="checkbox"]'));
   const closures = () => section.querySelector('app-refused-closures');
-  return { port, section, chooser, closures, settle };
+  return { port, section, chooser, emptyChoosers, closures, settle };
 }
 
 describe('The packs an activation can build on', () => {
   afterEach(() => TestBed.resetTestingModule());
 
   it('are not shown as an empty list when Charter refuses the closures of those it holds', async () => {
-    const { section, chooser } = await open(ok({ packs: [], refusedClosures: [CLOSURE] }));
+    const { section, emptyChoosers } = await open(ok({ packs: [], refusedClosures: [CLOSURE] }));
     expect(section.textContent).toContain(REFUSED);
     expect(section.textContent).toContain(CLOSURE.detail);
     expect(section.textContent).not.toContain(NONE);
-    expect(chooser()).toBeNull();
+    expect(emptyChoosers()).toEqual([]);
   });
 
   it('are offered below the closures Charter refuses', async () => {
@@ -62,18 +65,18 @@ describe('The packs an activation can build on', () => {
   it.each<Offering>([{ packs: [] }, { packs: [], refusedClosures: [] }])(
     'are called none when Charter answers %j',
     async (offering) => {
-      const { section, chooser, closures } = await open(ok(offering));
+      const { section, emptyChoosers, closures } = await open(ok(offering));
       expect(section.textContent).toContain(NONE);
       expect(closures()).toBeNull();
-      expect(chooser()).toBeNull();
+      expect(emptyChoosers()).toEqual([]);
     },
   );
 
   it('are not known when Charter refuses to read the offering, and the section says so', async () => {
-    const { section, chooser } = await open(refused({ title: 'Forbidden', status: 403 }));
+    const { section, emptyChoosers } = await open(refused({ title: 'Forbidden', status: 403 }));
     expect(section.textContent).toContain('Charter refused to read the offering');
     expect(section.textContent).toContain('Forbidden');
-    expect(chooser()).toBeNull();
+    expect(emptyChoosers()).toEqual([]);
   });
 });
 
