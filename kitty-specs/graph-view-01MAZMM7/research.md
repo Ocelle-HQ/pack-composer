@@ -11,10 +11,12 @@ Yes. The product, with all open branches merged, shows one thing about relations
 `GET /activations/{id}/graph` (`getEffectiveGraph`), scope `activation:read`:
 
 - `nodes`: `urn`, `kind`, and a link `effective-artifact` where there is a page for it. **No title and no pack.** Kinds seen without a link: `anti_pattern` and `step_enhancement`. A step (`action:<mission type>/<step>`) links to the step of its mission type.
-- `edges`: `source`, `relation`, `target`. Only a `tension` has more: `reconciledBy`, and `when` and `reason` if written.
-- `layerOverrides`: for each replaced version, the artefact, the winning pack and the losing one.
-- `revision`, `governanceFingerprint` and an entity tag.
+- `edges`: `source`, `relation`, `target`. **An edge is left out if either end is not in force.** In `java-project` 34 nodes lose 112 references this way (99 `rejects`, 8 `suggests`, 4 `requires`, 1 `specializes_from`, the last from `java-jenny` to `implementer-ivan`). Only a `tension` has more: `reconciledBy`, and `when` and `reason` if written.
+- `layerOverrides`: for each replaced version, the artefact, the winning pack and the losing one. An artefact replaced twice has two entries. A version displaced by a settlement has none.
+- `revision` (of the activation's document alone), `governanceFingerprint` (moves when a pack changes too) and an entity tag. Entity tags belong to one read and cannot be compared between reads.
 - Templates, assets, guards and lifecycles are not nodes. The answer is not paged.
+
+`GET /activations/{id}/artifacts/{kind}/{artifactId}/references` (`listEffectiveArtifactReferences`) answers what one artefact refers to, in force or not, with the holding pack of each. It does not answer what points at the artefact, and does not exist for steps. The artefact's page in its pack already shows the same references, so the view links there and does not read this.
 
 The host needs no change: it already forwards every read.
 
@@ -41,7 +43,7 @@ Kinds in the largest graph: 271 `anti_pattern`, 148 `tactic`, 96 `procedure`, 63
 
 ## Packs
 
-19 packs, 41 dependencies, 6 levels: `foundation`; then `cave-kitty`, `testing`, `writing`; then 8 packs; `architecture`; `event-driven`, `planning-analysis`, `spdd`; `general-purpose`, `quality-assurance`, `spec-kitty-internal`. `foundation` is needed directly by 17 packs, `testing` by 10. `GET /offering` answers all of it.
+19 packs, 41 dependencies, 6 levels: `foundation`; then `cave-kitty`, `testing`, `writing`; then 8 packs; `architecture`; `event-driven`, `planning-analysis`, `spdd`; `general-purpose`, `quality-assurance`, `spec-kitty-internal`. `foundation` is needed directly by 17 packs, `testing` by 10. `GET /offering` answers all of it. Its `packs` hold only packs whose dependencies compose. A pack in a circle, or one that needs a pack Charter does not hold, is listed under `refusedClosures` with a code and a detail, and without what it depends on. None of the 19 is refused.
 
 ## A pack that no activation holds
 
@@ -53,7 +55,7 @@ What can be asked: the pack's artefact list, then the references of each artefac
 | spec-kitty-internal | 59 | 61 | 260 |
 | writing | 57 | 59 | 184 |
 | java | 4 | 5 | 28 |
-| all 19 | 465 | 489 | 1737 |
+| all 19 | 465 | 489 | 1687 |
 
 For `foundation` this took 7.8 s with six requests at a time. It would still not be the pack's graph:
 
@@ -72,11 +74,30 @@ The first helps more people. Nothing here waits for either.
 
 ### Could the page find the titles itself?
 
-Yes: the lists of the closure's packs give titles, and the list of artefacts in force says which pack each comes from. For the activation of 175 nodes that is about 16 more requests, joined in the page from answers of different moments. Left out, because Charter can give the title at its source; the operator can decide otherwise.
+Yes. The activation's artefact list answers them, with the same `revision` and `governanceFingerprint` as the graph, so the page can check that both describe the same moment.
+
+| Activation | Titles (`state=active&include=body&pageSize=50`) | Packs only (`state=active&pageSize=200`) |
+|---|---|---|
+| 175 nodes | 4 requests, 719 kB, 1.0 s; bodies for 159 of 162 artefacts | 1 request, 62 kB |
+| 762 nodes | 15 requests, 1960 kB, 3.4 s; bodies for 389 of 715 | 4 requests, 217 kB |
+
+Measured one request after another. Profiles, mission types and anti-patterns come without a body. An early estimate of 16 requests for the smaller case was wrong. Left out of the first step because of the weight for one line of text each; it is the operator's choice.
 
 ## When does a drawing stop being readable?
 
-See [design/README.md](design/README.md) for the pictures and measurements.
+Every node drawn as a dot with its name in 12 px, laid out by a force layout (d3-force) on 880 × 720 px, the room the page has:
+
+| Nodes | Relations | Names that overlap another | Room the names need, of all there is | Crossing lines |
+|---|---|---|---|---|
+| 21 | 32 | 0 % | 8 % | 12 |
+| 38 | 32 | 16 % | 13 % | 0 |
+| 51 | 39 | 35 % | 16 % | 0 |
+| 165 | 415 | 90 % | 77 % | 2762 |
+| 175 | 455 | 97 % | 81 % | 3627 |
+| 215 | 599 | 97 % | 98 % | 4800 |
+| 762 | 1801 | 99 % | 355 % | 33859 |
+
+A better layout moves these numbers a little; from about 200 nodes the names alone fill the room. The limit lies between 38 and 51 nodes, and one cascade passes it. Zoom makes names legible again, but then only a part is seen, which is what the view of one node shows without zoom. The pictures are in [design/README.md](design/README.md).
 
 ## Ways to draw it
 
