@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, effect, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
@@ -7,12 +7,12 @@ import { AppBreadcrumb, ConfirmDialog, StructuredValue } from '../../../ui';
 import {
   CharterViewFrame,
   EffectiveTable,
-  ListedActivationView,
   OfferingTable,
   PackChooser,
   PresetApply,
   SkippedReportView,
   TensionsReportView,
+  UnreadActivation,
   WriteOutcomeView,
 } from '../organisms';
 import { ActivationState, type ActivationIntent, type ActivationOutcome, type ListedTarget } from '../state';
@@ -24,11 +24,11 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
     AppBreadcrumb,
     CharterViewFrame,
     ConfirmDialog,
+    UnreadActivation,
     PackChooser,
     PresetApply,
     WriteOutcomeView,
     EffectiveTable,
-    ListedActivationView,
     OfferingTable,
     SkippedReportView,
     StructuredValue,
@@ -60,7 +60,11 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
     <app-confirm-dialog
       [(open)]="confirmDelete"
       [title]="'Delete activation ' + activationId() + '?'"
-      [description]="deleteDescription()"
+      [description]="
+        deleteTarget()
+          ? 'Charter refused to read this activation, so this page cannot show what it holds. Charter removes the stored activation at the revision its list gives: ' + deleteTarget()?.revision + '. Nothing else changes.'
+          : 'Charter removes the stored activation at the revision this page read. Nothing else changes.'
+      "
       confirmLabel="Delete"
       confirmVariant="destructive"
       (confirmed)="deleteConfirmed()"
@@ -71,7 +75,7 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
         <h2 id="unread-heading" class="mb-1 text-sm font-semibold">Charter refused to read this activation</h2>
         <app-charter-view-frame [view]="state.list.view()" refusedContext="Charter refused to list the activations" (retry)="state.list.reload()">
           @if (state.listed(); as listed) {
-            <app-listed-activation [listed]="listed" />
+            <app-unread-activation [listed]="listed" />
           }
         </app-charter-view-frame>
       </section>
@@ -222,18 +226,13 @@ export class ActivationPage {
   private readonly router = inject(Router);
   protected readonly confirmDelete = signal(false);
   /** What the confirmation names when the activation was not read. Kept as shown, so that no other revision is sent. */
-  private readonly deleteTarget = signal<ListedTarget | null>(null);
-  protected readonly deleteDescription = computed(() => {
-    const target = this.deleteTarget();
-    return target
-      ? `Charter refused to read this activation, so this page cannot show what it holds. Charter removes the stored activation at the revision its list gives: ${target.revision}. Nothing else changes.`
-      : 'Charter removes the stored activation at the revision this page read. Nothing else changes.';
-  });
+  protected readonly deleteTarget = signal<ListedTarget | null>(null);
 
   constructor() {
+    effect(() => this.state.select(this.activationId()));
     effect(() => {
-      this.state.select(this.activationId());
-      if (untracked(this.deleteTarget)) this.confirmDelete.set(false);
+      const target = this.deleteTarget();
+      if (target && target.activationId !== this.activationId()) this.confirmDelete.set(false);
     });
   }
 

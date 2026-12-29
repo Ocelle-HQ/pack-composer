@@ -53,12 +53,12 @@ Rules the code keeps:
 - **Writes are intentions.** `state/activation-editor.ts` holds the intent table: each intention (select, unselect,
   exclude, reactivate, apply a preset, set the packs, delete) maps to exactly one Charter operation. A write names the
   entity tag the page last read (`If-Match`; a create under a chosen id sends `If-None-Match: *`). After a write the
-  page reads again; a `412` is reported as stale and never retried. The page offers select or unselect, exclude or
+  page reads again; a `412` is reported as stale and never retried. An activation that Charter cannot serve (its read is
+  refused with `500` or `422`, for example because a pack it builds on is gone) can only be deleted. The page asks for
+  Charter's list, which reads no pack, and the delete names the revision that the list gave and the confirmation showed.
+  Without one there nothing is deleted, and the page says so. `If-Match: *` is never sent.
+  The page offers select or unselect, exclude or
   reactivate, by what the stored document lists; it does not predict whether Charter will allow it.
-- **An activation Charter cannot serve can still be deleted.** When its read is refused with `500` or `422` (a pack it
-  builds on is gone, say), the page asks for Charter's list, which reads no pack. It shows the revision the list gives,
-  and a delete, the only write offered then, names the revision its confirmation showed. An activation the list gives no
-  revision for is not deleted; the page says so. `If-Match: *` is never sent.
 - **Registration names a precondition too.** The page reads the revision of each pack Charter holds. A registration
   under a held id sends `If-Match` with that revision (so it replaces only what the page showed), and any other sends
   `If-None-Match: *` (so it never replaces a pack the page did not know of). A `412` is reported as stale and the

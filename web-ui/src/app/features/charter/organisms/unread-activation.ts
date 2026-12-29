@@ -7,7 +7,7 @@ import type { ListedActivation } from '../state/activation.state';
  * revision it can be deleted at, or why there is none.
  */
 @Component({
-  selector: 'app-listed-activation',
+  selector: 'app-unread-activation',
   host: { class: 'block text-sm' },
   template: `
     @let a = listed();
@@ -26,6 +26,6 @@ import type { ListedActivation } from '../state/activation.state';
     }
   `,
 })
-export class ListedActivationView {
+export class UnreadActivation {
   readonly listed = input.required<ListedActivation>();
 }

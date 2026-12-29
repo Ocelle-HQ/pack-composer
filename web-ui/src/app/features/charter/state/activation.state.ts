@@ -183,14 +183,29 @@ export class ActivationState {
 
   reloadAll(): void {
     this.activation.reload();
+    this.list.reload();
     this.packs.reload();
     this.tensions.reload();
     this.skipped.reload();
     this.summary.reload();
     this.effective.reload();
     this.presets.reload();
-    this.list.reload();
   }
+}
+
+/** The kinds with a literal effective read that carries a body (charter API 0.2.0-rc.10). */
+const EFFECTIVE_BODY_KINDS = new Set(['agent_profile', 'skill', 'mission_type']);
+
+/**
+ * Whether a write may have changed the activation, so the page reads it again:
+ * a change, an answer that never came (Charter may have committed it), or a
+ * server-side failure (a storage 500 may follow a committed change). A stale
+ * revision or another refusal wrote nothing; there the person decides.
+ */
+export function mayHaveChanged(outcome: WriteOutcome): boolean {
+  if (outcome.kind === 'changed') return !outcome.deleted;
+  if (outcome.kind === 'unavailable') return true;
+  return outcome.problem.status >= 500;
 }
 
 /**
@@ -207,21 +222,6 @@ function findListed(list: ActivationList, activationId: string): ListedActivatio
   const item = list.items.find((i) => i.activationId === activationId);
   if (item) return { held: true, revision: item.revision || null };
   return list.unreadable?.includes(activationId) ? { held: true, revision: null } : { held: false };
-}
-
-/** The kinds with a literal effective read that carries a body (charter API 0.2.0-rc.10). */
-const EFFECTIVE_BODY_KINDS = new Set(['agent_profile', 'skill', 'mission_type']);
-
-/**
- * Whether a write may have changed the activation, so the page reads it again:
- * a change, an answer that never came (Charter may have committed it), or a
- * server-side failure (a storage 500 may follow a committed change). A stale
- * revision or another refusal wrote nothing; there the person decides.
- */
-export function mayHaveChanged(outcome: WriteOutcome): boolean {
-  if (outcome.kind === 'changed') return !outcome.deleted;
-  if (outcome.kind === 'unavailable') return true;
-  return outcome.problem.status >= 500;
 }
 
 function keysOf(map: Record<string, string[]> | undefined): ReadonlySet<string> {
