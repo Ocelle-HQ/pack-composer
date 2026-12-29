@@ -280,7 +280,8 @@ export class RegistrationPage {
   }
 
   protected agree(): void {
-    this.moveFocus(this.toPanel);
+    // The button stands below the table: unscrolled, a pointer user would not see that the run began.
+    this.moveFocus(this.toPanel, { scroll: true });
     this.state.agree();
   }
 

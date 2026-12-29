@@ -606,7 +606,7 @@ describe('RegistrationPage, with the packs a pack builds on', () => {
     /** How the page moved focus to this element last. */
     const movedTo = (focus: { mock: { calls: unknown[][]; contexts: unknown[] } }, element: Element | null | undefined) => focus.mock.calls[focus.mock.contexts.lastIndexOf(element)];
 
-    it('and scrolls everybody there when a list is opened, asked for after a run, or closed', async () => {
+    it('and scrolls everybody there when a list is opened, agreed to, asked for after a run, or closed', async () => {
       const p = await open(new HoldingFixturePort([], { testing: { request: refused(DIGEST) } }));
       const focus = vi.spyOn(HTMLElement.prototype, 'focus');
       const press = async (b: HTMLButtonElement) => {
@@ -621,21 +621,10 @@ describe('RegistrationPage, with the packs a pack builds on', () => {
       expect(movedTo(focus, opener)).toEqual([{ preventScroll: false }]);
       await press(opener);
       await press(p.button('Register these 6 packs')!);
+      expect(movedTo(focus, p.heading())).toEqual([{ preventScroll: false }]);
       await p.pass(20_000);
       await press(p.button('Show what is still missing')!);
       expect(movedTo(focus, p.heading())).toEqual([{ preventScroll: false }]);
     });
-
-    for (const keyboard of [true, false]) {
-      it(`and, agreed to, ${keyboard ? 'scrolls there for a keyboard user' : 'does not scroll for a pointer user'}`, async () => {
-        const p = await listed();
-        const agree = p.button('Register these 6 packs')!;
-        const matches = agree.matches.bind(agree);
-        vi.spyOn(agree, 'matches').mockImplementation((s: string) => (s === ':focus-visible' ? keyboard : matches(s)));
-        const focus = vi.spyOn(HTMLElement.prototype, 'focus');
-        await p.press(agree);
-        expect(movedTo(focus, p.heading())).toEqual([{ preventScroll: !keyboard }]);
-      });
-    }
   });
 });
