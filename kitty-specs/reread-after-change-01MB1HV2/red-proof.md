@@ -62,3 +62,17 @@ Run with the frame of before and with a note that is its own `role="status"`, wh
 | 7 | the frame shows a `role="status"` of its own instead of the shared note | 1 |
 
 With the fix: 96 web UI tests, 20 host tests and the production build pass (674 kB at the start, no budget warning).
+
+## WP03, the presets
+
+| Test | Red on | Message seen |
+|---|---|---|
+| The presets stay while they are read, once, when the activation holds the same packs | unfixed, break 1 | expected { status: 'loading' } to match object { status: 'ready', …(2) } |
+| guard: they are read from the start when it holds others | break 2 | expected { status: 'ready', …(3) } to deeply equal { status: 'loading' } |
+
+| | Break | Tests that fail |
+|---|---|---|
+| 1 | the packs never count as the same | 1 |
+| 2 | as many packs count as the same packs | 1 |
+
+With the fix: 98 web UI tests, 20 host tests and the production build pass (674 kB at the start, no budget warning).
