@@ -24,4 +24,16 @@ Two further breaks of the fix, each caught by the first test:
 The merged tree of the open branches showed one fault in the test data: Charter answers the root of a refused closure as
 plain text, and an open branch types it so. Corrected.
 
-With the fix: 85 web UI tests (77 before), 20 host tests and the production build pass, without a budget warning.
+## The level of the heading, added by the landing pass
+
+`web-ui/src/app/features/charter/organisms/refused-closures.spec.ts`, and an assertion in the test of the refused closures above the packs.
+
+| Test | Red on | Message seen |
+|---|---|---|
+| The heading is an `h3` when level 3 is given | the part without the level | expected [ 'H2' ] to deeply equal [ 'H3' ] |
+| On the Packs tab it is an `h3` | the page without the level | expected <h2 …(2)></h2> to be null |
+| guard: it is an `h2` otherwise | break: 3 unless told otherwise | expected [ 'H3' ] to deeply equal [ 'H2' ] |
+
+## In all
+
+With the fix: 87 web UI tests (77 before), 20 host tests and the production build pass, without a budget warning.
