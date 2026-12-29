@@ -46,3 +46,16 @@ The revision is a digest of the stored document: two activations with the same c
 | `write-outcome.ts` | "changed since this page read it" on `412` | other words when the page read the list |
 | `activation.page.ts` | "Delete" and its confirmation | which revision, and the words |
 | host, port, adapter | the list and the delete with `If-Match` are there | unchanged |
+
+## R5 Review of the spec and the plan
+
+One fresh reviewer, no blocker.
+
+| Finding | Severity | Outcome |
+|---|---|---|
+| The list would start from loading and load twice when the activation is read again, because its parameter reads the activation's view | should fix | folded: the id is a `computed` of its own; tested |
+| Where the path does not apply, the list's view says "loading" for ever | should fix | folded: the section is shown only while that id is there |
+| An answer that comes after the address changed would be reported on the other activation | should fix | folded for this delete; the other writes are as today (reported) |
+| The revision may not fit the confirmation | should fix | measured in Chromium before the package is closed |
+| The words of the confirmation could switch while it closes | nit | folded: the target stays until the next opening |
+| "It found the activation" says too much of a `500`; `stale_input` passes too; "no revision" cannot happen by contract; a wrong count of files | nits | folded |

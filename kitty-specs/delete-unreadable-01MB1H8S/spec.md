@@ -16,7 +16,7 @@
 
 - **Read of the activation**: Charter's answer to `GET /activations/{id}`, with the stored document and an entity tag.
 - **Charter's list**: the answer to `GET /activations`: each activation whose document can be decoded, with its revision, and the ids of the others under `unreadable`. It looks at no pack.
-- **Refused as unreadable**: Charter answered the read with `500` or `422`: it found the activation and cannot serve it.
+- **Refused as unreadable**: Charter answered the read with `500` or `422`: it could not serve the activation.
 
 ## What Charter answers
 
@@ -61,7 +61,7 @@ Someone else saves or removes the activation between the person's look and their
 
 ### User Story 3 - Know why it cannot be deleted (Priority: P2)
 
-Charter lists the activation as unreadable, or without a revision.
+Charter lists the activation as unreadable. (The contract always gives a listed activation a revision; one without is treated alike.)
 
 **Independent Test**: answer the list so and read the page.
 
@@ -77,6 +77,7 @@ Charter lists the activation as unreadable, or without a revision.
 - The pack comes back: the next read succeeds and the page is that of a readable activation, with its entity tag.
 - The pack goes after the page read the activation: the entity tag no longer matches, Charter answers `412` as today, and reading again leads to this path.
 - The address changes to another activation while the confirmation is open: nothing is deleted. Two activations with the same content have the same revision, so Charter would not notice.
+- The delete is answered after the address changed to another activation: the page of the other one says nothing of it and stays.
 - The answer to the delete never comes, or is a `500`: as today, the page says so and reads again.
 
 ## Requirements
@@ -122,5 +123,5 @@ Charter lists the activation as unreadable, or without a revision.
 ## Assumptions
 
 - The list is asked only after the read was refused as unreadable, so a readable activation costs no further request.
-- `internal_error` is a `500` too and may pass. Offering the delete then is safe: the revision is Charter's, and the person confirms. The page says that Charter refused to read, not that it never can.
+- `internal_error` and `stale_input` are a `500` too and may pass. Offering the delete then is safe: the revision is Charter's, and the person confirms. The page says that Charter refused to read, not that it never can, nor why in words of its own.
 - The page of all activations stays as it is.

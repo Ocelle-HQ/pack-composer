@@ -17,7 +17,7 @@ When Charter refuses the read of an activation with `500` or `422`, the page ask
 **Project Type**: web
 **Performance Goals**: no further request for a readable activation, one for one refused as unreadable
 **Constraints**: small edits that merge with 11 open branches and four mission branches on the same page and state; tests in a new file
-**Scale/Scope**: 4 product files changed, 1 new organism, 2 documents, 1 new spec file
+**Scale/Scope**: 5 product files changed (6 with the dialog), 1 new organism, 2 documents, 1 new spec file
 
 ## Charter Check
 
@@ -36,13 +36,14 @@ No violations.
 
 | Part | Change | Not chosen |
 |---|---|---|
-| `activation.state.ts`: `listed` | a read of Charter's list whose parameter is the activation's id while its read is refused with `500` or `422`, else nothing. `reloadAll()` reads it again too | asking the list always: a request for nothing. Charter's codes: C-002 |
-| `activation.state.ts`: `standing` | what the list says of this activation: a revision, `unreadable`, no revision, or not there | the list as such on the page: the rule would sit in the template |
-| `activation.state.ts`: `deleteListed(target)` | deletes at the target's revision, if the target is the activation in hand and nothing is in flight. Shares the part of `perform()` that marks busy, keeps the outcome and reads again | widening `etag`: every other write would open too |
+| `activation.state.ts`: `listed` | a read of Charter's list whose parameter is the activation's id while its read is refused with `500` or `422`, else nothing. That id is a `computed` of its own (`unreadId`), so reading the activation again does not start the list from loading; the page shows the section only while it is there. `reloadAll()` reads the list again too | asking the list always: a request for nothing. Charter's codes: C-002 |
+| `activation.state.ts`: `standing` | what the list says of this activation: a revision, no revision (`unreadable`), or not there | the list as such on the page: the rule would sit in the template |
+| `activation.state.ts`: `deleteListed(target)` | deletes at the target's revision, if the target is the activation in hand and nothing is in flight. Marks busy as `perform()` does. If the address has changed when the answer comes, it reports nothing on the other activation's page, and the page does not leave | widening `etag`: every other write would open too |
 | `activation-editor.ts` | `deleteAtRevision()` puts the revision in quotes and maps the answer as `performIntent()` does, through one shared function. `ActivationOutcome` is a `WriteOutcome` that may say that its revision came from the list | a member on the `refused` line of `WriteOutcome`: an open branch changes that line |
 | `write-outcome.ts` | on `412` after a delete at the list's revision: "The activation is no longer at the revision Charter's list gave. Nothing was deleted. Read again, then decide." | the words of today: this page did not read the activation |
 | `organisms/listed-activation.ts` | new: says what the standing means, with the revision | more text in the page's template |
-| `activation.page.ts` | the section under the header; "Delete" opens the confirmation with the target it will name, kept until it closes; a change of the address closes it | reading the revision when confirmed: the list may have been read again in between |
+| `activation.page.ts` | the section under the header; "Delete" opens the confirmation with the target it will name, kept until the next opening; a change of the address closes it | reading the revision when confirmed: the list may have been read again in between |
+| `ui/confirm-dialog.ts` | only if the revision, 71 characters without a space, does not fit: the description may then break anywhere | a shorter revision: it would not be the one sent |
 
 The confirmation keeps its target (`activationId` and `revision`) from the moment it opens. Its words and the write both use that target, so what is sent is what was shown.
 
@@ -68,6 +69,7 @@ No interface to Charter changes, so there is no `contracts/` and no `data-model.
 ```
 README.md
 docs/architecture.md
+web-ui/src/app/ui/confirm-dialog.ts          # only if the revision does not fit
 web-ui/src/app/features/charter/
 ├── organisms/index.ts
 ├── organisms/listed-activation.ts           # new
