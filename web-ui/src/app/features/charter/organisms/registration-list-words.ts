@@ -1,5 +1,4 @@
 import type { Problem } from '../data-access/charter.models';
-import { problemIn } from '../state/registration-follow';
 import type { ListEntry, RegistrationList, RegistrationRun, RunPack } from '../state/registration.state';
 
 /*
@@ -102,9 +101,11 @@ export function packInHand(run: RegistrationRun): RunPack {
   return run.packs[run.at];
 }
 
-/** Charter's problem about a pack of a run. */
+/** Charter's problem about a pack of a run: its answer to a request, or in the status of the registration. */
 export function problemOf({ inHand }: RunPack): Problem | null {
-  return problemIn(inHand);
+  const result = inHand?.result;
+  if (result?.kind === 'refused') return result.problem;
+  return (result?.kind === 'ok' && result.data.problem) || null;
 }
 
 const namesIn = (run: RegistrationRun, state: RunPack['state']) => run.packs.filter((p) => p.state === state).map((p) => p.agreed.name);
