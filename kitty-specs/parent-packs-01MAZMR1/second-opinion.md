@@ -44,3 +44,18 @@ The second round approved the change, with nothing left that must change: each o
 On the finished tree: 551 web UI and 20 host tests, a build without warnings from a clean install, the six steps of [quickstart.md](quickstart.md) with Charter rc.10, and 98 axe checks in a copy with the axe branch (pull request 22). [research/axe-scenes.patch](research/axe-scenes.patch) holds the axe checks for the list, the run and the help; it applies on that branch. They were run with `npx playwright test`; the type check of `npm run test:a11y` still needs Node's types for `Buffer` and `process`.
 
 The mission is not accepted yet: the question to the Architect in the spec is open, and Spec Kitty rightly refuses while it is.
+
+## Landing pass
+
+Two fresh reviewers looked at the finished tree as a maintainer would. What is sent was found right. They asked for:
+
+| Finding | Outcome |
+|---|---|
+| A wanted pack that Charter holds under another id was offered as new, though rc.10 always refuses a second id | The row says so before agreeing; Charter still decides |
+| No test held the note about a replacement without an answer | Test added |
+| "Ask Charter for ... alone", in a list for a pack of one's own, dropped that pack's refusal without a word | Not offered there |
+| A descriptor id listed twice in the index opened the first entry's list from the second row | See the commit, or the note below |
+| After agreeing, the run was out of view for a pointer user | Agreeing scrolls everybody to the run |
+| The README gave Charter's refusal words it does not say | The order is now the README's own advice |
+| The decision on the ids said "as a label only", while the approved picture has a button that uses them | Noted in the decision, the spec and the plan |
+| The issue matrix said "design only", and "fixed" for a mission that is not accepted | Scope brought up to date; the verdict is "in-mission" until acceptance |

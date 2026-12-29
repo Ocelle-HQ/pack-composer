@@ -6,7 +6,7 @@
       "nfr": null,
       "repo": null,
       "sc": null,
-      "scope": "Design only; the build follows the operator's choice.",
+      "scope": "Design and build. Not accepted yet: the question to the Architect about following depends_on is open.",
       "source_file": null,
       "title": "Automatic parent pack resolution and download",
       "verdict": "fixed",

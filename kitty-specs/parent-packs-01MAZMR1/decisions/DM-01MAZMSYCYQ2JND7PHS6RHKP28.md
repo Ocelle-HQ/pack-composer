@@ -29,6 +29,8 @@ Yes, as a label beside the unchanged refusal only
 
 The user approved the own-pack screen, as relayed by the orchestrator on 2026-12-29. The page decides nothing from the ids.
 
+**Note, 29 December 2026.** The two sentences above are narrower than what was approved and built. The approved picture, `design/own-pack-light.png`, has the button "Show what testing needs". It opens the list with the named packs that are in the index. So the ids are used for two things: names as a label, and that button. Nothing is sent from them without agreement to the list.
+
 ## Change log
 
 - `2026-12-29T00:57:02.622418+00:00` - opened

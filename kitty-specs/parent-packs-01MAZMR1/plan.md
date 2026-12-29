@@ -50,7 +50,7 @@ The Register page gets a list between the press and the first registration. A pu
 
 **Decided** (the user, 29 December 2026): one agreed list, direction A, as drawn. <!-- decision 01MAZMSNGZGQPDT8R050EW6SX3 -->
 [NEEDS CLARIFICATION: whether following the index's `depends_on` from pack to pack agrees with Q-6. The user approved the screen that needs it; the wording of Q-6 is the Architect's, whose answer is awaited. It is built as drawn, with the gathering in one small pure function, so that the "no" variant stays a small change] <!-- decision_id: 01MAZMSSTQYSNMGCZJ0S8BBXVF -->
-**Decided** (the user, 29 December 2026): the page may show names for the descriptor ids in Charter's sentence, as a label beside the unchanged refusal and nothing else. <!-- decision 01MAZMSYCYQ2JND7PHS6RHKP28 -->
+**Decided** (the user, 29 December 2026): the page may show names for the descriptor ids in Charter's sentence, as a label beside the unchanged refusal. The approved picture (`design/own-pack-light.png`) also has the button "Show what testing needs": it opens the list with the named packs that are in the index. Nothing is sent from the ids without agreement to that list. <!-- decision 01MAZMSYCYQ2JND7PHS6RHKP28 -->
 
 ## Design
 
