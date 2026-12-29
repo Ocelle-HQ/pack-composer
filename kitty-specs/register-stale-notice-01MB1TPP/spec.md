@@ -3,13 +3,13 @@
 **Mission Branch**: `claude/mission-register-stale-notice`
 **Created**: 2026-12-29
 **Status**: Draft
-**Input**: "Register keeps saying that the page is old after it was read again." The orchestrator's brief replaces the discovery interview: it states the bug, its cause, the expected behaviour and what the plan must decide.
+**Input**: Upstream issue #81: "Register keeps saying that the page is old after it was read again." The orchestrator's brief replaces the discovery interview: it states the bug, its cause, the expected behaviour and what the plan must decide.
 
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The page does not ask for what is done (Priority: P1)
 
-A person has Register open in two windows. They replace a pack in one, then the same pack in the other. Charter refuses the second registration, because its copy changed. The page reads by itself what Charter holds now. It then says that nothing was registered and why, that it now shows what Charter holds, and that the person can decide.
+A person has Register open in two windows. They replace a pack in one, then the same pack in the other. Charter refuses the second registration, because its copy changed. The page reads by itself what Charter holds now. It then says that nothing was registered and why, that it has read again, and that the person can check what it shows and decide.
 
 **Why this priority**: today the page keeps saying "Read what Charter holds, then decide" beside the new state. The person cannot tell whether to trust the table, and pressing the button changes nothing.
 
@@ -17,7 +17,7 @@ A person has Register open in two windows. They replace a pack in one, then the 
 
 **Acceptance Scenarios**:
 
-1. **Given** Charter refused a registration because its copy changed, **When** the page has read again what Charter holds, **Then** the notice asks for no reading and has no button, says that nothing was registered and why, and says that the page now shows what Charter holds.
+1. **Given** Charter refused a registration because its copy changed, **When** the page has read again what Charter holds, **Then** the notice asks for no reading and has no button, says that nothing was registered and why, and says that the page has read again.
 2. **Given** the same refusal, **When** the page is still reading, **Then** the notice says what happened and asks for nothing, and the page says that it is reading.
 3. **Given** the notice of scenario 1, **When** the person registers again, **Then** the request names the revision that the page shows now.
 4. **Given** the same refusal, now or once the page has read again, **When** the person looks for Charter's own words, **Then** its refusal is shown as it came.
@@ -42,7 +42,9 @@ The same refusal comes, but what Charter holds cannot be read. The notice asks f
 ### Edge Cases
 
 - Charter lists the pack, but the pack itself cannot be read: the page has no revision for it and would send nothing. The notice asks for the reading and keeps its button.
-- Charter no longer holds the pack: that was read, so the notice says that the page now shows what Charter holds.
+- Charter no longer holds the pack: that was read, so the notice says that the page has read again.
+- The page knew of no pack under the id, and somebody registered one meanwhile: the same. The words fit this too: there was no copy that changed.
+- Charter holds a pack that its offering does not name (a refused closure without a root): the page still does not know of it after reading. The notice must not claim that the page shows what Charter holds, only that it has read.
 - The registration was accepted first and refused with 412 later: the same as a refusal of the request.
 - A preview is refused with 412: the same. Nothing was registered then either.
 - Any other refusal has no such notice, as before.
@@ -54,7 +56,7 @@ The same refusal comes, but what Charter holds cannot be read. The notice asks f
 | ID | Title | User Story | Priority | Status | Delivery | No-op passable? |
 |----|-------|------------|----------|--------|----------|-----------------|
 | FR-001 | Ask only for what is not done | As an operator, I want the notice to stop asking for a reading once what Charter holds was read again, by whichever way, so that I can trust what the page shows. | High | Open | [build] | no |
-| FR-002 | What happened stays readable | As an operator, I want to read that nothing was registered, why, and that the page now shows what Charter holds, so that I can decide. | High | Open | [build] | no |
+| FR-002 | What happened stays readable | As an operator, I want to read that nothing was registered, why, and that the page has read again, so that I can check what it shows and decide. | High | Open | [build] | no |
 | FR-003 | A failed reading keeps the request | As an operator, I want the request and its button to stay while what Charter holds, or the pack in question, could not be read, so that I can ask again. | High | Open | [ratchet] | yes; paired with FR-001 on the same page |
 | FR-004 | Nothing asked while reading | As an operator, I want the notice not to ask for the reading that the page is doing by itself. | Medium | Open | [build] | no |
 | FR-005 | Focus is kept | As a keyboard user, I want the focus on the heading of the registration when the button I pressed goes, so that I do not start at the top of the page. | High | Open | [build] | no |
@@ -77,7 +79,7 @@ The same refusal comes, but what Charter holds cannot be read. The notice asks f
 
 - **SC-001**: After a 412 and a reading that succeeded, 0 sentences and 0 buttons in the notice ask for that reading. - [build] · no-op passable: no
 - **SC-002**: In each state of the notice, the person can read that nothing was registered, and why. - [build] · no-op passable: no
-- **SC-003**: The focus is on the top of the page after 0 of the ways the button can go. - [build] · no-op passable: no
+- **SC-003**: After a press of the notice's button, the focus is on the top of the page in 0 of the ways Charter can answer. - [build] · no-op passable: no
 
 ## Assumptions
 

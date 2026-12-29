@@ -24,4 +24,4 @@ T003 Keep the focus when the notice's button goes (WP01)
 T004 Architecture document (WP01)
 
 **Dependencies**: none
-**Risks**: saying "now shows" when the pack could not be read; a conflict with pull request 40.
+**Risks**: not asking when the pack could not be read; a conflict with pull request 40.

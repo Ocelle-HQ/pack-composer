@@ -58,6 +58,8 @@ In `pages/registration.spec.ts`. Change the one pinned test as `research.md` say
 - focus that the person moved meanwhile stays;
 - the other "Read it again" of the page ends the request too;
 - a pack that Charter no longer holds counts as read;
+- a creation refused because somebody registered the pack meanwhile, and a pack the offering does not name after the reading either; a refused preview;
+- a second failure of another kind keeps the same button and its focus;
 - a refusal other than 412 has no notice.
 
 Run them against the unchanged code and keep the assertion failures.
