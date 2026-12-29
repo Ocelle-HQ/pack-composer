@@ -44,7 +44,7 @@ A small directive for buttons: unavailable **with** the focus is `aria-disabled`
 | No row is left, or the list failed | the frame of the section, or its button, as on `claude/mission-focus-after-retry` | a second helper |
 | Never moved twice | the table acts in the `write` phase of the drawing and the frame in `read`, and each only while the focus is on the body | |
 | "Dismiss" and "Read it again" in the notice | the page puts the focus on the chosen tab, the first control below the notice, which names the section. Without scrolling, and only if the focus went with the notice | `focusPart()` on what is below: that would give the tabs a second role and name, where a real control stands |
-| A key held down | the repeated `keydown` of Enter is ignored, and the space bar while the button is unavailable and each repeat of it, on these buttons and in the table, whose links can receive the focus meanwhile | |
+| A key held down | on these buttons the repeated `keydown` of Enter is ignored, and the space bar while the button is unavailable and each repeat of it; in the table, whose links can receive the focus meanwhile, the repeated Enter is ignored too | |
 | The fieldset of the packs and the field "Id" | stay `disabled` while Charter is asked, since a choice made then would be overwritten. The focus is on the button then | |
 
 The base is `claude/mission-late-answers` merged with `claude/mission-focus-after-retry`. The first changes the same lines of the state; from the second the frame and the presets that stay are needed (R3). Copying them would put about 80 lines twice into open pull requests.

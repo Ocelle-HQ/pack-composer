@@ -23,7 +23,7 @@
 
 A person moves to "Exclude" in the fourth row and presses Enter.
 
-**Why this priority**: today the focus falls to the body as soon as the request is sent. Enter does nothing more, and what is announced is the page, not the button. Where the next Tab goes is up to the browser: Chromium goes on from where the button was, but past the rest of the row.
+**Why this priority**: today the focus falls to the body as soon as the request is sent. Enter does nothing more, and a screen reader can lose its place. Where the next Tab goes is up to the browser: Chromium goes on from where the button was, but past the rest of the row.
 
 **Independent Test**: in Chromium, hold the answer back and look at the focused element.
 
