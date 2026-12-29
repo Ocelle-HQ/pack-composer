@@ -3,7 +3,7 @@
 **Mission Branch**: `claude/mission-reread-after-change`
 **Created**: 2026-12-29
 **Status**: Draft
-**Input**: "A change made while the page is reading again leaves the old state on screen" (issue of open-kitty/pack-composer, being filed; the number follows). The orchestrator's brief replaces the discovery interview: it states the defect, the expected behaviour, the limits and the proof wanted.
+**Input**: "A change made while the page is reading again leaves the old state on screen" (open-kitty/pack-composer#51), and its other half, "Try again gives no sign that Pack Composer is asking again" (open-kitty/pack-composer#53), added by the orchestrator after the plan was reviewed. The orchestrator's brief replaces the discovery interview: it states the defect, the expected behaviour, the limits and the proof wanted.
 
 ## Intent Summary
 
@@ -47,6 +47,20 @@ A person presses "Read again" ten times because nothing seems to happen. Charter
 
 1. **Given** a read under way, **When** it is asked for ten more times, **Then** one more read follows, after the first is answered.
 
+### User Story 3 - Know that the page is asking again (Priority: P1)
+
+A section says that Charter is unavailable. The person presses "Try again". The section says that it is reading again, also to a screen reader. Charter is still unavailable; the focus is still on "Try again".
+
+**Why this priority**: nothing changes on screen today, so the person cannot tell whether the button did anything. Story 1 can make the wait longer, so it needs the sign.
+
+**Independent Test**: show a section in each state, read it again, and look at what is shown, said and focused.
+
+**Acceptance Scenarios**:
+
+1. **Given** a section that is ready, empty, refused or unavailable, **When** it is read again, **Then** it says so above what it shows, until the answer is in.
+2. **Given** several sections on one page, **When** all are read again at once, **Then** a screen reader hears it once.
+3. **Given** the focus on "Try again", **When** the answer is again that Charter is unavailable, **Then** the focus is still there.
+
 ### Edge Cases
 
 - The choice changes (another activation, another pack) while a read waits: the new choice is read at once and starts empty, and the waiting read is never sent.
@@ -64,23 +78,27 @@ A person presses "Read again" ten times because nothing seems to happen. Charter
 | FR-001 | Every request leads to a read | As a person who made a change, I want the page to read after it, also when a read or the first load was under way. | High | Open | [fix] | no |
 | FR-002 | Older answers are not shown | As a person, I want never to see an answer that is older than my latest request to read as the newest. | High | Open | [fix] | no |
 | FR-003 | The previous answer stays | As a person, I want what I see to stay, marked as refreshing, until the newest answer is in. | High | Open | [ratchet] | yes, paired with FR-001 |
-| FR-004 | One read at a time | As the operator of Charter, I want one thing to be read one read at a time, with at most one more waiting, however often the button is pressed. | High | Open | [ratchet] | yes, paired with FR-001 |
+| FR-004 | One read at a time | As the operator of Charter, I want the same thing to be read one read at a time, with at most one more waiting, however often the button is pressed. (Not the presets of an activation: they count as another choice at each reading of the packs, as before.) | High | Open | [ratchet] | yes, paired with FR-001 |
 | FR-005 | Another choice starts empty | As a person, I want another choice to be read at once and to start from loading. | High | Open | [ratchet] | yes, paired with FR-001 |
+| FR-006 | A new read is visible in every state | As a person, I want a section to say that it is read again, also when it is empty, refused or unavailable. | High | Open | [fix] | no |
+| FR-007 | It is said once | As a person who uses a screen reader, I want to hear once that the page reads again, however many sections do. | High | Open | [fix] | no |
+| FR-008 | The focus stays | As a person who uses the keyboard, I want the focus to stay on "Try again" when the answer is an error again. | High | Open | [ratchet] | yes, paired with FR-006 |
 
 ### Non-Functional Requirements
 
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
-| NFR-001 | Red first | 100% of the tests for FR-001 and FR-002 fail on the unfixed code on the assertion they are about. Tests that pass there are guards, each proved by a break. | Quality | High | Open |
+| NFR-001 | Red first | 100% of the tests for FR-001, FR-002, FR-006 and FR-007 fail on the unfixed code on the assertion they are about. Tests that pass there are guards, each proved by a break. | Quality | High | Open |
 | NFR-002 | Existing suites pass | All 77 web UI tests and all 20 host tests still pass unedited. | Reliability | High | Open |
 | NFR-003 | Same number of requests | 0 more requests than before when nothing was under way; at most 1 more per read otherwise, plus what depends on its answer. | Performance | High | Open |
 | NFR-004 | Merges with the open changes | The branch merges with the open pull request branches together with 0 conflicts of its own, and no test fails there that does not fail without it. | Compatibility | High | Open |
+| NFR-005 | Accessible | axe finds nothing new on the pages that show the note, in light and dark. | Accessibility | High | Open |
 
 ### Constraints
 
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
-| C-001 | One place | The repair is in `charterResource` alone; none of its users changes. | Technical | High | Open |
+| C-001 | Two places | The reads are repaired in `charterResource`, the sign in the frame of the sections; no page and no state changes. | Technical | High | Open |
 | C-002 | Documentation follows | `docs/architecture.md` changes in the same commit. | Documentation | High | Open |
 | C-003 | No new dependency | None is added. | Technical | High | Open |
 
@@ -89,9 +107,12 @@ A person presses "Read again" ten times because nothing seems to happen. Charter
 ### Measurable Outcomes
 
 - **SC-001**: In 100% of the cases where a change is answered during a read, the page ends on an answer read after the change. — [fix] · no-op passable: no
+- **SC-003**: In 4 of 4 states a section says that it is read again. — [fix] · no-op passable: no
 - **SC-002**: Ten presses during one read lead to 1 more read, not 10. — [ratchet] · no-op passable: yes, paired with SC-001
 
 ## Assumptions
 
 - A Charter that does not answer holds the next read back until the host gives up on it (60 seconds without traffic). The page shows that it is reading meanwhile.
+- Someone who presses again during every read sees no new answer until they stop. If the older read succeeds and the newer one fails, the failure is shown: it is the newest answer.
+- While the page reads after a change, another change still names the older revision, and Charter refuses it as stale. That is safe, and as before.
 - Out of scope: the paged lists (`pagedList`), which start anew at once already, and stopping a request on its way.

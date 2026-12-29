@@ -5,7 +5,7 @@
 
 ## Summary
 
-`charterResource` counts the requests to read and makes the count part of what Angular's resource reads for. A new request then always replaces the one before, and Angular drops the older answer by itself. The next read waits for the one under way, so Charter is asked one at a time. The view keeps the previous answer.
+Two repairs, a commit each. **Reads (#51)**: `charterResource` counts the requests to read and makes the count part of what Angular's resource reads for. A new request then always replaces the one before, and Angular drops the older answer by itself. The next read waits for the one under way, so Charter is asked one at a time. The view keeps the previous answer. **The sign (#53)**: the frame of the sections says "Reading Charter again…" above every state, through one announcer for the whole page.
 
 ## Technical Context
 
@@ -16,14 +16,15 @@
 **Target Platform**: browser UI
 **Project Type**: web
 **Performance Goals**: no more requests than before when nothing was under way
-**Constraints**: `charter-view.ts` alone; none of its users changes
-**Scale/Scope**: 1 product file, 1 document, 1 extended and 1 new spec file
+**Constraints**: `charter-view.ts` and the frame; no page and no state changes
+**Scale/Scope**: 5 product files, 1 document, 1 extended and 3 new spec files
 
 ## Charter Check
 
 - PC-001, PC-003: the page never shows a dropped answer, and says that it is reading while it waits.
 - PC-004: nothing is written or sent again by itself. Reads only.
-- PC-006: the repair stays in `state/`.
+- PC-006: the reads stay in `state/`. The announcer is used by a part of `ui/` that knows no domain word, so organisms keep having no injected services.
+- PC-007: axe on the pages that show the note; the focus stays where it is.
 - PC-009, PC-010: red-first tests; `docs/architecture.md` in the same commit.
 - PC-015: one mechanism, in the one place all users share.
 
@@ -37,9 +38,9 @@ No violations.
 |---|---|---|
 | Start anew at once, ignore the older answer | the newest answer comes as early as it can | every press sends its requests on top of those under way: ten presses on an activation are some fifty more. They wait for the same few connections of the browser and for a Charter that is slow already |
 | The same, and stop the older request | as above, without the pile | a signal through every read of the port, the adapter and the fixture, which open branches change; Charter may go on working at a stopped request |
-| **One more read after the one under way** | at most one under way and one waiting, however often the button is pressed; one file | the newest answer comes later by what is left of the older read, at most until the host gives up on it |
+| **One more read after the one under way** | at most one under way and one waiting for the same params, however often the button is pressed; one file | the newest answer comes later by what is left of the older read, at most until the host gives up on it; a good older answer is dropped, also when the newer read then fails; who presses during every read sees no answer until they stop |
 
-Chosen: the third. The delay is shown ("Reading Charter again…"), the load is bounded, and no user or port changes.
+Chosen: the third. The delay is shown in every state once the sign (#53) is in, the load is bounded, and no user or port changes.
 
 ### Parts
 
@@ -47,10 +48,13 @@ Chosen: the third. The delay is shown ("Reading Charter again…"), the load is 
 |---|---|
 | Request | `{ params, asked }`, a new object for each call of `reload()`. A request in the gap before Angular takes an answer in counts as well |
 | Loader | waits for the read under way if it is for the same params; sends nothing if it was overtaken meanwhile or the page was left |
-| View | the previous answer, marked as refreshing, while the same params are read; the same object until the newest answer is in, so that nothing that depends on it reads again |
+| View | the previous answer, marked as refreshing, while the same params are read; it changes once and then not until the newest answer is in, so nothing that depends on it reads again |
+| The sign | `app-announced-note` in `ui/`: shows its words and says them through the CDK's one live announcer, which joins equal moments into one. The frame shows it beside its states, so the state below is not built again and keeps the focus |
 | `reload()` | takes in the present answer first. Signals are lazy: without it, an answer nobody had looked at yet could not be kept |
 
-The older answer is not shown even marked as refreshing: the frame shows that mark only on content, not on "empty", a refusal or "unavailable".
+The older answer is not shown even marked as refreshing: what depends on it would be read once more, and what is on screen would change twice.
+
+Not chosen for the sign: `role="status"` on each note, as before for content, because a page with two sections (Connection) would say it twice; an input on the frame to silence it, because every page would have to know which of its sections are read together.
 
 ## Project Structure
 
@@ -69,7 +73,14 @@ No interface to Charter changes, so there is no `contracts/` and no `data-model.
 
 ```
 docs/architecture.md
+web-ui/src/styles.css                          # hides the element the announcer speaks through
+web-ui/src/app/ui/
+├── announced-note.ts, announced-note.spec.ts  # new
+└── index.ts
 web-ui/src/app/features/charter/
+├── organisms/
+│   ├── charter-view-frame.ts
+│   └── charter-view-frame.spec.ts          # new
 ├── pages/change-while-reading.spec.ts      # new
 └── state/
     ├── charter-view.ts
@@ -87,3 +98,11 @@ web-ui/src/app/features/charter/
 - **Affected surfaces**: `state/charter-view.ts`, `docs/architecture.md`
 - **Sequencing/depends-on**: none
 - **Risks**: every Charter-backed section rests on this function; the whole suite is run here and on the merge with the open branches.
+
+### IC-02 — The page says that it reads again
+
+- **Purpose**: a person can tell that "Try again" and "Read again" do something, in every state.
+- **Relevant requirements**: FR-006 to FR-008
+- **Affected surfaces**: `ui/announced-note.ts`, `organisms/charter-view-frame.ts`, `styles.css`, `docs/architecture.md`
+- **Sequencing/depends-on**: IC-01, only for the shared document
+- **Risks**: open branches change the frame a few lines further down; their Register page shows a line of its own above a frame while it reads again.

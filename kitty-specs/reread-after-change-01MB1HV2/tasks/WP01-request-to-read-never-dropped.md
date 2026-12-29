@@ -55,8 +55,8 @@ In `state/charter-view.spec.ts`, with a loader whose answers the test gives one 
 - `reload()` during a re-read: when the older answer comes, a further read starts; what was shown stays, refreshing; the older answer is never shown; the newer one is.
 - The same during the first load: loading until the newer answer is in.
 - `reload()` between the older answer and its display.
-- A failed older read does not keep the newer one back.
-- Ten calls during one read: one more read, and only after the first is answered. A dependent that looks at the view sees one change to refreshing.
+- An older read that rejects, and one that is refused, do not keep the newer one back.
+- Ten calls during one read, with Angular running between them: one more read, and only after the first is answered. A dependent that looks at the view sees one change to refreshing.
 - Other params while a read waits: read at once, from loading; the waiting read is never sent.
 - The resource is destroyed while a read waits: the waiting read is never sent.
 - `reload()` with nothing chosen sends nothing; choosing then reads once.
@@ -67,7 +67,7 @@ In `pages/change-while-reading.spec.ts`, with a port that extends `FixtureCharte
 - `ActivationPage`: "Read again", then a change while it is read; the page ends on the state after the change, and the next change names the new tag.
 - `RegistrationState`: the offering is read again after a finished registration although a read of it was under way.
 
-Run them on the unfixed code and keep the messages.
+The first five and both page tests must fail on the unfixed code; the others are guards. Run them there and keep the messages.
 
 ### T002 - The change
 
