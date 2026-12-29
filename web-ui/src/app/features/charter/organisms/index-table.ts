@@ -22,7 +22,8 @@ export interface IndexPackIntent {
 @Component({
   selector: 'app-index-table',
   imports: [HlmTableImports, ToneBadge],
-  host: { class: 'block' },
+  // The font would draw "==" and ">=" as one sign; ranges are shown as published.
+  host: { class: 'block [font-variant-ligatures:none]' },
   template: `
     <div hlmTableContainer>
       <table hlmTable>

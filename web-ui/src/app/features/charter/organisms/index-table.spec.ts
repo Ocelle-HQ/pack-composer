@@ -30,6 +30,11 @@ describe('IndexTable', () => {
     expect(lines([{ descriptor_pack_id: 'D-A', range: '>=4.0,<5' }, { name: 'foundation' }])).toEqual(['D-A >=4.0,<5', 'foundation']);
   });
 
+  // Nothing is drawn here: that "==" and ">=" then look as they are written is checked in a browser.
+  it('turns off the ligatures of the font', () => {
+    expect((TestBed.createComponent(IndexTable).nativeElement as HTMLElement).classList).toContain('[font-variant-ligatures:none]');
+  });
+
   // There is no layout here: whether the table then fits its container is measured in a browser.
   it('lets "Depends on" and "Archive" wrap in a row as long as the index has them', () => {
     const six = ['foundation', 'writing', 'testing', 'refactoring', 'architecture', 'planning-analysis'];
