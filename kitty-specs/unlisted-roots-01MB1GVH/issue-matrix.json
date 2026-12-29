@@ -11,6 +11,18 @@
       "title": "Saving an activation's packs also sends packs the page does not show",
       "verdict": "in-mission",
       "wp": "WP01"
+    },
+    "#47": {
+      "evidence_ref": "",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Read again on an activation keeps an old list of packs to build on",
+      "verdict": "in-mission",
+      "wp": "WP01"
     }
   },
   "schema_version": 1
