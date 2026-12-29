@@ -8,7 +8,7 @@ import { showNeedsLabel, showNeedsNote } from './registration-list-words';
 /**
  * Below Charter's refusal of a pack of the person's own: which packs the
  * descriptor ids in it are, as far as the index says, and a way to the list of
- * those it has. A label only: the refusal above it stays as it came.
+ * those it has. The refusal above it stays as it came.
  */
 @Component({
   selector: 'app-unheld-packs',

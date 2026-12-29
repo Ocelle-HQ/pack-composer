@@ -17,9 +17,10 @@ const DEPENDENT = /` \([0-9A-HJKMNP-TV-Z]{26}\)/g;
 /**
  * The packs a refusal says are not held, each once, in Charter's order. Charter
  * names them by descriptor id, and only inside a sentence that its contract
- * says is for a person to read. So this is a label beside that sentence and
- * decides nothing: worded otherwise, it finds nothing and only the refusal is
- * shown.
+ * says is for a person to read. They are used for two things: a label beside
+ * that sentence, and, when the person asks for it, the packs the list opens
+ * with; nothing is sent from them unless the person agrees to that list. Worded
+ * otherwise, the sentence gives nothing and only the refusal is shown.
  */
 export function unheldPacks(problem: Problem, index: readonly IndexPack[] | null, held: ReadonlyMap<string, HeldPack> | null): readonly UnheldPack[] {
   const faults = problem.violations?.length ? problem.violations : [problem];

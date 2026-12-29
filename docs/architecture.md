@@ -35,7 +35,7 @@ flowchart TB
 | `features/charter/state/` | Feature-local state on signals: one injectable per page, provided by that page, plus the connection context | the port |
 | `features/charter/organisms/` | Domain organisms: the offering table, artefact body, effective table, problem view, reports. Inputs in, outputs out, no injected services | `ui/`; types only (never values) from `data-access/` and `state/` |
 | `features/charter/pages/` | Pages: read route parameters, connect organisms to feature state | organisms, state |
-| `features/charter/testing/` | A fixture adapter of the port, for tests and for work without a running Charter | the port |
+| `features/charter/testing/` | A fixture adapter of the port, for tests and for work without a running Charter; lists and runs for the tests | the port; `state/`, whose functions make those lists and runs |
 | `layout/` | The shell: navigation, theme, connection status | state (connection only) |
 
 Rules the code keeps:
@@ -50,13 +50,15 @@ Rules the code keeps:
   choice; an unknown word is neutral. A write shows Charter's `Retry-After` when Charter refuses the request itself
   (a job refused after acceptance carries none) and the value is whole seconds or an HTTP date; the page never acts
   on it.
-- **No composition in the frontend.** The offering is shown in Charter's order; what is in force is read per
-  activation from Charter. Dependencies are labelled by the names the same offering gives them. One list goes further,
-  and only this far: before a registration from the index, the page follows the descriptor ids in the index's
-  `depends_on` to the packs Charter does not hold, stops at each held one, and shows them in the order the index
-  publishes. It compares no version with a range, sorts nothing and chooses no version. The person agrees to the list;
-  Charter decides on each pack. When Charter refuses a pack of one's own because packs it builds on are not held, the
-  descriptor ids in that refusal are labelled with the index's names and decide nothing (`state/unheld-packs.ts`).
+- **No composition in the frontend.** The offering is shown in Charter's order; what is in force is read per activation
+  from Charter. Dependencies are labelled by the names the same offering gives them. One list goes further, and only
+  this far: before a registration from the index, and after Charter refused a pack of one's own because packs it builds
+  on are not held, the page follows the descriptor ids in the index's `depends_on` to the packs Charter does not hold,
+  stops at each held one, and shows them in the order the index publishes. It compares no version with a range, sorts
+  nothing and chooses no version. The person agrees to the list; Charter decides on each pack. For a pack of one's own,
+  the descriptor ids are read out of Charter's sentence (`state/unheld-packs.ts`) and used for two things: each is
+  labelled with the index's name, and, when the person asks for the list, those in the index are the packs it opens
+  with. Nothing is sent from them without agreement to the list.
 - **Writes are intentions.** `state/activation-editor.ts` holds the intent table: each intention (select, unselect,
   exclude, reactivate, apply a preset, set the packs, delete) maps to exactly one Charter operation. A write names the
   entity tag the page last read (`If-Match`; a create under a chosen id sends `If-None-Match: *`). After a write the

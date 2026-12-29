@@ -150,7 +150,7 @@ export class RegistrationState {
     const problem = inHand?.own && inHand.end === 'refused' ? problemIn(inHand) : null;
     return inHand && problem ? { name: inHand.packId, problem } : null;
   });
-  /** The packs that refusal says are not held; a label, see `unheldPacks`. */
+  /** The packs that refusal says are not held, see `unheldPacks`. */
   readonly unheld = computed<readonly UnheldPack[]>(() => {
     const own = this.ownRefused();
     return own ? unheldPacks(own.problem, this.index.view().data?.index.packs ?? null, this.held()) : [];
