@@ -29,6 +29,9 @@
       "last_event_id": "01MAZRAXG1VQCNJP12WZAF5JTA",
       "last_transition_at": "2026-12-29T01:58:44.481715+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Three product commits, each green by itself: items link only with Charter's link, a pack's filter offers only listed kinds, both filters send Charter's word. Web UI 100 tests, host 20, build without warning. Red proof in red-proof.md."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 25569,
