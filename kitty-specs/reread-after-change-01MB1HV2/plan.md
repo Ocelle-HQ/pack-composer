@@ -135,6 +135,6 @@ web-ui/src/app/features/charter/
 
 - **Purpose**: what cannot be read does not look as if it were still being read.
 - **Relevant requirements**: FR-012
-- **Affected surfaces**: `state/activation.state.ts` (`presets` only), `docs/architecture.md`
+- **Affected surfaces**: `state/activation.state.ts` (`presets` only), one line of `pages/activation.page.ts`, `docs/architecture.md`
 - **Sequencing/depends-on**: IC-03, IC-04
 - **Risks**: the button there must read the packs, not presets of no packs. The other reads that depend on another were checked: the body of an effective artefact stands on the page only once the artefact is read, and an open branch repairs the holdings on Register.

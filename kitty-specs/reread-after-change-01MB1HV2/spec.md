@@ -105,6 +105,8 @@ Charter refuses the packs of an activation, or cannot be reached for them. The P
 
 ## Requirements
 
+The status column below is that of the planning. The outcome is in `acceptance-matrix.json` and [landing-review.md](landing-review.md).
+
 ### Functional Requirements
 
 | ID | Title | User Story | Priority | Status | Delivery | No-op passable? |

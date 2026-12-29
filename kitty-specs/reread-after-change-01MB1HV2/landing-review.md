@@ -24,6 +24,8 @@ A second fresh reviewer read the finished commits, the pull request text and thi
 | The same comparison of ids stands in two states | nit | left, because open branches change both files |
 | Two imports from one file | nit | left: on one line they conflict with `claude/delete-unreadable` |
 
+The same reviewer read these corrections and would merge the finished branch.
+
 ## In the browser
 
 Chromium, with made-up answers held back for 1.2 or 1.5 seconds, light and dark, `main` beside this change.
