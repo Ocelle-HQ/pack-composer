@@ -7,6 +7,7 @@ import type { MockInstance } from 'vitest';
 
 import { CharterPort } from '../data-access/charter-port';
 import { ok, refused, unavailable, type Result } from '../data-access/result';
+import { ActivationState } from '../state';
 import { FixtureCharterPort } from '../testing';
 import { ActivationPage } from './activation.page';
 
@@ -15,6 +16,7 @@ class Elsewhere {}
 
 const ONE = '/activations/one';
 const TWO = '/activations/two';
+const THREE = '/activations/three';
 
 const NOT_CURRENT = refused({ title: 'Precondition Failed', status: 412, detail: 'Read it again.' });
 const LOCKED = refused({ title: 'Artifact locked', status: 409, code: 'artifact_locked' });
@@ -123,6 +125,8 @@ describe('The answer to a change of an activation that comes late', () => {
       await goTo(ONE);
       expect(text()).toContain(words);
       expect(readsOf('one')).toBe(before + 1);
+      expect(text()).not.toContain('Asking Charter…');
+      expect(buttonIn(page(), 'Delete')!.disabled).toBe(false);
     });
   }
 
@@ -215,6 +219,23 @@ describe('The answer to a change of an activation that comes late', () => {
     });
   }
 
+  it('is kept for each activation, whichever the person visits first', async () => {
+    await open();
+    await askToDelete();
+    await goTo(TWO);
+    await askToDelete();
+    await goTo(THREE);
+    await charterAnswers(NO_ANSWER, 0);
+    await charterAnswers(NOT_CURRENT, 1);
+    expect(text()).not.toContain('Delete the activation');
+    await goTo(TWO);
+    expect(text()).toContain('Nothing was written');
+    expect(text()).not.toContain('it is not known');
+    await goTo(ONE);
+    expect(text()).toContain('it is not known whether the write happened');
+    expect(text()).not.toContain('Nothing was written');
+  });
+
   it('is never asked for by a confirmation that was opened for another activation', async () => {
     await open();
     await press(buttonIn(page(), 'Delete'));
@@ -225,14 +246,28 @@ describe('The answer to a change of an activation that comes late', () => {
   });
 
   describe('while the person has come back to its activation', () => {
-    it('is awaited there, and nothing else can be sent for it', async () => {
+    it('is awaited there, and nothing else can be sent for it, whatever was asked of another one', async () => {
+      await open();
+      await askToDelete();
+      await goTo(TWO);
+      await askToDelete();
+      await goTo(ONE);
+      expect(text()).toContain('Asking Charter…');
+      expect(buttonIn(page(), 'Delete')!.disabled).toBe(true);
+      const state = harness.routeDebugElement!.injector.get(ActivationState);
+      void state.perform({ type: 'delete' });
+      expect(deletesOf('one')).toBe(1);
+    });
+
+    it('is told there without another read when nothing can have changed', async () => {
       await open();
       await askToDelete();
       await goTo(TWO);
       await goTo(ONE);
-      expect(text()).toContain('Asking Charter…');
-      expect(buttonIn(page(), 'Delete')!.disabled).toBe(true);
-      expect(deletesOf('one')).toBe(1);
+      const reads = readsOf('one');
+      await charterAnswers(NOT_CURRENT);
+      expect(text()).toContain('Nothing was written');
+      expect(readsOf('one')).toBe(reads);
     });
 
     it('is told there, and the activation is read again when it may have changed', async () => {
@@ -260,15 +295,23 @@ describe('The answer to a change of an activation that comes late', () => {
   describe('for an activation Charter cannot read', () => {
     const unread = { activation: UNREADABLE, activations: ok({ items: ['one', 'two'].map((activationId) => ({ activationId, revision: `sha256:${activationId}` })) }) };
 
-    it('is told when the person is there again', async () => {
+    it('leaves the other one free', async () => {
       await open(unread);
       await askToDelete();
       await goTo(TWO);
       expect(buttonIn(page(), 'Delete')!.disabled).toBe(false);
+    });
+
+    it('is told when the person is there again', async () => {
+      await open(unread);
+      await askToDelete();
+      await goTo(TWO);
       await charterAnswers(NOT_CURRENT);
       expect(text()).not.toContain('Nothing was deleted');
       await goTo(ONE);
       expect(text()).toContain('Nothing was deleted');
+      expect(text()).not.toContain('Asking Charter…');
+      expect(buttonIn(page(), 'Delete')!.disabled).toBe(false);
     });
 
     it('does not take the person away from another page when the delete is done', async () => {
