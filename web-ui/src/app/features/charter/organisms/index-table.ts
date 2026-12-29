@@ -23,7 +23,8 @@ export interface IndexPackIntent {
 @Component({
   selector: 'app-index-table',
   imports: [HlmTableImports, ToneBadge],
-  host: { class: 'block' },
+  // The font would draw "==" and ">=" as one sign; ranges are shown as published.
+  host: { class: 'block [font-variant-ligatures:none]' },
   template: `
     <div hlmTableContainer>
       <table hlmTable>
@@ -53,7 +54,12 @@ export interface IndexPackIntent {
               <td hlmTd class="font-mono text-xs">{{ p.version }}</td>
               <td hlmTd class="text-xs">
                 @for (d of p.depends_on ?? []; track $index) {
-                  <span class="mr-2 inline-block font-mono">{{ d.name ?? d.descriptor_pack_id }}</span>
+                  <div class="font-mono">
+                    {{ d.name ?? d.descriptor_pack_id }}
+                    @if (d.range) {
+                      <span class="text-muted-foreground">{{ d.range }}</span>
+                    }
+                  </div>
                 } @empty {
                   <span class="text-muted-foreground">—</span>
                 }
