@@ -9,3 +9,5 @@ wp_id: WP01
 ---
 
 Approved by claude::reviewer-renata: approval:WP01
+
+Note added afterwards by the implementer, not by the reviewer: the findings of this review and what became of them are in `research.md`, R8; the tests they led to are in `red-proof.md`; the verdict is in `status.json`.

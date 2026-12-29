@@ -30,19 +30,20 @@ Merged on `main` at `8d72e3f` and tested as one tree, without and with this bran
 | `claude/5-graph-view` | `8560f95` |
 | `claude/8-parent-packs` | `dede24f` |
 | `claude/refused-roots` | `211542f` |
-| `claude/mission-filter-choices` | `1acf524` |
-| `claude/mission-narrow-top-bar` | `565cb75` |
-| `claude/mission-delete-unreadable` | `a57ac5a` |
-| `claude/mission-reread-after-change` | `7e5aea4` |
+| `claude/filter-choices` | `788125b` |
+| `claude/narrow-top-bar` | `922ba74` |
+| `claude/delete-unreadable` | `62a703e` |
+| `claude/mission-reread-after-change` | `6130a84` |
 
+- The filters, the top bar and the deletion were merged from their mission branches (`b85f29b`, `7d6a03a`, `9cfc7fc`), which hold the same product files.
 - Some of these conflict with each other, mostly in the documentation. That was resolved by hand once, and the same tree was tested without and with this branch. This branch itself merges with 0 conflicts, and the production build passes on the tree with it.
 - `claude/no-false-replace` conflicts with an open branch in a file this mission does not touch, and is not in that tree. This branch merges with it alone without a conflict.
-
-- After that, `claude/mission-reread-after-change` moved to `6130a84`, which says "Reading Charter again…" in plain text. One test here counted elements with the role "status" and failed with it. It now counts the words, and was seen to fail when they are missing or doubled. With that branch alone 134 web UI tests pass, without it 116.
+- `claude/mission-reread-after-change` says "Reading Charter again…" in plain text. One test here counted elements with the role "status" and failed with it. It now counts the words, and was seen to fail when they are missing or doubled, with that branch and without it.
+- `deleteListed()` of `claude/delete-unreadable` calls `reloadAll()`, which here also reads the offering. That does no harm. Whoever merges second can call `reloadActivation()` there, which leaves the offering out.
 
 | Checked | Without | With |
 |---|---|---|
-| web UI tests | 1141 pass | 1170 pass |
+| web UI tests | 1152 pass | 1181 pass |
 | host tests | 39 pass | 39 pass |
 | browser checks | 92 pass, 7 fail, 19 skipped | the same, and the same 7 |
 
@@ -73,6 +74,18 @@ Two fresh reviewers, one for behaviour and code, one for words, record and bound
 | The branch conflicted with `claude/mission-delete-unreadable`, which was made meanwhile | the edits stand elsewhere now; no conflict |
 | The message that the choice started again stays until the next tick, also when the page is read again with nothing new | kept: it errs towards telling |
 | The same message goes when only the order of the stored packs changes before a tick | kept: rare, and the boxes are true |
+
+A further fresh reviewer, for the orchestrator, went over the pushed branch at `2d6041a`. The verdict: land after folds; no fault in what the product does. All 11 breaks this reviewer made were caught.
+
+| Finding | Outcome |
+|---|---|
+| The test that counted elements with the role "status" fails beside `claude/mission-reread-after-change` | repaired, see above |
+| When the stored packs are empty, a failed read of the offering takes the boxes away, and an unsaved choice with them | kept: Charter refuses a document without packs |
+| Right after a failed read, a screen reader may not announce that the choice started again | kept: the words are on the screen |
+| This record named older heads of the open branches | tested again with the newest, and corrected |
+| `review-cycle-1.md` is one line of approval | it now says where the findings are |
+
+This reviewer did not check a running Charter, a browser, axe, or each commit alone. Those checks are the ones recorded above.
 
 ## Still needed, still fitting
 
