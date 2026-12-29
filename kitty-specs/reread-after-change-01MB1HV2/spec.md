@@ -63,13 +63,13 @@ A section says that Charter is unavailable. The person presses "Try again". The 
 
 ### User Story 4 - The presets stay while they are read again (Priority: P2)
 
-A person looks at the Presets tab and presses "Read again". The presets stay on screen, marked as refreshing. Today they give way to "Loading", and a choice made there is gone.
+A person looks at the Presets tab and presses "Read again". The presets stay on screen, marked as refreshing. Today they give way to "Loading" until they are read.
 
 **Independent Test**: hold back the presets, read the activation again, and look at the tab.
 
 **Acceptance Scenarios**:
 
-1. **Given** the presets are shown, **When** the activation is read again and holds the same packs, **Then** they stay, marked as refreshing, and are read once.
+1. **Given** the presets are shown, **When** the activation is read again and holds the same packs in the same order, **Then** they stay, marked as refreshing, and are read once.
 2. **Given** the same, **When** the packs have become others, **Then** the presets of those are read from the start.
 
 ### User Story 5 - Ask again after a refusal (Priority: P2)
