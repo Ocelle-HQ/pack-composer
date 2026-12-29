@@ -45,3 +45,12 @@ Two reviewers, one for correctness and one for the interface. Each tried the pla
 | The kinds are also read after writes | said in the plan and in `docs/architecture.md` |
 | axe reports the order of headings in a refusal on this branch alone | judged on the merged tree |
 | The source of the names, the behaviour of a reload in each state and the 85 tests are as the plan says | confirmed |
+
+## Review of the tasks
+
+| Finding | Outcome |
+|---|---|
+| No test chooses a kind, so a one-way binding or swapped names would pass | tested on both pages |
+| "Only after the button was pressed" could mean for ever | a press counts until its own answer; tested |
+| A disabled button would lose focus in a browser and not in jsdom | never disabled; tested |
+| Guards and red tests were mixed; waiting for a pending read could time out; "another list" was unclear for a pack | said in the task |

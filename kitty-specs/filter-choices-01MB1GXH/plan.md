@@ -55,7 +55,7 @@ A new organism `kind-filter.ts`, used by both pages in place of their two copies
 | unavailable | an alert, "The kinds to filter by could not be read.", and the reason: the problem's detail, else the reason of the view |
 | both | one button "Try again", and a status line that says "Reading the kinds again…" and, after another failure, "The kinds could still not be read." |
 
-The select stays usable all the time. Without kinds it offers "every kind", which is what the list then shows. The button is the same one for both failures, so focus stays on it when one turns into the other. When the answer takes the button away, and only after that button was pressed, focus that fell to the body goes to the select.
+The select stays usable all the time. Without kinds it offers "every kind", which is what the list then shows. The button is the same one for both failures, so focus stays on it when one turns into the other. It is never disabled. When the answer to a press takes the button away, and only then, focus that fell to the body goes to the select.
 
 Whenever the page of an activation reads again ("Read again", after a write, after a stale write), it also reads the kinds if they are not read yet: otherwise the message would outlive its cause.
 
