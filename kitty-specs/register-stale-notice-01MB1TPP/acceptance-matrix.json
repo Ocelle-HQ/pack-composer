@@ -28,11 +28,11 @@
       "criterion_id": "FR-003",
       "description": "Verify FR-003 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "web-ui/src/app/features/charter/pages/registration.spec.ts: 'asks for it, with its button, when the read is \u2026', 'asks for it when the pack alone could not be read', 'keeps the words, the button and the focus \u2026'.",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T21:35:15.398959+00:00",
+      "notes": "While the holdings or the pack could not be read, the request and its button stay."
     },
     {
       "criterion_id": "FR-004",
