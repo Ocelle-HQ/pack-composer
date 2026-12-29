@@ -23,6 +23,18 @@
       "title": "Read again on an activation keeps an old list of packs to build on",
       "verdict": "in-mission",
       "wp": "WP01"
+    },
+    "#52": {
+      "evidence_ref": "",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "An unsaved choice of packs is lost when the activation cannot be read again",
+      "verdict": "in-mission",
+      "wp": "WP01"
     }
   },
   "schema_version": 1
