@@ -31,6 +31,7 @@
   "purpose_context": "An activation lists every artefact as a link, also those Charter has no page for, such as anti-patterns, and following one ends in a refusal. This mission makes a name a link only when Charter's own answer says that the artefact can be read; other names are plain text.",
   "purpose_tldr": "In an activation, an item is a link only when Charter has something to show for it.",
   "slug": "readable-links-01MAZQ6T",
+  "status_phase": "1",
   "target_branch": "claude/mission-readable-links",
   "topology": "single_branch",
   "topology_source": "explicit"
