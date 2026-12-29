@@ -4,7 +4,7 @@
 
 ## Summary
 
-The dialog gets a greatest height, the height of the window, and scrolls inside it. Long words break. Where it has to scroll when it opens, the dialog itself is the first stop of the keyboard, so the focus starts at its top. All of it is in our own `confirm-dialog.ts`.
+The dialog gets a greatest height, the height of the window, and scrolls inside it. Long words break. Where it has to scroll when it opens, the focus starts on its title. A button that has the focus stays on screen when the window changes. All of it is in our own `confirm-dialog.ts`.
 
 ## Technical Context
 
@@ -14,8 +14,8 @@ The dialog gets a greatest height, the height of the window, and scrolls inside 
 **Testing**: Playwright and axe (`web-ui/e2e`, brought by the parent branch); jsdom has no layout
 **Target Platform**: Current browsers, served by the loopback host
 **Project Type**: web
-**Performance Goals**: one measurement when the dialog opens
-**Constraints**: no pixel changes where the dialog fits
+**Performance Goals**: one measurement when the dialog opens, and one observer while it is open
+**Constraints**: no visible change where the dialog fits
 **Scale/Scope**: one product file, one new file of browser checks
 
 ## Charter Check
@@ -43,15 +43,17 @@ kitty-specs/<mission>/design/         # pictures before and after
 
 - `max-h-dvh overflow-y-auto` on the content: the whole dialog scrolls, text and buttons together.
 - `wrap-anywhere` on the content, which is inherited, as on the pages (mission enlarged-text). The labels of the buttons do not break, because buttons keep their text on one line.
-- The start of the focus. The dialog library puts it on the first stop. On a narrow window that is Cancel, the last thing on the screen, and the browser scrolls to it: the question is out of sight. So when the dialog opens and has to scroll, it becomes a stop itself (`tabindex="0"`), and the library's own rule puts the focus there. The ARIA Authoring Practices advise the same: start at the top where the first control would scroll the start of the text away.
-- A mark for the focus on the dialog, drawn inside its edge, because outside the edge there may be no window.
+- The start of the focus. The dialog library puts it on the first stop. On a narrow window that is Cancel, the last thing on the screen, and the browser scrolls to it: the question is out of sight. So when the dialog opens and has to scroll, its title gets `tabindex="-1"` and `cdkFocusInitial`, the mark by which the library finds where to start. The title is no stop for Tab, so the round of the focus stays as it was. The ARIA Authoring Practices advise the same. The title is measured and marked in one step in `afterRenderEffect`, straight on the element: a separate read phase, or a signal bound in the template, comes after the library has set the focus.
+- While the dialog is open a `ResizeObserver` brings a button that has the focus back on screen when the window or the text changes. Not the title: a person who is reading keeps their place.
+- The mark for the focus on the title is the browser's own outline.
 
 | Alternative | Why not |
 |---|---|
 | Repair the copied `hlm-alert-dialog-content.ts` | An update of the copied code loses it |
 | Only the text scrolls, the buttons stay | Two stacked buttons take 176 px at 200%; in a low window nothing is left for the text |
 | The focus stays on Cancel | The dialog opens scrolled to its end, without the question |
-| The focus always starts on the title | Changes the dialog where it fits: Enter no longer means Cancel |
+| The focus starts on the title also where the dialog fits | Changes what works: Enter no longer means Cancel |
+| The scrolling part is a stop itself (`tabindex="0"`) | It holds the buttons, and the library then takes it for the last stop too: Shift+Tab never reaches a button. A reviewer found it |
 | Scroll back to the top after the focus is on Cancel | The button with the focus is hidden |
 
 ## Implementation Concern Map

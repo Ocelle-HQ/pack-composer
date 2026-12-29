@@ -1,16 +1,16 @@
 {
   "rows": {
     "#64": {
-      "evidence_ref": "<link or commit>",
+      "evidence_ref": "web-ui/e2e/confirm-dialog.spec.ts",
       "fr": null,
       "nfr": null,
       "repo": null,
       "sc": null,
       "scope": null,
       "source_file": "spec.md",
-      "title": "<fill at WP-implementation time>",
+      "title": "The question before deleting an activation does not fit a small window with enlarged text",
       "verdict": "unknown",
-      "wp": null
+      "wp": "WP01"
     }
   },
   "schema_version": 1

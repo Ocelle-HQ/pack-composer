@@ -3,7 +3,7 @@
 **Mission Branch**: `claude/mission-dialog-fits`
 **Created**: 2026-12-29
 **Status**: Draft
-**Input**: Upstream issue "The question before deleting an activation does not fit a small window with enlarged text". Found by the mission enlarged-text, which left the dialog out.
+**Input**: Upstream issue #64, "The question before deleting an activation does not fit a small window with enlarged text". Found by the mission enlarged-text, which left the dialog out.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -18,9 +18,10 @@ A person who needs large text, or has a low window, presses Delete on an activat
 **Acceptance Scenarios**:
 
 1. **Given** a window in which the dialog does not fit, **When** it opens, **Then** no part of it is outside the window, and it scrolls from the title to the last button.
-2. **Given** the same, **When** it opens, **Then** the title is on screen and the focus is on the dialog itself, with a visible mark for a person who uses the keyboard. The arrow keys scroll it.
-3. **Given** the same, **When** the person goes on with Tab or Shift+Tab, **Then** each button that gets the focus is wholly on screen, and the focus stays in the dialog.
-4. **Given** the same, **When** the person presses Enter on Cancel, or Delete, **Then** what happened before happens, and the focus goes where it went before.
+2. **Given** the same, **When** it opens, **Then** the title is on screen and the focus is on the title, with a visible mark for a person who uses the keyboard. The arrow keys scroll the dialog.
+3. **Given** the same, **When** the person goes on with Tab or Shift+Tab, **Then** the focus goes round the controls of the dialog in both directions as before, and the one that has it is wholly on screen.
+4. **Given** an open dialog with the focus on a button, **When** the window becomes smaller or the text larger, **Then** that button is still on screen.
+5. **Given** the same, **When** the person presses Enter on Cancel, or Delete, **Then** what happened before happens, and the focus goes where it went before.
 
 ---
 
@@ -42,12 +43,14 @@ The question names the activation. A person with a long id sees all of it before
 
 **Acceptance Scenarios**:
 
-1. **Given** a window in which the dialog and the id fit, **When** it opens, **Then** it looks as before, pixel for pixel, has no scroll bar, and the focus starts on Cancel as before.
+1. **Given** a window in which the dialog and the id fit, **When** it opens, **Then** it has the same place, size and look as before, has no scroll bar, and the focus starts on the first control as before, which is Cancel.
 
 ### Edge Cases
 
 - Where the dialog does not fit, the focus no longer starts on Cancel. That button is the last thing in the dialog on a narrow window: with the focus on it the question would be scrolled out of sight. Enter then does nothing until a button is chosen, which is the safe side.
-- A window that becomes smaller while the dialog is open: the focus stays where it is, and the arrow keys scroll from the button.
+- A window that becomes smaller while the title has the focus: nothing scrolls by itself, so that a person who is reading keeps their place.
+- The two lower corners of the dialog are drawn a trace differently (at most 8 of 255 in a colour), because a part that can scroll cuts its corners itself. The eye does not see it.
+- The dialog can show a switch above the buttons. Nothing uses it today; it was checked by hand by a reviewer.
 - A window lower than one button: the button is as high as it is; it can be scrolled through.
 - Escape does not close this dialog today, and a click beside it does not either. That stays.
 - Not covered: a label of a button that is wider than the window. The labels are fixed words ("Delete", "Cancel") that fit 320 px at 200%.
@@ -82,9 +85,9 @@ The question names the activation. A person with a long id sees all of it before
 
 - **SC-001**: At 320 x 500, 320 x 300 and 640 x 200 with text at 200%, the title, the text and both buttons can each be brought on screen by wheel, touch and keyboard (today Cancel cannot). - [build] · no-op passable: no
 - **SC-002**: An id of 40 characters is inside the dialog at 320 px, at 100% and 200% (today up to 715 px wide). - [build] · no-op passable: no
-- **SC-003**: At 100%, pictures of the open dialog at 320 x 640, 390 x 844, 768 x 1024 and 1280 x 720 are the same before and after, in light and dark. - [ratchet] · no-op passable: yes; paired with SC-001
+- **SC-003**: At 100%, pictures of the open dialog at 320 x 640, 390 x 844, 768 x 1024 and 1280 x 720 are the same before and after, in light and dark, but for the trace at the two lower corners named above. - [ratchet] · no-op passable: yes; paired with SC-001
 
 ## Assumptions
 
-- "Text at 200%" is measured by the size of the page's root text, as in the missions before.
+- "Text at 200%" is measured by the size of the page's root text, as in the missions before. A browser whose own text size is 200% also stacks the buttons at 640 px; that is checked by hand.
 - An id may break at any character where it has no better place, as on the pages (mission enlarged-text).
