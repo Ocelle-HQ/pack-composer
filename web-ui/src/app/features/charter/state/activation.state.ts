@@ -4,7 +4,9 @@ import { CharterPort } from '../data-access/charter-port';
 import type { EffectiveArtifact, EffectiveArtifactPage } from '../data-access/charter.models';
 import type { PresetList } from '../data-access/charter.models';
 import { ok, type Result } from '../data-access/result';
-import { performIntent, type ActivationIntent, type WriteOutcome } from './activation-editor';
+import { DestroyRef } from '@angular/core';
+import type { ActivationList, Problem } from '../data-access/charter.models';
+import { deleteAtRevision, performIntent, type ActivationIntent, type ActivationOutcome, type WriteOutcome } from './activation-editor';
 import { charterResource } from './charter-view';
 import { pagedList } from './paged-list';
 
@@ -19,6 +21,15 @@ export class ActivationListState {
   });
 }
 
+/** What Charter's list says of one activation. */
+export type ListedActivation = { readonly held: false } | { readonly held: true; readonly revision: string | null };
+
+/** An activation to delete at the revision Charter's list gave for it. */
+export interface ListedTarget {
+  readonly activationId: string;
+  readonly revision: string;
+}
+
 /**
  * One activation and the governance in force under it. Every read is
  * Charter's; the filters only choose which of Charter's answers to ask for.
@@ -26,6 +37,7 @@ export class ActivationListState {
 @Injectable()
 export class ActivationState {
   private readonly port = inject(CharterPort);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly activationId = signal<string | undefined>(undefined);
   readonly kind = signal('');
   readonly state = signal('');
@@ -79,10 +91,14 @@ export class ActivationState {
     isEmpty: (groups) => groups.every((g) => g.result.kind === 'ok' && g.result.data.items.length === 0),
   });
 
-  /** The intention in flight, if any; the page offers no other write meanwhile. */
-  readonly busy = signal<string | null>(null);
-  /** How the last write ended. */
-  readonly outcome = signal<WriteOutcome | null>(null);
+  /** The intention in flight for each activation the page has shown. */
+  private readonly inFlight = signal<ReadonlyMap<string, string>>(new Map());
+  /** The answers that came while another activation was shown. */
+  private readonly untold = new Map<string, ActivationOutcome>();
+  /** The intention in flight for this activation, if any; the page offers no other write to it meanwhile. */
+  readonly busy = computed(() => this.inFlight().get(this.activationId() ?? '') ?? null);
+  /** How the last write to this activation ended. */
+  readonly outcome = signal<ActivationOutcome | null>(null);
 
   /** The tag the next write names: the one the activation was last read with. */
   readonly etag = computed(() => this.activation.view().etag ?? null);
@@ -98,14 +114,42 @@ export class ActivationState {
   readonly selectedKeys = computed(() => keysOf(this.activation.view().data?.config.selected));
   readonly excludedKeys = computed(() => keysOf(this.activation.view().data?.config.deactivated));
 
+  /**
+   * The activation, while Charter refuses to serve it. A signal of its own, so
+   * that reading the activation again does not start the list from loading.
+   */
+  readonly unreadId = computed(() => {
+    const problem = this.activation.view().problem;
+    return this.activation.view().status === 'refused' && problem && isUnserved(problem) ? this.activationId() : undefined;
+  });
+  /** Charter's list, which reads no pack and so still gives the revision. Asked for only then. */
+  readonly list = charterResource({ params: () => this.unreadId(), load: () => this.port.activations() });
+  readonly listed = computed<ListedActivation | null>(() => {
+    const id = this.unreadId();
+    const list = this.list.view().data;
+    return id !== undefined && list ? findListed(list, id) : null;
+  });
+  /** What can be deleted although it was not read; null when nothing can. */
+  readonly listedTarget = computed<ListedTarget | null>(() => {
+    const id = this.unreadId();
+    const listed = this.listed();
+    return id !== undefined && listed?.held && listed.revision !== null ? { activationId: id, revision: listed.revision } : null;
+  });
+  readonly canDelete = computed(() => this.canWrite() || (this.listedTarget() !== null && this.busy() === null));
+
+  /** Shows an activation, with the answer that came for it while another one was shown. */
   select(activationId: string): void {
-    if (activationId !== this.activationId()) this.outcome.set(null);
+    if (activationId !== this.activationId()) {
+      this.outcome.set(this.untold.get(activationId) ?? null);
+      this.untold.delete(activationId);
+    }
     this.activationId.set(activationId);
   }
 
   /**
-   * Submits one intention to Charter with the revision last read, then
-   * re-reads. A stale revision (412) is reported, not retried.
+   * Submits one intention to Charter with the revision last read, then reads
+   * again what it may have changed. A stale revision (412) is reported, not
+   * retried. Null when nothing was sent, or the page shows the activation no more.
    */
   async perform(intent: ActivationIntent): Promise<WriteOutcome | null> {
     const id = this.activationId();
@@ -113,15 +157,55 @@ export class ActivationState {
     const config = this.activation.view().data?.config;
     if (!id || !etag || !config || this.busy() !== null) return null;
     const label = intent.type;
-    this.busy.set(label);
+    this.setInFlight(id, label);
     try {
       const outcome = await performIntent(this.port, id, etag, config, intent);
+      if (this.keepIfLeft(id, outcome)) return null;
       this.outcome.set(outcome);
       if (mayHaveChanged(outcome)) this.reloadAll();
       return outcome;
     } finally {
-      this.busy.set(null);
+      this.setInFlight(id, null);
     }
+  }
+
+  /**
+   * Deletes the activation at the revision of Charter's list that the person
+   * was shown. Two activations can have the same revision, so a target that is
+   * not the unread activation in hand is not deleted.
+   */
+  async deleteListed(target: ListedTarget): Promise<ActivationOutcome | null> {
+    if (target.activationId !== this.unreadId() || this.busy() !== null) return null;
+    this.setInFlight(target.activationId, 'delete');
+    try {
+      const outcome = await deleteAtRevision(this.port, target.activationId, target.revision);
+      if (this.keepIfLeft(target.activationId, outcome)) return null;
+      this.outcome.set(outcome);
+      if (mayHaveChanged(outcome)) this.reloadAll();
+      return outcome;
+    } finally {
+      this.setInFlight(target.activationId, null);
+    }
+  }
+
+  private setInFlight(activationId: string, label: string | null): void {
+    this.inFlight.update((before) => {
+      const after = new Map(before);
+      if (label === null) after.delete(activationId);
+      else after.set(activationId, label);
+      return after;
+    });
+  }
+
+  /**
+   * Whether the page no longer shows the activation that an answer is about.
+   * While the page is there, the answer is kept until it shows that activation again.
+   */
+  private keepIfLeft(activationId: string, outcome: ActivationOutcome): boolean {
+    if (this.destroyRef.destroyed) return true;
+    if (activationId === this.activationId()) return false;
+    this.untold.set(activationId, outcome);
+    return true;
   }
 
   private async loadPresets(packIds: string[]): Promise<Result<{ packId: string; result: Result<PresetList> }[]>> {
@@ -131,6 +215,7 @@ export class ActivationState {
 
   reloadAll(): void {
     this.activation.reload();
+    this.list.reload();
     this.packs.reload();
     this.tensions.reload();
     this.skipped.reload();
@@ -153,6 +238,22 @@ export function mayHaveChanged(outcome: WriteOutcome): boolean {
   if (outcome.kind === 'changed') return !outcome.deleted;
   if (outcome.kind === 'unavailable') return true;
   return outcome.problem.status >= 500;
+}
+
+/**
+ * Whether Charter's refusal of the read says that it could not serve the
+ * activation, for example because its packs do not compose. The other refusals
+ * (such as 401, 403, 404 and 503) do not say that. The status tells them apart;
+ * the codes are many, and Charter's.
+ */
+function isUnserved(problem: Problem): boolean {
+  return problem.status === 500 || problem.status === 422;
+}
+
+function findListed(list: ActivationList, activationId: string): ListedActivation {
+  const item = list.items.find((i) => i.activationId === activationId);
+  if (item) return { held: true, revision: item.revision || null };
+  return list.unreadable?.includes(activationId) ? { held: true, revision: null } : { held: false };
 }
 
 function keysOf(map: Record<string, string[]> | undefined): ReadonlySet<string> {
