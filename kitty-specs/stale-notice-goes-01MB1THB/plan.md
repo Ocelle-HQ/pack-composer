@@ -64,10 +64,10 @@ Which reading:
 |---|---|
 | `charter-view.ts` | `reloads`, a signal: how often `reload()` was called |
 | `activation.state.ts` | `tell()` sets the outcome and remembers both counts; `staleReread`, a computed signal, is the rule |
-| `activation.page.ts` | an effect calls `closeNotice()` when `staleReread` is true. The button in the notice calls `reloadAll()`; `rereadAfterStale()` goes |
+| `activation.page.ts` | an effect calls `closeNotice()` when `staleReread` is true. `closeNotice()` acts on the focus only if that is in the notice. The button in the notice calls `reloadAll()`; `rereadAfterStale()` goes |
 | `docs/architecture.md` | the rule, beside the one for a `412`; the line on the focus after a closed notice is still true |
 
-`closeNotice()` moves the focus only if it was on something that went with the notice. So "Read again" keeps it, and "Read it again" hands it to the chosen tab. The page closes the notice, not the state, because `closeNotice()` must look at the focus while the notice is still drawn. A repair after the state had removed it would come too late.
+Until now only buttons in the notice called `closeNotice()`, so it was enough to ask whether anything had the focus. Now it must ask whether the notice has it. So "Read again" keeps it, "Read it again" hands it to the chosen tab, and the focus on "Try again" in a section is left to the frame of that section, which acts later in the same drawing. The page closes the notice, not the state, because `closeNotice()` must look at the focus while the notice is still drawn. A repair after the state had removed it would come too late.
 
 Not chosen: an outcome that is derived and hides itself. It would come back at the next refresh unless it remembered that it was hidden, and the focus would be gone.
 
@@ -78,6 +78,7 @@ Not chosen: an outcome that is derived and hides itself. It would come back at t
 ## Known limits
 
 - A stale change, then a "Read again" that finds the activation gone or unreadable: the notice stays above the refusal until it is dismissed. That is what the brief asks, and nothing was written indeed.
+- Charter refuses to read the activation, a delete from the list was stale, and a section's own button then reads the activation twice, first without an answer. The list is read afresh by that, but not asked for by `reload()`, so the notice stays until "Read again". That errs on the side of the notice; to avoid it would cost requests.
 - Register has the same fault. It is reported and not repaired here.
 
 ## Project Structure

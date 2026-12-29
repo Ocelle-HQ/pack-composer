@@ -3,7 +3,7 @@
 **Mission Branch**: `claude/mission-stale-notice-goes`
 **Created**: 2026-12-29
 **Status**: Draft
-**Input**: "The notice about an old state stays after 'Read again'". The orchestrator's brief replaces the discovery interview: it states the bug, its cause, the expected behaviour, what the plan must decide, the limits and the proof wanted. The number of the issue follows.
+**Input**: "The notice about an old state stays after 'Read again'". The orchestrator's brief replaces the discovery interview: it states the bug, its cause, the expected behaviour, what the plan must decide, the limits and the proof wanted. Filed as open-kitty/pack-composer#80.
 
 ## Intent Summary
 
@@ -64,9 +64,11 @@ The page says that a change is done, or was refused for another reason, or that 
 
 - The activation is at the same revision when it is read again, for example because the other change was taken back: the notice goes. What it asked for is done.
 - A reading was already under way when the change was refused: its answer can be older than the refusal, so the notice stays until the next one.
+- The person makes another change while the activation is being read again, still from the old state: the first notice goes with the answer. If the second change is refused as well, that is told anew and stays until the next reading.
 - The refusal came while another activation was on screen: the person is told when they come back, although the page reads the activation at that moment. The notice goes with the next reading.
 - Charter refuses to read the activation, and a delete at the revision of Charter's list was stale: the notice goes when the list has been read again, because the revision comes from there, or when the activation can be read after all.
-- A section reads the activation again after a failure ("Try again" under Document): the same rule.
+- A section reads the activation again after a failure ("Try again" under Document): the same rule. The focus goes to that section, as without a notice.
+- The confirmation of a delete is open when the notice goes: the focus stays in it.
 - Another button reads the activation again, such as the one of `claude/mission-load-more-after-change`: the same rule.
 - The page reads the activation again by itself after a change: the notice of that change has taken the place of the stale one by then.
 - The rest of the page (the counts, the list of artefacts) is answered a moment earlier or later than the activation, or fails: that has no influence. Each part says itself how it stands.
