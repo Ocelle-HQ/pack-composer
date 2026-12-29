@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { Component, effect, inject, input, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
@@ -7,6 +7,7 @@ import { AppBreadcrumb, ConfirmDialog, StructuredValue } from '../../../ui';
 import {
   CharterViewFrame,
   EffectiveTable,
+  LaterPage,
   OfferingTable,
   PackChooser,
   PresetApply,
@@ -28,6 +29,7 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
     PresetApply,
     WriteOutcomeView,
     EffectiveTable,
+    LaterPage,
     OfferingTable,
     UnreadActivation,
     SkippedReportView,
@@ -149,12 +151,12 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
             [excluded]="state.excludedKeys()"
             (intent)="act($event)"
           />
-          @if (state.effective.moreView(); as more) {
-            <app-charter-view-frame class="mt-2" [view]="more" (retry)="state.effective.loadMore()" />
-          }
-          @if (state.effective.hasMore()) {
-            <button hlmBtn variant="outline" size="sm" type="button" class="mt-2" (click)="state.effective.loadMore()">Load more</button>
-          }
+          <app-later-page
+            [view]="state.effective.moreView()"
+            [hasMore]="state.effective.hasMore()"
+            [firstNew]="firstNew"
+            (more)="state.effective.loadMore()"
+          />
         </app-charter-view-frame>
       </div>
 
@@ -189,7 +191,7 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
         <p class="text-muted-foreground mb-3 text-sm">
           A preset adds its members to what the activation selects. Which preset suits is the pack authors' call; Charter applies what you choose.
         </p>
-        <app-charter-view-frame [view]="state.presets.view()" emptyMessage="No pack of this activation declares a preset." (retry)="state.presets.reload()">
+        <app-charter-view-frame [view]="state.presets.view()" emptyMessage="No pack of this activation declares a preset." refusedContext="Charter refused to list this activation's packs" (retry)="state.presets.reload()">
           <app-preset-apply
             [groups]="state.presets.view().data ?? []"
             [disabled]="!state.canWrite()"
@@ -230,6 +232,9 @@ export class ActivationPage {
   protected readonly confirmDelete = signal(false);
   /** What the confirmation names when the activation was not read. Kept as shown, so that no other revision is sent. */
   protected readonly deleteTarget = signal<ListedTarget | null>(null);
+
+  private readonly table = viewChild(EffectiveTable);
+  protected readonly firstNew = () => this.table()?.linkIn(this.state.effective.lastPageStart());
 
   constructor() {
     effect(() => this.state.select(this.activationId()));

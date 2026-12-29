@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, ElementRef, input, output, viewChildren } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 
@@ -42,7 +42,7 @@ export type ArtifactIntent = { type: 'select' | 'unselect' | 'exclude' | 'reacti
         </thead>
         <tbody hlmTBody>
           @for (a of items(); track a.kind + '/' + a.artifactId) {
-            <tr hlmTr>
+            <tr #row hlmTr>
               <td hlmTd class="font-mono text-xs">{{ a.kind }}</td>
               <td hlmTd>
                 <a
@@ -93,4 +93,11 @@ export class EffectiveTable {
   protected tone = toneOf;
   protected readonly actionClass =
     'border-border hover:bg-muted focus-visible:ring-ring ml-1 rounded-md border px-2 py-0.5 text-xs outline-none focus-visible:ring-2 disabled:opacity-50';
+
+  private readonly rows = viewChildren<ElementRef<HTMLElement>>('row');
+
+  /** The first link in a row, by the row's index. */
+  linkIn(row: number | null): HTMLElement | undefined {
+    return (row === null ? undefined : this.rows()[row])?.nativeElement.querySelector('a') ?? undefined;
+  }
 }
