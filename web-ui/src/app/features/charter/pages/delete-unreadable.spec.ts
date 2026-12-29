@@ -242,6 +242,17 @@ describe('Deleting an activation Charter cannot read', () => {
       });
     }
 
+    it('lets the person close the notice that it is not known whether it was deleted', async () => {
+      await open({ ...unread(PACK_GONE), activations: listed(), deleteActivation: unavailable('charter', 'socket hang up') });
+      await confirm();
+      expect(buttonIn(el, 'Dismiss')).toBeDefined();
+      const before = port.calls.length;
+      await press(buttonIn(el, 'Dismiss'));
+      expect(port.calls).toHaveLength(before);
+      expect(text(el)).not.toContain('it is not known whether the write happened');
+      expect(text(el)).toContain('Charter refused to read this activation');
+    });
+
     it('is asked for once while the answer is awaited', async () => {
       await open({ ...unread(PACK_GONE), activations: listed() });
       const write = vi.spyOn(port, 'deleteActivation').mockReturnValue(new Promise(() => undefined));

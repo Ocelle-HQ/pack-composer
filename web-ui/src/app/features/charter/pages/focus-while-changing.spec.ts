@@ -380,10 +380,12 @@ describe('The focus while an activation is changed', () => {
     for (const [name, how, result] of [
       ['Dismiss', 'done', CHANGED],
       ['Dismiss', 'refused', LOCKED],
+      ['Dismiss', 'not known', NO_ANSWER],
       ['Read it again', 'stale', NOT_CURRENT],
     ] as const) {
       it(`goes to the chosen tab when "${name}" closes it (${how})`, async () => {
         await openNotice(result, 'Packs');
+        expect(button(name)).toBeDefined();
         await press(button(name));
         expect(page().querySelector('app-write-outcome')).toBeNull();
         expect(path).toEqual([name, 'Packs']);
@@ -391,6 +393,30 @@ describe('The focus while an activation is changed', () => {
         expect(document.activeElement?.getAttribute('aria-selected')).toBe('true');
       });
     }
+
+    it('goes to the chosen tab when what was not known is read again and then dismissed', async () => {
+      await openNotice(NO_ANSWER);
+      await press(button('Read again'));
+      expect(page().textContent).toContain('it is not known whether the write happened');
+      expect(button('Dismiss')).toBeDefined();
+      expect(button('Dismiss').closest('[role=alert]')).toBeNull();
+      await press(button('Dismiss'));
+      expect(page().querySelector('app-write-outcome')).toBeNull();
+      expect(focused()).toBe('Effective');
+    });
+
+    it('goes to the chosen tab when what was not known is dismissed while Charter is still away', async () => {
+      await open('/activations/one');
+      await press(button('Exclude directive b'));
+      activation = NO_ANSWER;
+      await answer(NO_ANSWER);
+      await openTab('Document');
+      expect(button('Dismiss')).toBeDefined();
+      await press(button('Dismiss'));
+      expect(page().textContent).not.toContain('it is not known whether the write happened');
+      expect(page().textContent).toContain('Charter is unavailable');
+      expect(focused()).toBe('Document');
+    });
 
     it('is not given to the tab when nothing had it', async () => {
       await openNotice(LOCKED);
