@@ -383,10 +383,14 @@ export class RegistrationState {
     this.runs.next({ asked, list, packs });
   }
 
-  /** Asks Charter for the wanted pack of the open list alone, as the list would have. */
+  /**
+   * Asks Charter for the wanted pack of the open list alone, as the list would
+   * have. Not from a list for a pack of the person's own: that pack's refusal
+   * is the registration in hand, and this one would take its place.
+   */
   askAlone(): void {
     const list = this.list();
-    if (this.stage() !== 'list' || !list || !this.canSubmit()) return;
+    if (this.stage() !== 'list' || this.own() || !list || !this.canSubmit()) return;
     const wanted = list.entries.filter((e) => e.wanted);
     const alone = wanted.length === 1 ? agreed(list).find((p) => p.key === wanted[0].key) : undefined;
     if (!alone) return;

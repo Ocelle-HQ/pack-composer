@@ -77,6 +77,12 @@ describe('RegistrationListView, before the person agrees', () => {
     expect(v.described('Ask Charter for event-driven alone')).toBe('Alone, event-driven is refused if Charter misses a pack it builds on.');
   });
 
+  it("offers no way to ask for one pack alone in a list for one's own pack", () => {
+    const v = render({ list: listOf([held('foundation')], { keepHeld: true }), own: 'acme' });
+    expect(v.buttons()).toEqual(['Register these 5 packs', 'Close']);
+    expect(v.bullets().filter((b) => b.startsWith('Alone'))).toEqual([]);
+  });
+
   it('can be scrolled with the keyboard, by a name, and names each row by its pack', () => {
     const v = render({ list: listOf([held('foundation')]) });
     const scrolled = v.el.querySelector('table')!.parentElement!;

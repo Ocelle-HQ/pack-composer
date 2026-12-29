@@ -366,9 +366,9 @@ export class RegistrationListView {
     const run = this.run();
     return run && stopping(run);
   });
-  /** The one wanted pack, where asking for it alone is not the same as agreeing. */
+  /** The one wanted pack, where asking for it alone is not the same as agreeing. Not for a pack of the person's own: that would take the place of its refusal. */
   protected readonly alone = computed(() => {
-    const list = this.list();
+    const list = this.own() ? null : this.list();
     const names = list ? wantedNames(list) : [];
     return list && list.toSend > 1 && names.length === 1 ? names[0] : null;
   });

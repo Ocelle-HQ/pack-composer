@@ -209,6 +209,21 @@ describe('RegistrationState, with a list or a run in hand', () => {
     expect(s.sent()).toEqual([]);
   });
 
+  it("does not ask for one pack alone in a list for one's own pack, whose refusal would be lost", async () => {
+    const s = await stateOf(new HoldingFixturePort());
+    s.port.registerFromArchive = () => Promise.resolve(refused(PROBLEM));
+    s.state.submit(UPLOAD);
+    await pass();
+    const refusal = s.state.inHand();
+    s.state.openList([idOf('testing')], 'acme');
+    s.state.askAlone();
+    await pass(LONG);
+    expect(s.state.stage()).toBe('list');
+    expect(s.sent()).toEqual([]);
+    s.state.closeList();
+    expect(s.state.inHand()).toBe(refusal);
+  });
+
   it('stops after the pack in hand, and only the run it was asked of', async () => {
     const s = await listed();
     s.state.agree();
