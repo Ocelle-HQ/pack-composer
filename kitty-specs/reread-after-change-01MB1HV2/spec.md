@@ -86,7 +86,7 @@ Charter refuses to show a pack because the token lacks a scope. The person gives
 
 ### Edge Cases
 
-- The choice changes (another activation, another pack) while a read waits: the new choice is read at once and starts empty, and the waiting read is never sent.
+- The choice changes (another activation, another pack) while a read waits: the new choice is read at once and starts empty, and the waiting read is never sent. The same when nothing is chosen any more.
 - The older read fails: the newer one follows all the same.
 - The request comes between the older answer and its display: it counts.
 - The page is left while a read waits: the waiting read is never sent.

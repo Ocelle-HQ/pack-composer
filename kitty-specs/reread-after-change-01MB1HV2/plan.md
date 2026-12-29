@@ -47,7 +47,7 @@ Chosen: the third. The delay is shown in every state once the sign (#53) is in, 
 | Point | Change |
 |---|---|
 | Request | `{ params, asked }`, a new object for each call of `reload()`. A request in the gap before Angular takes an answer in counts as well |
-| Loader | waits for the read under way if it is for the same params; sends nothing if it was overtaken meanwhile or the page was left |
+| Loader | waits for the read under way if it is for the same params; sends nothing if it was overtaken meanwhile, nothing is chosen any more or the page was left |
 | View | the previous answer, marked as refreshing, while the same params are read; it changes once and then not until the newest answer is in, so nothing that depends on it reads again |
 | The sign | `app-announced-note` in `ui/`: shows its words and says them through the CDK's one live announcer, which joins equal moments into one. The frame shows it beside its states, so the state below is not built again and keeps the focus |
 | `reload()` | takes in the present answer first. Signals are lazy: without it, an answer nobody had looked at yet could not be kept |

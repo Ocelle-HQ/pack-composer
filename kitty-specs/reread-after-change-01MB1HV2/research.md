@@ -12,7 +12,7 @@ Between the answer and the moment Angular takes it in, a few microtasks pass in 
 
 - The port takes no signal, so nothing stops a request once it is sent. Its answer is only ignored.
 - The host ends its request to Charter when the browser closes the connection, and gives up after 60 seconds without traffic (`host/src/server.mjs`). Stopping would work there, but needs the signal in every read of the port, the adapter and the fixture.
-- A browser keeps about six connections to one host over HTTP/1.1. One "Read again" on an activation sends 7 requests already.
+- A browser keeps about six connections to one host over HTTP/1.1. One "Read again" on an activation sends 7 requests at once already, and 8 in all.
 
 ## Requests counted
 
