@@ -54,12 +54,12 @@ Rules the code keeps:
   exclude, reactivate, apply a preset, set the packs, delete) maps to exactly one Charter operation. A write names the
   entity tag the page last read (`If-Match`; a create under a chosen id sends `If-None-Match: *`). After a write the
   page reads again what it may have changed; a `412` is reported as stale and never retried. That notice goes once the
-  activation has been read again, by whichever button, and stays when that fails; no other notice goes by reading. An
-  answer is told only on the page of the activation it is about, and only that one is read again. If the page shows
-  another activation by then, it keeps the answer until it shows the right one again; once the page is left, the answer
-  is lost. A done delete or create leads only a person who is still there to the next page. The page offers select or
-  unselect, exclude or reactivate, by what the stored document lists; it does not predict whether Charter will allow
-  it.
+  activation has been read again, by whichever button, and stays when that fails; after a delete at the revision of
+  Charter's list, reading that list again is enough. No other notice goes by reading. An answer is told only on the
+  page of the activation it is about, and only that one is read again. If the page shows another activation by then, it
+  keeps the answer until it shows the right one again; once the page is left, the answer is lost. A done delete or
+  create leads only a person who is still there to the next page. The page offers select or unselect, exclude or
+  reactivate, by what the stored document lists; it does not predict whether Charter will allow it.
 - **Registration names a precondition too.** The page reads the revision of each pack Charter holds. A registration
   under a held id sends `If-Match` with that revision (so it replaces only what the page showed), and any other sends
   `If-None-Match: *` (so it never replaces a pack the page did not know of). A `412` is reported as stale and the
