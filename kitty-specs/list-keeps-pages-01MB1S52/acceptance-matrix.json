@@ -28,11 +28,11 @@
       "criterion_id": "FR-003",
       "description": "Verify FR-003 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "web-ui/src/app/features/charter/state/paged-list-keeps-rows.spec.ts, web-ui/src/app/features/charter/pages/changed-row-stays.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T21:27:08.267523+00:00",
+      "notes": "Red proof or break: see red-proof.md"
     },
     {
       "criterion_id": "FR-004",
