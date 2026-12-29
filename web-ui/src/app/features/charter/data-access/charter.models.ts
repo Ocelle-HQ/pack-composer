@@ -75,6 +75,8 @@ export interface OfferingPack {
 }
 
 export interface RefusedClosure {
+  /** The pack whose closure is refused; it is not among the offering's packs. */
+  root?: string;
   code?: string;
   detail?: string;
   packs?: RefusalPack[];

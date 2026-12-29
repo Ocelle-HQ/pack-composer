@@ -1,4 +1,5 @@
 import { Location } from '@angular/common';
+import { ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { ok, refused, unavailable } from '../data-access/result';
@@ -106,6 +107,22 @@ describe('RelationsPage, the list', () => {
     // No entry was added: Back leaves the page.
     await visit.back();
     expect(visit.location.path()).toBe('/activations');
+  });
+
+  it('goes on searching when the browser refuses to change the address', async () => {
+    // Safari does after 100 changes in half a minute.
+    const visit = await open(LIST);
+    const refusing = vi.spyOn(Location.prototype, 'replaceState').mockImplementation(() => {
+      throw new DOMException('Too many calls', 'SecurityError');
+    });
+    const failed = vi.spyOn(TestBed.inject(ErrorHandler), 'handleError').mockReturnValue();
+    await visit.type('scout');
+    expect(visit.status).toBe('1 of 29 match');
+    expect(refusing).toHaveBeenCalled();
+    expect(failed).not.toHaveBeenCalled();
+    refusing.mockRestore();
+    await visit.type('refactoring');
+    expect(visit.location.path()).toBe(`${LIST}?find=refactoring`);
   });
 
   it('gives back text and opened kinds on Back from a node', async () => {
@@ -342,16 +359,24 @@ describe('RelationsPage, its states', () => {
     },
   );
 
-  it('says that the graph does not list an artefact, and leads back to it and to the list', async () => {
+  it('says that the graph links no node to an artefact, and leads back to it and to the list', async () => {
     const visit = await open(`${LIST}?artifact=tactic/not-in-force`);
     expect(visit.text).toContain(
-      "Charter's graph of this activation does not list tactic not-in-force.",
+      "Charter's graph of this activation links no node to tactic not-in-force.",
     );
     expect(visit.link('Back to the artefact')?.getAttribute('href')).toBe(
       '/activations/my-project/tactic/not-in-force',
     );
     await visit.follow('All in force');
     expect(visit.status).toBe('29 listed');
+  });
+
+  it('does not call an artefact unlisted that the graph lists without a link', async () => {
+    const visit = await open(`${LIST}?artifact=anti_pattern/big-upfront-design`);
+    expect(visit.text).toContain('links no node to anti_pattern big-upfront-design.');
+    expect(visit.text).not.toContain('does not list');
+    await visit.follow('All in force');
+    expect(visit.link('big-upfront-design')).toBeDefined();
   });
 
   it('names no page for a node the graph does not list, whatever else is given', async () => {

@@ -166,7 +166,9 @@ interface MissingTitles {
       } @else {
         <div class="border-border flex flex-col items-center gap-2 rounded-md border p-6 text-sm">
           <p class="text-center [overflow-wrap:anywhere]">
-            Charter's graph of this activation does not list
+            Charter's graph of this activation
+            <!-- An artefact is found by the node's link; the graph may list it without one. -->
+            {{ !node() && named().length === 2 ? 'links no node to' : 'does not list' }}
             <span class="font-mono">{{ node() || named().join(' ') || address() }}</span
             >.
           </p>
@@ -282,10 +284,15 @@ export class RelationsPage {
     const url = this.router.createUrlTree(['/activations', this.activationId(), 'relations'], {
       queryParams: { find: find || null },
     });
-    this.location.replaceState(this.router.serializeUrl(url), '', {
-      ...(this.location.getState() as object | null),
-      opened,
-    });
+    try {
+      this.location.replaceState(this.router.serializeUrl(url), '', {
+        ...(this.location.getState() as object | null),
+        opened,
+      });
+    } catch {
+      // Safari refuses more than 100 changes in half a minute. The list goes on; the next change
+      // that is let through brings the address up to date.
+    }
   }
 
   /**

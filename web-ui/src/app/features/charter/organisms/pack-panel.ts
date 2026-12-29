@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import type { PackLinks } from './pack-links';
 
-/** The chosen pack in words: what it depends on and what needs it, with the ranges Charter gives. */
+/** The chosen pack in words: the dependencies it declares and the listed packs that declare it, with the ranges. */
 @Component({
   selector: 'app-pack-panel',
   imports: [RouterLink],
@@ -48,9 +48,11 @@ import type { PackLinks } from './pack-links';
           >
             @if (links()) {
               <span class="font-mono">{{ named.id }}</span>
+            } @else if (refused()) {
+              Charter refuses the closure of <span class="font-mono">{{ named.id }}</span
+              >, so the pack is not in the picture.
             } @else {
-              The offering does not hold <span class="font-mono">{{ named.id }}</span
-              >.
+              <span class="font-mono">{{ named.id }}</span> is not among the packs listed.
             }
           </h2>
           @if (links(); as chosen) {
@@ -93,7 +95,7 @@ import type { PackLinks } from './pack-links';
               }
             </ul>
           } @else {
-            <p class="text-muted-foreground text-xs">no pack</p>
+            <p class="text-muted-foreground text-xs">{{ side.none }}</p>
           }
         </div>
       }
@@ -103,8 +105,10 @@ import type { PackLinks } from './pack-links';
 export class PackPanel {
   /** The pack the address names. */
   readonly packId = input.required<string>();
-  /** The same pack in the offering; none if the offering does not hold it. */
+  /** The same pack in the offering; none if the offering does not list it. */
   readonly links = input<PackLinks>();
+  /** Whether Charter refuses the closure of the pack, and so does not list it. */
+  readonly refused = input(false);
 
   readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
 
@@ -112,8 +116,8 @@ export class PackPanel {
     const links = this.links();
     return links
       ? [
-          { words: 'Depends on', ends: links.dependsOn },
-          { words: 'Needed by', ends: links.neededBy },
+          { words: 'Depends on', ends: links.dependsOn, none: 'The pack declares none.' },
+          { words: 'Needed by', ends: links.neededBy, none: 'No listed pack declares it.' },
         ]
       : [];
   });

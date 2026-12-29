@@ -85,11 +85,13 @@ import { focusHeading } from './focus-heading';
         @if (picture()) {
           @if (offering.packs.length) {
             <p class="text-muted-foreground mb-4 text-sm">
-              A pack stands to the right of every pack it depends on, and a line runs from a pack to
-              each pack that needs it. Choose one to see what it depends on and what needs it.
+              A pack stands to the right of every pack it depends on, unless they need each other in
+              a circle. A line runs from a pack to each pack that needs it. Choose one to see both
+              in words. Only declared dependencies are shown. Charter's offering does not name a
+              parent pack, or what a refused pack depends on.
             </p>
           }
-          <app-pack-picture [packs]="offering.packs" [chosen]="chosen()" />
+          <app-pack-picture [packs]="offering.packs" [chosen]="chosen()" [refused]="refused()" />
         } @else {
           <app-offering-table [packs]="offering.packs" />
         }
@@ -112,6 +114,9 @@ export class OfferingPage {
   private readonly shown = viewChild(PackPicture);
 
   protected readonly picture = computed(() => this.view() === 'picture');
+  protected readonly refused = computed(() =>
+    (this.state.offering.view().data?.refusedClosures ?? []).map((closure) => closure.root),
+  );
   protected readonly chosen = computed(() => (this.picture() && this.pack()) || undefined);
 
   /** A navigation whose heading did not get the focus yet: whether it was Back, and what had the focus then. */

@@ -57,7 +57,13 @@ describe('OfferingPage, list and picture', () => {
     expect(visit.ways).toEqual(['List', '[Picture]']);
     expect(visit.page.querySelector('nav')!.getAttribute('aria-label')).toBeTruthy();
     expect(visit.text).toContain('The packs Charter holds. Being on offer adopts nothing');
-    expect(visit.text).toContain('A pack stands to the right of every pack it depends on');
+    expect(visit.text).toContain(
+      'A pack stands to the right of every pack it depends on, unless they need each other in a circle.',
+    );
+    // Charter composes over parent packs too, but this answer does not name them.
+    expect(visit.text).toContain(
+      "Only declared dependencies are shown. Charter's offering does not name a parent pack, or what a refused pack depends on.",
+    );
     expect(visit.text).not.toContain('in the order it lists them');
     await visit.follow('List');
     expect(visit.location.path()).toBe('/packs');
@@ -98,7 +104,7 @@ describe('OfferingPage, list and picture', () => {
     );
     expect(visit.text).toContain('Charter is unavailable. This is not an empty answer');
     expect(visit.page.querySelector('app-pack-picture')).toBeNull();
-    expect(visit.text).not.toContain('does not hold');
+    expect(visit.text).not.toContain('not among the packs');
   });
 
   it('asks Charter for the offering once, however much is chosen', async () => {
@@ -144,6 +150,22 @@ describe('OfferingPage, the chosen pack', () => {
   });
 });
 
+describe('OfferingPage, a pack Charter refuses', () => {
+  it('is said to be refused, not to be missing, when the address names it', async () => {
+    const closure = { root: 'broken', code: 'pack_parent_unresolved', detail: 'No such parent.' };
+    const visit = await open(
+      pictureOf('broken'),
+      port({ ...RECORDED, refusedClosures: [closure] }),
+    );
+    expect(text(visit.panelHeading)).toBe(
+      'Charter refuses the closure of broken, so the pack is not in the picture.',
+    );
+    expect(document.activeElement).toBe(visit.panelHeading);
+    await visit.go(pictureOf('gone'));
+    expect(text(visit.panelHeading)).toBe('gone is not among the packs listed.');
+  });
+});
+
 describe('OfferingPage, the focus', () => {
   const landedOnPack = (visit: OfferingVisit, id: string) => {
     expect(text(visit.panelHeading)).toBe(id);
@@ -169,9 +191,9 @@ describe('OfferingPage, the focus', () => {
     expect(document.activeElement).toBe(visit.h1);
   });
 
-  it('goes to the words for a pack the offering does not hold', async () => {
+  it('goes to the words for a pack that is not listed', async () => {
     const visit = await open(pictureOf('gone'));
-    expect(text(visit.panelHeading)).toBe('The offering does not hold gone.');
+    expect(text(visit.panelHeading)).toBe('gone is not among the packs listed.');
     expect(document.activeElement).toBe(visit.panelHeading);
   });
 

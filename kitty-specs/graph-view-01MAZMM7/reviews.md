@@ -105,10 +105,26 @@ Two fresh reviewers, before acceptance, so that the repairs belong to the missio
 | Finding | Done |
 |---|---|
 | Every page loaded the new views, 43.5 kB more: the build's "initial total" does not show the chunk that all pages share | Not exported from the index files; a browser test that fails without this |
-| Licences of the copied icons incomplete | THIRD-PARTY-NOTICES.md |
+| Licences of the copied icons incomplete | `web-ui/THIRD-PARTY-NOTICES.md`, shipped with the application |
 | The list does not say what to do; two phrases hard to read | Reworded |
 | Tests that repeat each other | Taken out |
 | Arrows point to what is needed on the relations page, and to what needs it in the picture | Left as the operator chose it from the pictures; the sentence above the picture says it. Passed on as a question for later |
 | A node with only a tension also says that nothing points at it | Left: a tension has no direction |
 
 Not done by anyone: a run with a real screen reader, and with a browser other than Chromium.
+
+## Landing check
+
+Two fresh reviewers looked at the finished change as a maintainer would. Both would land it. Nothing they found was blocking or major.
+
+| Finding | Done |
+|---|---|
+| A pack Charter refuses was called "not held" when the address names it | The page says that Charter refuses its closure; an unknown pack "is not among the packs listed". Tests |
+| "Needed by (0) no pack" claims too much: a refused pack may need it | "No listed pack declares it" |
+| Charter composes over `depends_on` and `parent_pack`; the offering names only the first | Confirmed in the contract (`OfferingPack.dependsOn`, `OfferingRefusedClosure`). Page, README and architecture say that only declared dependencies are shown and that no parent is named. Nothing is guessed |
+| No test held activation and kind in the comparison of keys in `EffectiveArtifactState` | Direct tests; leaving out activation, kind or id each fails one |
+| An artefact the graph lists without a link was called "not listed" | "links no node to"; test with an anti-pattern |
+| A condition in `node-relations.ts` that is always true | Removed |
+| Safari throws when the address changes too often while typing | Caught: the search goes on, and the next change that is let through brings the address up to date. Test |
+| The page did not name the exception of a circle | Named |
+| In a narrow window the chosen pack could be out of sight | The frame scrolls sideways to it when the choice changes, and the page stays. Browser test, failed by four breaks |

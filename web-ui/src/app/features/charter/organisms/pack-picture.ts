@@ -99,10 +99,16 @@ interface Line {
   `,
   template: `
     @if (chosen(); as id) {
-      <app-pack-panel [packId]="id" [links]="chosenLinks()" />
+      <app-pack-panel [packId]="id" [links]="chosenLinks()" [refused]="refused().includes(id)" />
     }
     @if (columns().length) {
-      <div class="frame" role="region" tabindex="0" aria-label="Packs by what they depend on">
+      <div
+        #frame
+        class="frame"
+        role="region"
+        tabindex="0"
+        aria-label="Packs by what they depend on"
+      >
         <div #canvas class="canvas" [style.--columns]="columns().length">
           <svg aria-hidden="true">
             <defs>
@@ -172,8 +178,10 @@ interface Line {
 })
 export class PackPicture {
   readonly packs = input.required<OfferingPack[]>();
-  /** The pack the address names, whether the offering holds it or not. */
+  /** The pack the address names, whether the offering lists it or not. */
   readonly chosen = input<string>();
+  /** The packs whose closure Charter refuses. */
+  readonly refused = input<readonly (string | undefined)[]>([]);
 
   private readonly panel = viewChild(PackPanel);
   /** The heading that names the chosen pack, once it is there. */
@@ -206,6 +214,7 @@ export class PackPicture {
     ];
   });
 
+  private readonly frame = viewChild<ElementRef<HTMLElement>>('frame');
   private readonly canvas = viewChild<ElementRef<HTMLElement>>('canvas');
   private readonly lists = viewChildren<ElementRef<HTMLElement>>('list');
   private readonly boxes = viewChildren<string, ElementRef<HTMLElement>>('box', {
@@ -222,6 +231,9 @@ export class PackPicture {
         observer.observe(nativeElement);
       }
       onCleanup(() => observer.disconnect());
+    });
+    afterRenderEffect(() => {
+      if (this.chosenLinks()) this.showChosen();
     });
   }
 
@@ -245,6 +257,19 @@ export class PackPicture {
     if (box.matches(':focus-visible')) {
       box.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     }
+  }
+
+  /** Scrolls the frame alone, sideways: the page stays with the words about the chosen pack. */
+  private showChosen(): void {
+    const frame = this.frame()?.nativeElement;
+    const box = frame?.querySelector('[aria-current]')?.getBoundingClientRect();
+    if (!frame || !box) return;
+    const { left, right } = frame.getBoundingClientRect();
+    const margin = 16;
+    const before = box.left - left - margin;
+    const behind = box.right - right + margin;
+    if (before < 0) frame.scrollLeft += before;
+    else if (behind > 0) frame.scrollLeft += behind;
   }
 
   private draw(): void {

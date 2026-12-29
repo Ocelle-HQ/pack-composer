@@ -433,6 +433,39 @@ test.describe('in one theme, since neither place nor keys depend on it:', () => 
     expect(await frame(page).evaluate((f) => f.scrollWidth - f.clientWidth)).toBeGreaterThan(300);
   });
 
+  test('on a narrow window the frame shows the chosen pack, and the page stays', async ({
+    page,
+  }) => {
+    await page.setViewportSize(NARROW);
+    await open(page, pictureOf('java'), lastPack(page));
+    const chosen = frame(page).locator('[aria-current]');
+    const inFrame = () =>
+      chosen.evaluate((box) => {
+        const [b, f] = [box, box.closest('.frame')!].map((e) => e.getBoundingClientRect());
+        return b.left >= f.left && b.right <= f.right;
+      });
+    await expect(chosen).toContainText('java');
+    await expect.poll(inFrame).toBe(true);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+
+    // By the links in the words above, to the first column and back to a later one.
+    for (const pack of ['foundation', 'java']) {
+      await link(page, pack).click();
+      await expect(chosen).toContainText(pack);
+      await expect.poll(inFrame).toBe(true);
+    }
+    // What the person scrolled stays when the lines are drawn anew for another width.
+    await frame(page).evaluate((f) => (f.scrollLeft = 0));
+    for (const size of [WIDE, NARROW]) {
+      await page.setViewportSize(size);
+      await page.evaluate(
+        () => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 100))),
+      );
+    }
+    expect(await frame(page).evaluate((f) => f.scrollLeft)).toBe(0);
+    expect(await inFrame()).toBe(false);
+  });
+
   test('the first page loads neither the relations nor the picture', async ({ page }) => {
     const scripts: Promise<string>[] = [];
     page.on('response', (response) => {

@@ -146,14 +146,12 @@ interface Side {
         }
       </svg>
     } @empty {
-      @if (relations().tensions.length === 0) {
-        <p
-          class="text-muted-foreground border-border self-start rounded-md border border-dashed p-3 text-sm [overflow-wrap:anywhere] lg:col-start-3"
-        >
-          Charter lists no relation between <span class="font-mono">{{ id }}</span> and anything
-          else in force.
-        </p>
-      }
+      <p
+        class="text-muted-foreground border-border self-start rounded-md border border-dashed p-3 text-sm [overflow-wrap:anywhere] lg:col-start-3"
+      >
+        Charter lists no relation between <span class="font-mono">{{ id }}</span> and anything else
+        in force.
+      </p>
     }
   `,
 })

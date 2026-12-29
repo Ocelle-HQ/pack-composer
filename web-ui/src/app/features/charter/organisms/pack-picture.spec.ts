@@ -350,11 +350,13 @@ describe('PackPicture', () => {
     expect(el.querySelectorAll('h1')).toHaveLength(0);
   });
 
-  it('says "no pack" on a side without any', async () => {
+  it('says of an empty side what was looked at, and no more', async () => {
     const { panel, list } = await render(offering({ alone: [] }), 'alone');
     expect(list('Depends on (0)')).toBeNull();
     expect(list('Needed by (0)')).toBeNull();
-    expect(text(panel())).toMatch(/Depends on \(0\) ?no pack ?Needed by \(0\) ?no pack/);
+    expect(text(panel())).toMatch(
+      /Depends on \(0\) ?The pack declares none\. ?Needed by \(0\) ?No listed pack declares it\./,
+    );
   });
 
   it('holds for a circle and for a pack that needs itself', async () => {
@@ -366,9 +368,9 @@ describe('PackPicture', () => {
     expect(list('Needed by (2)')![0].querySelector('a')).toBeNull();
   });
 
-  it('says that the offering does not hold a pack the address names, and shows the picture', async () => {
+  it('says that a pack the address names is not listed, and shows the picture', async () => {
     const { panel, box, frame } = await render(offering({ base: [], app: ['base'] }), 'gone');
-    expect(text(panel()!.querySelector('h2'))).toBe('The offering does not hold gone.');
+    expect(text(panel()!.querySelector('h2'))).toBe('gone is not among the packs listed.');
     expect(panel()!.querySelectorAll('a, h3')).toHaveLength(0);
     expect(text(box('app'))).toBe('app 1.0.0');
     expect(frame().querySelector('[aria-current]')).toBeNull();

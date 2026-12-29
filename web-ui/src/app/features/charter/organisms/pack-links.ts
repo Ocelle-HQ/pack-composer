@@ -9,7 +9,7 @@ export interface DependencyEnd {
   held: boolean;
 }
 
-/** A pack with its dependencies, and the same entries of the others read from the other end. */
+/** A pack with the dependencies it declares, and the same entries of the others read from the other end. */
 export interface PackLinks {
   pack: OfferingPack;
   dependsOn: DependencyEnd[];
@@ -18,7 +18,8 @@ export interface PackLinks {
 
 /**
  * The packs of an offering, their dependencies named by the names the same
- * offering gives. All in Charter's order; nothing is resolved here.
+ * offering gives. All in Charter's order; nothing is resolved here. The answer
+ * names no parent pack, which Charter composes over as well.
  */
 export function linkPacks(packs: OfferingPack[]): PackLinks[] {
   const links = packs.map<PackLinks>((pack) => ({ pack, dependsOn: [], neededBy: [] }));
