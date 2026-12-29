@@ -43,7 +43,7 @@ import { NewActivationState } from '../state';
         legend="Build on"
         submitLabel="Create activation"
         [allowUnchanged]="true"
-        [disabled]="state.busy() || created() !== null"
+        [disabled]="state.busy()"
         (choose)="create($event)"
       />
     </app-charter-view-frame>
@@ -61,8 +61,8 @@ export class NewActivationPage {
   protected readonly state = inject(NewActivationState);
   private readonly router = inject(Router);
   protected readonly activationId = signal('');
-  /** The activation Charter created, until the page goes to it; meanwhile no other one can be created. */
-  protected readonly created = signal<string | null>(null);
+  /** The activation Charter created, until the page goes to it. */
+  private readonly created = signal<string | null>(null);
 
   constructor() {
     // The effect ends with the page, so nobody is taken from another one. While
@@ -71,12 +71,16 @@ export class NewActivationPage {
       const id = this.created();
       if (id === null || this.router.currentNavigation()) return;
       this.created.set(null);
+      this.state.busy.set(false);
       void this.router.navigate(['/activations', id]);
     });
   }
 
   protected async create(packIds: string[]): Promise<void> {
     const result = await this.state.create(this.activationId(), packIds);
-    if (result.kind === 'ok') this.created.set(result.data.activationId);
+    if (result.kind !== 'ok') return;
+    this.created.set(result.data.activationId);
+    // Until the page goes on, nothing says that it exists, so no second one can be created.
+    this.state.busy.set(true);
   }
 }
