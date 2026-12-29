@@ -65,3 +65,35 @@ describe('CharterViewFrame, reading again', () => {
     frame.el.remove();
   });
 });
+
+describe('CharterViewFrame, refused', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('offers to read again, and keeps the reason, the button and the focus while it is read', () => {
+    const fixture = TestBed.createComponent(CharterViewFrame);
+    const el = fixture.nativeElement as HTMLElement;
+    const view: CharterView<unknown> = { status: 'refused', problem: { title: 'Forbidden', status: 403, detail: 'Not with this token.' } };
+    let asked = 0;
+    fixture.componentInstance.retry.subscribe(() => asked++);
+    const change = (next: CharterView<unknown>) => {
+      fixture.componentRef.setInput('view', next);
+      fixture.detectChanges();
+    };
+    change(view);
+    document.body.append(el);
+    const button = el.querySelector('button');
+    expect(button?.textContent?.trim()).toBe('Read it again');
+    // Inside the alert, the button would be read out as part of Charter's words.
+    expect(button!.closest('[role="alert"]')).toBeNull();
+    expect(asked).toBe(0);
+    button!.focus();
+    button!.click();
+    expect(asked).toBe(1);
+    change({ ...view, refreshing: true });
+    expect(el.textContent).toContain('Not with this token.');
+    change({ ...view });
+    expect(document.activeElement).toBe(button);
+    expect(asked).toBe(1);
+    el.remove();
+  });
+});

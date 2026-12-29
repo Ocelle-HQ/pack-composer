@@ -1,4 +1,5 @@
 import { Component, input, output } from '@angular/core';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 import { AnnouncedNote, EmptyState, ErrorState, LoadingIndicator } from '../../../ui';
 import type { CharterView } from '../state/charter-view';
@@ -13,7 +14,7 @@ import { ProblemView } from './problem-view';
  */
 @Component({
   selector: 'app-charter-view-frame',
-  imports: [AnnouncedNote, EmptyState, ErrorState, LoadingIndicator, ProblemView],
+  imports: [AnnouncedNote, EmptyState, ErrorState, HlmButtonImports, LoadingIndicator, ProblemView],
   host: { class: 'block' },
   template: `
     @let v = view();
@@ -30,6 +31,7 @@ import { ProblemView } from './problem-view';
       }
       @case ('refused') {
         <app-problem-view [problem]="v.problem!" [context]="refusedContext()" />
+        <button hlmBtn size="sm" variant="outline" type="button" class="mt-2" (click)="retry.emit()">Read it again</button>
       }
       @case ('unavailable') {
         <app-error-state

@@ -102,6 +102,7 @@ A person reads something again with "Read again" or a button in a section; the p
   hear it once for the whole page.
 - **No request to read is dropped.** One made while the same thing is still being read waits for that read, and the
   older answer is not shown. A paged list starts anew at once instead, and a later page of it goes back to loading.
+- **A refusal is not the end.** A refused section can be read again from where it stands, as an unavailable one can.
 
 ## What is deliberately not here
 
