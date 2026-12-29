@@ -13,7 +13,7 @@ import { registrationRun, type RegistrationRun, type RunPackState } from './regi
 import { unheldPacks, type UnheldPack } from './unheld-packs';
 
 export type { HeldMatch, HeldPack } from './held-match';
-export type { ListEntry, RegistrationList } from './registration-list';
+export { keyOf, type ListEntry, type RegistrationList } from './registration-list';
 export type { RegistrationRun, RunPack } from './registration-run';
 export { registrationLabel, type RegistrationInHand, type RegistrationRequest } from './registration-follow';
 
@@ -29,8 +29,8 @@ export function preconditionFor(packId: string, held: ReadonlyMap<string, HeldPa
   return h.revision ? { ifMatch: `"${h.revision}"` } : null;
 }
 
-/** A pack of the person's own that Charter refused, for which a list was opened. */
-export interface OwnPack {
+/** A pack of the person's own that Charter refused. */
+interface OwnPack {
   readonly name: string;
   readonly problem: Problem;
 }
@@ -41,7 +41,8 @@ type SentAs = Pick<RegistrationInHand, 'taken' | 'own'>;
 /** What the list was opened for. Each opening has a value of its own. */
 interface ListAsked {
   readonly wanted: readonly string[];
-  readonly own: OwnPack | null;
+  /** The refused pack of the person's own, by name. */
+  readonly own: string | null;
   /** A wanted pack that is held by now is left as it is. */
   readonly keepHeld: boolean;
   /** It was asked for after a run. */
@@ -168,7 +169,7 @@ export class RegistrationState {
   private readonly running = computed(() => this.run()?.end === null);
   /** Whether the person asked the run to stop after the pack in hand. */
   readonly stopAsked = signal(false);
-  /** The pack of one's own that the list or run in hand is for. */
+  /** The name of the pack of one's own that the list or run in hand is for. */
   readonly own = computed(() => this.opened()?.asked.own ?? null);
   /** Whether the open list was asked for after a run. */
   readonly again = computed(() => this.opened()?.asked.again ?? false);
@@ -209,7 +210,7 @@ export class RegistrationState {
     const packs = this.index.view().data?.index.packs;
     if (!packs) return null;
     const lists = packs.flatMap((p) => {
-      const list = this.listFor([p.descriptor_pack_id || p.name], false);
+      const list = this.listFor([keyOf(p)], false);
       return list ? [[p, list] as const] : [];
     });
     return lists.length ? new Map(lists) : null;
@@ -238,6 +239,7 @@ export class RegistrationState {
       const text = before?.text ?? null;
       const changed = before?.changed ?? false;
       if (!made || (reading && !text)) return { asked, list: null, text, changed };
+      // Compared as text: the list is made anew from every reading, so the object is never the same, and a list is plain data.
       const now = JSON.stringify(made);
       return { asked, list: made, text: now, changed: changed || (text !== null && text !== now) };
     },
@@ -311,7 +313,7 @@ export class RegistrationState {
    * (`own`) they are the packs its refusal names, and that refusal is shown
    * again when the list or its run is closed. Nothing is sent.
    */
-  openList(wanted: readonly string[], own?: OwnPack): void {
+  openList(wanted: readonly string[], own?: string): void {
     if (this.busy()) return;
     if (!own) this.inHand.set(null);
     this.opened.set({ kind: 'list', asked: { wanted, own: own ?? null, keepHeld: !!own, again: false } });
@@ -321,7 +323,7 @@ export class RegistrationState {
   openUnheld(): void {
     const own = this.ownRefused();
     const wanted = this.unheld().flatMap((u) => (u.pack ? [u.id] : []));
-    if (own && wanted.length) this.openList(wanted, own);
+    if (own && wanted.length) this.openList(wanted, own.name);
   }
 
   /** Closes the list, or the run once it ended. */

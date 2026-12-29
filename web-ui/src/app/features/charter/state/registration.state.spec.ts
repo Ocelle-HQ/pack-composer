@@ -320,17 +320,17 @@ describe('RegistrationState, with a list or a run in hand', () => {
     s.state.submit(UPLOAD);
     await pass();
     const refusal = s.state.inHand();
-    s.state.openList([idOf('testing')], { name: 'acme', problem: PROBLEM });
+    s.state.openList([idOf('testing')], 'acme');
     expect(s.state.stage()).toBe('list');
-    expect(s.state.own()?.name).toBe('acme');
+    expect(s.state.own()).toBe('acme');
     s.state.closeList();
     expect(s.state.stage()).toBe('single');
     expect(s.state.inHand()).toBe(refusal);
 
-    s.state.openList([idOf('testing')], { name: 'acme', problem: PROBLEM });
+    s.state.openList([idOf('testing')], 'acme');
     s.state.agree();
     await pass(LONG);
-    expect(s.state.own()?.name).toBe('acme');
+    expect(s.state.own()).toBe('acme');
     s.state.showMissing();
     await pass();
     expect(s.rows()).toEqual([['testing', 'leave']]);
@@ -340,7 +340,7 @@ describe('RegistrationState, with a list or a run in hand', () => {
 
   it("never offers to replace a held pack in a list for one's own pack, also when it came to be held while the list is open", async () => {
     const s = await stateOf(new HoldingFixturePort(['foundation']));
-    s.state.openList([idOf('testing'), idOf('writing')], { name: 'acme', problem: PROBLEM });
+    s.state.openList([idOf('testing'), idOf('writing')], 'acme');
     s.port.hold('testing');
     s.state.reread();
     await pass();

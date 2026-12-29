@@ -17,7 +17,7 @@ import {
   type IndexPackIntent,
   type OpenListIntent,
 } from '../organisms';
-import { RegistrationState, type RegistrationRequest } from '../state';
+import { RegistrationState, keyOf, type RegistrationRequest } from '../state';
 
 /** Puts focus on one element, if it is there. */
 type MoveFocus = (options: FocusOptions) => void;
@@ -65,7 +65,7 @@ function ignoreSecondClick(event: MouseEvent): void {
         [unread]="state.unread()"
         [changed]="state.listChanged()"
         [again]="state.again()"
-        [own]="ownName()"
+        [own]="state.own()"
         (agree)="agree()"
         (askAlone)="askAlone()"
         (closed)="closeList()"
@@ -169,12 +169,10 @@ export class RegistrationPage {
   private readonly panel = viewChild(RegistrationListView);
 
   protected readonly listOrRun = computed(() => this.state.stage() === 'list' || this.state.stage() === 'run');
-  /** The pack of the person's own that the list or run is for. */
-  protected readonly ownName = computed(() => this.state.own()?.name ?? null);
   /** All that is said aloud of a list or a run. Everything else about them is silent. */
   protected readonly announcement = computed(() => {
     const [list, run] = [this.state.list(), this.state.run()];
-    if (list && run) return runAnnouncement(list, run, this.state.stopAsked(), this.ownName());
+    if (list && run) return runAnnouncement(list, run, this.state.stopAsked(), this.state.own());
     if (this.state.listChanged()) return 'The list changed.';
     // Opening a list moves focus to its heading, which is read out; after a run the list comes only once Charter was read.
     if (!this.state.again()) return '';
@@ -258,7 +256,7 @@ export class RegistrationPage {
     this.toOpener = (options) => opener.focus(options);
     // The list stands above the table: unscrolled, a pointer user would not see that it opened.
     this.moveFocus(this.toPanel, { scroll: true });
-    this.state.openList([pack.descriptor_pack_id || pack.name]);
+    this.state.openList([keyOf(pack)]);
   }
 
   /** Opens the list from below the refusal of a pack of the person's own. That refusal is drawn anew once the list is closed, perhaps without the button. */
