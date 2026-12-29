@@ -31,6 +31,7 @@
   "purpose_context": "Under an activation, the page of a mission type shows an empty state, says it is not required and links to a page that does not exist, although Charter answered none of that. This mission makes the page show only what Charter answers, for every kind.",
   "purpose_tldr": "The page of a mission type shows only what Charter answered, and its pack link works.",
   "slug": "mission-type-page-01MAZPH5",
+  "status_phase": "1",
   "target_branch": "claude/mission-mission-type-page",
   "topology": "single_branch",
   "topology_source": "explicit"
