@@ -5,7 +5,7 @@ import type { EffectiveArtifact, EffectiveArtifactPage } from '../data-access/ch
 import type { PresetList } from '../data-access/charter.models';
 import { ok, type Result } from '../data-access/result';
 import { performIntent, type ActivationIntent, type WriteOutcome } from './activation-editor';
-import { charterResource } from './charter-view';
+import { charterResource, type CharterResource, type CharterView } from './charter-view';
 import { pagedList } from './paged-list';
 
 /** The activations Charter stores. */
@@ -18,6 +18,9 @@ export class ActivationListState {
     isEmpty: (l) => l.items.length === 0,
   });
 }
+
+/** The presets one pack declares, or why they could not be read. */
+type PackPresets = { packId: string; result: Result<PresetList> };
 
 /**
  * One activation and the governance in force under it. Every read is
@@ -73,12 +76,25 @@ export class ActivationState {
   private readonly closureIds = computed(() => this.packs.view().data?.packs.map((p) => p.packId), {
     equal: (a, b) => a === b || (!!a && !!b && a.length === b.length && a.every((id, i) => id === b[i])),
   });
-  /** The presets of each pack of the activation's closure, as Charter lists them. */
-  readonly presets = charterResource({
+  /** Why the packs could not be read, if so; such a view holds no data. */
+  private readonly packsFailure = computed(() => {
+    const view = this.packs.view();
+    return view.status === 'refused' || view.status === 'unavailable' ? (view as CharterView<never>) : null;
+  });
+  private readonly presetsOfPacks = charterResource({
     params: () => this.closureIds(),
     load: (packIds) => this.loadPresets(packIds),
     isEmpty: (groups) => groups.every((g) => g.result.kind === 'ok' && g.result.data.items.length === 0),
   });
+  /**
+   * The presets of each pack of the activation's closure, as Charter lists them.
+   * Without the packs there are none to ask for: then it is what kept the packs
+   * from being read, and reading again starts with the packs.
+   */
+  readonly presets: CharterResource<PackPresets[]> = {
+    view: computed(() => this.packsFailure() ?? this.presetsOfPacks.view()),
+    reload: () => (this.packsFailure() ? this.packs : this.presetsOfPacks).reload(),
+  };
 
   /** The intention in flight, if any; the page offers no other write meanwhile. */
   readonly busy = signal<string | null>(null);
@@ -125,7 +141,7 @@ export class ActivationState {
     }
   }
 
-  private async loadPresets(packIds: string[]): Promise<Result<{ packId: string; result: Result<PresetList> }[]>> {
+  private async loadPresets(packIds: string[]): Promise<Result<PackPresets[]>> {
     const groups = await Promise.all(packIds.map(async (packId) => ({ packId, result: await this.port.packPresets(packId) })));
     return ok(groups);
   }
