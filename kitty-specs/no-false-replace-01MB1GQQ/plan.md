@@ -56,7 +56,7 @@ The second sentence is left out where Preview would send nothing: the held revis
 
 Notice of the form (changed parts):
 
-> Registering **asks Charter to replace it** whole, and only if it is still at revision …. The held pack has descriptor id … **(pack_id in its pack.yaml). If yours has another, it is another pack.**
+> Registering replaces it whole, **if Charter accepts yours,** and only if it is still at revision …. The held pack has descriptor id … **(pack_id in its pack.yaml). If yours has another, it is another pack.**
 
 The last two sentences appear only where the held descriptor id is known.
 

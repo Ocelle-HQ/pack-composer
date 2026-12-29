@@ -24,7 +24,8 @@ All in `web-ui/src/app/features/charter/pages/registration.spec.ts`. None is del
 | "replaces at the held revision of the pack id, whatever the descriptor id" | sends from the own-pack form, and also expects Charter's refusal of that write as it came | The row has no such button. The claim (the precondition follows the pack id) still matters there. |
 | "shows Charter's refusal to replace another pack as it came" | presses Preview | Preview is what the row still sends; Charter gives the same refusal to a dry run. |
 | "says both when another pack holds the id and this pack is held under another" | expects only Preview | As the first. |
-| "says nothing of a descriptor id the held pack does not name" | expects "asks Charter to replace it whole" | The sentence promised a replacement. |
+
+The notice of the form keeps the words "Registering replaces it whole" and "only if it is still at revision", which the tests here and the browser check of the branches `claude/15-axe-checks` and `claude/5-graph-view` look for. A first wording without them failed that browser check in the trial merge; the condition "if Charter accepts yours" says the same without it.
 
 ## Squad after the plan (contract lens, person lens): dispositions
 
@@ -58,3 +59,26 @@ All in `web-ui/src/app/features/charter/pages/registration.spec.ts`. None is del
 | Preview | Charter's 422, shown as it came | the same |
 | Removing the other pack through Charter's API, then reading the page again | not tried | 409 while an activation names it; then 204; the row says "not held" and offers "Register", which succeeds |
 | axe on the page, both tabs | 1 `color-contrast` | the same 1 |
+
+## Trial merge with all open pull requests
+
+A throwaway merge of this branch with the newest heads: 18-registration-display 9b37023, 15-axe-checks 4053d64, 16-test-gaps d9e075e, explorer-fixes f20b903, markdown-fixes e3292be, filter-and-dot-ids 4b4a608, 17-https-allowlist 6d630c9, mission-type-page 2a5e494, readable-links d8ed2f3, 5-graph-view 8560f95, 8-parent-packs dede24f.
+
+| Check | Result |
+|---|---|
+| Conflict from this change | `index-table.ts` only, with 8-parent-packs |
+| Host tests | 39 of 39 |
+| Web tests | 1042 of 1047; the 5 others pin the old offer in 8-parent-packs (below) |
+| Build | without warnings |
+| Browser checks | 93 passed, 19 skipped, 6 failed; the 6 are the known clash of 15-axe-checks and explorer-fixes over `activations/new` and fail without this change |
+
+## What must change in pull request 40 (`claude/8-parent-packs`)
+
+Its list of packs to register still replaces nothing, but promises "Register" for an id that another pack holds, and its row keeps the "with others" way to the same refused write. Tried in a throwaway tree; not pushed there.
+
+1. **Row** (`index-table.ts`, the conflict): on `kind === 'other'` show neither the write button nor "with others…"; keep Preview and its `aria-describedby`; drop `writeLabel`.
+2. **List state**: `ListAction` gains `{ kind: 'taken' }`. `actionFor` returns it for `match.kind === 'other'`, after the check that the index has the pack and before `create`. `isTaken` reads that kind.
+3. **List as a whole**: `blocked` is "Another pack holds the id <name>" while any entry is taken, so nothing is sent.
+4. **List view**: the case `taken` says "not sent" and "Another pack holds this id, and is not replaced from here."; the text about it under `create` goes.
+5. **README and architecture**: the sentences that say a held id is asked for as a new pack and refused.
+6. **Tests that pin the old behaviour**: 5 for the row (`registration.spec.ts`, "with one name twice in the index, sends for each row what that row says", 4 cases; `registration-list.spec.ts`, "says that another pack holds the id when the wanted pack is asked for alone and refused") and 12 for the list (`registration-list-words` 2, `organisms/registration-list` 3, `state/registration-list` 6, `registration.state` 1). With steps 1 to 4 done, no other test fails.

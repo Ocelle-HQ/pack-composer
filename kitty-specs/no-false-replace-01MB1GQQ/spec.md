@@ -34,7 +34,7 @@ A person enters the id of a held pack under "A pack of your own". The page has n
 
 **Acceptance Scenarios**:
 
-1. **Given** Charter holds a pack under the id entered, **When** the notice is shown, **Then** it says that registering asks Charter to replace it, at which revision, and, where the held descriptor id is known, that it is the `pack_id` in `pack.yaml` and that a pack with another one is another pack.
+1. **Given** Charter holds a pack under the id entered, **When** the notice is shown, **Then** it says that registering replaces it if Charter accepts the person's pack, at which revision, and, where the held descriptor id is known, that it is the `pack_id` in `pack.yaml` and that a pack with another one is another pack.
 2. **Given** the same, **When** the person presses "Replace held pack", **Then** the request is sent at the held revision, as before.
 
 ### Edge Cases
