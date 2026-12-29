@@ -20,6 +20,7 @@ Each part of the fix was broken alone, and the 86 tests of the notice, the focus
 
 | Break | Tests that fail |
 |---|---|
+| what is told on coming back does not remember the readings before it | 1 |
 | any refusal counts as stale | 1 |
 | any outcome counts as stale | 5 |
 | a reading that is under way counts | 8 |
@@ -33,6 +34,8 @@ Each part of the fix was broken alone, and the 86 tests of the notice, the focus
 | the focus is not handed on | 4 |
 | the notice closes at the press of its own button | 5 |
 | the notice is not closed | 20 |
+
+The first review found the first row missing: the test for coming back read nothing before, so it did not notice that break. It does now.
 
 ## With the fix
 
