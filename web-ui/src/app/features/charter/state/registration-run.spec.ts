@@ -1,10 +1,10 @@
-import { take } from 'rxjs';
+import { EMPTY, concat, of, take, throwError, type Observable } from 'rxjs';
 
 import type { PackSource, RegistrationPrecondition } from '../data-access/charter.models';
 import { refused, unavailable, type Result } from '../data-access/result';
 import { EVENT_DRIVEN_INDEX, RegistrationFixturePort, type PackAnswers, type RegistrationAnswer } from '../testing';
 import type { HeldPack } from './held-match';
-import { followRegistration } from './registration-follow';
+import { followRegistration, type RegistrationInHand } from './registration-follow';
 import { agreed, registrationList } from './registration-list';
 import { registrationRun, type RegistrationRun, type RunEnd, type RunPackState } from './registration-run';
 
@@ -193,6 +193,40 @@ describe('registrationRun', () => {
           const run = start({ [name]: answers });
           await expectEnded(run, at, end, end);
           expect(run.last().packs[at].inHand?.result).toMatchObject('state' in answer ? { kind: 'ok', data: answer } : answer);
+        }
+      });
+    }
+  });
+
+  describe('ends without an answer about the pack in hand when following it breaks off', () => {
+    const word = (more: Partial<RegistrationInHand>): RegistrationInHand => ({ label: 'l', dryRun: false, packId: 'p', result: null, following: true, ...more });
+    const accepted = word({ accepted: true });
+    const broken = throwError(() => new Error('broken'));
+    const ways: [string, () => Observable<RegistrationInHand>, RegistrationInHand | null][] = [
+      ['with an error before any answer', () => broken, null],
+      ['with an error after it was accepted', () => concat(of(accepted), broken), accepted],
+      ['without a word', () => EMPTY, null],
+      ['without an end after it was accepted', () => of(accepted), accepted],
+      ['by throwing at once', () => { throw new Error('broken'); }, null],
+    ];
+    for (const [how, follow, latest] of ways) {
+      it(how, () => {
+        for (const at of [0, 2, LAST]) {
+          const said: RegistrationRun[] = [];
+          const failed = vi.fn();
+          let followed = 0;
+          registrationRun(
+            agreed(listFor(new Map())),
+            () => (followed++ === at ? follow() : of(word({ following: false, end: 'succeeded' }))),
+            () => false,
+          ).subscribe({ next: (r) => said.push(r), error: failed });
+          expect(failed).not.toHaveBeenCalled();
+          expect(followed).toBe(at + 1);
+          expect(said.at(-1)).toMatchObject({ at, end: 'noAnswer' });
+          expect(states(said.at(-1)!)).toEqual(account(at, 'noAnswer', 'notSent'));
+          // No `end` of its own: that tells it from a pack that was followed as long as the page follows any.
+          expect(said.at(-1)!.packs[at].inHand).toEqual(latest && { ...latest, following: false });
+          expect(said.filter((r) => r.end)).toHaveLength(1);
         }
       });
     }

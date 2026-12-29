@@ -1,4 +1,4 @@
-import { EMPTY, concatMap, of, startWith, type Observable } from 'rxjs';
+import { EMPTY, catchError, concat, concatMap, defer, of, startWith, tap, type Observable } from 'rxjs';
 
 import type { RegistrationPrecondition } from '../data-access/charter.models';
 import type { RegistrationInHand, RegistrationRequest } from './registration-follow';
@@ -13,7 +13,7 @@ export type RunPackState = 'notSentYet' | 'inHand' | 'succeeded' | 'refused' | '
 export interface RunPack {
   readonly agreed: AgreedPack;
   readonly state: RunPackState;
-  /** The latest word on its registration; null until the request is answered. */
+  /** The latest word on its registration; null until the request is answered. Without an `end` in a pack that reads `noAnswer`, following it broke off. */
   readonly inHand: RegistrationInHand | null;
 }
 
@@ -33,8 +33,8 @@ export interface RegistrationRun {
  *
  * It says where the run stands before each pack is sent, at each answer, and at
  * the end; with nothing agreed to there is no run. `follow` must send nothing
- * before it is subscribed to, and its last word must carry an `end`: without one
- * the run stays without an end too.
+ * before it is subscribed to. Where following breaks off, with an error or
+ * without an `end`, there is no answer about that pack: a run always ends.
  */
 export function registrationRun(
   packs: readonly AgreedPack[],
@@ -49,21 +49,25 @@ export function registrationRun(
     const standing = (inHand: RegistrationInHand | null, end: RunEnd | null): RegistrationRun => ({
       packs: [
         ...before,
-        { agreed, state: inHand?.end ?? 'inHand', inHand },
+        { agreed, state: inHand?.end ?? (end ? 'noAnswer' : 'inHand'), inHand },
         ...later.map((p): RunPack => ({ agreed: p, state: end ? 'notSent' : 'notSentYet', inHand: null })),
       ],
       at,
       end,
     });
-    return follow(agreed.request, agreed.precondition).pipe(
+    let latest: RegistrationInHand | null = null;
+    const followed = defer(() => follow(agreed.request, agreed.precondition)).pipe(
+      tap((inHand) => (latest = inHand)),
+      catchError(() => EMPTY),
       concatMap((inHand) => {
         if (inHand.end !== 'succeeded') return of(standing(inHand, inHand.end ?? null));
         if (!later.length) return of(standing(inHand, 'completed'));
         if (stopAsked()) return of(standing(inHand, 'stopped'));
         return send(at + 1, [...before, { agreed, state: 'succeeded', inHand }]);
       }),
-      startWith(standing(null, null)),
     );
+    const brokenOff = defer(() => (latest?.end ? EMPTY : of(standing(latest && { ...latest, following: false }, 'noAnswer'))));
+    return concat(followed, brokenOff).pipe(startWith(standing(null, null)));
   };
-  return toSend.length ? send(0, []) : EMPTY;
+  return toSend.length ? defer(() => send(0, [])) : EMPTY;
 }

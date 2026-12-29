@@ -1,6 +1,6 @@
 import { DestroyRef, Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { EMPTY, Subject, catchError, concat, defer, exhaustMap, of, switchMap, tap, type Observable } from 'rxjs';
+import { Subject, exhaustMap, switchMap, tap } from 'rxjs';
 
 import { CharterPort } from '../data-access/charter-port';
 import type { IndexPack, OfferingPack, Problem, RegistrationPrecondition } from '../data-access/charter.models';
@@ -74,27 +74,6 @@ function unreadSource(what: string, view: CharterView<unknown>): UnreadSource | 
     default:
       return view.refreshing ? { reason: `${what} is being read again.`, failed: false } : null;
   }
-}
-
-/** A run that breaks off without an end ends without an answer about the pack in hand, so that the page is not locked for good. */
-function withEnd(run: Observable<RegistrationRun>): Observable<RegistrationRun> {
-  let last: RegistrationRun | null = null;
-  const brokenOff = defer(() => {
-    if (!last || last.end) return EMPTY;
-    const { packs, at } = last;
-    return of<RegistrationRun>({
-      at,
-      end: 'noAnswer',
-      packs: packs.map((p, i) => (i < at ? p : { ...p, state: i === at ? 'noAnswer' : 'notSent' })),
-    });
-  });
-  return concat(
-    run.pipe(
-      tap((r) => (last = r)),
-      catchError(() => EMPTY),
-    ),
-    brokenOff,
-  );
 }
 
 /**
@@ -258,12 +237,10 @@ export class RegistrationState {
     this.runs
       .pipe(
         exhaustMap(({ asked, list, packs }) =>
-          withEnd(
-            registrationRun(
-              packs,
-              (request, precondition) => followRegistration(this.port, request, precondition),
-              () => this.stopAsked(),
-            ),
+          registrationRun(
+            packs,
+            (request, precondition) => followRegistration(this.port, request, precondition),
+            () => this.stopAsked(),
           ).pipe(tap((run) => this.opened.set({ kind: 'run', asked, list, run }))),
         ),
         takeUntilDestroyed(),
