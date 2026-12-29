@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "mission_slug": "reread-after-change-01MB1HV2",
+  "mission_id": "01MB1HV2VYTAQZEV7CEJ2C8WA2",
+  "mission_branch": "claude/mission-reread-after-change",
+  "target_branch": "claude/mission-reread-after-change",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01",
+        "WP02"
+      ],
+      "write_scope": [
+        "docs/architecture.md",
+        "web-ui/src/app/features/charter/organisms/charter-view-frame.spec.ts",
+        "web-ui/src/app/features/charter/organisms/charter-view-frame.ts",
+        "web-ui/src/app/features/charter/pages/change-while-reading.spec.ts",
+        "web-ui/src/app/features/charter/state/charter-view.spec.ts",
+        "web-ui/src/app/features/charter/state/charter-view.ts",
+        "web-ui/src/app/ui/announced-note.spec.ts",
+        "web-ui/src/app/ui/announced-note.ts",
+        "web-ui/src/app/ui/index.ts",
+        "web-ui/src/styles.css"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-29T18:55:55.062008+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "038c61244bb3018d32e5ef2229931f9172d2697a"
+}

@@ -7,6 +7,9 @@ requirement_refs:
 - FR-006
 - FR-007
 - FR-008
+planning_base_branch: claude/mission-reread-after-change
+merge_target_branch: claude/mission-reread-after-change
+branch_strategy: Planning artifacts for this mission were generated on claude/mission-reread-after-change. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into claude/mission-reread-after-change unless the human explicitly redirects the landing branch.
 subtasks:
 - T004
 - T005
@@ -33,6 +36,7 @@ owned_files:
 role: implementer
 tags: []
 task_type: implement
+tracker_refs: []
 ---
 
 # Work Package Prompt: WP02 - Say that a section is read again
