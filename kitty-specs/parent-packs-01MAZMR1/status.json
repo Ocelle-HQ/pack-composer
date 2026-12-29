@@ -119,7 +119,7 @@
     },
     "WP04": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": "claude::reviewer-renata",
       "agent_profile": "reviewer-renata",
       "agent_profile_version": "1.0",
       "force_count": 1,
@@ -130,7 +130,8 @@
       "model": "__resolved_model_absent__",
       "notes": [
         "387 web tests pass, build without warnings; axe 62 of 62 in a scratch copy with the axe branch, list and run scenes in both themes; keyboard walk done; index table 1248 px in 1248 px. Outside the owned files: registration.state.ts and its new spec, index-table.ts, registration-list-words.ts (new), organisms.spec.ts, registration-fixtures.ts.",
-        "All findings of review 1 fixed in six commits; 443 web tests pass; axe 66 of 66 in the scratch copy; 192 real double clicks sent nothing."
+        "All findings of review 1 fixed in six commits; 443 web tests pass; axe 66 of 66 in the scratch copy; 192 real double clicks sent nothing.",
+        "Approved in review 2 by both reviewers. Their last small points are fixed in 40e2a1d, 2e2e153, d107b26; 446 web tests pass. Accepted: after the ignored second click of a double click the focus is where the pointer was."
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
