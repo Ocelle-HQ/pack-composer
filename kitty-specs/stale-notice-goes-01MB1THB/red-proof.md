@@ -16,7 +16,7 @@ Guards, which pass there: the three other notices stay; the notice goes after "R
 
 ## Breaks
 
-Each part of the fix was broken alone, and the 86 tests of the notice, the focus and the late answers were run.
+Each part of the fix was broken alone, and the 88 tests of the notice, the focus and the late answers were run.
 
 | Break | Tests that fail |
 |---|---|
@@ -24,7 +24,7 @@ Each part of the fix was broken alone, and the 86 tests of the notice, the focus
 | any refusal counts as stale | 1 |
 | any outcome counts as stale | 5 |
 | a reading that is under way counts | 8 |
-| a reading asked for before the notice counts | 2 |
+| a reading asked for before the notice counts | 3 |
 | a reading without an answer counts | 7 |
 | the list never counts | 3 |
 | the list counts although it was not asked for | 6 |
