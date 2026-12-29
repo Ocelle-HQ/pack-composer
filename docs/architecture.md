@@ -70,12 +70,12 @@ Rules the code keeps:
   not say what Charter would answer; Preview still asks. A `412` is reported as stale, also when it ends an accepted
   registration; no registration is retried. The page then reads the holdings again by itself. Its notice says that
   nothing was registered and why for as long as that registration is in hand, but asks for a reading, with a button,
-  only when that one failed or gave no revision for the pack. The revisions are read again together with the offering,
-  and nothing is sent meanwhile, nor until the holdings are known. The page says when the holdings are being read, and
-  when they cannot be, why, with a button that reads them again; if the answer takes a button away, focus that would
-  be lost with it goes to the page's heading, or from the notice's button to the registration's heading. After a
-  registration is sent, focus lost with the disabled button goes to the registration's heading, which is scrolled into
-  view only for keyboard users.
+  only while the holdings or the revision of the pack could not be read. When that button goes, focus lost with it goes to
+  the registration's heading. The revisions are read again together with the offering, and nothing is
+  sent meanwhile, nor until the holdings are known. The page says when the holdings are being read, and when they
+  cannot be, why, with a button that reads them again; if the answer takes the button away, focus that would be lost
+  with it goes to the page's heading. After a registration is sent, focus lost with the disabled button goes to the
+  registration's heading, which is scrolled into view only for keyboard users.
 - **Registration is followed, not stored.** A registration answers `202` with a status; `state/registration.state.ts`
   follows it with an RxJS stream (one request, then one status read at a time, a second after each answer, until
   `succeeded` or `refused`; a few unanswered reads in a row are tolerated; a new request cancels the old; the page says
