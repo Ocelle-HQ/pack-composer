@@ -16,4 +16,5 @@ export * from './preset-apply';
 export * from './write-outcome';
 export * from './index-table';
 export * from './registration-form';
+export * from './registration-list';
 export * from './registration-status';

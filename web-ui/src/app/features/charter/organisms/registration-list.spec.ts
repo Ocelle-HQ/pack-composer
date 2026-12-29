@@ -1,0 +1,400 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { provideSpartanHlm } from '@spartan-ng/helm/utils';
+
+import type { PackRegistrationStatus } from '../data-access/charter.models';
+import { ok, refused, unavailable, type Result } from '../data-access/result';
+import type { HeldPack } from '../state/held-match';
+import { agreed, registrationList, type ListInput, type RegistrationList } from '../state/registration-list';
+import type { RegistrationRun, RunEnd, RunPackState } from '../state/registration-run';
+import { EVENT_DRIVEN_INDEX } from '../testing';
+import { RegistrationListView } from './registration-list';
+
+const PACKS = EVENT_DRIVEN_INDEX.index.packs;
+const DIGEST = { title: 'Pack source refused', status: 422, code: 'pack_source_refused', detail: 'digest_mismatch' };
+
+/** What Charter holds: this pack of the index, but for what is given. */
+function held(name: string, pack: Partial<HeldPack['pack']> = {}, but: Partial<HeldPack> = {}): [string, HeldPack] {
+  const { descriptor_pack_id: descriptorPackId, version } = PACKS.find((p) => p.name === name)!;
+  return [pack.packId ?? name, { pack: { packId: name, descriptorPackId, version, registrationState: 'registered', ...pack }, revision: `sha256:held-${name}`, ...but }];
+}
+
+function listOf(holds: [string, HeldPack][] = [], but: Partial<ListInput> = {}): RegistrationList {
+  return registrationList({ wanted: ['event-driven'], index: PACKS, held: new Map(holds), assetBaseUrl: EVENT_DRIVEN_INDEX.assetBaseUrl, ...but });
+}
+
+/** Charter's answer about one registration, in this state. */
+function answered(state: string, more: Partial<PackRegistrationStatus> = {}): Result<PackRegistrationStatus> {
+  const result = { packId: 'p', descriptorPackId: 'D', name: 'p', version: '9.9.9', revision: 'sha256:r', registrationState: 'registered', outcome: 'created' };
+  return ok({ registrationId: 'R', state, packId: 'p', acceptedAt: 't', ...(state === 'succeeded' ? { result } : {}), ...more });
+}
+
+/** A run of this list whose pack at this position has this state and this latest answer; those before it succeeded. */
+function runOf(list: RegistrationList, at: number, state: RunPackState, result: Result<PackRegistrationStatus> | null, end: RunEnd | null, accepted = true): RegistrationRun {
+  return {
+    at,
+    end,
+    packs: agreed(list).map((a, i) => {
+      const inHand = (r: typeof result) => ({ label: a.name, dryRun: false, packId: a.name, result: r, following: !end, accepted });
+      if (i < at) return { agreed: a, state: 'succeeded', inHand: inHand(answered('succeeded')) };
+      if (i === at) return { agreed: a, state, inHand: inHand(result) };
+      return { agreed: a, state: end ? 'notSent' : 'notSentYet', inHand: null };
+    }),
+  };
+}
+
+function render(inputs: Record<string, unknown>) {
+  TestBed.configureTestingModule({ providers: [provideRouter([]), provideSpartanHlm()] });
+  const fixture = TestBed.createComponent(RegistrationListView);
+  for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
+  fixture.detectChanges();
+  const el = fixture.nativeElement as HTMLElement;
+  /** The text as it is read: a block starts a new word. */
+  const text = (node: Element | null | undefined) => {
+    const read = node?.cloneNode(true) as Element | undefined;
+    read?.querySelectorAll('div, p, li, h2, h3, h4').forEach((block) => block.before(' '));
+    return read?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+  };
+  return {
+    el,
+    text: () => text(el),
+    heading: () => text(el.querySelector('h2')),
+    lead: () => text(el.querySelector('h2 + p')),
+    columns: () => Array.from(el.querySelectorAll('th')).map(text),
+    /** The cells of the row for this pack. */
+    row: (name: string) => {
+      const row = Array.from(el.querySelectorAll('tbody tr')).find((r) => text(r.querySelector('td:nth-child(2) span')) === name);
+      return Array.from(row?.querySelectorAll('td') ?? []).map(text);
+    },
+    last: () => Array.from(el.querySelectorAll('tbody tr')).map((r) => text(r.querySelector('td:last-child'))),
+    badges: () => Array.from(el.querySelectorAll('app-tone-badge')).map(text),
+    bullets: () => Array.from(el.querySelectorAll('ul.list-disc li')).map(text),
+    links: () => Array.from(el.querySelectorAll('a')).map(text),
+    buttons: () => Array.from(el.querySelectorAll('button')).map(text),
+    button: (label: string) => Array.from(el.querySelectorAll('button')).find((b) => text(b) === label)!,
+    described: (label: string) =>
+      (Array.from(el.querySelectorAll('button')).find((b) => text(b) === label)?.getAttribute('aria-describedby') ?? '')
+        .split(' ')
+        .map((id) => text(el.querySelector(`#${id || 'none'}`)))
+        .join(' '),
+  };
+}
+
+const HELD_BULLET = 'Held packs are left as they are, whatever range is asked. If Charter refuses because of one, asking again gives the same list while it is held.';
+
+describe('RegistrationListView, before the person agrees', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('shows each pack with what the index says, what Charter holds and what agreeing does', () => {
+    const v = render({ list: listOf([held('foundation')]) });
+    expect(v.heading()).toBe('event-driven builds on packs Charter does not hold');
+    expect(v.lead()).toBe(
+      'Charter refuses a pack while a pack it builds on is not held. These are the packs the index names, in the order it publishes them. Nothing has been sent yet.',
+    );
+    expect(v.columns()).toEqual(['#', 'Pack', 'Builds on, says the index', 'Charter holds', 'If you agree']);
+    expect(v.row('foundation')).toEqual([
+      '–',
+      'foundation 4.0.0',
+      'nothing',
+      '4.0.0 registered ==4.0.0 asked by testing ==4.0.0 asked by writing ==4.0.0 asked by refactoring ==4.0.0 asked by architecture',
+      'left as it is',
+    ]);
+    expect(v.row('refactoring')).toEqual([
+      '3',
+      'refactoring 4.0.0 refactoring-v0.4.0.tar.gz sha256 90a6b957b7f6…',
+      'foundation ==4.0.0 testing ==4.0.0',
+      'not held',
+      'would be registered new',
+    ]);
+    expect(v.buttons()).toEqual(['Register these 5 packs', 'Ask Charter for event-driven alone', 'Close']);
+    expect(v.described('Ask Charter for event-driven alone')).toBe('Alone, event-driven is refused if Charter misses a pack it builds on.');
+  });
+
+  it('says what stays, what leaving does and that held packs are left alone', () => {
+    const always = [
+      'Charter is asked for one pack at a time, and decides on each. The first one that does not succeed ends it.',
+      'A pack that is registered stays registered, also when a later one is refused. Registering puts a new pack in force nowhere; an activation does.',
+      'Leaving this page ends it: nothing more is sent. Charter finishes the pack it has already accepted.',
+    ];
+    const alone = 'Alone, event-driven is refused if Charter misses a pack it builds on.';
+    expect(render({ list: listOf() }).bullets()).toEqual([...always, alone]);
+    TestBed.resetTestingModule();
+    expect(render({ list: listOf([held('foundation')]) }).bullets()).toEqual([...always, HELD_BULLET, alone]);
+  });
+
+  it('does not let a held version that differs from the range stand in the way', () => {
+    const v = render({ list: listOf([held('foundation', { version: '3.0.0' })]) });
+    expect(v.row('foundation')[3]).toContain('3.0.0 registered ==4.0.0 asked by testing');
+    expect(v.button('Register these 5 packs').disabled).toBe(false);
+  });
+
+  for (const [state, lost] of [['modified', ', and changes made to it in Charter are lost: it reads “modified”.'], ['registered', '.']]) {
+    it(`warns of a replacement of a pack that reads ${state}`, () => {
+      const v = render({ list: listOf([held('foundation'), held('event-driven', { version: '4.1.0', registrationState: state })]) });
+      expect(v.row('event-driven').slice(3)).toEqual([`4.1.0 ${state} sha256:held-eve…`, 'would replace the held one']);
+      expect(v.bullets()).toContain(HELD_BULLET.replace('packs are', 'packs other than event-driven are'));
+      expect(v.bullets()).toContain(`event-driven is replaced only if it is still at the revision shown here. Activations that use it may change${lost}`);
+      expect(v.buttons()[0]).toBe('Register 4 packs and replace event-driven');
+    });
+  }
+
+  it('names the id a pack is held under, and why Charter refuses its closure', () => {
+    const v = render({ list: listOf([held('foundation', { packId: 'base' }, { refusedClosure: 'It lacks a pack.' })]) });
+    expect(v.row('foundation')[3]).toContain('held as base 4.0.0 registered');
+    expect(v.row('foundation')[3]).toContain('Charter refuses its closure: It lacks a pack.');
+  });
+
+  it('says when a held pack was matched by its id only', () => {
+    const v = render({ list: listOf([held('foundation', { descriptorPackId: undefined })]) });
+    expect(v.row('foundation')[3]).toContain('matched by id only: a descriptor id is missing');
+  });
+
+  it('says that another pack holds the id and is not replaced', () => {
+    const v = render({ list: listOf([held('writing', { descriptorPackId: 'D-OTHER' })]) });
+    expect(v.row('writing').slice(3)).toEqual([
+      'another pack holds this id its descriptor id D-OTHER',
+      'would be registered new Another pack holds this id. Charter is asked to create only, so that pack is not replaced.',
+    ]);
+    expect(v.button('Register these 6 packs').disabled).toBe(false);
+  });
+
+  it('shows a pack in no index as such, and says of it nothing that Charter is asked', () => {
+    const index = PACKS.map((p) => (p.name === 'testing' ? { ...p, depends_on: [{ name: 'lost', descriptor_pack_id: 'D-LOST', range: '>=1' }] } : p));
+    const v = render({ list: listOf([held('foundation'), held('foundation', { packId: 'lost', descriptorPackId: 'D-OTHER' })], { index }) });
+    expect(v.row('lost')).toEqual([
+      '–',
+      'lost D-LOST not in this index',
+      'not known',
+      'another pack holds this id its descriptor id D-OTHER >=1 asked by testing',
+      'not sent: this index has no archive of it',
+    ]);
+    expect(v.button('Register these 5 packs').disabled).toBe(false);
+  });
+
+  it('cannot be agreed to, and says why, when the revision to replace could not be read', () => {
+    const v = render({ list: listOf([held('event-driven', {}, { revision: null, unreadable: 'Pack unreadable' })]) });
+    const why = 'The revision of the held pack could not be read: Pack unreadable';
+    expect(v.row('event-driven')[4]).toBe(`cannot be sent ${why}`);
+    expect(v.buttons()[0]).toBe('Register 5 packs and replace event-driven');
+    expect(v.button(v.buttons()[0]).disabled).toBe(true);
+    expect(v.described(v.buttons()[0])).toBe(why);
+  });
+
+  it('cannot be agreed to, and says why, when the index names no address for its archives', () => {
+    const v = render({ list: listOf([], { assetBaseUrl: null }) });
+    expect(v.button('Register these 6 packs').disabled).toBe(true);
+    expect(v.button('Ask Charter for event-driven alone').disabled).toBe(true);
+    expect(v.described('Register these 6 packs')).toBe('The index names no address for its archives');
+    expect(v.row('testing')[1]).toContain('testing-v0.4.0.tar.gz');
+    expect(v.links()).toEqual([]);
+  });
+
+  it('cannot be agreed to while what is held is read again, and stays on screen', () => {
+    const v = render({ list: listOf(), unread: { reason: 'What Charter holds is being read again.', failed: false } });
+    expect(v.last()).toHaveLength(6);
+    expect(v.button('Register these 6 packs').disabled).toBe(true);
+    expect(v.described('Register these 6 packs')).toBe('What Charter holds is being read again.');
+    expect(v.buttons()).not.toContain('Read it again');
+  });
+
+  it('says why there is no list, and offers to read again only what failed', () => {
+    const v = render({ list: null, unread: { reason: 'What Charter holds could not be read: down', failed: true } });
+    expect(v.text()).toContain('What Charter holds could not be read: down');
+    expect(v.buttons()).toEqual(['Read it again', 'Close']);
+    TestBed.resetTestingModule();
+    expect(render({ list: null, unread: { reason: 'The Open Packs index is being read.', failed: false } }).buttons()).toEqual(['Close']);
+  });
+
+  it('says that it came out different', () => {
+    const said = 'What Charter holds changed while this list was open';
+    expect(render({ list: listOf() }).text()).not.toContain(said);
+    TestBed.resetTestingModule();
+    expect(render({ list: listOf(), changed: true }).text()).toContain(said);
+  });
+
+  it('after a run, notes the pack without an answer and that the list is a new one', () => {
+    const v = render({ list: listOf([held('foundation')], { keepHeld: true, unanswered: new Set([PACKS[2].descriptor_pack_id!]) }), again: true });
+    expect(v.lead()).toContain('The list is made from what Charter holds now. Nothing of it has been sent yet.');
+    expect(v.row('writing')[4]).toBe('would be registered new There was no answer about it in the run before: Charter may still be finishing it.');
+    expect(v.row('testing')[4]).toBe('would be registered new');
+  });
+
+  it('with one pack left, names it and offers no second button for the same', () => {
+    const v = render({ list: listOf([held('architecture')], { keepHeld: true }), again: true });
+    expect(v.heading()).toBe('event-driven is still to be registered');
+    expect(v.lead()).not.toContain('Charter refuses a pack');
+    expect(v.buttons()).toEqual(['Register event-driven', 'Close']);
+  });
+
+  it('with nothing left, says so and offers nothing to agree to', () => {
+    const v = render({ list: listOf([held('event-driven')], { keepHeld: true }), again: true });
+    expect(v.heading()).toBe('Nothing is left to send');
+    expect(v.lead()).toBe('Charter holds event-driven. There is nothing to agree to.');
+    expect(v.buttons()).toEqual(['Close']);
+    expect(v.bullets()).toEqual([]);
+  });
+});
+
+describe('RegistrationListView, in a run', () => {
+  afterEach(() => TestBed.resetTestingModule());
+  const list = listOf([held('foundation')]);
+  const STAY = 'testing and writing stay registered; nothing is removed here.';
+  const NOT_SENT = 'architecture and event-driven were not sent.';
+  const FORCE = 'Registering puts a new pack in force nowhere; an activation does. Nothing is sent again by itself.';
+  const GO_ON = 'To go on, look at what is still missing and agree again.';
+
+  it('says which pack is in hand and how each stands, with no link and one button', () => {
+    const v = render({ list, run: runOf(list, 1, 'inHand', answered('running'), null) });
+    expect(v.heading()).toBe('Registering 5 packs: 2 of 5, writing');
+    expect(v.lead()).toBe(
+      'The next pack is sent when Charter says this one succeeded. Leaving this page ends it; Charter finishes the pack it has accepted. The table below still shows what was held before; it is read again at the end.',
+    );
+    expect(v.columns()[4]).toBe('How it stands');
+    expect(v.last()).toEqual(['left as it is', 'succeeded created', 'running', 'not sent yet', 'not sent yet', 'not sent yet']);
+    expect(v.row('testing')[3]).toBe('9.9.9');
+    expect(v.row('writing')[1]).toContain('writing-v0.4.0.tar.gz');
+    expect(v.links()).toEqual([]);
+    expect(v.buttons()).toEqual(['Stop after writing']);
+  });
+
+  it('says that a pack was sent before Charter answers', () => {
+    const v = render({ list, run: runOf(list, 0, 'inHand', null, null, false) });
+    expect(v.row('testing')[4]).toBe('sent to Charter');
+    expect(v.badges()).toEqual(['registered']);
+  });
+
+  it('says that it stops once asked to', () => {
+    const v = render({ list, run: runOf(list, 1, 'inHand', answered('running'), null), stopAsked: true });
+    expect(v.text()).toContain('Stopping after writing: no other pack is sent.');
+    expect(v.buttons()).toEqual([]);
+  });
+
+  it('ends with the links to go on when every pack is registered', () => {
+    const v = render({ list, run: runOf(list, 4, 'succeeded', answered('succeeded'), 'completed') });
+    expect(v.heading()).toBe('All 5 packs are registered');
+    expect(v.lead()).toBe('Charter holds event-driven and every pack the index says it builds on.');
+    expect(v.links().slice(-2)).toEqual(['Browse event-driven', 'Create an activation with it']);
+    expect(v.text()).toContain('Registering puts nothing in force; an activation does.');
+    expect(v.buttons()).toEqual(['Close']);
+  });
+
+  it('shows what Charter says each registration changes for force, at the end', () => {
+    const run = runOf(list, 4, 'succeeded', answered('succeeded'), 'completed');
+    const noticed = {
+      ...run,
+      packs: run.packs.map((p, i) => {
+        const result = p.inHand!.result!;
+        if (i % 2 || result.kind !== 'ok') return p;
+        return { ...p, inHand: { ...p.inHand!, result: { ...result, data: { ...result.data, result: { ...result.data.result!, notices: { note: `notice ${i}` } } } } } };
+      }),
+    };
+    const v = render({ list, run: noticed });
+    expect(Array.from(v.el.querySelectorAll('h3')).map((h) => h.textContent)).toEqual(['testing', 'refactoring', 'event-driven'].map((n) => `What ${n} changes for force`));
+    expect(v.text()).toContain('notice 4');
+    TestBed.resetTestingModule();
+    expect(render({ list, run: { ...noticed, end: null } }).text()).not.toContain('notice');
+  });
+
+  it("shows Charter's refusal of the request as it came, and puts no word of the page in a badge", () => {
+    const v = render({ list, run: runOf(list, 2, 'refused', refused(DIGEST, '5'), 'refused', false) });
+    expect(v.heading()).toBe('Stopped at refactoring: 2 of 5 packs registered');
+    expect(v.lead()).toBe(`${STAY} ${NOT_SENT} ${FORCE} ${GO_ON}`);
+    expect(v.last()).toEqual(['left as it is', 'succeeded created', 'succeeded created', 'refused reason below', 'not sent', 'not sent']);
+    expect(v.badges()).toEqual(['registered', 'succeeded', 'succeeded']);
+    expect(v.text()).toContain('Charter refused refactoring: Pack source refused');
+    expect(v.text()).toContain('digest_mismatch');
+    expect(v.text()).toContain('Charter asked to wait 5 seconds');
+    expect(v.buttons()).toEqual(['Show what is still missing', 'Close']);
+    expect(v.links()).toContain('testing-v0.4.0.tar.gz');
+  });
+
+  it('shows the state Charter gives a registration it refused later', () => {
+    const v = render({ list, run: runOf(list, 0, 'refused', answered('refused', { problem: DIGEST }), 'refused') });
+    expect(v.badges()).toEqual(['registered', 'refused']);
+    expect(v.lead()).toContain('No pack was registered. writing, refactoring, architecture and event-driven were not sent.');
+    expect(v.text()).toContain('Charter refused testing: Pack source refused');
+  });
+
+  it('ends after the pack in hand when a stop was asked for', () => {
+    const v = render({ list, run: runOf(list, 1, 'succeeded', answered('succeeded'), 'stopped'), stopAsked: true });
+    expect(v.heading()).toBe('Stopped after writing: 2 of 5 packs registered');
+    expect(v.lead()).toBe(`${STAY} refactoring, ${NOT_SENT} ${FORCE} ${GO_ON}`);
+    expect(v.buttons()).toEqual(['Show what is still missing', 'Close']);
+  });
+
+  const failed = { title: 'Internal error', status: 500, detail: 'Something broke.' };
+  const lost: [string, Result<PackRegistrationStatus> | null, boolean, string, string | null][] = [
+    ['the request got none', unavailable('charter', 'connection reset'), false, 'The request for refactoring got no answer: connection reset. Charter may still have accepted it.', null],
+    ['the request got 500', refused(failed), false, "Charter's answer does not say whether it accepted refactoring.", "Charter's answer to the request for refactoring: Internal error"],
+    ['five status reads got none', unavailable('charter', 'down'), true, 'Charter did not answer 5 status reads in a row; this page stopped following refactoring. Charter may still finish it.', null],
+    ['the status read got 500', refused(failed), true, 'The status of refactoring could not be read. Charter may still finish it.', "Charter's answer to the status read for refactoring: Internal error"],
+    ['it was followed for ten minutes', answered('running'), true, 'This page stopped following refactoring after ten minutes. Charter may still finish it.', 'Charter last said running'],
+    ['following broke off', null, false, 'This page lost track of refactoring. Charter may still finish it.', null],
+  ];
+  for (const [what, result, accepted, why, charterSaid] of lost) {
+    it(`says that there was no answer when ${what}`, () => {
+      const v = render({ list, run: runOf(list, 2, 'noAnswer', result, 'noAnswer', accepted) });
+      expect(v.heading()).toBe('No answer about refactoring: 2 of 5 packs registered');
+      expect(v.lead()).toBe(`${STAY} refactoring may or may not be. ${NOT_SENT} ${FORCE} Show what is still missing to read again what Charter holds.`);
+      expect(v.row('refactoring')[3]).toBe('not known');
+      expect(v.row('refactoring')[4]).toMatch(/^no answer may or may not be registered/);
+      expect(v.text()).toContain(why);
+      if (charterSaid) expect(v.text()).toContain(charterSaid);
+      expect(v.el.querySelectorAll('app-problem-view')).toHaveLength(result?.kind === 'refused' ? 1 : 0);
+      expect(v.buttons()).toEqual(['Show what is still missing', 'Close']);
+    });
+  }
+
+  const changed = refused({ title: 'Precondition Failed', status: 412 });
+  const outOfRange = { pointer: '', code: 'pack_dependency_out_of_range', detail: 'd' };
+  const nexts: [string, [string, HeldPack][], string, Result<PackRegistrationStatus>, string][] = [
+    ['somebody registered the pack meanwhile', [held('foundation')], 'writing', changed, `Somebody else registered writing after the list was made; it was not replaced. ${GO_ON}`],
+    ['another pack held the id', [held('foundation'), held('writing', { descriptorPackId: 'D-OTHER' })], 'writing', changed, 'Another pack holds the id writing: asking again gives the same list while it does.'],
+    ['the pack to replace changed', [held('foundation'), held('event-driven')], 'event-driven', changed, `event-driven was changed in Charter after the list was made, and was not replaced. ${GO_ON}`],
+    [
+      'a held pack is out of range',
+      [held('foundation')],
+      'testing',
+      answered('refused', { problem: { title: 'Several faults', status: 422, violations: [outOfRange] } }),
+      'Held packs are left as they are: asking again gives the same list while the pack Charter names is held. The README says what remains, under "Running locally".',
+    ],
+  ];
+  for (const [what, holds, name, result, next] of nexts) {
+    it(`says what comes next when ${what}`, () => {
+      const l = listOf(holds);
+      const at = agreed(l).findIndex((p) => p.name === name);
+      const v = render({ list: l, run: runOf(l, at, 'refused', result, 'refused', result.kind === 'ok') });
+      expect(v.lead()).toContain(`Nothing is sent again by itself. ${next}`);
+      expect(v.lead().endsWith(next)).toBe(true);
+    });
+  }
+
+  it('is no live region, whatever it shows', () => {
+    for (const run of [null, runOf(list, 1, 'inHand', answered('running'), null), runOf(list, 1, 'refused', refused(DIGEST), 'refused', false)]) {
+      const v = render({ list, run, unread: { reason: 'r', failed: true } });
+      expect(v.el.querySelectorAll('[role="alert"], [aria-live]')).toHaveLength(0);
+      expect(Array.from(v.el.querySelectorAll('[role="status"]')).filter((s) => !s.closest('[aria-hidden="true"]'))).toHaveLength(0);
+      TestBed.resetTestingModule();
+    }
+  });
+
+  it('emits what is pressed', () => {
+    const pressed: string[] = [];
+    const press = (inputs: Record<string, unknown>, label: string, output: 'agree' | 'askAlone' | 'closed' | 'stop' | 'showMissing' | 'reread') => {
+      TestBed.configureTestingModule({ providers: [provideRouter([]), provideSpartanHlm()] });
+      const fixture = TestBed.createComponent(RegistrationListView);
+      for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
+      fixture.componentInstance[output].subscribe(() => pressed.push(output));
+      fixture.detectChanges();
+      Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button')).find((b) => b.textContent?.trim() === label)!.click();
+      TestBed.resetTestingModule();
+    };
+    press({ list }, 'Register these 5 packs', 'agree');
+    press({ list }, 'Ask Charter for event-driven alone', 'askAlone');
+    press({ list }, 'Close', 'closed');
+    press({ list, run: runOf(list, 1, 'inHand', null, null) }, 'Stop after writing', 'stop');
+    press({ list, run: runOf(list, 1, 'refused', refused(DIGEST), 'refused') }, 'Show what is still missing', 'showMissing');
+    press({ list: null, unread: { reason: 'r', failed: true } }, 'Read it again', 'reread');
+    expect(pressed).toEqual(['agree', 'askAlone', 'closed', 'stop', 'showMissing', 'reread']);
+  });
+});
