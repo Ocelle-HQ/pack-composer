@@ -68,7 +68,7 @@ In a separate clone, all of these together:
 
 The 4 web UI tests that failed without this change came from an older head of `claude/mission-focus-while-changing`, and are repaired there. The 7 browser checks are known: six over `activations/new`, where two of the branches disagree, and the relations on a narrow window with `claude/narrow-top-bar`.
 
-Four tests of `claude/16-test-gaps` and `claude/explorer-fixes` take a 400 without a code as their example of any refusal. They need another example, a 500 with a code. `research/16-test-gaps.patch` and `research/explorer-fixes.patch` hold the change, and `research.md` how it was checked. The assertions stay.
+Three tests of pull request #23 (`claude/16-test-gaps`) and one of #29 (`claude/explorer-fixes`) take a 400 without a code as their example of any refusal. They need another example, a 500 with a code. `research/16-test-gaps.patch` and `research/explorer-fixes.patch` hold the change, and `research.md` how it was checked. The assertions stay.
 
 Conflicts are in four files, and both sides are kept:
 
