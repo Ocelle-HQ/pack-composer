@@ -484,7 +484,7 @@ describe('RegistrationPage', () => {
     await fixture.whenStable();
     expect(form.textContent).toContain('Registering replaces it whole');
     expect(form.textContent).not.toContain('has descriptor id');
-    expect(form.textContent).not.toContain('it is another pack');
+    expect(form.textContent).not.toContain('it is not the same pack');
   });
 
   const unreadable = [
