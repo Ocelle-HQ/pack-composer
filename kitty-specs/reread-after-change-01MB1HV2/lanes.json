@@ -11,13 +11,15 @@
         "WP01",
         "WP02",
         "WP03",
-        "WP04"
+        "WP04",
+        "WP05"
       ],
       "write_scope": [
         "docs/architecture.md",
         "web-ui/src/app/features/charter/organisms/charter-view-frame.spec.ts",
         "web-ui/src/app/features/charter/organisms/charter-view-frame.ts",
         "web-ui/src/app/features/charter/pages/change-while-reading.spec.ts",
+        "web-ui/src/app/features/charter/pages/presets-without-packs.spec.ts",
         "web-ui/src/app/features/charter/pages/refused-section.spec.ts",
         "web-ui/src/app/features/charter/state/activation.state.ts",
         "web-ui/src/app/features/charter/state/charter-view.spec.ts",
@@ -33,7 +35,7 @@
       "parallel_group": 0
     }
   ],
-  "computed_at": "2026-12-29T19:02:54.192330+00:00",
+  "computed_at": "2026-12-29T19:29:02.049041+00:00",
   "computed_from": "dependency_graph+ownership",
   "planning_artifact_wps": [],
   "planning_commit_sha": "038c61244bb3018d32e5ef2229931f9172d2697a"
