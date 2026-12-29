@@ -2,7 +2,7 @@
   "mission_slug": "one-pack-revision-01MB1TDX",
   "mission_number": "",
   "mission_type": "software-dev",
-  "overall_verdict": "pending",
+  "overall_verdict": "pass",
   "criteria": [
     {
       "criterion_id": "FR-001",
@@ -48,10 +48,10 @@
       "criterion_id": "FR-005",
       "description": "No row is added while it is unknown whether it belongs to the list; the reason is shown, and the button asks for the same page again",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "web-ui/src/app/features/charter/pages/pack-replaced.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T21:59:05.908245+00:00",
       "notes": "Red proof or break: see red-proof.md"
     }
   ],
