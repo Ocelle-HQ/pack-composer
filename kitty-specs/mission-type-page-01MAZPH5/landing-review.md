@@ -1,6 +1,6 @@
 # Landing review: mission-type-page
 
-The last check before the clean branch is offered for a pull request. The product commit of the clean branch is `5fb7225`.
+The last check before the clean branch is offered for a pull request. The product commit of the clean branch is `17a7409`.
 
 ## The product commit alone
 
@@ -20,7 +20,7 @@ Merged on `main` at `8d72e3f` in this order, then tested as one tree:
 | `claude/explorer-fixes` | `f20b903` |
 | `claude/markdown-fixes` | `e3292be` |
 | `claude/filter-and-dot-ids` | `4b4a608` |
-| this product commit | `5fb7225` |
+| this product commit | `17a7409` |
 
 - 0 conflicts.
 - 419 web UI tests, 39 host tests and 46 browser accessibility checks pass, and the production build passes.
