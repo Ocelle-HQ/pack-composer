@@ -30,7 +30,8 @@
       "last_transition_at": "2026-12-29T21:33:29.244275+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Red first on the unfixed code: 14 of 99 failed in registration.spec.ts, all assertion failures, e.g. expected 'Charter's copy of this pack changed …' to be 'Nothing was registered, because what …'. With only the first sentence changed, 10 still failed: these prove the fault, the other 4 pin the new sentence. With the fix: web 187 of 187, host 20 of 20, build without warnings. Not done here: browser and axe."
+        "Red first on the unfixed code: 14 of 99 failed in registration.spec.ts, all assertion failures, e.g. expected 'Charter's copy of this pack changed …' to be 'Nothing was registered, because what …'. With only the first sentence changed, 10 still failed: these prove the fault, the other 4 pin the new sentence. With the fix: web 187 of 187, host 20 of 20, build without warnings. Not done here: browser and axe.",
+        "Approved. Repeated on 43a261a: red first, the old product code under the new tests gives 14 failed and 85 passed of 99, on the words of the notice; with the change, web UI 187 of 187, host 20 of 20, build without warnings. 18 mutations, all killed. Extra probes of an unreadable pack alone, a second press and a second failure found no untrue notice and no lost focus. Also read 99794a1, which changes only the paragraph in docs/architecture.md: true and clearer. Not checked: axe, real browser, screen reader, a clean npm ci."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
