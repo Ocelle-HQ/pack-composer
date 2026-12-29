@@ -23,13 +23,20 @@ The reviews of the plan, of the tests and of the work package are in [research.m
 
 ## The review gate
 
-The reviewer of the work package judged it fit to approve, with no finding that must be fixed. Spec Kitty has not accepted that verdict, so the package still stands at "in review".
+The first reviewer of the work package judged it fit to approve, with no finding that must be fixed. Spec Kitty refused the approval three times: once because the issue matrix was not filled in, and twice with `SINGLE_BRANCH_REVIEW_NOT_INDEPENDENT`. The implementer's first claim had recorded the tool's name but no profile. The implementer and the reviewer were separate agents, but the log could not prove it. Handing the package in again with the profile (`--as-implementer`) did not count, because the review was already claimed.
 
-It refused three times: once because the issue matrix was not filled in, and twice with `SINGLE_BRANCH_REVIEW_NOT_INDEPENDENT`. The implementer's first claim recorded the tool's name but no profile. The implementer and the reviewer were separate agents, but the log cannot prove it. Between the two refusals the package was handed in again with the implementer's profile (`--as-implementer`); Spec Kitty does not count a profile that is given after the review was claimed.
+The operator was asked, and decided on 2026-12-29: send the package back once to correct this, then review it again. So it went back to "planned" with that reason, was claimed with the implementer's profile, and a fresh reviewer who had not seen it before reviewed all of it. They approved it, and Spec Kitty accepted the verdict.
 
-So the acceptance matrix names each criterion and its evidence, but every result stays "pending": a mission is accepted only after its package is approved.
+How to read the log:
+- `review-cycle-1.md` counts as a rejection, and the log gives that step the role "reviewer". No reviewer rejected the work: the implementer's session entered the step by the operator's decision.
+- No force option was used. Two steps say `"force": true`: Spec Kitty writes it itself when a package goes back from review.
 
-No force option was used. The event log says `"force": true` for the second hand-in: Spec Kitty writes it itself when a package goes back from review.
+What the second reviewer found:
+
+| Finding | Severity | Outcome |
+|---|---|---|
+| No test notices when "New activation" stays locked after it has tried to go on | minor | a test for a new activation's page that does not open; it also covers the line that `red-proof.md` had named as untested |
+| This section was out of date | minor | rewritten |
 
 ## Not repaired here
 
@@ -74,10 +81,10 @@ In a separate clone, on `claude/delete-unreadable` `62a703e`. `5-graph-view` and
 
 | Tests | Without this change | With it |
 |---|---|---|
-| web UI | 1089 passed | 1115 passed |
+| web UI | 1089 passed | 1116 passed |
 | host | 39 passed | 39 passed |
 | accessibility in the browser | 93 passed, 6 failed | 93 passed, the same 6 failed |
 
 The six are three checks around `activations/new`, light and dark: a known clash of `15-axe-checks` and `explorer-fixes`.
 
-These branches together, and this change on top, also merge without a conflict; 354 web UI tests passed: `claude/unlisted-roots` `b070e0a`, `claude/filter-choices` `788125b`, `claude/no-false-replace` `de9a94a`, `claude/narrow-top-bar` `922ba74`, `claude/refused-roots` `211542f` and `claude/reread-after-change` `4f07e53`.
+These branches together, and this change on top, also merge without a conflict; 370 web UI tests passed: `claude/unlisted-roots` `b070e0a`, `claude/filter-choices` `788125b`, `claude/no-false-replace` `de9a94a`, `claude/narrow-top-bar` `922ba74`, `claude/refused-roots` `211542f`, `claude/reread-after-change` `4f07e53` and `claude/mission-dialog-fits` `922deb0`. `claude/focus-after-retry` `b71230f` and `claude/enlarged-text` `422073b` conflict with some of these, not with this change; with it they merge without a conflict, and 234 web UI tests passed. `claude/6-drafts-open-edit-save` `29293a9` conflicts in `docs/architecture.md` with the base branch alone, over another paragraph.

@@ -1,10 +1,10 @@
 # Red proof of WP01
 
-21 tests in `pages/late-answers.spec.ts` and 5 in `pages/late-create.spec.ts`. The messages are copied from the runs; `…` is the runner's own shortening.
+21 tests in `pages/late-answers.spec.ts` and 6 in `pages/late-create.spec.ts`. The messages are copied from the runs; `…` is the runner's own shortening.
 
 ## On the unfixed code
 
-Base `62a703e`. 22 of the 26 failed and 4 passed.
+Base `62a703e`. 22 of the 27 failed and 5 passed.
 
 | Tests | Message |
 |---|---|
@@ -22,7 +22,7 @@ Base `62a703e`. 22 of the 26 failed and 4 passed.
 | a late create: opens after all when the page they asked for cannot be loaded | the same: it was called too early |
 | a late create: is not created a second time | `expected undefined to be true`: the page was no longer there |
 
-Green before the repair too: three of the four tests of coming back before the answer, and that a person who waits is led to the new activation.
+Green before the repair too: three of the four tests of coming back before the answer, that a person who waits is led to the new activation, and that a new activation's page that does not open is tried once.
 
 ## One break at a time
 
@@ -57,8 +57,10 @@ Each part of the repair was broken alone, and both files run.
 | a created activation is forgotten when a navigation is under way | not created a second time; opens after all |
 | never goes to the new activation | opens when the person has waited for it; opens after all |
 | "Create activation" can be pressed while the page waits to go on | not created a second time |
+| the page does not forget the created activation before it goes on | is tried once: it tries without end, and the test times out |
+| the page stays locked after it has tried to go on | is tried once, and then the page is free again |
 
-No test notices when the page that creates does not forget the id before it goes on. That line keeps it from trying again and again when the page of the new activation cannot be loaded.
+Every break makes a test fail.
 
 ## Whole suites
 
@@ -68,4 +70,4 @@ The commits are those of the pull request's branch, where each repair is folded 
 |---|---|---|---|
 | base `62a703e` | 114 passed | 20 passed | passes, no warning |
 | first commit (#58) | 135 passed | 20 passed | passes, no warning |
-| second commit (#59) | 140 passed | 20 passed | passes, no warning |
+| second commit (#59) | 141 passed | 20 passed | passes, no warning |
