@@ -25,7 +25,7 @@
   "mission_base_sha": "7111551403ea6e53c647d4d11e275bf0c316bfa5",
   "mission_branch": "kitty/mission-mission-type-page-01MAZPH5",
   "mission_id": "01MAZPH598V1QED8X03YCRE5PA",
-  "mission_number": null,
+  "mission_number": 1,
   "mission_slug": "mission-type-page-01MAZPH5",
   "mission_type": "software-dev",
   "purpose_context": "Under an activation, the page of a mission type shows an empty state, says it is not required and links to a page that does not exist, although Charter answered none of that. This mission makes the page show only what Charter answers, for every kind.",
