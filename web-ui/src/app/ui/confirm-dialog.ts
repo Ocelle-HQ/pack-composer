@@ -27,7 +27,7 @@ export interface ConfirmDialogResult {
         <hlm-alert-dialog-header>
           <h2 hlmAlertDialogTitle>{{ title() }}</h2>
           @if (description()) {
-            <p hlmAlertDialogDescription>{{ description() }}</p>
+            <p hlmAlertDialogDescription class="wrap-anywhere">{{ description() }}</p>
           }
         </hlm-alert-dialog-header>
 
