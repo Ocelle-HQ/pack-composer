@@ -126,6 +126,16 @@ describe('RegistrationPage, with the packs a pack builds on', () => {
       expect(text(p.rowButton('foundation'))).toBe('Replace');
     });
 
+    it('are only Preview where another pack holds the id, also where others are missing', async () => {
+      const port = new HoldingFixturePort(['foundation']);
+      port.hold('event-driven', { descriptorPackId: 'D-OTHER' });
+      const p = await open(port);
+      const row = p.rowButton('event-driven').closest('tr')!;
+      expect(Array.from(row.querySelectorAll('button')).map(text)).toEqual(['Preview']);
+      expect(text(row)).toContain('No replacement is offered here.');
+      expect(p.state.lists()?.get(PACKS[5])?.othersMissing).toBe(4);
+    });
+
     it('register at once, without a list, where nothing is missing', async () => {
       const p = await open(new HoldingFixturePort(NAMES.slice(0, -1)));
       expect(text(p.rowButton('event-driven'))).toBe('Register');
@@ -213,7 +223,10 @@ describe('RegistrationPage, with the packs a pack builds on', () => {
   it('says that another pack holds the id when the wanted pack is asked for alone and refused', async () => {
     const port = new HoldingFixturePort(['foundation'], { 'event-driven': { request: refused({ title: 'Precondition Failed', status: 412 }) } });
     port.hold('event-driven', { descriptorPackId: 'D-OTHER' });
-    const p = await listed(port);
+    const p = await open(port);
+    // Its row offers no list; one asked for after a run may still want it.
+    p.state.openList([PACKS[5]]);
+    await p.pass();
     await p.press(p.button('Ask Charter for event-driven alone'));
     const status = p.el.querySelector('app-registration-status');
     expect(text(status)).toContain('Another pack holds the id event-driven and was not replaced. Asking again gives the same refusal while it does. To register this one, first remove the other pack through Charter; the README says how, under "Registering packs".');

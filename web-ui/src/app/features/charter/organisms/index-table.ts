@@ -24,8 +24,9 @@ export interface OpenListIntent {
  * under that id and of that identity, if anything. Registering asks Charter to
  * fetch the archive the index names, checked against its digest; a held pack
  * is replaced only at the revision shown. Where another pack holds the id, the
- * row says so and Charter decides. Where packs it builds on are not held, the
- * row's button opens the list of them instead, and sends nothing.
+ * row says so and offers no replacement, because it would be none; Preview
+ * still asks Charter. Where packs it builds on are not held, the row's button
+ * opens the list of them instead, and sends nothing.
  */
 @Component({
   selector: 'app-index-table',
@@ -104,6 +105,13 @@ export interface OpenListIntent {
                     @if (m.elsewhere.length) {
                       <div>this pack is held as <span class="font-mono">{{ m.elsewhere.join(', ') }}</span></div>
                     }
+                    <div class="mt-1" [id]="'index-other-' + i">
+                      No replacement is offered here.
+                      @if (m.held.revision && assetBaseUrl()) {
+                        Preview asks Charter how it would answer a replacement.
+                      }
+                      The other pack can be removed through Charter's API, not here, if Charter allows it.
+                    </div>
                   } @else {
                     @if (!m.compared) {
                       <div>matched by id only: a descriptor id is missing</div>
@@ -123,12 +131,13 @@ export interface OpenListIntent {
                 <div class="text-muted-foreground font-mono break-all" [title]="'sha256 ' + p.sha256">sha256 {{ p.sha256.slice(0, 12) }}…</div>
               </td>
               <td hlmTd class="whitespace-nowrap text-right">
-                <button type="button" [class]="actionClass" [disabled]="disabled() || !assetBaseUrl()" [attr.aria-label]="'Preview ' + p.name" (click)="intent.emit({ pack: p, dryRun: true })">Preview</button>
-                @let replaces = m?.kind === 'same' || m?.kind === 'other';
-                @if (withOthers(p); as label) {
-                  <button #opener type="button" [class]="actionClass" [disabled]="disabled()" [attr.aria-label]="label + ' ' + p.name" (click)="openList.emit({ pack: p, opener })">{{ label }}</button>
-                } @else {
-                  <button type="button" [class]="actionClass" [disabled]="disabled() || !assetBaseUrl()" [attr.aria-label]="writeLabel(p.name, m?.kind)" (click)="intent.emit({ pack: p, dryRun: false })">{{ replaces ? 'Replace' : 'Register' }}</button>
+                <button type="button" [class]="actionClass" [disabled]="disabled() || !assetBaseUrl()" [attr.aria-label]="'Preview ' + p.name" [attr.aria-describedby]="m?.kind === 'other' ? 'index-other-' + i : null" (click)="intent.emit({ pack: p, dryRun: true })">Preview</button>
+                @if (m?.kind !== 'other') {
+                  @if (withOthers(p); as label) {
+                    <button #opener type="button" [class]="actionClass" [disabled]="disabled()" [attr.aria-label]="label + ' ' + p.name" (click)="openList.emit({ pack: p, opener })">{{ label }}</button>
+                  } @else {
+                    <button type="button" [class]="actionClass" [disabled]="disabled() || !assetBaseUrl()" [attr.aria-label]="(m?.kind === 'same' ? 'Replace held ' : 'Register ') + p.name" (click)="intent.emit({ pack: p, dryRun: false })">{{ m?.kind === 'same' ? 'Replace' : 'Register' }}</button>
+                  }
                 }
               </td>
             </tr>
@@ -160,12 +169,5 @@ export class IndexTable {
     const list = this.lists()?.get(pack);
     if (!list?.othersMissing) return null;
     return `${replacement(list) ? 'Replace' : 'Register'} with ${list.othersMissing} ${list.othersMissing === 1 ? 'other' : 'others'}…`;
-  }
-
-  /** The accessible name of a row's write button: what it replaces, or that it registers. */
-  protected writeLabel(name: string, kind: HeldMatch['kind'] | undefined): string {
-    if (kind === 'same') return `Replace held ${name}`;
-    if (kind === 'other') return `Replace the other pack held as ${name}`;
-    return `Register ${name}`;
   }
 }

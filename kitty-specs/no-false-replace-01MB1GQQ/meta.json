@@ -1,0 +1,16 @@
+{
+  "created_at": "2026-12-29T18:24:25.158430+00:00",
+  "flattened": false,
+  "friendly_name": "No false replace",
+  "mid8": "01MB1GQQ",
+  "mission_id": "01MB1GQQ8483TVBPPGS62J4T00",
+  "mission_number": null,
+  "mission_slug": "no-false-replace-01MB1GQQ",
+  "mission_type": "software-dev",
+  "purpose_context": "A row of the index offers Replace when Charter holds a pack of the same name, even when both descriptor ids are known and differ. The row will say so, offer no write, keep Preview and say what a person can do.",
+  "purpose_tldr": "The Register page no longer offers to replace a pack that is another pack.",
+  "slug": "no-false-replace-01MB1GQQ",
+  "target_branch": "claude/mission-no-false-replace",
+  "topology": "single_branch",
+  "topology_source": "explicit"
+}
