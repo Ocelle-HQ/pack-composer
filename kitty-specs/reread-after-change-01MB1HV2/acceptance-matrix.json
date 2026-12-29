@@ -68,10 +68,10 @@
       "criterion_id": "FR-007",
       "description": "Screen readers hear it once, however many sections are read",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "web-ui/src/app/ui/announced-note.spec.ts, web-ui/src/app/features/charter/organisms/charter-view-frame.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T19:34:38.928660+00:00",
       "notes": "Red proof or break: see red-proof.md"
     },
     {
