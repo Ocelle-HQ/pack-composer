@@ -62,7 +62,7 @@ What Charter stores is good news for #919: the stored files are the uploaded byt
 - By contract, replacing a pack in state `modified` drops the changes made in Charter since, and they cannot be recovered (read in the contract, not tried).
 - A dry run with an old revision gets a bare 412 instead of the full answer.
 - With a reading token, the dry run answers `403 scope_missing`, naming `offering:publish`. After a restart a registration's status is gone (`registration_not_found`).
-- `pack-manifest.yaml` is optional. With it left out, Charter derives the same revision. With it kept, every edit makes it stale and refused.
+- `pack-manifest.yaml` is optional. With it left out, Charter derives the same revision. It lists checksums of the rules, not of `pack.yaml` or `drg/fragment.yaml`: with it kept, Charter refuses the pack once a listed file changed (`manifest_stale`), and accepts a change of `pack.yaml` alone (dry runs of `java` with rc.10). Leaving it out after any change is the simpler rule and is never refused.
 
 ## R4. What a replacement does to activations
 

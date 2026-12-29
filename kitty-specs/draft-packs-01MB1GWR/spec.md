@@ -41,7 +41,7 @@ A person downloads `java` from Open Packs, opens it, corrects one sentence of a 
 5. **Given** a draft, **When** the person looks at any of its pages, **Then** it says that the draft exists only in this tab, how many files changed since it was last saved, and offers to save it.
 6. **Given** a draft is open, **When** the person opens another archive or starts anew, **Then** they are asked first whether to discard the one that is open.
 7. **Given** a saved file, **When** it is opened again, **Then** the draft holds the same files. What cannot be known from the file is said (scenarios 3 and 6 of story 3).
-8. **Given** the saved file is meant for the pack's repository, **When** it is saved, **Then** the page lists the files to delete there: `pack-manifest.yaml` and every file removed or renamed in the draft. Unpacking over a folder deletes nothing, and a manifest left there makes Charter refuse the pack.
+8. **Given** the saved file is meant for the pack's repository, **When** it is saved, **Then** the page lists the files to delete there: `pack-manifest.yaml` and every file removed or renamed in the draft. Unpacking over a folder deletes nothing, and a manifest left there makes Charter refuse the pack once a file it lists has changed.
 9. **Given** a draft opened from a file with changes and an unchanged `pack_version`, **Then** the pack form, the save and the Register step say: "The version is still 3.1.0. Charter refuses other content under a version it holds." The page compares nothing with what Charter holds; it only sees that the field was not changed.
 10. **Given** a draft, **When** the person adds a text file by path, removes or renames one, **Then** the list shows it, and a removal can be taken back until the draft is discarded.
 
