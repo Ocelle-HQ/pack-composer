@@ -5,7 +5,7 @@
 
 ## Summary
 
-The revision and the fingerprint at the top of an activation get the frame that every section has. A heading above it names what is missing, the counts too. When the read of the activation failed for the same reason, the top points to the Document section and does not repeat it.
+The revision and the fingerprint at the top of an activation get the frame that every section has. A heading above it names what is missing, the counts too. When the read of the activation failed for the same reason, the top points to the Document section and does not repeat it. It decides that once both are answered.
 
 ## Technical Context
 
@@ -51,15 +51,20 @@ Not chosen: a frame below the header, across the page. Either the facts move out
 | there, and read again | the facts, without the note "Reading Charter again…". It would move the whole page by a line, twice at each "Read again". Every section below has the note, and screen readers hear it once for the page |
 | failed | heading, reason, button |
 | failed, and read again | the same, with the note above the reason |
-| failed for the same reason as the activation | heading, and "The Document section says why." |
+| failed for the same reason as the activation | heading, and "The Document section says why.", also while both are read again |
+| failed, the activation not yet answered | what was there before: "Loading", the facts, or the failure |
 
 ### Decision: when the reason is not repeated
 
 When the read of the activation, which the Document section shows, failed too and all that is shown of the reason is equal. The section always exists, so the sentence is true whichever section is open. `failedAlike()` in `charter-view.ts` compares status, source, and the problem without `type` and `instance`, which are not shown; the reason of an unavailable view counts only from the host, because only then the frame shows it.
 
+The view for the top, `facts`, is a `linkedSignal` over both reads, as the view of each read is one over its answers. While it waits it keeps what it had. So no order of answers makes a reason appear and go: not when the activation is answered last, and not when it recovers first. The counts come from the same view, so they do not go before the reason is there.
+
+In the case of the same reason the view is ready without data, and the words that point to the Document section are the content of the frame. So the focus lands on words.
+
 Not chosen: to compare with the section that is open. The top would grow and shrink with each change of the tab. To compare with the list in the Effective section: its first read is the same request, so the top would never say why in the case that the issue describes.
 
-If the facts fail before the activation does, the reason stands at the top for that moment. The activation is asked first.
+Accepted: when the activation is answered long after the facts failed, the top says for that long that it loads. The Document section says the same.
 
 ### Decision: the buttons keep their place
 
@@ -67,14 +72,14 @@ A long reason would push "Read again" and "Delete" below it. While the facts are
 
 ### Decision: the State filter
 
-Not changed. It loses its choices with the counts, and the top says that it takes them from there. That it then shows "every state" while the list is filtered by another is repaired by `claude/filter-choices`; doing it here as well would be a conflict.
+Not changed. It loses its choices with the counts. That it then shows "every state" while the list is filtered by another is repaired by `claude/filter-choices`; doing it here as well would be a conflict.
 
 ### Parts
 
 | Point | Change |
 |---|---|
 | `state/charter-view.ts` | `failedAlike(a, b)` |
-| `state/activation.state.ts` | `summaryFailedAlike`, and `facts`, the view for the top |
+| `state/activation.state.ts` | `facts`, the view for the top, and the counts from it |
 | `pages/activation.page.ts` | frame and heading in the header |
 | `docs/architecture.md` | two sentences under "Reading again" |
 
@@ -115,4 +120,4 @@ web-ui/src/app/features/charter/
 - **Relevant requirements**: FR-001 to FR-006
 - **Affected surfaces**: the files above
 - **Sequencing/depends-on**: none
-- **Risks**: `claude/enlarged-text` changes the class of the same list and of the header, `claude/5-graph-view` adds a link beside the buttons, `claude/late-answers` and `claude/mission-focus-while-changing` change the button "Delete" and add a section below the header. All are lines next to these; both sides are kept.
+- **Risks**: `claude/enlarged-text` changes the class of the same list and of the header, `claude/5-graph-view` adds a link beside the buttons, `claude/late-answers` and `claude/mission-focus-while-changing` change the button "Delete", add a section below the header, and import beside this change in `activation.state.ts`. All are lines next to these; both sides are kept.

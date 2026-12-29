@@ -10,7 +10,7 @@ On the base, `b71230f`, in jsdom and in Chromium with made-up answers:
 | the same after "Read again" | revision, fingerprint and counts are gone, nothing in their place |
 | a state is chosen in the State filter, then the same | the filter shows "every state", the list still asks for the chosen one |
 
-`state.summary.view()` is read in two places, both only through `.data`: `activation.page.ts` for the revision and the fingerprint, `summaryEntries` in `activation.state.ts` for the counts and the State filter. No other Charter-backed part of this page stands outside a frame. (The kinds of the Kind filter do; `claude/filter-choices` repairs that.)
+`state.summary.view()` is read in two places, both only through `.data`: `activation.page.ts` for the revision and the fingerprint, `summaryEntries` in `activation.state.ts` for the counts and the State filter. The kinds of the Kind filter stand outside a frame as well; `claude/filter-choices` repairs that. "The packs it builds on" goes when the activation cannot be read, and the Document section says why.
 
 ## Same request
 
@@ -28,4 +28,23 @@ On the base, `b71230f`, in jsdom and in Chromium with made-up answers:
 
 ## Prototype
 
-The change as planned, in a copy of the tree: 170 tests of the base and 11 new ones pass. In Chromium at 1280 and 390 pixels, light and dark: with the facts there, the header is as high as before (70 and 174 pixels) and the tabs stand where they stood (277 and 381). While the facts are read for the first time the header is 56 pixels high, before it was 32, so it grows less when they come. axe reports what it reported before.
+The change as planned, in a copy of the tree: 170 tests of the base and 15 new ones pass. In Chromium at 1280 and 390 pixels, light and dark: with the facts there, the header is as high as before (70 and 174 pixels) and the tabs stand where they stood (277 and 381). While the facts are read for the first time the header is 56 pixels high, before it was 32, so it grows less when they come. axe reports what it reported before.
+
+## Review of the spec and the plan
+
+Two fresh reviewers, one for behaviour and accessibility, one for architecture and the open branches. Both: the right shape, changes needed first.
+
+| Finding | Outcome |
+|---|---|
+| Everything failed, "Read again", the activation recovers before the facts: the big reason appears at the top and goes again | the top waits for both answers; a test |
+| Everything fails, the activation is answered last: the same | the same; a test |
+| When the button goes because the Document section gives the reason, the focus is on an empty box | the words that point there stand in the box; a test |
+| "Charter refused to read them" says nothing when read out alone | it names the facts |
+| No test shows what counts as the same reason | two tests |
+| "Nothing else stands outside a frame" is not true | corrected |
+| "Exactly once on the screen" promises more than this change holds, for example when the kinds fail too | the criterion speaks of the top |
+| A sentence about the State filter is not needed | removed |
+| The State filter shows "every state" while the list is filtered | older; `claude/filter-choices` repairs it |
+| When only the unfiltered read fails on opening, the reason stands at the top and in the Effective section | kept: two parts, two buttons, and the other sections do not say it |
+
+Not proved by them or here: that a running Charter refuses both reads with the same words. When the words differ, both are shown.

@@ -59,13 +59,16 @@ Charter is down, or the token may not read activations. The section that is open
 
 1. **Given** the facts and the activation could not be read for the same reason, **When** the page is shown, **Then** the top names what is missing and points to the Document section, without the reason and without a button of its own.
 2. **Given** the reasons differ, **When** the page is shown, **Then** the top shows its own.
+3. **Given** the answers come in any order, on opening or after "Read again", **When** the page is shown, **Then** no reason appears at the top only to go again.
 
 ### Edge Cases
 
 - The facts are read for the first time, or for another activation: the top says that it is loading, in less space than the facts take.
 - The first read of the list in the Effective section is the same request. When both fail, both say so: they are two parts, each with its own button, and the list is only seen in its section.
-- The State filter has its choices from the counts. Without them it offers "every state" only. The top says where the choices come from. That a chosen state is no longer shown as chosen is the matter of `claude/filter-choices` (pull request 68), which keeps it.
-- The button at the top was pressed, and the new reason is the one the Document section gives: the button goes, and the focus is on the place of the facts, not on the body.
+- The State filter has its choices from the counts. Without them it offers "every state" only, also when the list still asks for another state that was chosen before. That is so today, and `claude/filter-choices` (pull request 68) repairs it.
+- The button at the top was pressed, and the new reason is the one the Document section gives: the button goes, and the focus is on the words that point there, not on the body.
+- The facts failed, and the activation is not answered yet: the top still says that it loads, or shows the facts from before. Which reason stands where is known only when both are answered.
+- Everything failed, and only the Document section is read again, with success: the reason now appears at the top, because nothing else says why the facts are missing. The sections move down.
 - The reason is long, or the window narrow: "Read again" and "Delete" stay beside the name while there is room, and otherwise stand below, as today.
 - The activation is deleted, or a write is made: nothing changes; a write names the revision of the activation, not of the facts.
 
@@ -106,7 +109,7 @@ Charter is down, or the token may not read activations. The section that is open
 ### Measurable Outcomes
 
 - **SC-001**: In 100% of the cases where the facts cannot be read, the top of the page says so in words. — [fix] · no-op passable: no
-- **SC-002**: When nothing of an activation can be read, the reason stands on the screen exactly once, whichever section is open. — [fix] · no-op passable: no
+- **SC-002**: When nothing of an activation can be read, the reason does not stand at the top, in 100% of the orders in which the answers can come. — [fix] · no-op passable: no
 
 ## Assumptions
 
