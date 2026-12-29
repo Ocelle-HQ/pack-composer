@@ -28,10 +28,13 @@ authoritative_surface: web-ui/src/app/features/charter/state/
 create_intent:
 - web-ui/src/app/features/charter/state/registration-run.ts
 - web-ui/src/app/features/charter/state/registration-run.spec.ts
+- web-ui/src/app/features/charter/testing/registration-fixtures.ts
 execution_mode: code_change
 owned_files:
 - web-ui/src/app/features/charter/state/registration-run.ts
 - web-ui/src/app/features/charter/state/registration-run.spec.ts
+- web-ui/src/app/features/charter/testing/registration-fixtures.ts
+- web-ui/src/app/features/charter/testing/index.ts
 role: implementer
 tags: []
 task_type: implement
@@ -67,6 +70,8 @@ What was agreed is sent one by one; the run stops at the first pack that does no
 
 ### T011 – The run
 
+First `testing/registration-fixtures.ts`, beside the shared fixture port and leaving it as it is: a port that extends `FixtureCharterPort` with answers per pack id and one registration id per request, and the six packs of `event-driven` from Open Packs v0.4.0 as an index, with 26-character descriptor ids. WP04 and WP05 use it too.
+
 ```ts
 export type RunEnd = 'completed' | 'refused' | 'noAnswer' | 'stopped';
 export type RunPackState = 'notSentYet' | 'inHand' | 'succeeded' | 'refused' | 'noAnswer' | 'notSent';
@@ -83,6 +88,7 @@ export function registrationRun(
 ): Observable<RegistrationRun>;
 ```
 
+- It emits at once on subscribing, with pack 1 `inHand` and its `inHand` null, and again before each later send: `follow` says nothing until the request is answered.
 - One subscription, no nested ones; unsubscribing sends nothing more.
 - The next pack is sent only on `end: 'succeeded'`. `stopAsked` is looked at before each send, not during.
 - It takes nothing from what is held: the agreed packs are all it knows.

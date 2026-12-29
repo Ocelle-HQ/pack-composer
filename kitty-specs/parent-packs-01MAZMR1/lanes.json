@@ -38,6 +38,8 @@
         "web-ui/src/app/features/charter/state/registration.state.ts",
         "web-ui/src/app/features/charter/state/unheld-packs.spec.ts",
         "web-ui/src/app/features/charter/state/unheld-packs.ts",
+        "web-ui/src/app/features/charter/testing/index.ts",
+        "web-ui/src/app/features/charter/testing/registration-fixtures.ts",
         "web-ui/src/app/ui/loading-indicator.ts"
       ],
       "predicted_surfaces": [],
@@ -45,8 +47,8 @@
       "parallel_group": 0
     }
   ],
-  "computed_at": "2026-12-29T01:22:26.840166+00:00",
+  "computed_at": "2026-12-29T01:22:57.182540+00:00",
   "computed_from": "dependency_graph+ownership",
   "planning_artifact_wps": [],
-  "planning_commit_sha": "44ed5b7fc0ae454469c9ebbaea5472595b5aa524"
+  "planning_commit_sha": "8a56dfd335a10b878bed8d6531c4c94b3432d408"
 }

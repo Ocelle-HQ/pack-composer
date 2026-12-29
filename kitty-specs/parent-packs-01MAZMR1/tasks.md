@@ -28,6 +28,7 @@ WP01 and WP02 can go side by side; the rest follow one another. `registration.st
 | T018 | Announcements | WP04 | |
 | T019 | Every state of the list | WP04 | |
 | T020 | Documents | WP04 | |
+| T025 | Page tests | WP04 | |
 | T021 | Ids of a refusal | WP05 | |
 | T022 | The help below the refusal | WP05 | |
 | T023 | The list for one's own pack | WP05 | |
@@ -93,6 +94,7 @@ T017 Focus (WP04)
 T018 Announcements (WP04)
 T019 Every state of the list (WP04)
 T020 Documents (WP04)
+T025 Page tests (WP04)
 
 **Dependencies**: Depends on WP03
 **Risks**: Several live regions speaking at once; focus on a button that is disabled when the run ends.
