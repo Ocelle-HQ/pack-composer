@@ -50,8 +50,8 @@
       "proof_type": "automated_test",
       "evidence": "research/browser-checks.patch: e2e/top-bar.spec.ts; pictures compared, see research.md",
       "pass_fail": "pass",
-      "verified_by": "claude::reviewer-renata",
-      "verified_at": "2026-12-29T18:57:06.300518+00:00",
+      "verified_by": "claude::implementer-ivan",
+      "verified_at": "2026-12-29T18:57:53.503793+00:00",
       "notes": "A guard: green before and after. Pictures of three pages are the same, pixel for pixel."
     },
     {
