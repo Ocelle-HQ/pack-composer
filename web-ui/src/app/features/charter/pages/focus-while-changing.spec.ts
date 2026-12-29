@@ -58,7 +58,7 @@ describe('The focus while an activation is changed', () => {
     await settle();
   }
 
-  async function open(url: string): Promise<void> {
+  async function open(url: string, more?: () => void): Promise<void> {
     port = new FixtureCharterPort({ packPresets: ok({ items: [{ id: 'starter' }] }) } as never);
     vi.spyOn(port, 'activation').mockImplementation(async () => {
       await reading;
@@ -87,6 +87,7 @@ describe('The focus while an activation is changed', () => {
         });
       });
     }
+    more?.();
     TestBed.configureTestingModule({
       providers: [
         provideRouter(
@@ -207,6 +208,31 @@ describe('The focus while an activation is changed', () => {
     expect(focused()).toBe('Reactivate directive b');
   });
 
+  it('can delete again only once the list is read again that gave the revision', async () => {
+    activation = refused({ title: 'Pack unreadable', status: 500 });
+    let read: (() => void) | undefined;
+    await open('/activations/one', () => {
+      const list = ok({ items: [{ activationId: 'one', revision: 'sha256:aaa' }], unreadable: [] });
+      vi.spyOn(port, 'activations').mockImplementation(async () => {
+        await reading;
+        return list;
+      });
+    });
+    const dialog = () => document.querySelector('hlm-alert-dialog-content');
+    await press(button('Delete'));
+    button('Delete', dialog()!).click();
+    await settle();
+    await vi.waitFor(() => expect(dialog()).toBeNull());
+    reading = new Promise((resolve) => (read = resolve));
+    void answer(NO_ANSWER);
+    await vi.waitFor(() => expect(page().textContent).toContain('it is not known whether the write happened'));
+    expect(says(button('Delete'))).toEqual(HELD);
+    read!();
+    await settle();
+    expect(says(button('Delete'))).toEqual(FREE);
+    expect(sent).toEqual(['deleteActivation']);
+  });
+
   it('stays on "Save packs" when there is nothing left to save, and saves nothing then', async () => {
     await open('/activations/one');
     await choose('Packs');
@@ -292,6 +318,16 @@ describe('The focus while an activation is changed', () => {
     });
   });
 
+  it('stays on the button when its row moves', async () => {
+    await open('/activations/one');
+    await press(button('Exclude directive a'));
+    rows = ['b', 'c', 'a'];
+    excluded = ['a'];
+    await answer(CHANGED);
+    expect(page().querySelector('tbody tr:last-child')!.contains(document.activeElement)).toBe(true);
+    expect(focused()).toBe('Reactivate directive a');
+  });
+
   it('stays in the row when the activation cannot be read again and the buttons go', async () => {
     await open('/activations/one');
     await press(button('Exclude directive b'));
@@ -325,6 +361,15 @@ describe('The focus while an activation is changed', () => {
         expect(document.activeElement?.getAttribute('aria-selected')).toBe('true');
       });
     }
+
+    it('is not given to the tab when nothing had it', async () => {
+      await openNotice(LOCKED);
+      (document.activeElement as HTMLElement).blur();
+      button('Dismiss').click();
+      await settle();
+      expect(path).toEqual([]);
+      expect(focused()).toBe('nothing');
+    });
 
     it('is left alone when it was elsewhere', async () => {
       await openNotice(LOCKED);
