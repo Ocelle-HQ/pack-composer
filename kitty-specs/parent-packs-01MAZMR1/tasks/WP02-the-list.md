@@ -81,11 +81,11 @@ export type ListAction =
   | { kind: 'blocked'; reason: string };  // the wanted pack is held, its revision could not be read
 ```
 
-Follow "Action and precondition" in `data-model.md` line by line, including its order (same, elsewhere, other, none). It takes the `HeldMatch` the state already computes. Do not call `preconditionFor`: it goes by pack id only. Do not compare versions anywhere.
+Follow "Action and precondition" in `data-model.md` line by line, including its order (same, elsewhere, other, none). It takes the `HeldMatch` the state already computes. `ifMatch` is the revision in double quotes, as `preconditionFor` writes it. Do not call `preconditionFor`: it goes by pack id only. Do not compare versions anywhere.
 
 ### T006 – Gather what is missing: the walk, in a commit of its own
 
-One small exported function, documented with the open question of the spec ("Rulings this design is bound by"): given the wanted index entries, the index and what is held, return the entries and ids reached by `depends_on`, stopping at every held pack, each once. By descriptor id; where the index gives none, by the name it gives. It must end on a circle and on duplicate names. Nothing else in the code base follows `depends_on`.
+One small exported function, documented with the open question of the spec ("Rulings this design is bound by"): given the wanted index entries, the index and what is held, return the entries and ids reached by `depends_on`, each once. A wanted pack is walked even when it is held, unless `keepHeld` leaves it alone; the walk stops at every other held pack. Test: the wanted pack is held and its new version builds on one that is not: `create`, then `replace`, `othersMissing` 1. By descriptor id; where the index gives none, by the name it gives. It must end on a circle and on duplicate names. Nothing else in the code base follows `depends_on`.
 
 ### T007 – The list
 
@@ -94,7 +94,6 @@ export interface ListEntry {
   readonly key: string;                 // descriptor id, else name
   readonly pack: IndexPack | null;      // null: not in this index
   readonly name: string | null;
-  readonly asks: readonly { name?: string; range?: string; id?: string }[];
   readonly askedBy: readonly { name: string; range?: string }[];
   readonly match: HeldMatch;
   readonly heldAs: readonly { packId: string; held: HeldPack }[];
@@ -129,7 +128,7 @@ export interface AgreedPack { readonly key: string; readonly name: string; reado
 export function agreed(list: RegistrationList): readonly AgreedPack[];
 ```
 
-Only `create` and `replace` entries, in order, with the precondition of the entry's own action. A test compares, for every row of the data model's table, the action with the precondition that goes out.
+Only `create` and `replace` entries, in order, with the precondition of the entry's own action. One test per row of the data model's table, with the expected precondition written out (`{ ifMatch: '"sha256:p"' }`, `{ ifNoneMatch: '*' }`), not read from the action.
 
 ### T009 – Ranges in the index table
 

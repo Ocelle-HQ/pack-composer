@@ -45,8 +45,8 @@
       "parallel_group": 0
     }
   ],
-  "computed_at": "2026-12-29T01:19:59.875288+00:00",
+  "computed_at": "2026-12-29T01:22:26.840166+00:00",
   "computed_from": "dependency_graph+ownership",
   "planning_artifact_wps": [],
-  "planning_commit_sha": "c422ebfc24fe5ac09472cdad0f9b2d044361e73d"
+  "planning_commit_sha": "44ed5b7fc0ae454469c9ebbaea5472595b5aa524"
 }

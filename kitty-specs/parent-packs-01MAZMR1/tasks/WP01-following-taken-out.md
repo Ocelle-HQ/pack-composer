@@ -98,7 +98,7 @@ export function followRegistration(port: CharterPort, request: RegistrationReque
 
 ### T004 – The status view says "no answer" for what it does not know
 
-In `organisms/registration-status.ts`: when `end` is `noAnswer`, the page's sentence is "No answer: it may or may not be registered. Read what Charter holds before trying again." (for a dry run: "No answer: the result of this preview is not known."), with Charter's problem below it under the context "Charter's answer to the status read" or "Charter's answer to the request", never "Charter refused the request". Keep the existing notes for five reads and ten minutes. No badge carries the page's own words.
+In `organisms/registration-status.ts`: when `end` is `noAnswer`, the page's sentence is "No answer: it is not known how the registration stands; it may or may not be registered. Read what Charter holds before trying again." (`pages/registration.spec.ts` expects its middle part and stays unchanged) (for a dry run: "No answer: the result of this preview is not known."), with Charter's problem below it under the context "Charter's answer to the status read" or "Charter's answer to the request", never "Charter refused the request". Keep the existing notes for five reads and ten minutes. No badge carries the page's own words.
 
 ## Branch Strategy
 
