@@ -17,7 +17,7 @@ One package with three product commits, each green by itself: the boxes (#46), "
 
 **Prompt**: [tasks/WP01-the-boxes-are-the-choice.md](tasks/WP01-the-boxes-are-the-choice.md)
 **Goal**: what is ticked, counted and sent is one thing, whatever the offering lists, also after "Read again" (FR-001 to FR-009).
-**Independent test**: the two new spec files fail on the unfixed code for the reasons they name, and pass with the fix.
+**Independent test**: the three new spec files fail on the unfixed code for the reasons they name, and pass with the fix.
 **Dependencies**: none
 
 T001 A box for every stored root: failing tests, then the chooser, the page and the documentation (WP01)

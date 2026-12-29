@@ -153,7 +153,7 @@ import { ActivationState, type ActivationIntent } from '../state';
           <p class="text-muted-foreground mb-2 text-xs">
             Changing these replaces the activation's document with the same document over other packs. It needs a token with activation:compose.
           </p>
-          <!-- The chooser stands in no @if on an answer: a read that fails would destroy it, and an unsaved choice with it. The frames only hide it. -->
+          <!-- The chooser stays while there are stored packs, whatever a read answers: a failed read must not destroy it, and an unsaved choice with it. The frames only hide it. -->
           <app-charter-view-frame [view]="state.activation.view()" refusedContext="Charter refused to read the activation" (retry)="state.activation.reload()">
             <app-charter-view-frame
               [view]="state.activation.view().refreshing ? { ...state.offering.view(), refreshing: false } : state.offering.view()"

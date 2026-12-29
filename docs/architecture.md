@@ -54,9 +54,9 @@ Rules the code keeps:
   exclude, reactivate, apply a preset, set the packs, delete) maps to exactly one Charter operation. On the Packs tab,
   the pack closures Charter refuses stand above the packs to choose from. Every pack the activation builds on has a box
   there, also one the offering does not list: it is marked as such, and a save sends exactly what is ticked. When the
-  person reads the page again, the packs on offer are read too; a choice that is not saved stays, also when a read
-  fails, or the page says that it starts again because the stored packs changed. A write names the entity tag the page
-  last read (`If-Match`; a create under a chosen id sends `If-None-Match: *`). After a write the
+  person reads the page again, the packs on offer are read too. A choice that is not saved stays, also when a read
+  fails; only when the stored packs changed does it start again from them, and the page says so. A write names the
+  entity tag the page last read (`If-Match`; a create under a chosen id sends `If-None-Match: *`). After a write the
   page reads again; a `412` is reported as stale and never retried. The page offers select or unselect, exclude or
   reactivate, by what the stored document lists; it does not predict whether Charter will allow it.
 - **Registration names a precondition too.** The page reads the revision of each pack Charter holds. A registration

@@ -59,7 +59,7 @@ Its reviewer made 11 breaks of their own; 10 were caught, and the last one touch
 |---|---|---|
 | #47: is still said to have started again when they change once more before the next tick | before the finding was folded | expected 'Packsfoundation4.0.0…' to contain 'The stored packs changed, so your cho…' |
 | #52: says once in the section that Charter is being read again | before the finding was folded | expected 2 to be 1 |
-| guard, #52: says that the choice starts again when other packs are stored after a read that failed | the code before #52 | the section is gone |
+| guard, #52: says that the choice starts again when other packs are stored after a read that failed | the code before #52 | expected 'The packs it builds on Changing these…' to contain 'The stored packs changed, so your cho…' |
 
 ## Green
 
