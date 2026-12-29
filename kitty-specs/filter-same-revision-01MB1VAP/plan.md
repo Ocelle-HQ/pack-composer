@@ -16,7 +16,7 @@ Each time a list is begun, the page compares the marks of its first page with th
 **Target Platform**: browser UI
 **Project Type**: web
 **Performance Goals**: no further request when nothing changed
-**Constraints**: a change elsewhere is never reported; a filter changes nothing but the list
+**Constraints**: while Charter answers, a change elsewhere is not reported after a filter; a filter changes nothing but the list
 **Scale/Scope**: 8 product files (2 new), 1 document, 1 new spec file
 
 ## Charter Check
@@ -78,7 +78,7 @@ The choice of packs that is not saved then stays when the stored packs are the s
 
 The note stands in the tab of the list, below the filters and above the frame of the list. There the person looks after a filter, and the filter does not move when it comes. It looks like the note about a stale write (caution colours, `text-foreground text-sm`, for the contrast) and is said politely by `app-announced-note`:
 
-- Pack: "This pack may have changed while the page was open. The list below and the rest of the page may not match. Read again to bring them together."
+- Pack: "This pack may have changed while the page was open. The list of artefacts and the rest of the page may not match. Read again to bring them together."
 - Activation: "This activation or one of its packs may have changed while the page was open." and the same two sentences.
 
 "Revisions" is not said: when only a pack changed, the revision of the activation is the same.
@@ -101,7 +101,7 @@ The focus stays on the filter: nothing around it is drawn anew. After a press it
 
 ### The base
 
-The code of `claude/mission-one-pack-revision` at `370e350` is taken in. Its `revisionOf` reads the pack for a first page; that read is kept for the page, so the note shares it. Its tests stay as they are: at the first load the facts were not there before the list, so without a fingerprint nothing is asked.
+The code of `claude/mission-one-pack-revision` at `e177463` is taken in (first at `370e350`). Its `revisionOf` reads the pack for a first page; that read is kept for the page, so the note shares it. Its tests stay as they are: at the first load the facts were not there before the list, so without a fingerprint nothing is asked.
 
 `claude/mission-stale-notice-goes` takes the note about a stale write away once the page was read again. Without it that note outlives this button, as it outlives "Read again" today.
 

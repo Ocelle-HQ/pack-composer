@@ -10,7 +10,7 @@
 - **Actor**: a person who looks at a pack or an activation and narrows its list with a filter.
 - **Trigger**: they choose another kind (on an activation also another state) after somebody changed what the page shows.
 - **Outcome**: the new list is shown, the page says that it and the rest of the page may not match, and one button reads everything again.
-- **Rule that always holds**: once the page has compared them, it never shows a list beside facts of another revision without saying so, and never says so because something else changed.
+- **Rule that always holds**: once the page has compared them, it never shows a list beside facts of another revision without saying so, and, while Charter answers, never says so because something else changed.
 
 ## Terms
 
@@ -91,7 +91,7 @@ A person filters while nothing changed, or while a colleague changes a pack that
 - "Load more" and this note both have something to say: both may stand. Either button ends both, once all is read and matches.
 - Another pack or activation is opened on the same page: nothing of the note comes along.
 - After a write, "Read again", or a list that starts over, facts and list are read one after the other: nothing is said for the time in between.
-- Another pack is changed just between the reads of the list and of the facts of a pack, and the facts are the newer ones: the page cannot tell this from a change of its own pack, so the note comes. It says "may". This is the one case in which it comes for a change elsewhere. It cannot come from a filter, where the facts are older than the list.
+- Another pack is changed just between the reads of the list and of the facts of a pack, and the facts are the newer ones: the page cannot tell this from a change of its own pack, so the note comes. It says "may". This can last as long as the facts could not be read. It does not come from a filter, where the facts are older than the list. For a change elsewhere the note comes only here and when the page asks about the pack and Charter does not answer, also after a filter: then the page cannot find out.
 - The source fingerprint is missing. The contract promises it. Then the revision alone decides after a filter, with at most one request for each list begun. When facts and list are read together, nothing is said only because it is missing.
 - The packs stored in the activation were changed, and the person presses "Read again" with a choice of packs that is not saved: the choice starts anew from what is stored, as by the button at the top today.
 
@@ -104,7 +104,7 @@ A person filters while nothing changed, or while a colleague changes a pack that
 | FR-001 | Say it for a pack | As a person, I want to be told when a filtered list and the facts of a pack may not match. | High | Open | [fix] | no |
 | FR-002 | Say it for an activation | As a person, I want to be told the same on an activation, when it or one of its packs changed. | High | Open | [fix] | no |
 | FR-003 | One button | As a person, I want one button there that reads facts and list again. | High | Open | [fix] | no |
-| FR-004 | No false word | As a person, I want to read nothing of this when neither what I look at nor its packs changed, but for the one edge case named above. | High | Open | [ratchet] | yes, paired with FR-001 and FR-002 |
+| FR-004 | No false word | As a person, I want to read nothing of this when neither what I look at nor its packs changed, but for the edge case named above, in which another pack changed, and while Charter answers. | High | Open | [ratchet] | yes, paired with FR-001 and FR-002 |
 | FR-005 | Nothing by itself | As a person, I want a filter to leave the facts, my choice of packs and the revision that a write names as they are. | High | Open | [ratchet] | yes, paired with FR-002 |
 | FR-006 | Filter keeps the focus | As a person with a keyboard, I want the focus to stay on the filter, and the filter to stay in its place. | High | Open | [ratchet] | yes, paired with FR-001 |
 | FR-007 | Focus after the button | As a person with a keyboard, I want the focus to go to the list when the button I pressed is gone, and to stay on it otherwise. | High | Open | [fix] | no |
@@ -134,7 +134,7 @@ A person filters while nothing changed, or while a colleague changes a pack that
 
 - **SC-001**: After a change and a filter, list and facts of different revisions stand on a page without the note only until Charter has answered what the pack's revision is. Today they always do. — [fix] · no-op passable: no
 - **SC-002**: 1 press brings list and facts to one revision, unless Charter changes again meanwhile. — [fix] · no-op passable: no
-- **SC-003**: After a filter, with changes elsewhere only, the note is shown 0 times. — [ratchet] · no-op passable: yes, paired with SC-001
+- **SC-003**: After a filter, with changes elsewhere only and Charter answering, the note is shown 0 times. — [ratchet] · no-op passable: yes, paired with SC-001
 
 ## Assumptions
 
