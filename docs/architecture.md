@@ -108,6 +108,11 @@ A person reads something again with "Read again" or a button in a section; the p
   and so does the reason when the page could not be read before. When rows come, focus that was on the button goes to
   the first of them.
 - **A refusal is not the end.** A refused section can be read again from where it stands, as an unavailable one can.
+- **The facts at the top of an activation say why they are missing.** Its revision, governance fingerprint and counts are
+  one read. When it fails, the reason stands there, with a button for that read alone. When the activation could not be
+  read for the same reason, the Document section gives it, and the top only points there. Which of the two it is, is
+  shown once both are answered; until then the top keeps what it had. Facts that are read again do not say so
+  themselves, because that would move the whole page; the sections below do.
 - **Presets need the packs.** They are read for the packs of an activation. When those could not be read, the presets
   show why, and reading them again starts with the packs.
 

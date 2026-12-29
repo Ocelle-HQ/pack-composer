@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, linkedSignal, signal, type Signal } from '@angular/core';
 
 import { CharterPort } from '../data-access/charter-port';
 import type { EffectiveArtifact, EffectiveArtifactPage } from '../data-access/charter.models';
@@ -6,7 +6,7 @@ import type { PresetList } from '../data-access/charter.models';
 import { ok, type Result } from '../data-access/result';
 import { performIntent, type ActivationIntent, type WriteOutcome } from './activation-editor';
 import { charterResource } from './charter-view';
-import type { CharterView } from './charter-view';
+import { failedAlike, type CharterView } from './charter-view';
 import { pagedList } from './paged-list';
 
 /** The activations Charter stores. */
@@ -67,8 +67,31 @@ export class ActivationState {
   readonly activatableKinds = computed(() =>
     (this.kinds.view().data?.kinds ?? []).filter((k) => k.activatable).map((k) => k.kind),
   );
+  /**
+   * The summary, for the top of the page. When it could not be read, that is
+   * shown once the activation is answered too: for the same reason it is ready
+   * without data, because the document section gives that reason. Ready is not
+   * marked as refreshing: the note would move the whole page, and the sections
+   * below have it.
+   */
+  readonly facts: Signal<CharterView<EffectiveArtifactPage>> = linkedSignal<
+    { id: string | undefined; summary: CharterView<EffectiveArtifactPage>; activation: CharterView<unknown> },
+    CharterView<EffectiveArtifactPage>
+  >({
+    source: () => ({ id: this.activationId(), summary: this.summary.view(), activation: this.activation.view() }),
+    computation: ({ id, summary, activation }, previous) => {
+      if (summary.status === 'loading') return summary;
+      if (summary.status === 'ready') return { ...summary, refreshing: false };
+      if (!summary.refreshing && !activation.refreshing && activation.status !== 'loading') {
+        return failedAlike(summary, activation) ? { status: 'ready' } : summary;
+      }
+      // Until both are answered, what was there before.
+      const before: CharterView<EffectiveArtifactPage> = previous && previous.source.id === id ? previous.value : { status: 'loading' };
+      return before.status === 'ready' || before.status === 'loading' ? before : { ...before, refreshing: summary.refreshing };
+    },
+  });
   /** The states Charter's summary counts, in its order. */
-  readonly summaryEntries = computed(() => Object.entries(this.summary.view().data?.summary ?? {}));
+  readonly summaryEntries = computed(() => Object.entries(this.facts().data?.summary ?? {}));
 
   /** The packs of the closure; the same ids read again are the same packs. */
   private readonly closureIds = computed(() => this.packs.view().data?.packs.map((p) => p.packId), {
