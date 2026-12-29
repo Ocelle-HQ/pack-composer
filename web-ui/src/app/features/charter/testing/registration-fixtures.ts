@@ -1,0 +1,116 @@
+import type {
+  IndexPack,
+  OpenPacksIndexAnswer,
+  PackRegistrationStatus,
+  PackSource,
+  Problem,
+  RegistrationPrecondition,
+} from '../data-access/charter.models';
+import { ok, refused, type Refused, type Result, type Unavailable } from '../data-access/result';
+import { FixtureCharterPort } from './fixture-charter-port';
+
+/** `event-driven` and the packs it builds on, as Open Packs v0.4.0 publishes them. */
+const PACKS: IndexPack[] = [
+  {
+    name: 'foundation', asset: 'foundation-v0.4.0.tar.gz', sha256: 'bf33b982689ebc06e5881de06309de52415573b9fb8a5ec5478c3e98f31b66a8',
+    descriptor_pack_id: '01M75HSYR9S9KPA372PHGT0EX3', version: '4.0.0', level: 'built-in',
+    depends_on: [],
+  },
+  {
+    name: 'testing', asset: 'testing-v0.4.0.tar.gz', sha256: 'b579e5575a1be241c77593e02e2f91ca563f540bcf2e9a980359ab2a0d4d3351',
+    descriptor_pack_id: '01M75PCTC6HS38NX8HJGT26VTP', version: '4.0.0', level: 'built-in',
+    depends_on: [{ descriptor_pack_id: '01M75HSYR9S9KPA372PHGT0EX3', range: '==4.0.0', name: 'foundation' }],
+  },
+  {
+    name: 'writing', asset: 'writing-v0.4.0.tar.gz', sha256: 'dcc5b9a2d4932feec042ae88558aae08b538ec9fa2ab81f04cbf8840fab7217f',
+    descriptor_pack_id: '01M75HSYS69RYRFPB4WCC5AC9D', version: '4.0.0', level: 'built-in',
+    depends_on: [{ descriptor_pack_id: '01M75HSYR9S9KPA372PHGT0EX3', range: '==4.0.0', name: 'foundation' }],
+  },
+  {
+    name: 'refactoring', asset: 'refactoring-v0.4.0.tar.gz', sha256: '90a6b957b7f68bc574d08492fb7428ea496fa35f969e486e796f9847d90041c7',
+    descriptor_pack_id: '01M75PCTD0V3AFZA9EAXDJ894D', version: '4.0.0', level: 'built-in',
+    depends_on: [
+      { descriptor_pack_id: '01M75HSYR9S9KPA372PHGT0EX3', range: '==4.0.0', name: 'foundation' },
+      { descriptor_pack_id: '01M75PCTC6HS38NX8HJGT26VTP', range: '==4.0.0', name: 'testing' },
+    ],
+  },
+  {
+    name: 'architecture', asset: 'architecture-v0.4.0.tar.gz', sha256: '1470d95f1b9a016218901c2fe9e8726a6ee6e670c23dd55d42220e55845242cd',
+    descriptor_pack_id: '01M75PCTDT75M19ZMXHRES4CSJ', version: '4.0.0', level: 'built-in',
+    depends_on: [
+      { descriptor_pack_id: '01M75HSYR9S9KPA372PHGT0EX3', range: '==4.0.0', name: 'foundation' },
+      { descriptor_pack_id: '01M75PCTD0V3AFZA9EAXDJ894D', range: '==4.0.0', name: 'refactoring' },
+      { descriptor_pack_id: '01M75HSYS69RYRFPB4WCC5AC9D', range: '==4.0.0', name: 'writing' },
+    ],
+  },
+  {
+    name: 'event-driven', asset: 'event-driven-v0.4.0.tar.gz', sha256: 'b7d6d7d0ad5a2024c17b307bb38f3fce1cb7ddc8af62e2ac85aed6c3d9b8aa1d',
+    descriptor_pack_id: '01M6MF4FV4FEBPHD67V9PECGTD', version: '4.2.0', level: 'org',
+    depends_on: [{ descriptor_pack_id: '01M75PCTDT75M19ZMXHRES4CSJ', range: '>=4.0,<5', name: 'architecture' }],
+  },
+];
+
+/** The host's answer for an index of these six packs. */
+export const EVENT_DRIVEN_INDEX: OpenPacksIndexAnswer = {
+  source: { kind: 'url', location: 'https://example.test/registration-index-v0.4.0.json' },
+  assetBaseUrl: 'https://example.test/download/v0.4.0',
+  index: { schema_version: 1, tag: 'v0.4.0', packs: PACKS },
+};
+
+/** What Charter says of one registration: a state it is in, or an answer that gives none. */
+export type RegistrationAnswer = { state: string; problem?: Problem } | Refused | Unavailable;
+
+/** Charter's answers for one pack. By default it accepts the request, and the first status read says succeeded. */
+export interface PackAnswers {
+  readonly request?: RegistrationAnswer;
+  /** One for each status read; the last one stands for all later reads. */
+  readonly reads?: readonly RegistrationAnswer[];
+}
+
+type Answers = ConstructorParameters<typeof FixtureCharterPort>[0];
+
+/** The shared fixture port with answers per pack id, and a registration id of its own for each request. */
+export class RegistrationFixturePort extends FixtureCharterPort {
+  private readonly accepted: { packId: string; reads: RegistrationAnswer[] }[] = [];
+
+  constructor(
+    private readonly perPack: Readonly<Record<string, PackAnswers>> = {},
+    answers: Answers = {},
+  ) {
+    super({ openPacksIndex: ok(EVENT_DRIVEN_INDEX), ...answers });
+  }
+
+  override registerFromSource(source: PackSource, dryRun: boolean, precondition: RegistrationPrecondition) {
+    this.calls.push({ method: 'registerFromSource', args: [source, dryRun, precondition] });
+    return this.register(source.packId);
+  }
+
+  override registerFromArchive(packId: string, archive: Blob, contentType: string, dryRun: boolean, precondition: RegistrationPrecondition) {
+    this.calls.push({ method: 'registerFromArchive', args: [packId, archive, contentType, dryRun, precondition] });
+    return this.register(packId);
+  }
+
+  override registration(registrationId: string) {
+    this.calls.push({ method: 'registration', args: [registrationId] });
+    const registration = this.accepted[Number(registrationId.slice(1)) - 1];
+    if (!registration) return Promise.resolve(refused({ title: 'Registration not found', status: 404 }));
+    const { packId, reads } = registration;
+    return Promise.resolve(this.status(registrationId, packId, reads.length > 1 ? reads.shift()! : reads[0]));
+  }
+
+  private register(packId: string) {
+    const { request = { state: 'pending' }, reads = [{ state: 'succeeded' }] } = this.perPack[packId] ?? {};
+    if ('state' in request) this.accepted.push({ packId, reads: [...reads] });
+    return Promise.resolve(this.status(`R${this.accepted.length}`, packId, request, 202));
+  }
+
+  private status(registrationId: string, packId: string, answer: RegistrationAnswer, code = 200): Result<PackRegistrationStatus> {
+    if (!('state' in answer)) return answer;
+    const listed = PACKS.find((p) => p.name === packId);
+    const result = {
+      packId, descriptorPackId: listed?.descriptor_pack_id ?? `D-${packId}`, name: packId, version: listed?.version ?? '1.0.0',
+      revision: `sha256:${packId}`, registrationState: 'registered', outcome: 'created',
+    };
+    return ok({ registrationId, packId, acceptedAt: 't', ...answer, result: answer.state === 'succeeded' ? result : undefined }, code);
+  }
+}
