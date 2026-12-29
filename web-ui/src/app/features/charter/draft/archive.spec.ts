@@ -103,6 +103,11 @@ describe('writeArchive', () => {
     const pack = (size: number) => new Map([['pack.yaml', { bytes: new Uint8Array(size), executable: false }]]);
     const full = await writeArchive(pack(most), '');
     expect(full.ok && (await reasonFor(full.bytes))).toBeUndefined();
+    // What cannot be packed smaller becomes a little larger.
+    const noise = new Uint8Array(most);
+    for (let at = 0; at < most; at += 65_536) crypto.getRandomValues(noise.subarray(at, at + 65_536));
+    const loose = await writeArchive(new Map([['noise', { bytes: noise, executable: false }]]), '');
+    expect(loose.ok ? 'written' : loose.reason).toContain('larger than 32 MiB');
     expect(await writeArchive(pack(most + 1), '')).toEqual({ ok: false, reason: expect.stringContaining('more than 32 MiB when unpacked') });
   }, 30_000);
 });

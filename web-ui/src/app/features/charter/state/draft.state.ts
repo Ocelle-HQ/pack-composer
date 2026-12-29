@@ -29,6 +29,12 @@ const CHANGED_MEANWHILE: ArchiveProblem = {
   reason: 'The draft here was changed or discarded while this archive was read, so nothing was replaced. Choose it again.',
 };
 
+export interface NotSaved {
+  /** The time of day, so that a second failure reads differently. */
+  readonly at: string;
+  readonly reason: string;
+}
+
 /** One file of the draft, as a page shows it. */
 export interface OpenFile {
   readonly path: string;
@@ -89,8 +95,8 @@ export class DraftState {
   });
   readonly busy = signal<'opening' | 'packing' | null>(null);
   readonly refused = signal<RefusedArchive | null>(null);
-  /** Why the last save gave no file; null when it did. */
-  readonly notSaved = signal<string | null>(null);
+  /** When and why the last save gave no file; null when it did. */
+  readonly notSaved = signal<NotSaved | null>(null);
   /** The last thing that happened, for the one announcer of each page. */
   readonly news = signal('');
   /** Whether the page still shows what was handed over. Until the person hides it, so that nothing moves while they type. */
@@ -189,8 +195,9 @@ export class DraftState {
   }
 
   private sayNotSaved(reason: string): void {
-    this.notSaved.set(reason);
-    this.news.set(`The draft was not saved. ${reason}`);
+    const at = clock(new Date());
+    this.notSaved.set({ at, reason });
+    this.news.set(`The draft was not saved at ${at}. ${reason}`);
   }
 
   private of<T>(look: (draft: Draft) => T, none: T): T {

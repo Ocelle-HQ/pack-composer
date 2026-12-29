@@ -194,21 +194,28 @@ describe('the drafts area', () => {
     }
   });
 
-  it('shows and announces that a save failed, and that the draft is still here', async () => {
-    await open();
-    type((t) => t.replace('1.0.0', '1.1.0'));
-    vi.stubGlobal('CompressionStream', undefined);
-    button('Save as a file').click();
-    await until(() => text().includes('The draft was not saved'));
-    expect(el().querySelector('app-draft-bar section')!.textContent!.replace(/\s+/g, ' ')).toContain(
-      'The draft was not savedThe browser could not make the file. The draft is still here, in this browser tab only.',
-    );
-    expect(el().querySelector('[role=status]')!.textContent).toBe('The draft was not saved. The browser could not make the file.');
-    expect(text()).toContain('1 file changed since you opened it.');
-    vi.unstubAllGlobals();
-    button('Save as a file').click();
-    await until(() => text().includes('was handed to the browser'));
-    expect(text()).not.toContain('was not saved');
+  it.each(['/drafts/content', '/drafts'])('shows and announces on %s each time a save failed, and that the draft is still here', async (page) => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 0, 1, 9, 5, 7) });
+    try {
+      await open();
+      type((t) => t.replace('1.0.0', '1.1.0'));
+      await harness.navigateByUrl(page);
+      vi.stubGlobal('CompressionStream', undefined);
+      for (const second of [7, 8]) {
+        vi.setSystemTime(new Date(2026, 0, 1, 9, 5, second));
+        button('Save as a file').click();
+        await until(() => text().includes(`The draft was not saved at 09:05:0${second}`));
+        expect(text()).toContain('The browser could not make the file. The draft is still here, in this browser tab only.');
+        expect(el().querySelector('[role=status]')!.textContent).toBe(`The draft was not saved at 09:05:0${second}. The browser could not make the file.`);
+      }
+      expect(text()).toContain('1 file changed since you opened it.');
+      vi.unstubAllGlobals();
+      button('Save as a file').click();
+      await until(() => text().includes('was handed to the browser'));
+      expect(text()).not.toContain('was not saved');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('does not say that the manifest is missing when it is not', async () => {

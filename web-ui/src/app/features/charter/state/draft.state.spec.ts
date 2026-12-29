@@ -177,13 +177,28 @@ describe('DraftState', () => {
     breaks('CompressionStream');
     await state.handOver();
     expect(handed).toEqual([]);
-    expect(state.notSaved()).toBe('The browser could not make the file.');
-    expect(state.news()).toBe('The draft was not saved. The browser could not make the file.');
+    expect(state.notSaved()!.reason).toBe('The browser could not make the file.');
+    expect(state.news()).toMatch(/^The draft was not saved at \d\d:\d\d:\d\d\. The browser could not make the file\.$/);
     expect(state.unsaved()).toBe(1);
     expect(state.busy()).toBeNull();
     vi.unstubAllGlobals();
     await state.handOver();
     expect(handed).toHaveLength(1);
+    expect(state.notSaved()).toBeNull();
+  });
+
+  it('says nothing of a failed save once the draft is discarded, be it before or after the failure', async () => {
+    const pack = await archive();
+    await state.open(pack);
+    breaks('CompressionStream');
+    const packing = state.handOver();
+    state.discard();
+    await packing;
+    expect([state.notSaved(), state.news()]).toEqual([null, '']);
+    await state.open(pack);
+    await state.handOver();
+    expect(state.notSaved()).not.toBeNull();
+    state.discard();
     expect(state.notSaved()).toBeNull();
   });
 
@@ -203,7 +218,7 @@ describe('DraftState', () => {
     state.edit('README.md', 'x'.repeat(MAX_BYTES));
     await state.handOver();
     expect(handed).toEqual([]);
-    expect(state.notSaved()).toBe('It would hold more than 32 MiB when unpacked, which neither this page nor Charter opens.');
+    expect(state.notSaved()!.reason).toBe('It would hold more than 32 MiB when unpacked, which neither this page nor Charter opens.');
     expect(state.unsaved()).toBe(1);
   }, 30_000);
 

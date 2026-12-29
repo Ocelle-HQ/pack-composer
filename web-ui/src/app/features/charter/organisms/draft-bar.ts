@@ -4,6 +4,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 import { ConfirmDialog } from '../../../ui';
 import type { Draft } from '../draft/draft-files';
+import type { NotSaved } from '../state/draft.state';
 
 /**
  * Which draft this is, that it is only in this tab, how much of it is in no
@@ -31,10 +32,10 @@ import type { Draft } from '../draft/draft-files';
 
     <p class="sr-only" role="status">{{ news() }}</p>
 
-    @if (notSaved(); as reason) {
+    @if (notSaved(); as n) {
       <section class="border-destructive/40 bg-destructive/5 rounded-md border p-4 text-sm" aria-labelledby="draft-not-saved">
-        <h2 id="draft-not-saved" class="text-destructive font-semibold">The draft was not saved</h2>
-        <p class="mt-1">{{ reason }} The draft is still here, in this browser tab only.</p>
+        <h2 id="draft-not-saved" class="text-destructive font-semibold">The draft was not saved at {{ n.at }}</h2>
+        <p class="mt-1">{{ n.reason }} The draft is still here, in this browser tab only.</p>
       </section>
     }
 
@@ -79,8 +80,8 @@ export class DraftBar {
   readonly busy = input(false);
   /** What to announce. The page has no other announcer. */
   readonly news = input('');
-  /** Why the last save gave no file. */
-  readonly notSaved = input<string | null>(null);
+  /** When and why the last save gave no file. */
+  readonly notSaved = input<NotSaved | null>(null);
   /** Whether to show what was handed over. */
   readonly telling = input(false);
   readonly save = output<void>();
