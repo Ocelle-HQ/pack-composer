@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 
-import { AppBreadcrumb, ConfirmDialog, StructuredValue } from '../../../ui';
+import { AppBreadcrumb, ConfirmDialog, EmptyState, StructuredValue } from '../../../ui';
 import {
   CharterViewFrame,
   EffectiveTable,
@@ -24,6 +24,7 @@ import { ActivationState, type ActivationIntent } from '../state';
     AppBreadcrumb,
     CharterViewFrame,
     ConfirmDialog,
+    EmptyState,
     PackChooser,
     PresetApply,
     RefusedClosures,
@@ -155,24 +156,26 @@ import { ActivationState, type ActivationIntent } from '../state';
             </p>
             <app-charter-view-frame
               [view]="state.offering.view()"
-              emptyMessage="Charter holds no packs to build on yet."
               refusedContext="Charter refused to read the offering"
               (retry)="state.offering.reload()"
             >
               @if (state.offering.view().data; as offering) {
                 @if (offering.refusedClosures?.length) {
                   <app-refused-closures class="mb-4" [closures]="offering.refusedClosures!" />
+                } @else if (!offering.packs.length) {
+                  <app-empty-state class="mb-4" message="Charter holds no packs to build on yet." />
                 }
-                @if (offering.packs.length) {
-                  <app-pack-chooser
-                    [packs]="offering.packs"
-                    [initial]="state.rootPackIds()"
-                    legend="Build on"
-                    submitLabel="Save packs"
-                    [disabled]="!state.canWrite()"
-                    (choose)="act({ type: 'setPacks', packIds: $event })"
-                  />
-                }
+              }
+              <!-- Not inside the answer above: a failed read of the offering would take the chooser, and an unsaved choice, away. -->
+              @if (state.offering.view().data?.packs?.length || state.rootPackIds().length) {
+                <app-pack-chooser
+                  [packs]="state.offering.view().data?.packs ?? []"
+                  [initial]="state.rootPackIds()"
+                  legend="Build on"
+                  submitLabel="Save packs"
+                  [disabled]="!state.canWrite()"
+                  (choose)="act({ type: 'setPacks', packIds: $event })"
+                />
               }
             </app-charter-view-frame>
           </section>

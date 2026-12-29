@@ -1,27 +1,36 @@
 import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
+import { ToneBadge } from '../../../ui';
 import type { OfferingPack } from '../data-access/charter.models';
 
 /**
  * Choose the packs an activation builds on, from the offering, in the order
  * Charter lists them. Choosing a pack brings what it depends on into the
  * closure; Charter, not this list, works that out.
+ *
+ * What is ticked is what is submitted: a stored pack that the offering does
+ * not list has a box too, marked as such, and so has a pack the person touched
+ * before it left the offering.
  */
 @Component({
   selector: 'app-pack-chooser',
-  imports: [HlmButtonImports],
+  imports: [HlmButtonImports, ToneBadge],
   host: { class: 'block' },
   template: `
     <fieldset class="flex flex-col gap-1" [disabled]="disabled()">
       <legend class="mb-2 text-sm font-medium">{{ legend() }}</legend>
-      @for (p of packs(); track p.packId) {
+      @for (box of boxes(); track box.packId) {
         <label class="hover:bg-muted flex items-center gap-2 rounded px-1 py-0.5 text-sm">
-          <input type="checkbox" [checked]="chosen().has(p.packId)" (change)="toggle(p.packId)" />
-          <span class="font-mono">{{ p.packId }}</span>
-          <span class="text-muted-foreground font-mono text-xs">{{ p.version }}</span>
-          @if (p.level) {
-            <span class="text-muted-foreground text-xs">{{ p.level }}</span>
+          <input type="checkbox" [checked]="chosen(box.packId)" (change)="toggle(box.packId)" />
+          <span class="font-mono">{{ box.packId }}</span>
+          @if (box.offered; as p) {
+            <span class="text-muted-foreground font-mono text-xs">{{ p.version }}</span>
+            @if (p.level) {
+              <span class="text-muted-foreground text-xs">{{ p.level }}</span>
+            }
+          } @else {
+            <app-tone-badge label="not in the offering" tone="caution" />
           }
         </label>
       }
@@ -45,12 +54,19 @@ export class PackChooser {
   /** The packs chosen, in order. Not named `submit`: a native submit event would reach that binding too. */
   readonly choose = output<string[]>();
 
-  protected readonly chosen = linkedSignal(() => new Set(this.initial()));
-  /** The chosen packs: those already in the document first, in its order, then the others in Charter's order. */
+  /** Whether each stored pack, and each other pack the person touched, is chosen. */
+  private readonly choice = linkedSignal<ReadonlyMap<string, boolean>>(() => new Map(this.initial().map((id) => [id, true])));
+  /** The offering in Charter's order, then the packs of the choice it does not list. */
+  protected readonly boxes = computed(() => {
+    const packs = this.packs();
+    const listed = new Set(packs.map((p) => p.packId));
+    const unlisted = [...this.choice().keys()].filter((id) => !listed.has(id));
+    return [...packs.map((p) => ({ packId: p.packId, offered: p })), ...unlisted.map((packId) => ({ packId, offered: null }))];
+  });
+  /** The chosen packs: those already in the document first, in its order, then the others in the order of the boxes. */
   protected readonly ordered = computed(() => {
-    const chosen = this.chosen();
-    const kept = this.initial().filter((id) => chosen.has(id));
-    const added = this.packs().map((p) => p.packId).filter((id) => chosen.has(id) && !kept.includes(id));
+    const kept = this.initial().filter((id) => this.chosen(id));
+    const added = this.boxes().map((b) => b.packId).filter((id) => this.chosen(id) && !kept.includes(id));
     return [...kept, ...added];
   });
   protected readonly changed = computed(() => {
@@ -60,12 +76,11 @@ export class PackChooser {
     return a.length !== b.length || a.some((id, i) => id !== b[i]);
   });
 
+  protected chosen(packId: string): boolean {
+    return this.choice().get(packId) ?? false;
+  }
+
   protected toggle(packId: string): void {
-    this.chosen.update((set) => {
-      const next = new Set(set);
-      if (next.has(packId)) next.delete(packId);
-      else next.add(packId);
-      return next;
-    });
+    this.choice.update((choice) => new Map(choice).set(packId, !choice.get(packId)));
   }
 }

@@ -80,7 +80,7 @@ describe('The packs an activation can build on', () => {
   });
 });
 
-describe('A pack an activation builds on that has no box', () => {
+describe('A pack an activation builds on that is not on offer', () => {
   afterEach(() => TestBed.resetTestingModule());
 
   it.each([
@@ -94,7 +94,7 @@ describe('A pack an activation builds on that has no box', () => {
       config,
     });
     const labels = Array.from(chooser()!.querySelectorAll('label'));
-    expect(labels.map((l) => l.querySelector('span')!.textContent)).toEqual(['foundation', 'python']);
+    expect(labels.map((l) => l.querySelector('span')!.textContent)).toEqual(['foundation', 'python', 'java']);
     labels[1].querySelector('input')!.click();
     await settle();
     chooser()!.querySelector('button')!.click();
