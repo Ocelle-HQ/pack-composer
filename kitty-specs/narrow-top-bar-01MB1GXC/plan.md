@@ -21,7 +21,7 @@ The row in the bar may wrap, in the order it has. The bar stays fixed to the top
 ## Charter Check
 
 - PC-007 (accessible): repairs 1.4.10 Reflow for the bar and the tabs, and 2.4.11 Focus Not Obscured.
-- PC-009 (prove the test): shown red and green in the trial merge with 22. The check cannot run on `main` alone, so the suite has no failing test for these fixes until 22 is in. That needs the operator's exception; `landing-review.md` holds the state of that question.
+- PC-009 (prove the test): shown red and green in the trial merge with 22. The check cannot run on `main` alone, so the suite has no failing test for these fixes until 22 is in. The operator granted the exception for this; see `landing-review.md`.
 - PC-014: no new dependency. PC-015: the smallest change that works. No violation.
 - PC-010: no document describes how the bar behaves, so none changes.
 

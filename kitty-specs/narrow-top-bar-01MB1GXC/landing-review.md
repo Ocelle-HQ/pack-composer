@@ -20,4 +20,4 @@ axe, the dark theme, other browsers, and the paginated list as it renders. The m
 
 The project charter asks for a test in the suite that fails without the fix. The browser checks of this mission need the runner that pull request 22 brings, so they wait as `research/browser-checks.patch`. They were shown red and green in a trial merge.
 
-**State: the operator has been asked. No answer yet, so no exception is granted.**
+**State: granted by the operator on 2026-12-29.** Asked whether this fix may land before its browser checks can run in the project, with the checks added once pull request 22 is merged, the operator answered yes. The answer was given to the session that coordinates the missions and passed on from there.
