@@ -5,7 +5,7 @@
 
 ## Summary
 
-Two repairs, a commit each. **The section**: the frame of the sections sees that its button is about to go with the focus on it, and puts the focus on the section, or on the button that asks again now. **The later page**: a list keeps the reason of a failed later page, marked as refreshing, while that page is read again; "Load more" stands inside the frame that shows the reason, so only one of the two buttons is there; and the page tells the frame that the first new row takes the button's place.
+Two repairs, a commit each. **Sections (#62)**: the frame of the sections sees that its button is about to go with the focus on it, and puts the focus on the section, or on the button that asks again now. **Later pages (#62, #63)**: what stands below a paged list becomes one organism for both pages. It has one button, which stays while the page is read, also after a failure with the reason, and it sends the focus to the first new row.
 
 ## Technical Context
 
@@ -16,8 +16,8 @@ Two repairs, a commit each. **The section**: the frame of the sections sees that
 **Target Platform**: browser UI
 **Project Type**: web
 **Performance Goals**: no more requests than before
-**Constraints**: one repair of the focus, in the frame
-**Scale/Scope**: 6 product files, 1 document, 3 new spec files
+**Constraints**: no page repairs the focus
+**Scale/Scope**: 7 product files changed, 2 new, 1 document, 4 new spec files
 
 ## Charter Check
 
@@ -26,7 +26,7 @@ Two repairs, a commit each. **The section**: the frame of the sections sees that
 - PC-006: the state knows no element, the organism calls no service; pages connect the two.
 - PC-007: the focus is never lost, and is visible where it lands.
 - PC-009, PC-010: red-first tests; `docs/architecture.md` in the same commit.
-- PC-015: one repair for all sections, none per page.
+- PC-015: one repair for all sections and one for both lists, none per page.
 
 No violations.
 
@@ -36,31 +36,40 @@ No violations.
 
 | What came | Where to | Why |
 |---|---|---|
-| the content of a section, or "nothing here" | the section (the frame's own element) | it stands where the button stood, every section has it, and Tab goes on into the content. Headings stand sometimes in the content, sometimes above it, sometimes nowhere |
+| the content of a section, or "nothing here" | the section (the frame's own element), named "Charter's answer" | it stands where the button stood, every section has it, and Tab goes on into the content. Headings stand sometimes in the content, sometimes above it, sometimes nowhere |
 | another failure with another button | that button | it does the same |
-| new rows of a list | the link of the first new row | it stands exactly where the reason stood. Below the list, Tab would lead past all new rows, and the focus could be out of sight |
-| a later page without rows | the frame below the list | "Load more" is in it when there is more |
+| new rows of a list | the first link in the first new row | it stands exactly where the reason stood. Below the list, Tab would lead past all new rows, and the focus could be out of sight |
+| a later page without rows | "Load more", or else the end of the list, by that name | it stands where the button stood |
+| nothing for the whole list after all | the section around it | the place below the list is gone |
 
-`focus({ preventScroll: true })`: the person may have scrolled on. The section gets `tabindex="-1"` only when the focus is put there, so that a click on text elsewhere does not take the focus. Its outline is the browser's, which shows for the keyboard only.
+`focus({ preventScroll: true })`: the person may have scrolled on. A section gets `tabindex="-1"`, a role and a name only once the focus is put there. After that a click on its text focuses it, which does no harm and shows no outline. The outline is the browser's, which shows for the keyboard only.
 
 ### Decision: how the frame knows
 
-An effect on `view` runs before Angular draws the answer, while the button is still there. Only if the button has the focus at that moment does it look again after the drawing, and moves the focus only if it is on the body then. So whoever moved the focus in between keeps it, and it cannot move twice: the Register page of open branches checks for the body as well. This is the way of `organisms/kind-filter.ts` on `claude/filter-choices`.
+An effect on `view` runs before Angular draws the answer, while the button is still there. Only if the button has the focus at that moment does it look again after the drawing, and moves the focus only if it is on the body then. So whoever moved the focus in between keeps it. The Register page of open branches checks for the body as well, so there it moves once. The page of relations on `claude/5-graph-view` does not check: there it goes on to the page's heading, as that branch wants. Whichever branch lands second adds that check. This is the way of `organisms/kind-filter.ts` on `claude/filter-choices`.
 
-Not chosen: a repair in each page, as on the Register page, for some fifteen sections. A shared function for frame and Kind filter: the filter is on another open branch and sends the focus to its select; two short effects are simpler than one with options.
+Not chosen: a repair in each page, as on the Register page, for some fifteen sections. A shared function for frame and Kind filter: the filter is on another open branch and sends the focus to its select.
+
+### Decision: what stands below a list
+
+`app-later-page` shows either "Load more", with "Loading" beside it while the page is read, or the frame with the reason and its button. It outlives both buttons, so it can move the focus when either goes, and when "Load more" stays but rows have come.
+
+Not chosen: "Load more" inside the frame, the first prototype. A frame hides its content while it loads, so the first press would still lose the button. A repair in both pages would stand there twice.
 
 ### Parts
 
 | Point | Change |
 |---|---|
-| `paged-list.ts` | `loadMore()` after a failure marks the view of the later page as refreshing instead of replacing it; no second request and no "more" meanwhile. `lastPageStart()` gives the index of the first item of the latest later page |
-| Pages of a pack and of an activation | the frame of the later page is always there, ready when there is nothing to say, and "Load more" is its content. A frame shows its content only when ready, so there is one button |
-| Frame | the effect above; `landing`, a function that names another place for the focus; `readAgainLabel`, the words on the button of a refused section |
-| Tables of artefacts | `link(row)` gives the link of a row |
+| `paged-list.ts` | `loadMore()` after a failure marks the view of the later page as refreshing instead of replacing it; no second request meanwhile. `lastPageStart()` gives the index of the first item of the latest later page, and `null` once the list is read anew |
+| `later-page.ts` | new, as above |
+| `focus-part.ts` | new: puts the focus on a part of the page, with a name |
+| Frame | the effect; `readAgainLabel`, the words on the button of a refused section |
+| Tables of artefacts | `linkIn(row)` gives the first link in a row. By row, not by link: on `claude/readable-links` an artefact can be without one |
+| Pages of a pack and of an activation | use `app-later-page` and tell it which row is new |
 
 The button of a refused later page says "Load more", not "Read it again": that page was never read. Tests of an open branch press that name.
 
-`moreView()` is `null` after success and `hasMore()` is true after a failure, as before: tests of an open branch hold both.
+`moreView()` is `null` after success, and `hasMore()` is true after a failure and false while a page is read, as before: tests of an open branch hold all three.
 
 ## Project Structure
 
@@ -83,10 +92,12 @@ web-ui/src/app/features/charter/
 ├── organisms/
 │   ├── charter-view-frame.ts
 │   ├── charter-view-frame-focus.spec.ts    # new
-│   ├── artifact-table.ts, effective-table.ts
+│   ├── later-page.ts, later-page.spec.ts   # new
+│   ├── focus-part.ts                       # new
+│   ├── artifact-table.ts, effective-table.ts, index.ts
 ├── pages/
 │   ├── pack.page.ts, activation.page.ts
-│   └── ask-again.spec.ts                   # new
+│   └── later-page.spec.ts                  # new
 └── state/
     ├── paged-list.ts
     └── paged-list-again.spec.ts            # new
@@ -104,10 +115,10 @@ web-ui/src/app/features/charter/
 - **Sequencing/depends-on**: none
 - **Risks**: every section stands in this frame; jsdom keeps focus where a browser drops it, so Chromium is asked as well.
 
-### IC-02 — A later page is asked for again in place
+### IC-02 — A later page is asked for in place
 
-- **Purpose**: the reason and one button stay, and the first new row takes the focus.
-- **Relevant requirements**: FR-001 to FR-003
-- **Affected surfaces**: `state/paged-list.ts`, both pages, both tables, the frame's `landing` and `readAgainLabel`, `docs/architecture.md`
+- **Purpose**: one button and the reason stay, and the first new row takes the focus.
+- **Relevant requirements**: FR-001 to FR-003, FR-005, FR-006
+- **Affected surfaces**: `state/paged-list.ts`, `organisms/later-page.ts`, both pages, both tables, the frame's `readAgainLabel`, `docs/architecture.md`
 - **Sequencing/depends-on**: IC-01
-- **Risks**: `claude/explorer-fixes` changes the lines next to these in three files; the merge keeps both sides.
+- **Risks**: open branches change lines next to these: `claude/explorer-fixes` in both pages and `paged-list.ts`, `claude/5-graph-view` in the imports of a page. Both sides are kept.

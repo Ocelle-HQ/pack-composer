@@ -7,6 +7,7 @@ In Chromium with mocked answers and in jsdom, on the mission branch of `claude/r
 | Case | Focus while it is read | Focus after the answer | Next Tab |
 |---|---|---|---|
 | later page, asked for again | body; reason and button gone | body | "Load more" below all 30 new rows; the page jumps there |
+| later page, first press, nothing fails | body; button gone | body | "Load more" below all 30 new rows |
 | section, asked again | on the button | body | the first link of the section |
 
 ## Who asks again, and who repairs the focus
@@ -14,14 +15,34 @@ In Chromium with mocked answers and in jsdom, on the mission branch of `claude/r
 - Every section uses `app-charter-view-frame` with a `(retry)`: some fifteen places on ten pages. A paged list uses a second frame for its later pages, on the pages of a pack and of an activation.
 - `claude/filter-choices`, `organisms/kind-filter.ts`: its own button outside any frame; focus to the select. No overlap.
 - `claude/18-registration-display` and what is built on it, `pages/registration.page.ts`: a frame inside the page's own `@switch`. When the holdings are read the page removes the whole frame, so the frame's effect never runs, and the page moves the focus to its heading. Its index stands in an ordinary frame. Both sides move only focus that is on the body.
-- `claude/5-graph-view` moves the focus after a navigation, not after a read.
+- `claude/5-graph-view`, `pages/relations.page.ts`: `handFocusOn()` moves the focus to the page's heading when the focused element is gone, also after a read, and does not check for the body. Merged, the focus goes to the section and at once on to the heading.
 
 ## What open branches hold
 
 - `claude/16-test-gaps` tests both lists: a refused later page is asked for by a button named "Load more", an unavailable one by "Try again"; `moreView()` is `null` after success; `hasMore()` is true after a failure and false while a page is read.
 - `claude/explorer-fixes` wraps both tables in an `@if` right above the later page, and changes the line that adds the rows.
-- `claude/8-parent-packs` gives the frame a `retryLabel` for the unavailable state.
+- `claude/readable-links` shows an artefact without a link when Charter gives none.
+- `claude/18-registration-display` and `claude/8-parent-packs` give the frame a `retryLabel` for the unavailable state.
 
 ## Prototype
 
-A prototype of the plan passed all 101 tests and the new ones, and gave in Chromium: reason, note, button and focus stay while it is read; then the focus is on the first new row, in view, without scrolling, and Tab goes to the second.
+In Chromium, for a later page that is refused and one that is unavailable, for a first press, and for sections: note, reason, button and focus stay while it is read; then the focus is on the first new row, in view, without scrolling, and Tab goes to the second. In a section it is on the section, and Tab goes to its first link.
+
+## Review of the spec and the plan
+
+Two fresh reviewers, one for behaviour and accessibility, one for architecture and the open branches. Both: sound, with these findings.
+
+| Finding | Outcome |
+|---|---|
+| The list is read anew while a later page is asked for: the focus went to an old row, and could end on the body | `lastPageStart()` is `null` then; an edge case and a test |
+| Nothing came and there is no more: the focus was on an empty box without a name | it is named "End of the list" |
+| A focused section has no role and no name | role `group` and a name, given with the focus |
+| The Chromium script answered "unavailable" in a way that counts as refused | corrected and run again |
+| "Pressed twice: one request" is not true of sections | the edge case speaks of later pages |
+| Why `tabindex` comes late was put too strongly | corrected |
+| On a very small window the new row can be under the top bar | accepted, written down |
+| The focus moves twice on the page of relations of `claude/5-graph-view` | corrected here, reported to the orchestrator |
+| An empty list that ends empty loses the focus, once merged with `claude/explorer-fixes` | the section takes it; a test |
+| Merge notes incomplete | completed |
+
+The first press of "Load more" (#63) joined the scope after that review. The plan changed for it: "Decision: what stands below a list". The review of the tasks covers it.
