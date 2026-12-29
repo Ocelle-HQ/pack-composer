@@ -155,6 +155,17 @@ curl -X DELETE -H "Authorization: Bearer $(cat charter.token)" -H 'If-Match: *' 
 while another pack, an activation or another pack's artefact still depends on the pack, and names them; remove those
 first.
 
+**Packs in an older descriptor format.** While Charter holds one, it does not say what it holds, and the Register page
+can send nothing: it shows Charter's refusal, which names the pack. Register the new release over each such pack, one by
+one, a pack before those that build on it, as the refusal says. That too is done through Charter:
+
+```bash
+curl -X PUT -H "Authorization: Bearer $(cat charter.token)" -H 'Content-Type: application/gzip' \
+  --data-binary @<archive>.tar.gz http://127.0.0.1:18080/api/v1/packs/<packId>
+```
+
+Charter answers with a `registrationId`; `/api/v1/pack-registrations/<registrationId>` says how it ended.
+
 ### Working on the web UI
 
 Start the host as above, then run `npm start` in `web-ui`. The development server on `http://localhost:4200/`
