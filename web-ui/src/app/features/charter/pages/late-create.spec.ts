@@ -20,6 +20,8 @@ describe('An activation that Charter creates late', () => {
   let fail: () => void;
 
   const router = () => TestBed.inject(Router);
+  const page = () => harness.fixture.nativeElement as HTMLElement;
+  const createButton = () => Array.from(page().querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Create activation');
 
   beforeEach(async () => {
     arrive = undefined;
@@ -31,7 +33,14 @@ describe('An activation that Charter creates late', () => {
         provideRouter([
           { path: 'new', component: NewActivationPage },
           { path: 'packs', component: Elsewhere },
-          { path: 'slow', loadComponent: () => new Promise<typeof Elsewhere>((resolve, reject) => ((arrive = () => resolve(Elsewhere)), (fail = () => reject(new Error('not loaded'))))) },
+          {
+            path: 'slow',
+            loadComponent: () =>
+              new Promise<typeof Elsewhere>((resolve, reject) => {
+                arrive = () => resolve(Elsewhere);
+                fail = () => reject(new Error('not loaded'));
+              }),
+          },
           { path: 'activations/:activationId', component: Elsewhere },
         ]),
         provideSpartanHlm(),
@@ -40,11 +49,9 @@ describe('An activation that Charter creates late', () => {
     });
     harness = await RouterTestingHarness.create('/new');
     await settle();
-    const page = harness.fixture.nativeElement as HTMLElement;
-    const button = Array.from(page.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Create activation');
-    page.querySelector<HTMLInputElement>('input[type="checkbox"]')?.click();
+    page().querySelector<HTMLInputElement>('input[type="checkbox"]')?.click();
     await settle();
-    button!.click();
+    createButton()!.click();
     await settle();
     expect(create).toHaveBeenCalledTimes(1);
     vi.spyOn(router(), 'navigate');
@@ -76,6 +83,18 @@ describe('An activation that Charter creates late', () => {
     arrive!();
     await way;
     expect(router().url).toBe('/slow');
+  });
+
+  it('is not created a second time while the page they asked for is still loading', async () => {
+    const way = harness.navigateByUrl('/slow');
+    await vi.waitFor(() => expect(arrive).toBeDefined());
+    expect(createButton()!.disabled).toBe(true);
+    created();
+    await new Promise((resolve) => setTimeout(resolve));
+    TestBed.tick();
+    expect(createButton()!.disabled).toBe(true);
+    arrive!();
+    await way;
   });
 
   it('opens after all when the page they asked for cannot be loaded, so that it is not created twice', async () => {

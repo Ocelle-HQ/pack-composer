@@ -43,7 +43,7 @@ import { NewActivationState } from '../state';
         legend="Build on"
         submitLabel="Create activation"
         [allowUnchanged]="true"
-        [disabled]="state.busy()"
+        [disabled]="state.busy() || created() !== null"
         (choose)="create($event)"
       />
     </app-charter-view-frame>
@@ -61,8 +61,8 @@ export class NewActivationPage {
   protected readonly state = inject(NewActivationState);
   private readonly router = inject(Router);
   protected readonly activationId = signal('');
-  /** The activation Charter created, until the page goes to it. */
-  private readonly created = signal<string | null>(null);
+  /** The activation Charter created, until the page goes to it; meanwhile no other one can be created. */
+  protected readonly created = signal<string | null>(null);
 
   constructor() {
     // The effect ends with the page, so nobody is taken from another one. While
