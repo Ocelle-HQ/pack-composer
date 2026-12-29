@@ -19,9 +19,9 @@
       "description": "A delete that is done late leads nobody away from another activation or page, also while that page is still loading or not drawn yet",
       "proof_type": "automated_test",
       "evidence": "web-ui/src/app/features/charter/pages/late-answers.spec.ts",
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T20:55:11.762689+00:00",
       "notes": "Red on the unfixed code: see red-proof.md"
     },
     {
