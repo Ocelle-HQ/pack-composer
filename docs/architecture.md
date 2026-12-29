@@ -30,7 +30,7 @@ flowchart TB
 
 | Folder | Holds | May depend on |
 |---|---|---|
-| `ui/` | Atoms and molecules that know no domain word: the Markdown renderer, the structured-value renderer, loading, empty and error states, badges, breadcrumbs | helm primitives (`libs/ui`) |
+| `ui/` | Atoms and molecules that know no domain word: the Markdown renderer, the structured-value renderer, loading, empty and error states, badges, breadcrumbs | helm primitives (`libs/ui`), the Angular CDK |
 | `features/charter/data-access/` | The contract types, the `Result` type, the `CharterPort` abstraction and its HTTP adapter | — |
 | `features/charter/state/` | Feature-local state on signals: one injectable per page, provided by that page, plus the connection context | the port |
 | `features/charter/organisms/` | Domain organisms: the offering table, artefact body, effective table, problem view, reports. Inputs in, outputs out, no injected services | `ui/`; types only (never values) from `data-access/` and `state/` |
@@ -96,6 +96,23 @@ streamed through to Charter.
 
 Its own problems carry a `host_` code and an `X-Pack-Composer-Host` header, so the page tells them apart from
 Charter's.
+
+## Reading again
+
+A person reads something again with "Read again" or a button in a section; the page does so itself after a change.
+
+- **It is seen.** A section that is read again says so above what it shows, in every state but loading. Screen readers
+  hear it once for the whole page.
+- **No request to read is dropped.** One made while the same thing is still being read waits for that read, and the
+  older answer is not shown. A paged list starts anew at once instead.
+- **The focus is not lost.** When the answer takes away what had it, such as the button that asked, it goes to the
+  section, or to the button that asks again now. The page does not scroll, and focus that is elsewhere is left alone.
+- **The next page of a list is asked for in place.** Below the list stands one button. It stays while the page is read,
+  and so does the reason when the page could not be read before. When rows come, focus that was on the button goes to
+  the first of them.
+- **A refusal is not the end.** A refused section can be read again from where it stands, as an unavailable one can.
+- **Presets need the packs.** They are read for the packs of an activation. When those could not be read, the presets
+  show why, and reading them again starts with the packs.
 
 ## What is deliberately not here
 

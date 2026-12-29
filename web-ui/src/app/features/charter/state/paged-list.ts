@@ -10,6 +10,8 @@ export interface PagedList<T> {
   readonly moreView: Signal<CharterView<unknown> | null>;
   readonly hasMore: Signal<boolean>;
   loadMore(): void;
+  /** The index of the first item of the latest later page; null when there is none since the list was read. */
+  lastPageStart(): number | null;
   reload(): void;
 }
 
@@ -20,6 +22,10 @@ export interface PagedList<T> {
 /** The paging of a page, under the member name the operation uses (page or pageInfo). */
 function pagingOf(page: { page?: PageInfo; pageInfo?: PageInfo }): PageInfo | undefined {
   return page.page ?? page.pageInfo;
+}
+
+function reading(view: CharterView<unknown> | null): boolean {
+  return view?.status === 'loading' || !!view?.refreshing;
 }
 
 function nextCursor(page: { page?: PageInfo; pageInfo?: PageInfo }): string | null {
@@ -38,10 +44,12 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
   const reloadToken = signal(0);
   let generation = 0;
   let current: P | undefined;
+  let lastPageStart: number | null = null;
 
   const start = (params: P | undefined, again: boolean) => {
     const gen = ++generation;
     current = params;
+    lastPageStart = null;
     // Reading the same list again keeps the rows shown, marked as refreshing;
     // a read for other params starts empty, so two choices never mix.
     first.update((v) => (again && v.status !== 'loading' ? { ...v, refreshing: true } : { status: 'loading' }));
@@ -69,23 +77,26 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
   return {
     view: first.asReadonly(),
     moreView: more.asReadonly(),
-    hasMore: computed(() => cursor() !== null && first().status === 'ready' && more()?.status !== 'loading'),
+    hasMore: computed(() => cursor() !== null && first().status === 'ready' && !reading(more())),
     loadMore: () => {
       const c = cursor();
-      if (c === null || current === undefined || more()?.status === 'loading') return;
+      if (c === null || current === undefined || reading(more())) return;
       const gen = generation;
-      more.set({ status: 'loading' });
+      // After a failure the reason stays, marked as refreshing, until the answer is in.
+      more.update((v) => (v ? { ...v, refreshing: true } : { status: 'loading' }));
       void options.load(current, c).then((result) => {
         if (gen !== generation) return;
         if (result.kind !== 'ok') {
           more.set(viewOf(result));
           return;
         }
+        lastPageStart = untracked(first).data?.length ?? 0;
         more.set(null);
         first.update((v) => ({ ...v, data: [...(v.data ?? []), ...result.data.items] }));
         cursor.set(nextCursor(result.data));
       });
     },
+    lastPageStart: () => lastPageStart,
     reload: () => reloadToken.update((n) => n + 1),
   };
 }
