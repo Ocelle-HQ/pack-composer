@@ -68,6 +68,16 @@ export class ActivationState {
   );
   /** The states Charter's summary counts, in its order. */
   readonly summaryEntries = computed(() => Object.entries(this.summary.view().data?.summary ?? {}));
+  /**
+   * The states to filter by: those of Charter's summary, and the chosen one
+   * also when the summary no longer names it or cannot be read, because the
+   * list still asks for it.
+   */
+  readonly stateChoices = computed(() => {
+    const named = this.summaryEntries().map(([state]) => state);
+    const chosen = this.state();
+    return chosen === '' || named.includes(chosen) ? named : [...named, chosen];
+  });
 
   /** The presets of each pack of the activation's closure, as Charter lists them. */
   readonly presets = charterResource({
