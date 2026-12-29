@@ -22,9 +22,9 @@ import { ActivationState, type ActivationIntent } from '../state';
   selector: 'app-activation-page',
   imports: [
     AppBreadcrumb,
+    EmptyState,
     CharterViewFrame,
     ConfirmDialog,
-    EmptyState,
     PackChooser,
     PresetApply,
     RefusedClosures,
