@@ -14,6 +14,15 @@ After the reviews the sentences in `README.md` and `docs/architecture.md`, two i
 
 A third fresh reviewer read these corrections and found no fault in the code. Folded from it: the architecture document says that this is the one write to an activation that does not name an entity tag the page read; two rows of the proof name a second failing test; the plan says exactly when the confirmation closes.
 
+A fourth fresh reviewer made a landing pass over the pushed branch: land. It looked for a way to delete something the person did not confirm and found none, and six breaks of its own all turned tests red. It did not check a real Charter, Chromium, axe or the merges; those are below.
+
+| Finding | Severity | Outcome |
+|---|---|---|
+| The section stands outside the live region, so a screen reader is probably not told that the revision is there and "Delete" can be used | nit | right: the refusal is an alert, the answer of the list was silent. One sentence in the live region now says whether the activation can be deleted. In Chromium it is added once, after the list's answer, and not again after "Read again"; no screen reader was run |
+| The analysis report names old checksums of the specification and the plan | nit | recorded again |
+| The requirements stood at "Open", the acceptance matrix at "pass" | nit | "Met" |
+| This pass was not in the record | nit | here |
+
 ## Older than this change, not repaired here
 
 | What | How it was seen |
@@ -60,10 +69,10 @@ In a separate clone. `5-graph-view` and `8-parent-packs` conflict with others of
 
 | Tests | Without this change | With it |
 |---|---|---|
-| web UI | 1042 passed | 1076 passed |
+| web UI | 1042 passed | 1079 passed |
 | host | 39 passed | 39 passed |
 | accessibility in the browser | 93 passed, 6 failed | 93 passed, the same 6 failed |
 
 The six are three checks around `activations/new`, light and dark: a known clash of `15-axe-checks` and `explorer-fixes`.
 
-The branches of missions still under way also merge without a conflict: `mission-filter-choices` `1acf524`, `mission-refused-roots` `dc2c6fe`, `mission-narrow-top-bar` `565cb75`, `mission-no-false-replace` `966b476` and `mission-reread-after-change` `fd3a0f5` together (277 web UI tests passed), and `mission-unlisted-roots` `ffb21fc` alone (150 passed).
+The branches of missions still under way also merge without a conflict: `mission-filter-choices` `b85f29b`, `mission-refused-roots` `dc2c6fe`, `mission-narrow-top-bar` `7d6a03a`, `mission-no-false-replace` `b5252c0` and `mission-reread-after-change` `6130a84` together (289 web UI tests passed), and `mission-unlisted-roots` `ce49816` alone (153 passed).

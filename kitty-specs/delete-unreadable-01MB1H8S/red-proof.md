@@ -1,10 +1,10 @@
 # Red proof of WP01
 
-All in `pages/delete-unreadable.spec.ts`, 34 tests. The messages are copied from the runs; `…` is the runner's own shortening.
+All in `pages/delete-unreadable.spec.ts`, 37 tests. The messages are copied from the runs; `…` is the runner's own shortening.
 
 ## On the unfixed code
 
-Three tests call `deleteListed`, which is not there on the unfixed code, so the file does not compile with them; they were left out of this run. Of the other 31, 24 failed and 7 passed.
+Three tests call `deleteListed`, which is not there on the unfixed code, so the file does not compile with them; they were left out of this run. Of the other 34, 26 failed and 8 passed.
 
 | Tests | Message |
 |---|---|
@@ -14,8 +14,9 @@ Three tests call `deleteListed`, which is not there on the unfixed code, so the 
 | offers no other change | `expected true to be false`: it first asks that "Delete" can be used |
 | says so when … (5 tests) | `expected '…' to contain 'gives no revision for it'`, `'Charter\'s list does not hold it'`, `'Charter refused to list the activatio…'`, `'Charter is unavailable'` |
 | says that it stays stored | `expected '…' to contain 'It stays stored as it is.'` |
+| is announced in short (2 tests) | `expected '' to be 'This activation can be deleted.'`, `expected '' to be 'This activation cannot be deleted her…'` |
 
-Green before the repair too: the path is not offered for `401`, `403`, `404`, `503` and an unavailable Charter; a readable activation is deleted as before; and an activation Charter reads again is an ordinary one.
+Green before the repair too: the path is not offered for `401`, `403`, `404`, `503` and an unavailable Charter; a readable activation is deleted as before and nothing is announced for it; and an activation Charter reads again is an ordinary one.
 
 ## One break at a time
 
@@ -45,6 +46,7 @@ Many tests are red on the unfixed code for the same reason. So each part of the 
 | the revision without quotes | deletes once, at that revision; keeps to the revision | `expected [ [ 'my-project', …(1) ] ] to deeply equal [ [ 'my-project', …(1) ] ]` |
 | cancelling deletes | sends nothing when the person cancels | `expected [ Array(1) ] to deeply equal []` |
 | `unreadable` taken for "not in the list" | its document does not decode; it stays stored | `expected '…' to contain 'gives no revision for it'` |
+| the announcement made always | not for a readable activation | `expected 'This activation cannot be deleted her…' to be ''` |
 | other words for a readable activation | the readable activation | `expected 'Delete activation my-project?Charter …' to contain 'Charter removes the stored activation…'` |
 
 ## Not seen by these tests
@@ -56,4 +58,4 @@ jsdom lays nothing out. In Chromium the revision was wider than the confirmation
 | State | Web UI tests | Host tests | Build |
 |---|---|---|---|
 | before | 77 passed | 20 passed | passes, no warning |
-| with the repair | 111 passed | 20 passed | passes, no warning |
+| with the repair | 114 passed | 20 passed | passes, no warning |

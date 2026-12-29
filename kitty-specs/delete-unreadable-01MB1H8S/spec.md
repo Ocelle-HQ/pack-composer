@@ -86,32 +86,32 @@ Charter lists the activation as unreadable. (The contract always gives a listed 
 
 | ID | Title | User Story | Priority | Status | Delivery | No-op passable? |
 |----|-------|------------|----------|--------|----------|-----------------|
-| FR-001 | Delete at the list's revision | As a person, I want to delete an activation Charter refuses as unreadable, at the revision Charter's list gives. | High | Open | [fix] | no |
-| FR-002 | True words | As a person, I want the page and the confirmation to say that the activation was not read and where the revision comes from, and to show it. | High | Open | [fix] | no |
-| FR-003 | Changed meanwhile | As a person, I want nothing deleted when the activation is no longer at that revision, and to be told so and read again. | High | Open | [fix] | no |
-| FR-004 | Only the revision shown | As a person, I want exactly the revision of the confirmation to be sent, for the activation it named. | High | Open | [fix] | no |
-| FR-005 | Say why not | As a person, I want to be told what happens to an activation that has no revision in the list. | Medium | Open | [fix] | no |
-| FR-006 | Only when it applies | As a person, I want this offered only when Charter refused the activation as unreadable. | High | Open | [ratchet] | yes, paired with FR-001 |
-| FR-007 | Readable activations as before | As a person, I want a readable activation to behave exactly as today. | High | Open | [ratchet] | yes, paired with FR-001 |
+| FR-001 | Delete at the list's revision | As a person, I want to delete an activation Charter refuses as unreadable, at the revision Charter's list gives. | High | Met | [fix] | no |
+| FR-002 | True words | As a person, I want the page and the confirmation to say that the activation was not read and where the revision comes from, and to show it. | High | Met | [fix] | no |
+| FR-003 | Changed meanwhile | As a person, I want nothing deleted when the activation is no longer at that revision, and to be told so and read again. | High | Met | [fix] | no |
+| FR-004 | Only the revision shown | As a person, I want exactly the revision of the confirmation to be sent, for the activation it named. | High | Met | [fix] | no |
+| FR-005 | Say why not | As a person, I want to be told what happens to an activation that has no revision in the list. | Medium | Met | [fix] | no |
+| FR-006 | Only when it applies | As a person, I want this offered only when Charter refused the activation as unreadable. | High | Met | [ratchet] | yes, paired with FR-001 |
+| FR-007 | Readable activations as before | As a person, I want a readable activation to behave exactly as today. | High | Met | [ratchet] | yes, paired with FR-001 |
 
 ### Non-Functional Requirements
 
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
-| NFR-001 | Red first | 100% of the tests of FR-001 to FR-005 fail on the unfixed code on the assertion they are about. Those of FR-006 and FR-007 are guards, each proved by a break. | Quality | High | Open |
-| NFR-002 | Existing suites pass | All 77 web UI tests and all 20 host tests pass unedited. | Reliability | High | Open |
-| NFR-003 | Merges with the open changes | The branch merges with the 11 open pull request branches with 0 conflicts of its own, and no test fails there that does not fail without it. | Compatibility | High | Open |
-| NFR-004 | Seen with a real Charter | In Chromium against the released Charter, an activation is deleted in each of the 3 cases, and a stale revision deletes nothing. | Quality | High | Open |
-| NFR-005 | Accessible | axe finds 0 new violations on the page and its confirmation in this state, in light and dark. | Accessibility | High | Open |
+| NFR-001 | Red first | 100% of the tests of FR-001 to FR-005 fail on the unfixed code on the assertion they are about. Those of FR-006 and FR-007 are guards, each proved by a break. | Quality | High | Met |
+| NFR-002 | Existing suites pass | All 77 web UI tests and all 20 host tests pass unedited. | Reliability | High | Met |
+| NFR-003 | Merges with the open changes | The branch merges with the 11 open pull request branches with 0 conflicts of its own, and no test fails there that does not fail without it. | Compatibility | High | Met |
+| NFR-004 | Seen with a real Charter | In Chromium against the released Charter, an activation is deleted in each of the 3 cases, and a stale revision deletes nothing. | Quality | High | Met |
+| NFR-005 | Accessible | axe finds 0 new violations on the page and its confirmation in this state, in light and dark. | Accessibility | High | Met |
 
 ### Constraints
 
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
-| C-001 | Always a precondition | `If-Match: *` is never sent, nor a delete without `If-Match`. | Product | High | Open |
-| C-002 | No list of codes | The path is chosen by the status of the answer and by what the list holds, not by Charter's codes. | Product | High | Open |
-| C-003 | Deleting only | No repair by saving over other packs. Charter does not give the stored document here, so its selections would be lost unseen. | Scope | High | Open |
-| C-004 | Documentation follows | `docs/architecture.md` and `README.md` change in the commit that changes the behaviour. | Documentation | High | Open |
+| C-001 | Always a precondition | `If-Match: *` is never sent, nor a delete without `If-Match`. | Product | High | Met |
+| C-002 | No list of codes | The path is chosen by the status of the answer and by what the list holds, not by Charter's codes. | Product | High | Met |
+| C-003 | Deleting only | No repair by saving over other packs. Charter does not give the stored document here, so its selections would be lost unseen. | Scope | High | Met |
+| C-004 | Documentation follows | `docs/architecture.md` and `README.md` change in the commit that changes the behaviour. | Documentation | High | Met |
 
 ## Success Criteria
 
