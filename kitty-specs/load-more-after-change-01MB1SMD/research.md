@@ -80,6 +80,6 @@ Approved. The reviewer repeated the red run and broke the fix in 15 ways, each n
 | Finding | Outcome |
 |---|---|
 | `docs/architecture.md` says of every list what is true of an activation's only | corrected |
-| Another activation on the same page, chosen while the list starts over, is read once more than needed | accepted: nothing wrong is shown, and no link leads from one activation to another. After another filter the same memory is right |
-| "Read again" at the top while the list starts over reads the rest of the page twice | accepted: one more read, nothing wrong is shown |
+| Another activation on the same page, chosen while the list starts over, is read once more than needed | first accepted, then repaired, see the landing pass |
+| "Read again" at the top while the list starts over reads the rest of the page twice | the same |
 | After an outage, "Try again" takes the focus to the section, not to the first added row | accepted: the way of every section, see "The focus is not lost" in `docs/architecture.md` |

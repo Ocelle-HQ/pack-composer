@@ -60,7 +60,7 @@ The page could read the list again by itself. It does not: the rows on screen wo
 
 On the page of an activation it reads the list, and once the new rows are in, all that "Read again" at the top reads. The page has just learned that the activation may have changed. With only the list read again, the new rows would stand below the old revision and the old counts, and beside buttons that follow the old document. A write would then name the old revision, which Charter refuses, so nothing would be lost, but the page would look as if all of it were of one age.
 
-"Once the new rows are in", because a Charter that cannot be reached would otherwise take the revision, the counts and the buttons off the page, and "Try again" in the section would bring back only the list. The list remembers that it owes this until a reading of it succeeds.
+"Once the new rows are in", because a Charter that cannot be reached would otherwise take the revision, the counts and the buttons off the page, and "Try again" in the section would bring back only the list. The list remembers that it owes this while the person goes on with the same new start: `retry()`, the button of the section, keeps the memory. Another choice and `reload()`, by which the owner reads everything again, end it.
 
 On the page of a pack it reads the list.
 
