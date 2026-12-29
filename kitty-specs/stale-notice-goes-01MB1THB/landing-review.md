@@ -50,13 +50,13 @@ All of these merged together, with the final behaviour of this change:
 | `claude/narrow-top-bar` | `4030f36` |
 | `claude/enlarged-text` | `d1b0b4c` |
 | `claude/dialog-fits` | `de91d72` |
-| `claude/mission-load-more-after-change` | `27c3f60` |
+| `claude/mission-load-more-after-change` | `5fa3dd7` |
 
-`claude/mission-list-keeps-pages` is in the last one. The same merge was also tested without this change.
+`claude/mission-list-keeps-pages` is in the last one. The same merge, a little earlier, was also tested without this change.
 
 | | With this change | Without it |
 |---|---|---|
-| web UI tests | 1548 of 1552 pass | 1525 of 1529 pass |
+| web UI tests | 1559 of 1563 pass | 1525 of 1529 pass (1548 of 1552 with it, at that time) |
 | host tests | 39 of 39 pass | not run: nothing in the host differs |
 | browser checks | 154 pass, 7 fail, 19 are skipped | the same |
 
