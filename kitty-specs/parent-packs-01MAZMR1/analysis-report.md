@@ -4,12 +4,12 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: parent-packs-01MAZMR1
 mission_id: 01MAZMR1NZQWXN1A87M10X08YY
-generated_at: '2026-12-29T02:56:30.412645+00:00'
+generated_at: '2026-12-29T04:34:08.764398+00:00'
 analyzer_agent: claude
 input_artifacts:
   spec.md:
     path: kitty-specs/parent-packs-01MAZMR1/spec.md
-    sha256: 3a9e320baa410f0ea22c1956d655855afb9c5a16c4f35cd64abe712c1585dbac
+    sha256: 629cac245ad5b14c4df04e0019e0f37c017a8da027fb36026697c3c98207cea7
   plan.md:
     path: kitty-specs/parent-packs-01MAZMR1/plan.md
     sha256: 8a77742e4e68c8822ae8b27cd0b07ae839969733abf5cdb9e320ca96ae3f6aef
@@ -21,10 +21,10 @@ input_artifacts:
     sha256: 8f60cfe95ad931bede07fb5c9eca3dee0ae9788dc4cccfdd67c44e1f11a4c29a
 verdict: ready
 issue_counts:
-  high: 0
-  critical: 0
   medium: 1
+  high: 0
   low: 2
+  critical: 0
   info: 0
 findings:
 - id: A1
