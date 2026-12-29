@@ -15,6 +15,9 @@ import { PackState } from '../state';
   template: `
     <app-breadcrumb [items]="[{ label: 'Offering', routerLink: ['/packs'] }, { label: packId() }]" />
 
+    @if (state.pack.view().status !== 'ready') {
+      <h1 class="sr-only">{{ packId() }}</h1>
+    }
     <app-charter-view-frame [view]="state.pack.view()" refusedContext="Charter refused to read this pack" (retry)="state.pack.reload()">
       @if (state.pack.view().data; as pack) {
         <header class="flex flex-col gap-2">
