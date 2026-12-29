@@ -13,7 +13,7 @@ requirement_refs:
 - C-003
 planning_base_branch: claude/mission-narrow-top-bar
 merge_target_branch: claude/mission-narrow-top-bar
-branch_strategy: Planning artifacts for this mission were generated on claude/mission-narrow-top-bar. Completed changes must merge back into claude/mission-narrow-top-bar.
+branch_strategy: Planning artifacts for this mission were generated on claude/mission-narrow-top-bar. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into claude/mission-narrow-top-bar unless the human explicitly redirects the landing branch.
 subtasks:
 - T004
 - T005
