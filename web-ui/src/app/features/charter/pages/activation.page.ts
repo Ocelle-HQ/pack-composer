@@ -1,4 +1,4 @@
-import { Component, ElementRef, Injector, afterNextRender, effect, inject, input, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, Injector, afterNextRender, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
@@ -92,7 +92,7 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
         <p class="text-muted-foreground text-sm">Asking Charter…</p>
       }
       @if (state.outcome(); as outcome) {
-        <app-write-outcome [outcome]="outcome" (reread)="rereadAfterStale()" (dismiss)="closeNotice()" />
+        <app-write-outcome [outcome]="outcome" (reread)="state.reloadAll()" (dismiss)="closeNotice()" />
       }
     </div>
 
@@ -248,6 +248,10 @@ export class ActivationPage {
       const target = this.deleteTarget();
       if (target && target.activationId !== this.state.unreadId()) this.confirmDelete.set(false);
     });
+    // What the notice asks for is done, by whichever button.
+    effect(() => {
+      if (this.state.staleReread()) untracked(() => this.closeNotice());
+    });
   }
 
   protected askDelete(): void {
@@ -276,19 +280,15 @@ export class ActivationPage {
     if (id === this.activationId() && !this.router.currentNavigation()) await this.router.navigate(['/activations']);
   }
 
-  protected rereadAfterStale(): void {
-    this.closeNotice();
-    this.state.reloadAll();
-  }
-
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
 
-  /** The button pressed goes with the notice. Its focus goes to the chosen tab, the first control below. */
+  /** A button of the notice goes with it. Its focus goes to the chosen tab, the first control below. */
   protected closeNotice(): void {
-    const { activeElement: pressed, body } = this.host.ownerDocument;
+    const { activeElement, body } = this.host.ownerDocument;
+    const hadFocus = !!activeElement?.closest('app-write-outcome');
     this.state.outcome.set(null);
-    if (pressed === body) return;
+    if (!hadFocus) return;
     afterNextRender(
       () => {
         if (this.host.ownerDocument.activeElement !== body) return;

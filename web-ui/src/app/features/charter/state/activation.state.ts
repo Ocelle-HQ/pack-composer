@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal, untracked } from '@angular/core';
 
 import { CharterPort } from '../data-access/charter-port';
 import type { EffectiveArtifact, EffectiveArtifactPage } from '../data-access/charter.models';
@@ -8,7 +8,7 @@ import { DestroyRef } from '@angular/core';
 import type { Activation, ActivationList, Problem } from '../data-access/charter.models';
 import { deleteAtRevision, performIntent, type ActivationIntent, type ActivationOutcome, type WriteOutcome } from './activation-editor';
 import { charterResource } from './charter-view';
-import type { CharterView } from './charter-view';
+import type { CharterResource, CharterView } from './charter-view';
 import { pagedList } from './paged-list';
 
 /** The activations Charter stores. */
@@ -114,6 +114,8 @@ export class ActivationState {
   readonly busy = computed(() => this.inFlight().get(this.activationId() ?? '') ?? null);
   /** How the last write to this activation ended. */
   readonly outcome = signal<ActivationOutcome | null>(null);
+  /** How often the activation and the list had been reloaded when that was told. */
+  private readonly toldAt = signal({ activation: 0, list: 0 });
 
   /** The tag the next write names: the one the activation was last read with. */
   readonly etag = computed(() => this.activation.view().etag ?? null);
@@ -159,10 +161,23 @@ export class ActivationState {
   });
   readonly canDelete = computed(() => this.canWrite() || (this.listedTarget() !== null && this.free()));
 
+  /**
+   * Whether the outcome is a stale write and what that was made from has been
+   * read again: asked for after the outcome was told, and answered. After a
+   * delete at the revision of Charter's list, the list counts as well.
+   */
+  readonly staleReread = computed(() => {
+    const outcome = this.outcome();
+    if (outcome?.kind !== 'refused' || !outcome.stale) return false;
+    const { activation, list } = this.toldAt();
+    if (readSince(this.activation, activation)) return true;
+    return !!outcome.fromList && !this.activation.view().refreshing && readSince(this.list, list);
+  });
+
   /** Shows an activation, with the answer that came for it while another one was shown. */
   select(activationId: string): void {
     if (activationId !== this.activationId()) {
-      this.outcome.set(this.untold.get(activationId) ?? null);
+      this.tell(this.untold.get(activationId) ?? null);
       this.untold.delete(activationId);
     }
     this.activationId.set(activationId);
@@ -183,7 +198,7 @@ export class ActivationState {
     try {
       const outcome = await performIntent(this.port, id, etag, config, intent);
       if (this.keepIfLeft(id, outcome)) return null;
-      this.outcome.set(outcome);
+      this.tell(outcome);
       if (mayHaveChanged(outcome)) this.readAfterWrite(this.activation.view().data);
       return outcome;
     } finally {
@@ -202,12 +217,17 @@ export class ActivationState {
     try {
       const outcome = await deleteAtRevision(this.port, target.activationId, target.revision);
       if (this.keepIfLeft(target.activationId, outcome)) return null;
-      this.outcome.set(outcome);
+      this.tell(outcome);
       if (mayHaveChanged(outcome)) this.readAfterWrite(this.list.view().data);
       return outcome;
     } finally {
       this.setInFlight(target.activationId, null);
     }
+  }
+
+  private tell(outcome: ActivationOutcome | null): void {
+    this.toldAt.set(untracked(() => ({ activation: this.activation.reloads(), list: this.list.reloads() })));
+    this.outcome.set(outcome);
   }
 
   private readAfterWrite(from: Activation | ActivationList | undefined): void {
@@ -275,6 +295,12 @@ export function mayHaveChanged(outcome: WriteOutcome): boolean {
  */
 function isUnserved(problem: Problem): boolean {
   return problem.status === 500 || problem.status === 422;
+}
+
+/** Whether a read that was asked for after that many calls of `reload()` has brought data. */
+function readSince(resource: CharterResource<unknown>, reloads: number): boolean {
+  const view = resource.view();
+  return resource.reloads() > reloads && !view.refreshing && view.data !== undefined;
 }
 
 function findListed(list: ActivationList, activationId: string): ListedActivation {
