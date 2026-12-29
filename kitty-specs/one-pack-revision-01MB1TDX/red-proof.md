@@ -89,3 +89,16 @@ Each was made alone in the fixed code, and the 29 tests of `pack-replaced.spec.t
 | The word stays while the list is read | | 1 | expected 'The pack may have changed meanwhile, …' not to contain … |
 
 The word is taken away in two places, when a list begins and when its first page is in. With one of them broken, no test fails, because the other still does it. The row above breaks both.
+
+## After the review of WP01
+
+Five tests were added when the review was folded and the newer parent was merged. They guard what held already; each break was made alone in the merged code.
+
+| Break | Test that fails |
+|---|---|
+| An unknown revision does not stop at once | stops with no more requests when the revision of its first page could not be found out |
+| The answer to the question about a later page is not remembered | is not asked about again for another kind while nothing has changed since |
+| The answer to the question about the first page is not remembered | the same |
+| A new start survives another choice (the parent's repair taken out) | is read once when another pack is opened while the list is read again |
+
+The other two are "is read again with what stands around it once Charter can be reached again", for the parent's `retry()`, and "is not asked about when it fits in one page and nothing changed since the facts", which stays true with #82. No break was made for these two. That the check of the first reading is cleared for a list of one page has no effect that a test could see.

@@ -68,7 +68,10 @@ class Charter {
   }
 
   private body(path: string): unknown {
-    if (path.endsWith('/offering/kinds')) return { kinds: ['directive', 'tactic'].map((kind) => ({ kind, artifact: true })) };
+    if (path.endsWith('/offering/kinds')) {
+      const _links = { artifacts: { href: '' } };
+      return { kinds: ['directive', 'tactic'].map((kind) => ({ kind, artifact: true, _links })) };
+    }
     const { pathname, searchParams } = new URL(path, 'http://host');
     const [, packId, part] = pathname.split('/');
     const revision = this.revisions[packId];
@@ -149,7 +152,7 @@ async function open(charter = new Charter()) {
     expect(below().textContent?.trim()).toBe('Load more');
     expect(times(CHANGED)).toBe(0);
   };
-  return { charter, show, below, press, letThrough, choose, ids, labels, around, times, expectStopped, expectWentOn };
+  return { charter, settle, show, below, press, letThrough, choose, ids, labels, around, times, expectStopped, expectWentOn };
 }
 
 const all = (revision: string) => [`revision-${revision}`, `preset-${revision}`, `document-${revision}`];
@@ -207,6 +210,20 @@ describe('The list of a pack that was replaced', () => {
     await press();
     expect(around()).toEqual(all('one'));
     expect(ids()).toEqual([]);
+  });
+
+  it('is read again with what stands around it once Charter can be reached again', async () => {
+    const { charter, press, ids, around, settle, expectStopped } = await replaced();
+    expectStopped(rows('one', 2));
+    charter.failure = () => DOWN;
+    await press();
+    charter.failure = () => undefined;
+    const tryAgain = Array.from(el.querySelectorAll('button')).filter((b) => b.textContent?.trim() === 'Try again');
+    expect(tryAgain).toHaveLength(1);
+    tryAgain[0].click();
+    await settle();
+    expect(ids()).toEqual(rows('two', 4));
+    expect(around()).toEqual(all('two'));
   });
 
   it('shows the latest revision when the pack is replaced again before the button is pressed, and stops when it is after', async () => {
@@ -378,6 +395,19 @@ describe('The list of a pack that did not change', () => {
     expectWentOn(rows('one', 4));
   });
 
+  it('is read once when another pack is opened while the list is read again', async () => {
+    const { charter, show, press, letThrough } = await open();
+    charter.revisions['foundation'] = 'two';
+    await press();
+    charter.slow = (path) => path.startsWith(FIRST);
+    await press();
+    charter.asked = [];
+    await show('extra');
+    await letThrough(FIRST);
+    expect(charter.asked.filter((path) => path === 'extra')).toHaveLength(1);
+    expect(charter.asked.filter((path) => path === 'extra/doc')).toHaveLength(1);
+  });
+
   it('is not taken for the pack shown before it', async () => {
     const charter = new Charter();
     charter.revisions['extra'] = 'other';
@@ -438,7 +468,44 @@ describe('The list of a pack that did not change', () => {
     expectWentOn(rows('one', 2));
   });
 
-  it('is not asked about when it fits in one page', async () => {
+  it('stops with no more requests when the revision of its first page could not be found out', async () => {
+    const charter = new Charter();
+    charter.after = (path) => {
+      if (path === FACTS && charter.revisions['extra'] === 'one') charter.revisions['extra'] = 'two';
+      if (path === FIRST) charter.revisions['extra'] = 'three';
+    };
+    const { press, expectStopped } = await open(charter);
+    expect(await press()).toEqual([from(2)]);
+    expectStopped(rows('one', 2));
+  });
+
+  it('is not asked about again for another kind while nothing has changed since', async () => {
+    const charter = new Charter();
+    charter.after = (path) => {
+      if (path === FACTS && charter.revisions['extra'] === 'one') charter.revisions['extra'] = 'two';
+    };
+    const { press, choose } = await open(charter);
+    expect(charter.asked.filter((path) => path === FACTS)).toHaveLength(2);
+    charter.asked = [];
+    await choose('tactic');
+    expect(charter.asked).toEqual([`${FIRST}?kind=tactic`]);
+
+    charter.revisions['extra'] = 'four';
+    expect((await press()).filter((path) => path === FACTS)).toHaveLength(1);
+    charter.asked = [];
+    await choose('directive');
+    expect(charter.asked).toEqual([`${FIRST}?kind=directive`]);
+  });
+
+  it('is not asked about when it fits in one page and nothing changed since the facts', async () => {
+    const charter = new Charter();
+    charter.count = 2;
+    const { ids } = await open(charter);
+    expect(ids()).toEqual(rows('one', 2));
+    expect(charter.asked.filter((path) => path === FACTS)).toHaveLength(1);
+  });
+
+  it('is not asked about when it fits in one page, also without a fingerprint', async () => {
     const charter = new Charter();
     charter.count = 2;
     charter.unmarked = () => true;

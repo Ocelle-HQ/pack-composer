@@ -67,7 +67,7 @@ The rows are shown without waiting for this.
 
 ### Decision: what stands above the list
 
-Until the press: the old facts above the old rows, both of one revision. After the press: once the new rows are in, the facts, the presets and the document are read again, by the option `startedOver` that the parent gave the list for the page of an activation. Reading only the list would put new rows below an old revision, which is the bug in another place. "Once they are in" for the parent's reason: a Charter that cannot be reached would otherwise take the facts off the page. This holds for each press of that button, also after a place that Charter refused.
+Until the press: the old facts above the old rows, both of one revision unless the pack was replaced between the facts and the first page. The rows are not mixed then either, but the facts above them stay the old ones without a word; that belongs to #82. After the press: once the new rows are in, the facts, the presets and the document are read again, by the option `startedOver` that the parent gave the list for the page of an activation. Reading only the list would put new rows below an old revision, which is the bug in another place. "Once they are in" for the parent's reason: a Charter that cannot be reached would otherwise take the facts off the page. This holds for each press of that button, also after a place that Charter refused.
 
 ### Decision: the state and the words
 
