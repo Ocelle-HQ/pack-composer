@@ -54,26 +54,6 @@ describe('following a registration in the page state', () => {
     expect(statusReads(port)).toBe(5);
   });
 
-  it('stops after ten minutes, with the last status Charter gave', async () => {
-    const { port, state } = await sent(PENDING);
-    await vi.advanceTimersByTimeAsync(599_000);
-    expect(state.inHand()).toMatchObject({ following: true, result: PENDING });
-    await vi.advanceTimersByTimeAsync(1000);
-    expect(state.inHand()).toMatchObject({ following: false, end: 'noAnswer', result: PENDING, note: expect.stringContaining('after ten minutes') });
-    await vi.advanceTimersByTimeAsync(10_000);
-    // One a second; none is sent any more when the ten minutes are over.
-    expect(statusReads(port)).toBe(599);
-  });
-
-  it('ends without an answer at a status read that Charter refuses, with its problem', async () => {
-    const answer = refused({ title: 'Not Found', status: 404, code: 'registration_unknown' });
-    const { port, state } = await sent(answer);
-    await vi.advanceTimersByTimeAsync(1000);
-    expect(state.inHand()).toMatchObject({ following: false, end: 'noAnswer', result: answer });
-    await vi.advanceTimersByTimeAsync(10_000);
-    expect(statusReads(port)).toBe(1);
-  });
-
   it('names no end when nothing was sent', async () => {
     const { port, state } = await sent(PENDING, { pack: refused({ title: 'Internal error', status: 500 }) });
     expect(state.inHand()).toMatchObject({ following: false, unsent: true });

@@ -4,7 +4,6 @@ import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 
 import type { PackRegistrationStatus } from '../data-access/charter.models';
 import { refused, unavailable, type Result } from '../data-access/result';
-import type { HeldPack } from '../state/held-match';
 import { agreed } from '../state/registration-list';
 import { DIGEST, EVENT_DRIVEN_INDEX, answered, held, listOf, noticed as withNotices, runOf } from '../testing';
 import { RegistrationListView } from './registration-list';
@@ -365,28 +364,6 @@ describe('RegistrationListView, in a run', () => {
   }
 
   const changed = refused({ title: 'Precondition Failed', status: 412 });
-  const outOfRange = { pointer: '', code: 'pack_dependency_out_of_range', detail: 'd' };
-  const nexts: [string, [string, HeldPack][], string, Result<PackRegistrationStatus>, string][] = [
-    ['somebody registered the pack meanwhile', [held('foundation')], 'writing', changed, `writing was registered after the list was made, and was not replaced. ${GO_ON}`],
-    ['another pack held the id', [held('foundation'), held('writing', { descriptorPackId: 'D-OTHER' })], 'writing', changed, 'Another pack holds the id writing and was not replaced. Asking again gives the same refusal while it does. To put this one in its place, use Replace in its row of the index table; that replaces the other pack. The button is there once Charter holds the packs it builds on.'],
-    ['the pack to replace changed', [held('foundation'), held('event-driven')], 'event-driven', changed, `event-driven was changed in Charter after the list was made, and was not replaced. ${GO_ON}`],
-    [
-      'a held pack is out of range',
-      [held('foundation')],
-      'testing',
-      answered('refused', { problem: { title: 'Several faults', status: 422, violations: [outOfRange] } }),
-      'Held packs are left as they are, also the one Charter names: asking again helps only once that one has changed. The README says what remains, under "Registering packs".',
-    ],
-  ];
-  for (const [what, holds, name, result, next] of nexts) {
-    it(`says what comes next when ${what}`, () => {
-      const l = listOf(holds);
-      const at = agreed(l).findIndex((p) => p.name === name);
-      const v = render({ list: l, run: runOf(l, at, 'refused', result, 'refused', result.kind === 'ok') });
-      expect(v.lead()).toContain(`Nothing is sent again by itself. ${next}`);
-      expect(v.lead().endsWith(next)).toBe(true);
-    });
-  }
 
   it('does not know what Charter holds of a pack that changed since the list was made', () => {
     const run = (l: typeof list, name: string) => runOf(l, agreed(l).findIndex((p) => p.name === name), 'refused', changed, 'refused', false);

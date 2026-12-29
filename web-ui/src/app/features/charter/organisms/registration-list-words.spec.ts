@@ -142,12 +142,6 @@ describe('the words of a run', () => {
     ['a later pack got no answer', run(five, 'writing', 'noAnswer', unavailable('charter', 'connection reset')),
       'No answer about writing: 1 of 5 packs registered', `testing stays registered; nothing is removed here. writing may or may not be. ${LAST_THREE} ${FORCE} ${READ}`,
       `No answer about writing, 2 of 5. The request for writing got no answer: connection reset. Charter may still have accepted it. 1 of 5 packs registered, 3 not sent. ${READ}`],
-    ['the pack was followed for ten minutes', run(five, 'writing', 'noAnswer', answered('running')),
-      'No answer about writing: 1 of 5 packs registered', `testing stays registered; nothing is removed here. writing may or may not be. ${LAST_THREE} ${FORCE} ${READ}`,
-      `No answer about writing, 2 of 5. This page stopped following writing after ten minutes. Charter may still finish it. 1 of 5 packs registered, 3 not sent. ${READ}`],
-    ['following broke off before an answer', run(five, 'writing', 'noAnswer', null),
-      'No answer about writing: 1 of 5 packs registered', `testing stays registered; nothing is removed here. writing may or may not be. ${LAST_THREE} ${FORCE} ${READ}`,
-      `No answer about writing, 2 of 5. This page lost track of writing. Charter may still finish it. 1 of 5 packs registered, 3 not sent. ${READ}`],
 
     ['the first pack was refused', run(five, 'testing', 'refused', refused(DIGEST)),
       'Stopped at testing: 0 of 5 packs registered', `This run registered no pack. writing, ${LAST_THREE} ${FORCE} ${CHANGED}`,

@@ -10,8 +10,6 @@ import { RegistrationPage } from './registration.page';
 
 const PACKS = EVENT_DRIVEN_INDEX.index.packs;
 const NAMES = PACKS.map((p) => p.name);
-/** Longer than any registration is followed. */
-const LONG = 700_000;
 const CREATE = { ifNoneMatch: '*' };
 const DIGEST = { title: 'Pack source refused', status: 422, code: 'pack_source_refused', detail: 'digest_mismatch' };
 
