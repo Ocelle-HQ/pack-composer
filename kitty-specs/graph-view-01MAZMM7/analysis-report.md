@@ -4,12 +4,12 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: graph-view-01MAZMM7
 mission_id: 01MAZMM79MQ1KPH93NGXW64FW0
-generated_at: '2026-12-29T03:33:30.875672+00:00'
+generated_at: '2026-12-29T04:32:02.402513+00:00'
 analyzer_agent: unknown
 input_artifacts:
   spec.md:
     path: kitty-specs/graph-view-01MAZMM7/spec.md
-    sha256: 92b07f58d6b12aa09cb890278fa3978ccbe9295c8056af3fc40180a6a0569e2f
+    sha256: 515080a61fac6a9c8fbafa7183d0a546e71520d455aa7ffaa7abba814884ee0f
   plan.md:
     path: kitty-specs/graph-view-01MAZMM7/plan.md
     sha256: fcba38fd0a2b223ecc517f5cf2816a8f0c7dafa2c08801d0530b5ab4450a7cd2
@@ -21,10 +21,10 @@ input_artifacts:
     sha256: 8f60cfe95ad931bede07fb5c9eca3dee0ae9788dc4cccfdd67c44e1f11a4c29a
 verdict: ready
 issue_counts:
+  medium: 0
+  low: 1
   critical: 0
   high: 0
-  low: 1
-  medium: 0
   info: 0
 findings:
 - id: F1
