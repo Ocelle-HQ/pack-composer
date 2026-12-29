@@ -10,6 +10,9 @@ requirement_refs:
 - FR-005
 - FR-006
 - FR-007
+planning_base_branch: claude/mission-late-answers
+merge_target_branch: claude/mission-late-answers
+branch_strategy: Planning artifacts for this mission were generated on claude/mission-late-answers. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into claude/mission-late-answers unless the human explicitly redirects the landing branch.
 subtasks:
 - T001
 - T002
