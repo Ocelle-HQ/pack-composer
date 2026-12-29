@@ -3,6 +3,7 @@ export * from './artifact-body';
 export * from './artifact-table';
 export * from './charter-view-frame';
 export * from './effective-table';
+export * from './later-page';
 export * from './governance-reports';
 export * from './mission-type-definition';
 export * from './offering-table';
