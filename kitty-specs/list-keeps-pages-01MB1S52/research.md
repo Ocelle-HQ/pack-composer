@@ -52,3 +52,15 @@ A fresh reviewer, with a prototype of the change. The design is sound; changes r
 | A part that is unavailable first and refused then still had a button that led nowhere | it reads the whole list again too; a test |
 | No test noticed when another choice kept the count of rows | tested |
 | The comment on the largest page was not true | corrected |
+
+## First review of WP01
+
+Rejected for one reason, a rule that was narrowed while the review was under way.
+
+| Finding | Outcome |
+|---|---|
+| The button started over after every refusal; when the refusal lasted, the rows were gone | it starts over only after a `400` without a code; three tests with other refusals, twice in a row |
+| A `400` without a body counts as one without a code | accepted: nothing in it says that the cursor is still good |
+| "In pages as large as Charter allows" is not true of a pack's list | corrected |
+| No test noticed when an ordinary refusal after a complete re-read started over | tested |
+| The length was also written down at the end of a re-read, without a need | removed |
