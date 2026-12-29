@@ -127,11 +127,16 @@ you download and upload works instead.
 **A pack with the packs it builds on.** Where the index says that a pack builds on packs Charter does not hold, its
 button reads "Register with n others…", or "Replace with n others…" if Charter holds the pack itself. It opens a list:
 those packs in the index's order, beside what Charter holds. Nothing is sent until you agree to the list. Then Charter
-is asked for one pack at a time, and the first that does not succeed ends the run.
+is asked for one pack at a time, and the first that does not succeed ends the run. A row whose id another pack holds has
+no such button, only "Preview".
 
 - The list shows what the index names and what Charter holds. It does not judge whether a version fits a range, and it
   leaves every held pack as it is, except the one you asked for. Charter decides on each pack.
-- "Ask Charter for … alone" sends only the pack you asked for. Charter refuses it if a pack it builds on is missing.
+- If another pack holds the id of a pack to be sent, you cannot agree to the list, and it says which id that is. The
+  other pack is not replaced from here. To go on, remove it as shown below, if Charter allows it, and load the page
+  again.
+- "Ask Charter for … alone" sends only the pack you asked for, if no other pack holds its id. Charter refuses it if a
+  pack it builds on is missing.
 - "Stop after…" ends the run once the pack in hand is done.
 - A run that ends early is not undone: the packs registered by then stay. To go on, ask for the list again. Leaving the
   page also ends a run; Charter finishes the pack it has accepted.

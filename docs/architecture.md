@@ -93,7 +93,9 @@ Rules the code keeps:
   copy. The index is discovery only; Charter says what is registered.
 - **A run sends what was agreed to, and stops at the first pack that does not succeed.** Packs, order, archive, digest
   and precondition are copied when the person agrees. A pack that is not held is only ever created (`If-None-Match: *`);
-  only the wanted pack, when Charter holds it, is replaced, at the revision shown (`If-Match`).
+  only the wanted pack, when Charter holds it, is replaced, at the revision shown (`If-Match`). A list cannot be agreed
+  to while another pack holds the id of a pack it would send: that one could only fail, after the ones before it were
+  registered for good. The wanted pack can still be asked for alone while its own id is free.
   `state/registration-run.ts` sends the next pack once Charter says that the one before succeeded. A refusal, a missing
   answer or the person's stop ends it, and so does leaving the page. What Charter holds is then read again, and the
   run's table shows it as read. Nothing is taken back or sent again by itself: going on is a new list, made from what
