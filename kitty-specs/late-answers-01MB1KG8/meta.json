@@ -29,6 +29,7 @@
   "purpose_context": "When a person goes from one activation to another while Charter has not answered a change yet, Pack Composer shows the answer on the page of the other activation, and after a delete it takes the person away from it. This mission ties each answer to its own activation and keeps it until the person is there again.",
   "purpose_tldr": "The answer to a change is told on the page of the activation it is about, and nowhere else.",
   "slug": "late-answers-01MB1KG8",
+  "status_phase": "1",
   "target_branch": "claude/mission-late-answers",
   "topology": "single_branch",
   "topology_source": "explicit"
