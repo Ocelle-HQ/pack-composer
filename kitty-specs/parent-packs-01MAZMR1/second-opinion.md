@@ -59,3 +59,7 @@ Two fresh reviewers looked at the finished tree as a maintainer would. What is s
 | The README gave Charter's refusal words it does not say | The order is now the README's own advice |
 | The decision on the ids said "as a label only", while the approved picture has a button that uses them | Noted in the decision, the spec and the plan |
 | The issue matrix said "design only", and "fixed" for a mission that is not accepted | Scope brought up to date; the verdict is "in-mission" until acceptance |
+
+A fresh reviewer approved these changes: 16 breaks of the new code, of which the three that no test caught change nothing for a correct index; 3,000 random indexes with the same lists and requests as before; and rc.10 tried again. On the finished tree: 560 web UI and 20 host tests, 98 axe checks in the copy with pull request 22, and 1,042 web UI and 39 host tests merged on trial with all nine open branches.
+
+Left as it is: when Charter holds the wanted pack under another id and yet another pack holds its own id, the row names both before agreeing, but after the refusal the page advises only to remove the other pack. Asking for the list again then says that nothing is left to send, because Charter holds the pack.
