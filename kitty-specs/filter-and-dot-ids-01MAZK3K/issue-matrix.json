@@ -8,9 +8,9 @@
       "sc": null,
       "scope": null,
       "source_file": "spec.md",
-      "title": "<fill at WP-implementation time>",
-      "verdict": "unknown",
-      "wp": null
+      "title": "The State filter shows every state while the list is still filtered",
+      "verdict": "in-mission",
+      "wp": "WP01"
     },
     "#32": {
       "evidence_ref": "<link or commit>",
