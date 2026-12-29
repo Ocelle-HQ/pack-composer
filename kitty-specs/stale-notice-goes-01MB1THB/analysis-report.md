@@ -4,12 +4,12 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: stale-notice-goes-01MB1THB
 mission_id: 01MB1THB9ZE5438XEASQBCP434
-generated_at: '2026-12-29T21:19:53.019403+00:00'
+generated_at: '2026-12-29T21:35:33.364620+00:00'
 analyzer_agent: claude
 input_artifacts:
   spec.md:
     path: kitty-specs/stale-notice-goes-01MB1THB/spec.md
-    sha256: abd625131d12ee9f807cde745b45414860d35a1b5b00eaa535a4ac010099a11f
+    sha256: eba12e71f4076a87f0ae2983676b7d9349f15a7a4b548755cac2adf4a3b6edff
   plan.md:
     path: kitty-specs/stale-notice-goes-01MB1THB/plan.md
     sha256: 2a8e58913387ecc0218c73b88342920b7a79f667dd680edc71a9d8afddf5f67c
@@ -22,13 +22,13 @@ input_artifacts:
 verdict: unknown
 issue_counts:
   low:
-  high:
   medium:
-  critical:
   info:
+  critical:
+  high:
 findings: []
 ---
 
 ## Specification Analysis Report
 
-WP01 holds every functional requirement: the rule (FR-001, FR-002), the guards for the other notices (FR-003) and the focus (FR-004). T001 and T003 prove them (NFR-001, NFR-002) and the number of requests stays as it was (NFR-003). The merge with the open branches (NFR-004) is proved in the landing check. One package and one commit. No conflict with the project charter was found. The findings of the review are folded; `research.md` lists them with their outcome.
+As before the first review: WP01 holds every functional requirement, and no conflict with the project charter was found. The first review asked for a stronger test of coming back to an activation and for one more break in the proof; both are in. The specification no longer names the number of tests of the base, which grew.
