@@ -49,17 +49,7 @@ Rules the code keeps:
 - **Words are Charter's.** States, reasons, codes and details are shown as Charter answers them. Colour is a display
   choice; an unknown word is neutral.
 - **No composition in the frontend.** The offering is shown in Charter's order; what is in force is read per
-  activation from Charter. Dependencies are labelled by the names the same offering gives them. The picture of the
-  packs uses the same dependencies and no others. It reads them from both ends, so a pack also says what needs it, and
-  it places the packs by them: a pack stands to the right of every pack it depends on, unless they need each other in
-  a circle.
-- **Relations are Charter's edges.** The relations page reads Charter's graph of an activation once per visit. For a
-  chosen artefact or step it shows every edge that starts or ends there, under Charter's own word. It joins nothing over
-  several steps. The graph holds only what is in force, and the page says so. An artefact the graph does not list is
-  called that; it is not shown as one without relations. Lines are decoration: headings and lists say the same.
-- **Titles of directives are a second read, and may be missing.** The graph gives ids only. The page reads the titles
-  after the graph. If all or some cannot be read, the page says so and why, and offers to read them again. Everything
-  else works by id.
+  activation from Charter. Dependencies are labelled by the names the same offering gives them, nothing more.
 - **Writes are intentions.** `state/activation-editor.ts` holds the intent table: each intention (select, unselect,
   exclude, reactivate, apply a preset, set the packs, delete) maps to exactly one Charter operation. A write names the
   entity tag the page last read (`If-Match`; a create under a chosen id sends `If-None-Match: *`). After a write the
@@ -77,6 +67,16 @@ Rules the code keeps:
   copy. The index is discovery only; Charter says what is registered.
 - **Feature boundaries.** The Charter feature owns its port and state. Pages communicate through the URL. There is no
   global store and no event bus.
+- **Relations are Charter's edges.** The relations page reads Charter's graph of an activation once per visit. For a
+  chosen artefact or step it shows every edge that starts or ends there, under Charter's own word. It joins nothing over
+  several steps. The graph holds only what is in force, and the page says so. An artefact the graph does not list is
+  called that; it is not shown as one without relations. Lines are decoration: headings and lists say the same.
+- **Titles of directives are a second read, and may be missing.** The graph gives ids only. The page reads the titles
+  after the graph. If all or some cannot be read, the page says so and why, and offers to read them again. Everything
+  else works by id.
+- **The picture of the packs is placed by their dependencies,** and by nothing else. It reads them from both ends, so a
+  pack also says what needs it. A pack stands to the right of every pack it depends on, unless they need each other in a
+  circle.
 - **Every page loads what an `index.ts` exports.** So what only one page needs, and is large, is imported from its own
   file and not exported there: the relations and the picture of the packs.
 - **Every page and tab is checked with axe, in both themes,** once its data is shown. So are a write that is done or
