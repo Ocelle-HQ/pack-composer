@@ -30,6 +30,7 @@
   "purpose_context": "Registering from the Open Packs index needs two hosts on Charter's https allowlist, because GitHub redirects the download. The README says only that an allowlist is needed. This mission records the hosts, proven in a browser, with a start command that can be copied.",
   "purpose_tldr": "The README says which hosts Charter must allow to register a pack from the index.",
   "slug": "charter-https-allowlist-01MAZM41",
+  "status_phase": "1",
   "target_branch": "claude/mission-17-https-allowlist",
   "topology": "single_branch",
   "topology_source": "explicit"
