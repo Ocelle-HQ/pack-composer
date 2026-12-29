@@ -4,7 +4,7 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: filter-same-revision-01MB1VAP
 mission_id: 01MB1VAPEG5JAVH0YWAK86BGC3
-generated_at: '2026-12-29T21:39:21.414319+00:00'
+generated_at: '2026-12-29T21:47:03.591697+00:00'
 analyzer_agent: claude
 input_artifacts:
   spec.md:
@@ -12,7 +12,7 @@ input_artifacts:
     sha256: 0a0030f428e449e692321de4952ef53fbf9c3635248be52e021fd9b5c9a60064
   plan.md:
     path: kitty-specs/filter-same-revision-01MB1VAP/plan.md
-    sha256: 99cd0580008fe7b6e553c0ced3300e2f0a9efeae23a486a06ddc2b86888b58f7
+    sha256: 914614c4f3d9feee72db2d6ef2a2d3403eea35311b89955759f94eca99593892
   tasks.md:
     path: kitty-specs/filter-same-revision-01MB1VAP/tasks.md
     sha256: 7c8841ffa7677d6e62ae8fcc346c7997151ba9dffb3f0697b92fc53ea53b4b4b
@@ -22,9 +22,9 @@ input_artifacts:
 verdict: unknown
 issue_counts:
   high:
-  critical:
   info:
   low:
+  critical:
   medium:
 findings: []
 ---
