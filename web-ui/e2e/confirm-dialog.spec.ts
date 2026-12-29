@@ -40,13 +40,19 @@ const setText = (page: Page, size: number) =>
     document.documentElement.style.fontSize = `${percent}%`;
   }, size);
 
-/** Opens the question as a person with a keyboard does. */
-async function ask(page: Page, { width, height, text }: Look, id = 'my-project'): Promise<void> {
+/** Opens the question, as a person with a keyboard does unless told otherwise. */
+async function ask(
+  page: Page,
+  { width, height, text }: Look,
+  id = 'my-project',
+  press = () => opener(page).press('Enter'),
+): Promise<void> {
   await page.setViewportSize({ width, height });
   await page.goto(`/activations/${id}`);
   await setText(page, text);
   await expect(opener(page)).toBeEnabled();
-  await opener(page).press('Enter');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', test.info().project.name);
+  await press();
   await expect(title(page)).toHaveText(`Delete activation ${id}?`);
   await settle(page);
 }
@@ -141,23 +147,33 @@ for (const { width, height } of SMALL) {
 test.describe('by touch', () => {
   test.use({ hasTouch: true });
 
-  test('a finger reaches the question and both buttons', async ({ page }) => {
-    await ask(page, { width: 320, height: 500, text: 200 });
-    const session = await page.context().newCDPSession(page);
+  for (const { width, height } of SMALL) {
+    test(`a finger reaches the question and both buttons: ${width} x ${height}`, async ({
+      page,
+    }) => {
+      await ask(page, { width, height, text: 200 });
+      const session = await page.context().newCDPSession(page);
+      const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', y?: number) =>
+        session.send('Input.dispatchTouchEvent', {
+          type,
+          touchPoints: y === undefined ? [] : [{ x: width / 2, y }],
+        });
+      const swipe = async (from: number, to: number) => {
+        await touch('touchStart', from);
+        for (let step = 1; step <= 10; step++) {
+          await touch('touchMove', from + ((to - from) * step) / 10);
+        }
+        await touch('touchEnd');
+      };
 
-    await expectBothEnds(page, async (down) => {
-      const swipe = (type: string, ...touchPoints: { x: number; y: number }[]) =>
-        session.send('Input.dispatchTouchEvent', { type, touchPoints } as never);
-      const [from, to] = down ? [450, 50] : [50, 450];
-      await swipe('touchStart', { x: 160, y: from });
-      for (let step = 1; step <= 10; step++) {
-        await swipe('touchMove', { x: 160, y: from + ((to - from) * step) / 10 });
-      }
-      await swipe('touchEnd');
+      await expectBothEnds(page, async (down) => {
+        const [low, high] = [height - 20, 20];
+        for (let i = 0; i < 4; i++) await (down ? swipe(low, high) : swipe(high, low));
+      });
+      await button(page, 'Cancel').tap();
+      await expect(dialog(page)).toHaveCount(0);
     });
-    await button(page, 'Cancel').tap();
-    await expect(dialog(page)).toHaveCount(0);
-  });
+  }
 });
 
 for (const text of [100, 200]) {
@@ -197,6 +213,8 @@ for (const name of ['Cancel', 'Delete']) {
 
     await expect(button(page, name)).toBeFocused();
     await expect(button(page, name)).toBeInViewport({ ratio: 1 });
+    const { y, height } = (await button(page, name).boundingBox())!;
+    expect(y + height, 'with room for the ring around it').toBeLessThanOrEqual(400 - 3);
   });
 }
 
@@ -212,6 +230,17 @@ test('a person who reads keeps their place when the window changes', async ({ pa
   await page.setViewportSize({ width: 320, height: 480 });
   await expect(frame(page)).toHaveCSS('height', '480px');
   expect(await place()).toBe(before);
+});
+
+test('a person with a mouse keeps the question when the window shrinks', async ({ page }) => {
+  await ask(page, { width: 390, height: 400, text: 100 }, 'my-project', () => opener(page).click());
+  await expect(button(page, 'Cancel')).toBeFocused();
+
+  await page.setViewportSize({ width: 390, height: 120 });
+  await expect(frame(page)).toHaveCSS('height', '120px');
+  // The dialog follows a change of size in the next frame, if at all.
+  await page.waitForTimeout(200);
+  expect(await frame(page).evaluate((element) => element.scrollTop)).toBe(0);
 });
 
 for (const { width, height } of [
@@ -246,6 +275,14 @@ for (const look of [
 
       await expect(dialog(page)).toHaveCount(0);
       await expect(opener(page)).toBeFocused();
+    });
+
+    test('Delete deletes', async ({ page }) => {
+      await ask(page, look);
+      await button(page, 'Delete').press('Enter');
+
+      await expect(dialog(page)).toHaveCount(0);
+      await expect(page).toHaveURL('/activations');
     });
 
     test('no accessibility error', async ({ page }) => {

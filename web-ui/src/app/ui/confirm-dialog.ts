@@ -35,7 +35,7 @@ export interface ConfirmDialogResult {
       <hlm-alert-dialog-content
         #content
         *hlmAlertDialogPortal="let ctx"
-        class="max-h-dvh overflow-y-auto wrap-anywhere"
+        class="max-h-dvh scroll-py-2 overflow-y-auto wrap-anywhere"
       >
         <hlm-alert-dialog-header>
           <h2 #heading hlmAlertDialogTitle>{{ title() }}</h2>
@@ -114,10 +114,10 @@ export class ConfirmDialog {
         heading.setAttribute('cdkFocusInitial', '');
       }
       if (typeof ResizeObserver === 'undefined') return;
-      // Keeps a control that has the focus in sight. Not the heading: a person who reads keeps their place.
+      // Keeps a control that visibly has the focus in sight. A person who reads or uses a mouse keeps their place.
       // The parts are observed too, because the buttons go on growing with the text after the dialog has its size.
       const observer = new ResizeObserver(() =>
-        content.querySelector(':focus:not(h2)')?.scrollIntoView({ block: 'nearest' }),
+        content.querySelector(':focus-visible:not(h2)')?.scrollIntoView({ block: 'nearest' }),
       );
       for (const part of [content, ...content.children]) observer.observe(part);
       onCleanup(() => observer.disconnect());
