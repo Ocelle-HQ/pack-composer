@@ -23,16 +23,46 @@ Charter's own explanation, shown in the refusal, ends with "read the first page 
 
 ## Who shows a list by pages
 
-`pagedList()` in `state/paged-list.ts`, on the pages of an activation and of a pack, each with `app-later-page` below it. Nobody else sends a place.
+`pagedList()` in `state/paged-list.ts`, on the pages of an activation and of a pack, each with `app-later-page` below it. Nobody else sends a place on this base. `claude/5-graph-view` reads the titles of directives page by page within one read of its own (`state/relations.state.ts`); it keeps no place, so it is out of scope.
 
 ## Which tests use a 400 without a code
 
 They use it as an example of any refusal, and expect that the same place is sent again.
 
-| Where | Branch |
-|---|---|
-| `state/paged-list-again.spec.ts`, `pages/later-page.spec.ts` | `claude/focus-after-retry` |
-| `state/paged-list.spec.ts`, `pages/load-more.spec.ts` | `claude/16-test-gaps` |
-| `state/paged-list-empty.spec.ts` | `claude/explorer-fixes` |
+| Branch | Test | Cases |
+|---|---|---|
+| `claude/focus-after-retry` | `pages/later-page.spec.ts`: "has one button, not two, when Charter refuses" | 2 |
+| the same | the same: "keeps the reason and the focus on the button while it is read, when Charter refuses" | 2 |
+| the same | `state/paged-list-again.spec.ts`: "keeps why it was refused, marked as refreshing, until the answer is in" | 1 |
+| `claude/16-test-gaps` | `state/paged-list.spec.ts`: "keeps the rows when a later page is refused, and reads that page again on request" | 1 |
+| the same | `pages/load-more.spec.ts`: "keeps the rows when Charter refuses, and reads the same page again" | 2 |
+| `claude/explorer-fixes` | `state/paged-list-empty.spec.ts`: "is not said when a later page is refused, and that page can be asked for again" | 1 |
+
+Each keeps its assertions and gets a refusal that leaves the place as it was. Where the same constant is used for something else, only this use changes.
 
 `claude/explorer-fixes` changes `paged-list.ts` where rows are added and where a list counts as empty, not where a refusal is kept.
+
+With that branch, an empty list whose place is refused would say "Charter has listed nothing so far, and has more." above "Charter does not continue this list from here." Both are true.
+
+## Review of the spec and the plan
+
+Two fresh reviewers. The plan was then written for the code of `claude/mission-list-keeps-pages`, which came during the reviews.
+
+| Finding | Outcome |
+|---|---|
+| One flag for "refused place" and "stopped half-way" would say "may have changed" after a fault of another kind | the sentence and the new start belong to the refused place only; half-way cases of both kinds are tested |
+| While the list is read again nothing stands below it, although `docs/architecture.md` says that button and reason stay | they stay, by the way of the base; tested |
+| Two methods to ask for more, one of which leaves the page around the list as it was | one method; the list tells its owner |
+| The list of tests that change is not complete, and has no titles | completed |
+| "Nobody else sends a place" is not true of `claude/5-graph-view` | corrected |
+| The button reads more than the list | accepted, with the reason in the plan |
+| The rows of a pack can be of two states, against "never mixed" | the rule speaks of activations; the rest is written down as not covered and reported |
+| Charter is down for the new start: the rest of the page is lost, and "Try again" brings back only the list | the rest is read once the new rows are in; a scenario and a test |
+| An unfinished choice of packs is lost | only when the stored packs changed; accepted, written down |
+| A second refusal is not said aloud | the note gives way while the list is read; tested |
+| The focus and what is said have no requirement | FR-001 and NFR-005 completed; the end of a reading is not said, written down |
+| For a pack, "may have changed" points at the wrong reason | only the page of an activation says it |
+| A note about a late write stays | not covered, reported |
+| What the plan says of the page size is no longer true | corrected |
+
+`pages/changed-row-stays.spec.ts` and `state/paged-list-keeps-rows.spec.ts` of the base use a 400 without a code for a re-read that stopped half-way. That still starts over; only the name of the button changes there.
