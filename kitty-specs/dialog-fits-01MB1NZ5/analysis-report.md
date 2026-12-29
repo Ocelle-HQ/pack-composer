@@ -4,7 +4,7 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: dialog-fits-01MB1NZ5
 mission_id: 01MB1NZ5B4CN8K7V03KYVT6NKZ
-generated_at: '2026-12-29T20:04:32.195195+00:00'
+generated_at: '2026-12-29T20:12:41.177900+00:00'
 analyzer_agent: claude
 input_artifacts:
   spec.md:
@@ -19,25 +19,12 @@ input_artifacts:
   charter:
     path: .kittify/charter/charter.yaml
     sha256: 8f60cfe95ad931bede07fb5c9eca3dee0ae9788dc4cccfdd67c44e1f11a4c29a
-verdict: unknown
-issue_counts:
-  high:
-  info:
-  critical:
-  low:
-  medium:
-findings: []
----
-
----
-schema_version: 1
-artifact_type: spec-kitty.analysis-report
 verdict: ready
 issue_counts:
-  medium: 0
-  critical: 0
-  high: 0
   low: 1
+  high: 0
+  critical: 0
+  medium: 0
   info: 0
 findings:
 - id: C1
