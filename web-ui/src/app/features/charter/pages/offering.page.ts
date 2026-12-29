@@ -18,7 +18,7 @@ import { PackPicture } from '../organisms/pack-picture';
 import { OfferingState } from '../state';
 import { focusHeading } from './focus-heading';
 
-/** The offering: every pack Charter holds, as a list in its order or as a picture of what builds on what. */
+/** The offering: every pack Charter holds, as a list in its order or as a picture of what depends on what. */
 @Component({
   selector: 'app-offering-page',
   imports: [CharterViewFrame, OfferingTable, PackPicture, RefusedClosures, RouterLink],
@@ -85,10 +85,10 @@ import { focusHeading } from './focus-heading';
         @if (picture()) {
           @if (offering.packs.length) {
             <p class="text-muted-foreground mb-4 text-sm">
-              A pack stands to the right of every pack it depends on, unless they need each other in
-              a circle. A line runs from a pack to each pack that needs it. Choose one to see both
-              in words. Only declared dependencies are shown. Charter's offering does not name a
-              parent pack, or what a refused pack depends on.
+              A pack stands to the right of every pack it depends on. A line runs from a pack to
+              each pack that needs it. Choose a pack to see in words what it depends on and what
+              needs it. A pack can also build on a parent pack. Charter's offering does not name
+              parents, or what a refused pack depends on, so the picture does not show them.
             </p>
           }
           <app-pack-picture [packs]="offering.packs" [chosen]="chosen()" [refused]="refused()" />

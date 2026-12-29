@@ -110,7 +110,7 @@ describe('RelationsPage, the list', () => {
   });
 
   it('goes on searching when the browser refuses to change the address', async () => {
-    // Safari does after 100 changes in half a minute.
+    // Safari does after too many changes in a short time.
     const visit = await open(LIST);
     const refusing = vi.spyOn(Location.prototype, 'replaceState').mockImplementation(() => {
       throw new DOMException('Too many calls', 'SecurityError');
@@ -359,10 +359,10 @@ describe('RelationsPage, its states', () => {
     },
   );
 
-  it('says that the graph links no node to an artefact, and leads back to it and to the list', async () => {
+  it('says that the graph has no link to an artefact, and leads back to it and to the list', async () => {
     const visit = await open(`${LIST}?artifact=tactic/not-in-force`);
     expect(visit.text).toContain(
-      "Charter's graph of this activation links no node to tactic not-in-force.",
+      "Charter's graph of this activation has no link to tactic not-in-force, so its relations cannot be shown from here.",
     );
     expect(visit.link('Back to the artefact')?.getAttribute('href')).toBe(
       '/activations/my-project/tactic/not-in-force',
@@ -373,7 +373,7 @@ describe('RelationsPage, its states', () => {
 
   it('does not call an artefact unlisted that the graph lists without a link', async () => {
     const visit = await open(`${LIST}?artifact=anti_pattern/big-upfront-design`);
-    expect(visit.text).toContain('links no node to anti_pattern big-upfront-design.');
+    expect(visit.text).toContain('has no link to anti_pattern big-upfront-design, so');
     expect(visit.text).not.toContain('does not list');
     await visit.follow('All in force');
     expect(visit.link('big-upfront-design')).toBeDefined();

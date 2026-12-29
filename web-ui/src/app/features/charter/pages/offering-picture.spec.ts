@@ -57,12 +57,10 @@ describe('OfferingPage, list and picture', () => {
     expect(visit.ways).toEqual(['List', '[Picture]']);
     expect(visit.page.querySelector('nav')!.getAttribute('aria-label')).toBeTruthy();
     expect(visit.text).toContain('The packs Charter holds. Being on offer adopts nothing');
-    expect(visit.text).toContain(
-      'A pack stands to the right of every pack it depends on, unless they need each other in a circle.',
-    );
+    expect(visit.text).toContain('A pack stands to the right of every pack it depends on.');
     // Charter composes over parent packs too, but this answer does not name them.
     expect(visit.text).toContain(
-      "Only declared dependencies are shown. Charter's offering does not name a parent pack, or what a refused pack depends on.",
+      "Charter's offering does not name parents, or what a refused pack depends on, so the picture does not show them.",
     );
     expect(visit.text).not.toContain('in the order it lists them');
     await visit.follow('List');

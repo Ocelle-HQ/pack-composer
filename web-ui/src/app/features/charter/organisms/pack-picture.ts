@@ -269,7 +269,8 @@ export class PackPicture {
     const before = box.left - left - margin;
     const behind = box.right - right + margin;
     if (before < 0) frame.scrollLeft += before;
-    else if (behind > 0) frame.scrollLeft += behind;
+    // With large letters a box can be wider than the frame: its beginning is shown.
+    else if (behind > 0) frame.scrollLeft += Math.min(behind, before);
   }
 
   private draw(): void {

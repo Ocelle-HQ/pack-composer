@@ -120,11 +120,13 @@ Two fresh reviewers looked at the finished change as a maintainer would. Both wo
 | Finding | Done |
 |---|---|
 | A pack Charter refuses was called "not held" when the address names it | The page says that Charter refuses its closure; an unknown pack "is not among the packs listed". Tests |
-| "Needed by (0) no pack" claims too much: a refused pack may need it | "No listed pack declares it" |
-| Charter composes over `depends_on` and `parent_pack`; the offering names only the first | Confirmed in the contract (`OfferingPack.dependsOn`, `OfferingRefusedClosure`). Page, README and architecture say that only declared dependencies are shown and that no parent is named. Nothing is guessed |
+| "Needed by (0) no pack" claims too much: a refused pack may need it | "No listed pack declares a dependency on it" |
+| Charter composes over `depends_on` and `parent_pack`; the offering names only the first | Confirmed in the contract (`OfferingPack.dependsOn`, `OfferingRefusedClosure`). Page and architecture say that the offering names no parent. Nothing is guessed |
 | No test held activation and kind in the comparison of keys in `EffectiveArtifactState` | Direct tests; leaving out activation, kind or id each fails one |
-| An artefact the graph lists without a link was called "not listed" | "links no node to"; test with an anti-pattern |
+| An artefact the graph lists without a link was called "not listed" | "has no link to", and that it may be in the list; test with an anti-pattern |
 | A condition in `node-relations.ts` that is always true | Removed |
 | Safari throws when the address changes too often while typing | Caught: the search goes on, and the next change that is let through brings the address up to date. Test |
-| The page did not name the exception of a circle | Named |
+| The page did not name the exception of a circle | Named in the architecture. Not on the page: Charter refuses packs that need each other in a circle, so none is listed |
 | In a narrow window the chosen pack could be out of sight | The frame scrolls sideways to it when the choice changes, and the page stays. Browser test, failed by four breaks |
+
+A fresh reviewer of these repairs found nothing that must be fixed. The wording was made plainer once more, and with very large letters the frame now shows the beginning of the chosen pack.

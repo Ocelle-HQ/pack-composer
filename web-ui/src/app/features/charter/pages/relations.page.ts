@@ -166,11 +166,18 @@ interface MissingTitles {
       } @else {
         <div class="border-border flex flex-col items-center gap-2 rounded-md border p-6 text-sm">
           <p class="text-center [overflow-wrap:anywhere]">
-            Charter's graph of this activation
-            <!-- An artefact is found by the node's link; the graph may list it without one. -->
-            {{ !node() && named().length === 2 ? 'links no node to' : 'does not list' }}
-            <span class="font-mono">{{ node() || named().join(' ') || address() }}</span
-            >.
+            @let shown = node() || named().join(' ') || address();
+            @if (!node() && named().length === 2) {
+              <!-- An artefact is found by the node's link; the graph may list it without one. -->
+              Charter's graph of this activation has no link to
+              <span class="font-mono">{{ shown }}</span
+              >, so its relations cannot be shown from here. It may still be in the list of all in
+              force.
+            } @else {
+              Charter's graph of this activation does not list
+              <span class="font-mono">{{ shown }}</span
+              >.
+            }
           </p>
           @if (!node() && named().length === 2) {
             <a
@@ -290,8 +297,8 @@ export class RelationsPage {
         opened,
       });
     } catch {
-      // Safari refuses more than 100 changes in half a minute. The list goes on; the next change
-      // that is let through brings the address up to date.
+      // Safari refuses too many changes in a short time. The list goes on; the next change that is
+      // let through brings the address up to date.
     }
   }
 

@@ -442,7 +442,8 @@ test.describe('in one theme, since neither place nor keys depend on it:', () => 
     const inFrame = () =>
       chosen.evaluate((box) => {
         const [b, f] = [box, box.closest('.frame')!].map((e) => e.getBoundingClientRect());
-        return b.left >= f.left && b.right <= f.right;
+        // Off the edge, so that its border is seen; not to the last fraction of a pixel.
+        return b.left >= f.left + 15 && b.right <= f.right - 15;
       });
     await expect(chosen).toContainText('java');
     await expect.poll(inFrame).toBe(true);
@@ -464,6 +465,19 @@ test.describe('in one theme, since neither place nor keys depend on it:', () => 
     }
     expect(await frame(page).evaluate((f) => f.scrollLeft)).toBe(0);
     expect(await inFrame()).toBe(false);
+
+    // With letters twice as large a box is wider than the frame: its beginning is shown.
+    await page.addStyleTag({ content: 'html { font-size: 200% }' });
+    await link(page, 'foundation').click();
+    await link(page, 'java').click();
+    await expect(chosen).toContainText('java');
+    const start = () =>
+      chosen.evaluate(
+        (box) =>
+          box.getBoundingClientRect().left - box.closest('.frame')!.getBoundingClientRect().left,
+      );
+    await expect.poll(start).toBeGreaterThanOrEqual(0);
+    expect(await start()).toBeLessThan(NARROW.width / 2);
   });
 
   test('the first page loads neither the relations nor the picture', async ({ page }) => {

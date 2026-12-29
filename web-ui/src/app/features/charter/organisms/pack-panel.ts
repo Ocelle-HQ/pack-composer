@@ -116,8 +116,12 @@ export class PackPanel {
     const links = this.links();
     return links
       ? [
-          { words: 'Depends on', ends: links.dependsOn, none: 'The pack declares none.' },
-          { words: 'Needed by', ends: links.neededBy, none: 'No listed pack declares it.' },
+          { words: 'Depends on', ends: links.dependsOn, none: 'The pack declares no dependency.' },
+          {
+            words: 'Needed by',
+            ends: links.neededBy,
+            none: 'No listed pack declares a dependency on it.',
+          },
         ]
       : [];
   });

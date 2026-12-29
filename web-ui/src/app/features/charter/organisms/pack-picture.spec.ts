@@ -355,7 +355,7 @@ describe('PackPicture', () => {
     expect(list('Depends on (0)')).toBeNull();
     expect(list('Needed by (0)')).toBeNull();
     expect(text(panel())).toMatch(
-      /Depends on \(0\) ?The pack declares none\. ?Needed by \(0\) ?No listed pack declares it\./,
+      /Depends on \(0\) ?The pack declares no dependency\. ?Needed by \(0\) ?No listed pack declares a dependency on it\./,
     );
   });
 
