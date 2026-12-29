@@ -70,3 +70,13 @@ The same reviewer, no blocker.
 | A repair with a list of codes would pass | should fix | one test uses a code Charter does not have; the damaged document answers `internal_error` as measured |
 | Many tests are red only because "Delete" is disabled | should fix | [red-proof.md](red-proof.md) breaks each part alone; the package says which tests are guards |
 | Where the revision comes from, "it is gone", why the list is refused, a `500` to the delete, the target of another activation | nits | tested |
+
+## R7 Review of the package
+
+A fresh reviewer approved it.
+
+| Finding | Severity | Outcome |
+|---|---|---|
+| Nothing tests that a second delete is held back while the first is awaited | should fix | tested, with its breaks |
+| The README says of every unreadable activation that it can be deleted | should fix | corrected |
+| A comment gives two reasons for the refusal as the only ones; names in the plan differ from the code; a long line in the README | nits | folded |

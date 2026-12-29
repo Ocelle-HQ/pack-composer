@@ -25,14 +25,14 @@ history:
 agent_profile: frontend-freddy
 authoritative_surface: web-ui/src/app/features/charter/
 create_intent:
-- web-ui/src/app/features/charter/organisms/listed-activation.ts
+- web-ui/src/app/features/charter/organisms/unread-activation.ts
 - web-ui/src/app/features/charter/pages/delete-unreadable.spec.ts
 execution_mode: code_change
 owned_files:
 - README.md
 - docs/architecture.md
 - web-ui/src/app/features/charter/organisms/index.ts
-- web-ui/src/app/features/charter/organisms/listed-activation.ts
+- web-ui/src/app/features/charter/organisms/unread-activation.ts
 - web-ui/src/app/features/charter/organisms/write-outcome.ts
 - web-ui/src/app/features/charter/pages/activation.page.ts
 - web-ui/src/app/features/charter/pages/delete-unreadable.spec.ts

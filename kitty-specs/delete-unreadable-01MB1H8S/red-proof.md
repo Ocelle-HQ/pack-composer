@@ -1,10 +1,10 @@
 # Red proof of WP01
 
-All in `pages/delete-unreadable.spec.ts`, 32 tests. The messages are copied from the runs; `…` is the runner's own shortening.
+All in `pages/delete-unreadable.spec.ts`, 33 tests. The messages are copied from the runs; `…` is the runner's own shortening.
 
 ## On the unfixed code
 
-One test calls `deleteListed`, which is not there on the unfixed code, so the file does not compile with it; it was left out of this run. Of the other 31, 24 failed and 7 passed.
+Two tests call `deleteListed`, which is not there on the unfixed code, so the file does not compile with them; they were left out of this run. Of the other 31, 24 failed and 7 passed.
 
 | Tests | Message |
 |---|---|
@@ -34,6 +34,8 @@ Many tests are red on the unfixed code for the same reason. So each part of the 
 | the confirmation stays when the address changes | the address moved on | `expected <hlm-alert-dialog-content …(5)>…(2)</hlm-alert-dialog-content> to be null` |
 | the target's activation not compared before | a target that names another activation | `expected [ Array(1) ] to deeply equal []` |
 | the target's activation not compared after | the answer comes late, refused and done | `expected 'ActivationsanotheranotherRead againDe…' not to contain 'Delete the activation'` |
+| a second delete not held back in the state while the first is awaited | asked for once | `expected "deleteActivation" to be called 1 times, but got 2 times` |
+| "Delete" not disabled while the first is awaited | the same | `expected false to be true` |
 | the words of today for a `412` | says so, and reads again when asked | `expected '…' to contain 'The activation is no longer at the re…'` |
 | a second delete after a `412` | the same; shows that it is gone | `expected [ { …(2) }, { …(2) } ] to have a length of 1 but got 2` |
 | the list not read again | 5 tests that read again | `expected [ { method: 'activations', args: [] } ] to have a length of 2 but got 1` |
@@ -52,4 +54,4 @@ jsdom lays nothing out. In Chromium the revision was wider than the confirmation
 | State | Web UI tests | Host tests | Build |
 |---|---|---|---|
 | before | 77 passed | 20 passed | passes, no warning |
-| with the repair | 109 passed | 20 passed | passes, no warning |
+| with the repair | 110 passed | 20 passed | passes, no warning |
