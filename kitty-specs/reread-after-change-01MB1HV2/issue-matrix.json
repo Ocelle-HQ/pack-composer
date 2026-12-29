@@ -37,7 +37,7 @@
       "wp": "WP03"
     },
     "#55": {
-      "evidence_ref": "",
+      "evidence_ref": "WP04 and red-proof.md",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -45,7 +45,7 @@
       "scope": null,
       "source_file": null,
       "title": "A refused section offers no way to ask again",
-      "verdict": "in-mission",
+      "verdict": "fixed",
       "wp": "WP04"
     },
     "#60": {
