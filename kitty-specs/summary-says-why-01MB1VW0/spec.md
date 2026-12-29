@@ -109,7 +109,7 @@ Charter is down, or the token may not read activations. The section that is open
 ### Measurable Outcomes
 
 - **SC-001**: In 100% of the cases where the facts cannot be read, the top of the page says so in words. — [fix] · no-op passable: no
-- **SC-002**: When nothing of an activation can be read, the reason does not stand at the top, in 100% of the orders in which the answers can come. — [fix] · no-op passable: no
+- **SC-002**: When nothing of an activation can be read, the reason does not stand at the top, in 100% of the orders in which the answers can come. While one of them is awaited, a reason stands at the top only if one stood there before. — [fix] · no-op passable: no
 
 ## Assumptions
 

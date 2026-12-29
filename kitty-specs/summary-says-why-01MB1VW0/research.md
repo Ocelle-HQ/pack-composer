@@ -61,6 +61,6 @@ A fresh reviewer, who changed the prototype line by line and looked which change
 | "Reading Charter again…" at the top when only the Document section is read again | only when the facts are; a test |
 | Read by nobody in between, the view could keep the facts of another activation. The page always reads it | it knows whose facts it has; a test |
 | Not tested: who could not answer, the reason of the host, what the refusal names | tested |
-| The words that point to the Document section stand a moment too long after an outage | accepted, written in the plan |
+| The words that point to the Document section stand a moment too long after an outage | accepted at first; repaired after the landing pass |
 
 Then 15 changes were made, one at a time, to the prototype, which became the finished code. Each is noticed by a test.

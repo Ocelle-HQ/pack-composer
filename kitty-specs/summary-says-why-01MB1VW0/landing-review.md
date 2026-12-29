@@ -15,9 +15,23 @@ that it can be merged. The reviewer of the work package had approved it before.
 | Small mistakes in `plan.md`, `research.md` and the work package | record | corrected |
 | In a narrow window the buttons stand below the text when the facts are missing | work package | left so: they stand there when the facts are shown too |
 
-Two things are older than this change and are not repaired here. "The packs it builds on" disappears from the Packs
-section without a reason when the activation cannot be read. The Kind filter gives no reason when the kinds cannot be
-read; `claude/filter-choices` works on that.
+Another maintainer's reviewer then read the finished branch: land after these.
+
+| Finding | Outcome |
+|---|---|
+| After an outage, when the activation is answered before the facts, the top still points to the Document section, which shows the activation by then, or another reason | the top points there only while it is true, and says "Loading" otherwise; two tests |
+| When the facts have failed and the activation hangs, the old facts stand there unmarked, and an old reason stays although a new one is known | such facts carry the note that Charter is being read again; a new reason is shown at once; two tests |
+| On the first load the top says "Loading" although the failure is known, until the activation is answered | left so, and written in `docs/architecture.md`: to show it at once would make a box of 200 pixels come and go in an ordinary outage |
+| Two imports from one file | one |
+
+A fresh reviewer read this repair: the behaviour is right. On the real page they tried every pair of answers in both orders,
+and about 1480 random runs with repeated presses. The top never said anything untrue and never lost the focus; the same check
+finds the mistakes in the code before the repair. They asked for two corrections, both made: one of the new tests did not
+check how it ends, and `docs/architecture.md` left out two cases.
+
+Two gaps on the same page are older than this change. Other pull requests repair them: "The packs it builds on" disappears
+without a reason when the activation cannot be read (issue 52, pull request 75), and the kinds are not read again (pull
+request 68).
 
 ## In the browser
 
@@ -32,7 +46,9 @@ Chromium with made-up answers, 1280 and 390 pixels wide, light and dark, the bas
 | The whole activation fails | 32 | 80 |
 
 While the page opens the header grows from 56 to 70, where it grew from 32 to 70. "Read again" does not move the page while
-the facts are there. When everything fails, the header changes once, whichever answer comes last.
+the facts are there. When everything fails on opening, the header changes once, to 80. When everything fails after "Read
+again" and the activation is answered last, the note comes first: 70, 86, 80. After an outage, when the facts are answered
+last, "Loading" comes between: 80, 56, 70.
 
 axe reports the same rules, as often, on both. They are older: the contrast of the tabs that are not chosen in light
 colours, and a button whose name differs from its text. A level of headings that was left out when everything is refused is
@@ -70,16 +86,18 @@ In a separate clone, with the final code. The branches below, all merged togethe
 | `claude/mission-focus-while-changing` | `d1fd0e5` |
 | `claude/mission-list-keeps-pages` | `4035b3f` |
 
-All 1530 web UI tests and 39 host tests pass there. In the browser 154 checks pass, 7 fail and 19 are left out in dark
+All 1532 web UI tests and 39 host tests pass there. In the browser 154 checks pass, 7 fail and 19 are left out in dark
 colours on purpose. The same 7 fail without this change: six because two of the branches disagree about `activations/new`,
 and one, the relations on a narrow window, with `claude/narrow-top-bar`.
 
-Two files need a hand when they are merged:
+Conflicts that come from this change, each branch merged with it alone:
 
 - `activation.page.ts`, the header: `claude/enlarged-text` changes the list of the two facts, which now stands inside the
   frame. Keep its `fact-list` there, and its `wrap-anywhere` on the header.
 - `activation.state.ts`: `facts` and `stateChoices` of `claude/filter-choices` stand at the same place. Keep both;
-  `summaryEntries` reads `facts`. In the import line, keep both sides.
+  `summaryEntries` reads `facts`.
+- `activation.state.ts`, the imports: `claude/unlisted-roots`, `claude/delete-unreadable`, `claude/late-answers` and
+  `claude/focus-while-changing`. Keep every name of both sides, and one import from `./charter-view`.
 
 `claude/mission-filter-same-revision` was tried as well. It conflicts with the branches above in five files, with or
 without this change, so no tests were run with it.

@@ -51,14 +51,14 @@ Not chosen: a frame below the header, across the page. Either the facts move out
 | there, and read again | the facts, without the note "Reading Charter again…". It would move the whole page by a line, twice at each "Read again". Every section below has the note, and screen readers hear it once for the page |
 | failed | heading, reason, button |
 | failed, and read again | the same, with the note above the reason |
-| failed for the same reason as the activation | heading, and "The Document section says why.", also while both are read again |
-| failed, the activation not yet answered | what was there before: "Loading", the facts, or the failure |
+| failed for the same reason as the activation | heading, and "The Document section says why.", also while both are read again; "Loading" as soon as the Document section no longer gives that reason |
+| failed, the activation not yet answered | "Loading" the first time; the facts that were there, with the note; in the place of a reason, the new one at once |
 
 ### Decision: when the reason is not repeated
 
-When the read of the activation, which the Document section shows, failed too and all that is shown of the reason is equal. The section always exists, so the words help whichever section is open. Accepted: after an outage, when the activation is answered before the facts, they stand there until the facts are answered too. `failedAlike()` in `charter-view.ts` compares status, source, and the problem without `type` and `instance`, which are not shown; the reason of an unavailable view counts only from the host, because only then the frame shows it.
+When the read of the activation, which the Document section shows, failed too and all that is shown of the reason is equal. The section always exists, so the words help whichever section is open. `failedAlike()` in `charter-view.ts` compares status, source, and the problem without `type` and `instance`, which are not shown; the reason of an unavailable view counts only from the host, because only then the frame shows it.
 
-The view for the top, `facts`, is a `linkedSignal` over both reads, as the view of each read is one over its answers. While it waits it keeps what it had for this activation, also when the activation was never answered yet. So no order of answers makes a reason appear and go: not when the activation is answered last, and not when it recovers first. The counts come from the same view, so they do not go before the reason is there. The note that something is read again stands at the top only when the facts themselves are.
+The view for the top, `facts`, is a `linkedSignal` over both reads, as the view of each read is one over its answers. While it waits it keeps what it had for this activation as long as that is true, also when the activation was never answered yet. So no order of answers makes a reason appear and go where none stood: not when the activation is answered last, and not when it recovers first. Accepted: if the activation hangs on the first load, the top says "Loading" although the failure of the facts is known. To show every failure at once would be simpler, but in an ordinary outage a box of 200 pixels would come and go. The counts come from the same view, so they do not go before the reason is there. The note that something is read again stands at the top when a reason stands there and the facts are read again, and when facts stand there whose own read has failed.
 
 In the case of the same reason the view is ready without data, and the words that point to the Document section are the content of the frame. So the focus lands on words.
 
