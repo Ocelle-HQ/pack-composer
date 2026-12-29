@@ -95,6 +95,30 @@ async function expectEnded(run: Started, at: number, end: RunEnd, state: RunPack
   }
 }
 
+describe('RegistrationFixturePort', () => {
+  it('says created or replaced, as the precondition asks', async () => {
+    const outcomeOf = async (precondition: RegistrationPrecondition) => {
+      const port = new RegistrationFixturePort();
+      await port.registerFromSource({ kind: 'https_archive', packId: 'writing' }, false, precondition);
+      const read = await port.registration('R1');
+      return read.kind === 'ok' && read.data.result?.outcome;
+    };
+    expect(await outcomeOf({ ifNoneMatch: '*' })).toBe('created');
+    expect(await outcomeOf({ ifMatch: '"sha256:shown"' })).toBe('replaced');
+  });
+
+  it('takes the answers about registrations per pack only', () => {
+    const answer = unavailable('charter', 'blip');
+    // @ts-expect-error: it would be ignored
+    new RegistrationFixturePort({}, { registerFromSource: answer });
+    // @ts-expect-error: it would be ignored
+    new RegistrationFixturePort({}, { registerFromArchive: answer });
+    // @ts-expect-error: it would be ignored
+    new RegistrationFixturePort({}, { registration: answer });
+    expect(new RegistrationFixturePort({}, { offering: answer })).toBeTruthy();
+  });
+});
+
 describe('registrationRun', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());

@@ -67,11 +67,15 @@ export interface PackAnswers {
   readonly reads?: readonly RegistrationAnswer[];
 }
 
-type Answers = ConstructorParameters<typeof FixtureCharterPort>[0];
+/** Answers for the rest of the port; those about registrations are given per pack. */
+type Answers = Omit<
+  NonNullable<ConstructorParameters<typeof FixtureCharterPort>[0]>,
+  'registerFromSource' | 'registerFromArchive' | 'registration'
+>;
 
 /** The shared fixture port with answers per pack id, and a registration id of its own for each request. */
 export class RegistrationFixturePort extends FixtureCharterPort {
-  private readonly accepted: { packId: string; reads: RegistrationAnswer[] }[] = [];
+  private readonly accepted: { packId: string; outcome: string; reads: RegistrationAnswer[] }[] = [];
 
   constructor(
     private readonly perPack: Readonly<Record<string, PackAnswers>> = {},
@@ -82,34 +86,35 @@ export class RegistrationFixturePort extends FixtureCharterPort {
 
   override registerFromSource(source: PackSource, dryRun: boolean, precondition: RegistrationPrecondition) {
     this.calls.push({ method: 'registerFromSource', args: [source, dryRun, precondition] });
-    return this.register(source.packId);
+    return this.register(source.packId, precondition);
   }
 
   override registerFromArchive(packId: string, archive: Blob, contentType: string, dryRun: boolean, precondition: RegistrationPrecondition) {
     this.calls.push({ method: 'registerFromArchive', args: [packId, archive, contentType, dryRun, precondition] });
-    return this.register(packId);
+    return this.register(packId, precondition);
   }
 
   override registration(registrationId: string) {
     this.calls.push({ method: 'registration', args: [registrationId] });
     const registration = this.accepted[Number(registrationId.slice(1)) - 1];
     if (!registration) return Promise.resolve(refused({ title: 'Registration not found', status: 404 }));
-    const { packId, reads } = registration;
-    return Promise.resolve(this.status(registrationId, packId, reads.length > 1 ? reads.shift()! : reads[0]));
+    const { packId, outcome, reads } = registration;
+    return Promise.resolve(this.status(registrationId, packId, outcome, reads.length > 1 ? reads.shift()! : reads[0]));
   }
 
-  private register(packId: string) {
+  private register(packId: string, precondition: RegistrationPrecondition) {
+    const outcome = 'ifMatch' in precondition ? 'replaced' : 'created';
     const { request = { state: 'pending' }, reads = [{ state: 'succeeded' }] } = this.perPack[packId] ?? {};
-    if ('state' in request) this.accepted.push({ packId, reads: [...reads] });
-    return Promise.resolve(this.status(`R${this.accepted.length}`, packId, request, 202));
+    if ('state' in request) this.accepted.push({ packId, outcome, reads: [...reads] });
+    return Promise.resolve(this.status(`R${this.accepted.length}`, packId, outcome, request, 202));
   }
 
-  private status(registrationId: string, packId: string, answer: RegistrationAnswer, code = 200): Result<PackRegistrationStatus> {
+  private status(registrationId: string, packId: string, outcome: string, answer: RegistrationAnswer, code = 200): Result<PackRegistrationStatus> {
     if (!('state' in answer)) return answer;
     const listed = PACKS.find((p) => p.name === packId);
     const result = {
       packId, descriptorPackId: listed?.descriptor_pack_id ?? `D-${packId}`, name: packId, version: listed?.version ?? '1.0.0',
-      revision: `sha256:${packId}`, registrationState: 'registered', outcome: 'created',
+      revision: `sha256:${packId}`, registrationState: 'registered', outcome,
     };
     return ok({ registrationId, packId, acceptedAt: 't', ...answer, result: answer.state === 'succeeded' ? result : undefined }, code);
   }
