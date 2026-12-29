@@ -1,12 +1,12 @@
 # Landing review: mission-type-page
 
-The last check before the clean branch is offered for a pull request. The product commit of the clean branch is `17a7409`.
+The last check before the clean branch is offered for a pull request. The product commit of the clean branch is `7306535`.
 
 ## The product commit alone
 
-In a fresh clone after `npm ci`: 90 web UI tests and 20 host tests pass, and the production build passes without a budget
-warning. The base has 77 and 20. Of the 13 new tests, 9 fail on the unfixed code on the assertion they are about; 4 are
-guards, each proved by a break. See `red-proof.md`.
+In a fresh clone after `npm ci`: 92 web UI tests and 20 host tests pass, and the production build passes without a budget
+warning. The base has 77 and 20. Of the 15 new tests, 10 fail on the unfixed code on the assertion they are about; 5
+are guards, each proved by a break. See `red-proof.md`.
 
 ## With the open changes (NFR-003)
 
@@ -20,13 +20,16 @@ Merged on `main` at `8d72e3f` in this order, then tested as one tree:
 | `claude/explorer-fixes` | `f20b903` |
 | `claude/markdown-fixes` | `e3292be` |
 | `claude/filter-and-dot-ids` | `4b4a608` |
-| this product commit | `17a7409` |
+| this product commit | `7306535` |
 | `claude/17-https-allowlist` | `6d630c9` |
 
 - 0 conflicts.
-- 419 web UI tests, 39 host tests and 46 browser accessibility checks pass, and the production build passes.
+- 421 web UI tests, 39 host tests and 46 browser accessibility checks pass, and the production build passes.
 - One known edit is needed there, and it does not come from this mission: `activations/new` becomes `activations/-/new`
   in `web-ui/e2e/accessibility.spec.ts`.
+- `claude/mission-readable-links` at `3ffe209`, a mission still at work in two of the same files, merged on top: 0
+  conflicts, 444 web UI tests, 39 host tests and the same 46 checks pass, and so does the build. The host tests, the
+  browser checks and the build were run on this larger tree.
 
 ## Accessible (NFR-005)
 
@@ -57,12 +60,32 @@ Two fresh reviewers, one for correctness and one for design, wording and the rec
 | No test held that one artefact's answer is never paired with another's address; the behaviour was right | test added, proved by a break |
 | A comment in the types was hard to read | reworded |
 | The record left out the empty revision cell of the activations' list | added to `research.md` |
-| `required: null` would be shown as "no" | not changed: the contract makes it a boolean that is always there or not at all |
+| `required: null` would be shown as "no" | first declined, because the contract makes it a boolean that is always there or not at all; asked for again and done in the landing pass, as a defensive measure |
 | The lifecycle of a mission type is read under a wrong name | another cause, listed in `research.md`; nothing untrue is shown with the packs released today |
 | The record lacked the results of the merge, the browser and axe | this file |
 
 The correctness review also held back and reordered answers while going from page to page, and tried ids with spaces,
 slashes and other marks: no answer met another address, and every link kept the id.
+
+## Landing pass on the open pull request
+
+Two more fresh reviewers looked at the pull request. One said land, the other said to correct its description first.
+
+| Finding | Outcome |
+|---|---|
+| No test held which activation is asked, although the page now names the one of its address | test added for both reads, each proved by a break |
+| `required: null` would be shown as "no" | the row is closed for it too, with a test that failed first. This is defensive: the contract still rules it out |
+| The rule in `docs/architecture.md` read as if it covered every page, and left out enforcement | it names the one page it covers, and enforcement, checked against the contract |
+| The comment on the type depended on the order of the members and left out enforcement | reworded, checked against the contract |
+| The badge's tone and the kind in the link are not pinned; `satisfiedBy`, `conditionallyOverriddenBy` and `suggestion` have no row | noted, not changed; the missing rows are older |
+
+One fresh reviewer then checked these changes and broke the page in nine ways, and says: land. Two remarks: the commit
+message said that an asset's page had the same fault, although its link worked, so the message now names what was wrong;
+and naming enforcement for an asset could suggest that other kinds have one. The second stays as it is, because the
+sentence is true.
+
+The comparison with a real Charter above was made before this pass and not repeated. The only change to the page since
+then concerns an answer Charter does not give.
 
 ## Still needed, still fitting
 
