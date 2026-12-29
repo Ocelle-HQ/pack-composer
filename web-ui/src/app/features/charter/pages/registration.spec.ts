@@ -360,7 +360,7 @@ describe('RegistrationPage', () => {
     input.dispatchEvent(new Event('input'));
     await fixture.whenStable();
     const notice = form.textContent!.replace(/\s+/g, ' ');
-    expect(notice).toContain('Registering asks Charter to replace it whole, and only if it is still at revision sha256:p');
+    expect(notice).toContain('Registering replaces it whole, if Charter accepts yours, and only if it is still at revision sha256:p');
     expect(notice).toContain('The held pack has descriptor id D-F (pack_id in its pack.yaml). If yours has another, it is another pack.');
   });
 
@@ -374,7 +374,7 @@ describe('RegistrationPage', () => {
     input.value = 'foundation';
     input.dispatchEvent(new Event('input'));
     await fixture.whenStable();
-    expect(form.textContent).toContain('Registering asks Charter to replace it whole');
+    expect(form.textContent).toContain('Registering replaces it whole');
     expect(form.textContent).not.toContain('has descriptor id');
     expect(form.textContent).not.toContain('it is another pack');
   });

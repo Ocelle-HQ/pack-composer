@@ -92,7 +92,7 @@ export function archiveContentType(fileName: string): string | null {
             <span class="block break-words">Charter refuses its closure: {{ h.refusedClosure }}</span>
           }
           @if (h.revision) {
-            Registering asks Charter to replace it whole, and only if it is still at revision
+            Registering replaces it whole, if Charter accepts yours, and only if it is still at revision
             <span class="font-mono break-all">{{ h.revision }}</span>.
           } @else {
             Its revision could not be read, so nothing would be sent.
