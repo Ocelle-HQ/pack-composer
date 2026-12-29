@@ -20,7 +20,7 @@
   "work_packages": {
     "WP01": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": "claude::reviewer-renata",
       "agent_profile": "reviewer-renata",
       "agent_profile_version": "1.0",
       "force_count": 0,
@@ -30,7 +30,8 @@
       "last_transition_at": "2026-12-29T20:21:38.355839+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Browser checks 36 of 42 red before, 42 green after; 77 web UI and 20 host tests pass"
+        "Browser checks 36 of 42 red before, 42 green after; 77 web UI and 20 host tests pass",
+        "Code reviewed at 5c44356, record at 9d55a15: browser checks 46/46 (first version 4 fail, old code 38 fail); violations readable and Dismiss in its row; pages and states at four text sizes and ten widths fit but for the two named exceptions; table as before from 896 px at 100%; 96 axe and tree pairs clean; web 77/77, host 20/20, build without warnings. Open: the operator has not decided the changed table below 896 px at 100% (PC-014); Firefox, Safari and a screen reader unchecked."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
