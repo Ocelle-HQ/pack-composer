@@ -85,7 +85,7 @@ Charter holds a pack the wanted one builds on, but at another version, under ano
 1. **Given** Charter holds `foundation` 4.0.0 and the index asks for `==5.1.0`, **When** the list is shown, **Then** both are side by side without a verdict, and the list says that held packs other than the wanted one are left as they are, and that asking again gives the same list while it is held. It says so with every held pack, whatever its version, so that it is no verdict.
 2. **Given** a pack is held under another id with the same descriptor id, **When** the list is shown, **Then** it counts as held and the row names that id.
 3. **Given** Charter refuses the closure of a held pack, **When** the list is shown, **Then** the row says so in Charter's words.
-4. **Given** another pack holds the id one of the packs would be registered under, **When** the list is shown, **Then** the row says so, and that Charter is asked to create only, so the other pack is not replaced. The run may be started; Charter decides. This holds for the wanted pack too: a list never replaces another pack. Doing that stays with the row's own "Replace", which appears again once the packs it builds on are held.
+4. **Given** another pack holds the id one of the packs would be registered under, **When** the list is shown, **Then** the row says so, and that Charter is asked to create only, so the other pack is not replaced. The run may be started; Charter decides. This holds for the wanted pack too: a list never replaces another pack. Doing that stays with the row's own "Replace", which appears again once the packs it builds on are held. After the refusal the page says that another pack holds the id and that asking again gives the same list. If the right pack is held under another id at the same time, scenario 2 applies: it is held.
 
 ### Edge Cases
 
@@ -150,11 +150,11 @@ Charter holds a pack the wanted one builds on, but at another version, under ano
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
 | C-001 | Charter decides | The page gives no verdict on a version, a range or a closure, and shows Charter's words unchanged. | Architecture | High | Open |
-| C-002 | Where the line is | Which packs are listed, and in which order, comes only from the descriptor ids in the index's `depends_on`, its published order, and what Charter holds. Version, range, archive and digest are shown or sent as published and never change the list, the order or whether a run may start. The page compares no versions and sorts nothing. | Architecture | High | Open |
+| C-002 | Where the line is | Which packs are listed, and in which order, comes only from the index's `depends_on`, by descriptor id, or by the name the index gives where it gives no id, from its published order, and from what Charter holds. Version, range, archive and digest are shown or sent as published and never change the list, the order or whether a run may start. The page compares no versions and sorts nothing. | Architecture | High | Open |
 | C-003 | Nothing kept | The run is not stored. After a reload the page shows what Charter holds. | Architecture | High | Open |
 | C-004 | The host does not change | No new host operation, and the host still fetches no archive. | Architecture | High | Open |
 | C-005 | No new dependency | No runtime dependency is added. | Technical | High | Open |
-| C-006 | After the registration display | The build starts when the registration display work (issue #18) is merged, and uses its matching of held packs. | Scope | High | Open |
+| C-006 | On the registration display | The build uses the registration display work (issue #18, pull request 21) and its matching of held packs. It is built on that branch at `9b37023`; it lands only after that is merged. | Scope | High | Open |
 
 ### Rulings this design is bound by
 
@@ -167,11 +167,13 @@ From Wayfinder, [Administering Charter through an interface](https://github.com/
 | Q-4, **decided** | "Ordinary unsaved frontend state suffices. No dedicated draft persistence mechanism." | A half-done run is not stored (C-003) |
 | *Candidate*, not decided | "Where Charter does not yet answer something […] the interface says so rather than computing it." | The page says that Charter has not said which version one's own pack asks for |
 
+Q-6 answered a narrower question: "Until Charter merges the offering, does an interface show only the effective reads of each activation?" The dispositions were given by the Operator acting as Architect, relayed and then confirmed first-hand. The nearest text on registration is a *candidate*: "registration, composition, conflicts, what is in force and who may change it are Charter's answers."
+
 **The open point.** The list follows `depends_on` from one index entry to the next until it meets held packs. It repeats what the index lists, but putting it together is a step the index does not take. Q-6 does not say whether that is "resolution logic", and this design does not claim that it settles it. Ruling [B3-4](https://github.com/open-kitty/wayfinder/blob/main/docs/context/architect-rulings-2026-12-12-b2-b3.md) of 12 December lets declared transitive dependencies be resolved "without manual enumeration", but it speaks of activations and not of a frontend, so it is not relied on.
 
 The question for the Architect: *Q-6 says "Do not reproduce composition or resolution logic in the frontend." May Pack Composer follow the `depends_on` entries of Open Packs' published index from pack to pack, without comparing versions and in the published order, to show a person which packs are not held before they agree to register them?*
 
-If the answer is no, the list starts with the wanted pack alone. Each row shows what its own index entry asks for, with "not held" where that is so, and the person adds those packs one by one. The page then follows nothing; agreeing, the run and everything after it stay the same.
+If the answer is no, the list starts with the wanted pack alone. Each row shows what its own index entry asks for, with "not held" where that is so, and the person adds those packs one by one. The page then follows nothing. What that would change: the count in "Register with n others…" and when that button appears, FR-001, FR-002, story 1 scenario 1, story 3 scenario 2, SC-001, one picture, and a new control for adding a pack with its focus and announcements. The walk, the count and the button's rule therefore come from one function. The run, its end and one's own pack's labels stay.
 
 ### What it deliberately does not do
 

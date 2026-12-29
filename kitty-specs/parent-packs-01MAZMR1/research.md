@@ -132,3 +132,20 @@ Two fresh reviewers, front end and reviewer, 20 findings, several found by both.
 | The directions were not presented fairly | accepted: one table for all three |
 | Falling back to names breaks C-002 | accepted: removed |
 | The run was too large for one package, the size too low | accepted: split, about 900 and 1,400 lines |
+
+## Review of the changed plan
+
+One fresh reviewer, architecture, on what changed after the reviews above. Eight findings: revise.
+
+| Finding | Disposition |
+|---|---|
+| The action table was wrong when another pack holds the id and the right one is held elsewhere; a 412 there was explained wrongly | accepted |
+| Refusing a new single registration while one is followed reverses what `claude/16-test-gaps` tests | accepted: only a run refuses |
+| C-006 and the plan's base contradicted the build order | accepted |
+| The button changed before anything opened; nobody owned the value in hand | accepted: concerns cut again, the button comes with the page |
+| Two meanings of "held" | accepted: one function; a held pack that is not in the index has a row |
+| The "no" variant costs more than said | accepted: listed |
+| The rulings lacked their question and standing | accepted |
+| Other open branches were not named | accepted: table in the plan |
+
+One earlier disposition is taken back: names are used where the index gives no descriptor id. The table's matching does the same, and the shared fixtures have such an entry. C-002 says so now.

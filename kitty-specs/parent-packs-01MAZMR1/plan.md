@@ -21,7 +21,7 @@ The Register page gets a list between the press and the first registration. A pu
 **Constraints**: `docs/architecture.md`, the project charter PC-001 to PC-015, WCAG 2 AA, no budget warning
 **Scale/Scope**: an index of about 20 packs, lists of 2 to 8; one page
 
-**Base**: `main` once the registration display work is merged (`claude/18-registration-display`). It brings the matching of held packs by descriptor id, refused closures, `stale` and the focus rule this plan builds on. `claude/explorer-fixes` changes four lines of the same state (a refused submit ends following); both are taken as given.
+**Base**: `claude/18-registration-display` at `9b37023`, merged into the mission branch; landing waits until it is on `main` ("Build order and branches"). It brings the matching of held packs by descriptor id, refused closures, `stale` and the focus rule this plan builds on. Other open branches are listed there too.
 
 ## Charter Check
 
@@ -44,7 +44,7 @@ The Register page gets a list between the press and the first registration. A pu
 
 "The index is discovery only; Charter says what is registered" stays true and stays as it is. "Only the registration in hand is shown" becomes "Only the registration or the run in hand is shown".
 
-**The rulings of 24 December 2026** (Q-4, Q-5, Q-6, quoted in the spec) are kept as they stand: nothing stored, the index for discovery, no version matching and no ordering in the page. Whether following `depends_on` from pack to pack is "resolution logic" in the sense of Q-6 is not settled by it. The spec has the question for the Architect and what is built if the answer is no: the walk in the list function is replaced by adding packs by hand, a small part of IC-02, and the architecture text above is then not changed.
+**The rulings of 24 December 2026** (Q-4, Q-5, Q-6, quoted in the spec) are kept as they stand: nothing stored, the index for discovery, no version matching and no ordering in the page. Whether following `depends_on` from pack to pack is "resolution logic" in the sense of Q-6 is not settled by it. The spec has the question for the Architect and what is built if the answer is no: the walk is replaced by adding packs by hand, which also changes the button and the first requirements (listed there), and the architecture text above is then not changed. The walk is one function in a commit of its own.
 
 **Decisions**
 
@@ -69,13 +69,13 @@ stateDiagram-v2
     Ended --> Table: close
 ```
 
-**The list** is a pure function of the wanted packs, the index, the holdings and the archive address. It walks `depends_on[].descriptor_pack_id`, looks each id up first among what Charter holds, under whatever pack id, then in the index, stops at held packs, and filters the index in its own order by the ids found, so the published order is kept without sorting. An id found in neither becomes an entry of its own, "not in this index", before the first pack that asks for it. A dependency without a descriptor id is shown by its name as "not in this index"; every release so far has the ids. The function also takes the run before, for its "no answer" packs. When the list comes out different while it is open, the page's announcer says so once.
+**The list** is a pure function of the wanted packs, the index, the holdings and the archive address. It walks `depends_on[].descriptor_pack_id`, looks each id up first among what Charter holds, under whatever pack id, then in the index, stops at held packs, and filters the index in its own order by the ids found, so the published order is kept without sorting. An id found in neither becomes an entry of its own, "not in this index", before the first pack that asks for it. Where an entry gives no descriptor id, the name it gives is looked up in the index, as the table's own matching does. The function also takes the run before, for its "no answer" packs. When the list comes out different while it is open, the page's announcer says so once.
 
 **The table's button** reads "Register with n others…" when that function finds packs that are neither held nor the wanted one, and as today otherwise. An id in no index counts, so the list opens and says so. If the wanted pack would be replaced it reads "Replace with n others…". The button's accessible name begins with the words it shows; today's `aria-label` would hide them.
 
 **The run** takes a frozen copy: for each entry to send, the source with address and digest, and the precondition. Action and precondition come from one function (data-model.md, "Action and precondition"), so a row cannot say one thing and send another. The run never reads the holdings while it goes, and the page says that the table below shows what was held before. They are read once, when it ends.
 
-**One thing in hand.** Single registration, list and run are one value in the state. `submit` and `agree` both refuse while a run or a followed registration is going, also between two packs. The run has its own stream, so that a single submit cannot cancel it.
+**One thing in hand.** Single registration, list and run are one value in the state. `submit` and `agree` both refuse while a run is going, also between two packs. A single registration keeps today's rule, which `claude/16-test-gaps` tests: a new one replaces following the one before. The run has its own stream, so that a single submit cannot cancel it.
 
 **Following** is today's stream, taken out of the constructor as a function from request and precondition to `RegistrationInHand`, used by both the single registration and the run. It ends in one of three ways: succeeded, refused, or no answer with a reason. The run goes to the next only on succeeded. "No answer" covers what today reads as a refused registration or as still running: a status read that Charter refuses (401, 403, 404, 500), five unanswered reads, ten minutes of following, and a 500, 502 or 504 to the request. Charter's problem, if any, stays beside it.
 
@@ -94,7 +94,7 @@ stateDiagram-v2
 | What happens | The pack reads | Those after it | Next step the page names |
 |---|---|---|---|
 | all succeeded | Charter's `succeeded` and outcome | none | browse it, or create an activation |
-| request refused (4xx, or Charter's own 503) | refused, with the problem | not sent | what the problem says; for 412: somebody registered it, show the list again |
+| request refused (4xx, or Charter's own 503) | refused, with the problem | not sent | what the problem says; for 412: somebody registered it, show the list again; for 412 on an id the row already showed as taken: another pack holds it, asking again gives the same list |
 | accepted, then `refused` | refused, with the problem | not sent | show what is still missing; for `pack_dependency_out_of_range`: asking again gives the same list, link to the guide |
 | the request got no answer | no answer | not sent | read again what Charter holds |
 | the request got 500, 502 or 504 | no answer, with Charter's problem | not sent | the same |
@@ -127,6 +127,7 @@ web-ui/src/app/features/charter/
 ├── state/
 │   ├── registration-list.ts        # new: the list, pure
 │   ├── registration-follow.ts      # new: following one registration, taken out of registration.state.ts
+│   ├── registration-run.ts         # new: the run, one registration after the other
 │   ├── unheld-packs.ts             # new: ids of a "not held" refusal, pure
 │   └── registration.state.ts       # the list in hand, the run in hand
 ├── organisms/
@@ -150,41 +151,39 @@ docs/architecture.md, README.md
 - **Relevant requirements**: FR-005, FR-006, NFR-005
 - **Affected surfaces**: `state/registration-follow.ts`, `state/registration.state.ts`, `organisms/registration-status.ts`
 - **Sequencing/depends-on**: none
-- **Risks**: moves a stream whose rare ends are hardly tested. Tests for five unanswered reads, ten minutes and a refused status read come first, then the move, then the correction. `claude/explorer-fixes` ends following on a refused submit; that has to survive
+- **Risks**: moves a stream whose rare ends are not tested on this base. Tests for five unanswered reads, ten minutes and a refused status read come first, then the move, then the correction
 
-### IC-02: The list
+### IC-02: The list, as a function
 
-- **Purpose**: What would be registered, in order, beside what is held.
-- **Relevant requirements**: FR-001, FR-002, FR-011, FR-014, FR-015, C-002
-- **Affected surfaces**: `state/registration-list.ts`, `organisms/registration-list.ts`, `organisms/index-table.ts` (FR-017)
+- **Purpose**: What would be registered, in order, beside what is held; and the index table's ranges and width.
+- **Relevant requirements**: FR-002, FR-004, FR-011, FR-014, FR-015, FR-017, C-002
+- **Affected surfaces**: `state/registration-list.ts`, `organisms/index-table.ts` (ranges, wrapping; not its buttons)
 - **Sequencing/depends-on**: none
 - **Risks**: an index may be odd (circle, missing ids, twice the same name); the walk must end
 
-### IC-03: The run
+### IC-03: The run, as a stream
 
-- **Purpose**: Send what was agreed, one by one, stop rightly and account for every pack. State only, tested without a page.
-- **Relevant requirements**: FR-003, FR-004, FR-004a, FR-005, FR-006, FR-007, FR-009, NFR-004
-- **Affected surfaces**: `state/registration.state.ts`
+- **Purpose**: Send what was agreed, one by one, stop rightly and account for every pack. Tested without a page.
+- **Relevant requirements**: FR-003, FR-004, FR-004a, FR-005, FR-006, FR-007, NFR-004
+- **Affected surfaces**: `state/registration-run.ts`
 - **Sequencing/depends-on**: IC-01, IC-02
 - **Risks**: the costliest failure is here: a precondition taken after the press, or one that does not match its row
 
-### IC-05: The run on the page
+### IC-04: List and run on the page
 
-- **Purpose**: Show the run, with focus, announcements and every sentence about what stays.
-- **Relevant requirements**: FR-006 to FR-010, FR-016, NFR-001, NFR-002, NFR-003
-- **Affected surfaces**: `organisms/registration-list.ts`, `organisms/problem-view.ts`, `ui/loading-indicator.ts`, `pages/registration.page.ts`, `docs/architecture.md`, `README.md`
+- **Purpose**: Everything a person meets: the button, opening, agreeing, the run, its end, focus, announcements, documents. The button's new words and what it opens come together.
+- **Relevant requirements**: FR-001, FR-006 to FR-011, FR-013, FR-015, FR-016, NFR-001, NFR-002, NFR-003
+- **Affected surfaces**: `state/registration.state.ts` (one thing in hand), `organisms/registration-list.ts`, `organisms/index-table.ts` (buttons), `organisms/problem-view.ts`, `ui/loading-indicator.ts`, `pages/registration.page.ts`, `docs/architecture.md`, `README.md`
 - **Sequencing/depends-on**: IC-03
 - **Risks**: several voices at once; focus on a button that is disabled when the run ends
 
-### IC-04: One's own pack
+### IC-05: One's own pack
 
 - **Purpose**: Say which packs Charter misses for an upload, git or directory registration.
 - **Relevant requirements**: FR-012, FR-013
-- **Affected surfaces**: `state/unheld-packs.ts`, `organisms/unheld-packs.ts`, `pages/registration.page.ts`
-- **Sequencing/depends-on**: IC-02; IC-05 for going on, since both change the page
-- **Risks**: depends on the third decision; can be left out without touching the rest
-
-Documentation (FR-016) goes with IC-02 and IC-05, in the same commits.
+- **Affected surfaces**: `state/unheld-packs.ts`, `organisms/unheld-packs.ts`, `state/registration.state.ts`, `pages/registration.page.ts`
+- **Sequencing/depends-on**: IC-04
+- **Risks**: can be left out without touching the rest
 
 ## Test Strategy
 
@@ -197,24 +196,24 @@ Each test is seen to fail first.
 
 | Requirement | Concern | Checked by | Picture |
 |---|---|---|---|
-| FR-001, FR-002 | IC-02 | list function cases; page: nothing sent on opening | a-plan |
+| FR-001, FR-002 | IC-02, IC-04 | list function cases; page: nothing sent on opening | a-plan |
 | FR-003, FR-004, FR-004a, FR-005, FR-007 | IC-03 | run tests, header against row | a-middle, a-replaces |
-| FR-006 | IC-03, IC-05 | one test per row of the ways a run ends | a-refused, a-noanswer, a-end |
-| FR-008, FR-008a | IC-05 | page: the sentences before, during and after; no link inside a running run | a-plan, a-middle, a-refused |
-| FR-009 | IC-03, IC-05 | second list after each kind of end | a-refused |
-| FR-010 | IC-05 | page: only the wanted pack is sent, once | a-plan |
-| FR-011 | IC-02 | same fixture with everything held: no list | none |
-| FR-012 | IC-04 | cases of refusals | own-pack |
-| FR-013 | IC-04 | page: file and fields still there, nothing sent | own-pack |
+| FR-006 | IC-03, IC-04 | one test per row of the ways a run ends | a-refused, a-noanswer, a-end |
+| FR-008, FR-008a | IC-04 | page: the sentences before, during and after; no link inside a running run | a-plan, a-middle, a-refused |
+| FR-009 | IC-02, IC-04 | second list after each kind of end | a-refused |
+| FR-010 | IC-04 | page: only the wanted pack is sent, once | a-plan |
+| FR-011 | IC-02, IC-04 | same fixture with everything held: no list | none |
+| FR-012 | IC-05 | cases of refusals | own-pack |
+| FR-013 | IC-05 | page: file and fields still there, nothing sent | own-pack |
 | FR-014 | IC-02 | list and table show range and held version, whatever they are | a-misfit |
 | FR-015 | IC-02 | one test per reason, and one that a misfit does not block | none |
-| FR-016 | IC-02, IC-05 | review of the two documents against the spec | none |
+| FR-016 | IC-04 | review of the two documents against the spec | none |
 | FR-017 | IC-02 | browser check at 1280 px: table no wider than its container | all |
-| NFR-001, NFR-002, NFR-003 | IC-05 | focus and announcement tests, axe | all |
+| NFR-001, NFR-002, NFR-003 | IC-04 | focus and announcement tests, axe | all |
 | NFR-004 | IC-03 | requests counted in the run tests | none |
 | NFR-005 | all | both suites and the build | none |
 
-Story 1 scenario 7 (the list changed) and story 2 scenario 9 (the note after "no answer") are tested with IC-05 and IC-02. Not drawn: a run stopped by the person, and an index that was not read; both use the words of the spec in layouts already shown.
+Story 1 scenario 7 (the list changed) and story 2 scenario 9 (the note after "no answer") are tested with IC-04 and IC-02. Not drawn: a run stopped by the person, and an index that was not read; both use the words of the spec in layouts already shown.
 
 ## Build order and branches
 
@@ -222,7 +221,16 @@ The build follows in this mission once the direction is chosen, without waiting 
 
 - The product work builds on `claude/18-registration-display` at `9b37023`, which rewrites the same page and state. It is merged into the mission branch once, before the first product commit; that merge has no conflicts today.
 - Our own commits stay apart from it: none mixes a change to that branch's own work with ours, so that they can be moved onto `main` once 21 is merged.
-- The clean branch `claude/8-parent-packs` is made from upstream `main` at the end and pushed once, with proof that it merges with the other open branches. The pull request opens only after 21 is merged.
+- The clean branch `claude/8-parent-packs` is made once, at the end, by moving our commits alone onto it. Until 21 is on upstream `main` its base has to be 21's branch; the pull request waits for 21, and if 21 lands changed or squashed, the same commits are moved onto `main` and the tests run again.
+- "Merges with the other open branches" is proved by merging and running both suites, not by a merge without conflicts.
+
+Open branches that touch the same files:
+
+| Branch | What it touches here | Who adapts |
+|---|---|---|
+| `claude/16-test-gaps` | tests that a new single registration replaces following the one before, and the form | we keep both as they are |
+| `claude/explorer-fixes` | the start of the stream IC-01 moves: a submit that cannot be sent ends following; one line each in the form and the status view | whoever lands second; IC-01 keeps that start of the stream in `registration.state.ts` |
+| `claude/15-axe-checks` | brings the axe set-up; heading levels in `problem-view.ts`; richer fixtures | NFR-003 is checked with that branch merged in; our own scenes are added to its test once it is on `main` |
 
 If review changes 21, this is what would need rework:
 
@@ -230,9 +238,9 @@ If review changes 21, this is what would need rework:
 |---|---|
 | `HeldPack`, `HeldMatch` or how held packs are matched | IC-02: action and precondition, and their tests |
 | the `requests` stream, `RegistrationInHand`, `stale` | IC-01, and IC-03 where it uses the result |
-| columns or buttons of the index table | IC-02: button text and name, ranges, width |
-| the focus code or the live region of the page | IC-05 |
-| the form's inputs | IC-04 |
+| columns or buttons of the index table | IC-02: ranges, width; IC-04: button text and name |
+| the focus code or the live region of the page | IC-04 |
+| the form's inputs | IC-05 |
 | the fixture port | test set-up everywhere |
 
 The way a run goes, what it says and the ids of a refusal (`unheld-packs.ts`) do not depend on it.
