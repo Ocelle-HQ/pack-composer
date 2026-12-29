@@ -11,7 +11,7 @@ requirement_refs:
 - FR-006
 planning_base_branch: claude/mission-filter-choices
 merge_target_branch: claude/mission-filter-choices
-branch_strategy: Work and land on claude/mission-filter-choices.
+branch_strategy: Planning artifacts for this mission were generated on claude/mission-filter-choices. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into claude/mission-filter-choices unless the human explicitly redirects the landing branch.
 subtasks:
 - T001
 - T002
