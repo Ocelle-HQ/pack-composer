@@ -339,6 +339,20 @@ describe('RegistrationPage, with the packs a pack builds on', () => {
       expect(p.stands()[1]).toBe('no answer may or may not be registered');
     });
 
+    for (const [what, answer] of [['refused', refused({ title: 'Precondition Failed', status: 412 })], ['left without an answer', unavailable('charter', 'reset')]] as const) {
+      it(`gives the revision read after it for a replacement that was ${what}`, async () => {
+        const port = new HoldingFixturePort(['architecture', 'event-driven'], { 'event-driven': { request: answer } });
+        const p = await open(port);
+        p.state.openList([PACKS[5].descriptor_pack_id!]);
+        await p.pass();
+        expect(p.holds()[1]).toContain('sha256:held-eve…');
+        port.hold('event-driven', { version: '4.3.0', revision: 'sha256:new-revision' });
+        await p.press(p.button('Replace event-driven'));
+        await p.pass(2000);
+        expect(p.holds()[1]).toBe('4.3.0 registered sha256:new-revi…');
+      });
+    }
+
     it('stays as it was agreed to when reading it fails, and is read again on request', async () => {
       const port = new HoldingFixturePort(['foundation'], { testing: { request: unavailable('charter', 'connection reset') } });
       const p = await listed(port);
