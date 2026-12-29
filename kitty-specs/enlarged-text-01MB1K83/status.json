@@ -1,0 +1,57 @@
+{
+  "event_count": 7,
+  "last_event_id": "01MB1R4QB9N4QWTHB55MTSS4XP",
+  "materialized_at": "2026-12-29T20:33:50.442049+00:00",
+  "mission_number": "2",
+  "mission_slug": "enlarged-text-01MB1K83",
+  "mission_type": "software-dev",
+  "schema_version": 2,
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 1,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "reviewer-renata",
+      "agent_profile_version": "1.0",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB1R4QB9N4QWTHB55MTSS4XP",
+      "last_transition_at": "2026-12-29T20:33:50.442049+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Browser checks 36 of 42 red before, 42 green after; 77 web UI and 20 host tests pass",
+        "Code reviewed at 5c44356, record at 9d55a15: browser checks 46/46 (first version 4 fail, old code 38 fail); violations readable and Dismiss in its row; pages and states at four text sizes and ten widths fit but for the two named exceptions; table as before from 896 px at 100%; 96 axe and tree pairs clean; web 77/77, host 20/20, build without warnings. Open: the operator has not decided the changed table below 896 px at 100% (PC-014); Firefox, Safari and a screen reader unchecked."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "kitty-specs/enlarged-text-01MB1K83/tasks/WP01-pages-fit/review-cycle-1.md",
+        "reference": "review-cycle://enlarged-text-01MB1K83/WP01-pages-fit/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 32254,
+      "shell_pid_created_at": "1798573009.82",
+      "subtasks": {
+        "T001": "done",
+        "T002": "done",
+        "T003": "done",
+        "T004": "done"
+      },
+      "tracker_refs": [
+        "#57"
+      ]
+    }
+  }
+}
