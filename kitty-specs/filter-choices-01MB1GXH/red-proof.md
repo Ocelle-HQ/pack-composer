@@ -16,7 +16,7 @@ On the unfixed code 2 tests fail and 1 passes.
 
 ## #45, `web-ui/src/app/features/charter/pages/kind-filter.spec.ts`
 
-On the unfixed code 29 tests fail and 11 pass. "Both pages" means one test for a pack and one for an activation.
+On the unfixed code 31 tests fail and 11 pass. "Both pages" means one test for a pack and one for an activation.
 
 | Test | Red on | Message seen |
 |---|---|---|
@@ -27,6 +27,7 @@ On the unfixed code 29 tests fail and 11 pass. "Both pages" means one test for a
 | It says so when asking again fails: refused twice, refused then unavailable, unavailable then refused (both pages, 6 tests) | unfixed: there is no button | the same two |
 | The focus stays where the person put it while the kinds were read again (both pages) | unfixed: there is no button | the same two |
 | The filter gets the focus without scrolling away from what the person reads (both pages) | unfixed: there is no button; and the fixed code before the landing review | the same two; and expected [ [] ] to deeply equal [ [ { preventScroll: true } ] ] |
+| The focus stays on nothing when the person left the button and the kinds are there (both pages) | unfixed: there is no button; and the code before the second landing pass | the same two; and expected 'the Kind filter' to be 'nothing' |
 | The focus stays on nothing when the person left the button and the kinds are refused again (both pages) | unfixed: there is no button | the same two |
 | An activation that reads again has the kinds that were refused or unavailable before, on "Read again", and refused before a write (3 tests) | unfixed | expected [ 'every kind' ] to deeply equal [ Array(3) ] |
 | It does not move the focus when no one asked at the filter | unfixed: the kinds do not come | expected [ 'every kind' ] to deeply equal [ Array(3) ] |
@@ -42,13 +43,12 @@ tests that the focus does not move are guards of the fix. All of these were prov
 
 | Break | Tests red | Message seen |
 |---|---|---|
-| the focus not moved to the filter | asks again and has the kinds (4) | expected 'nothing' to be 'the Kind filter' |
-| the focus moved without a press | no one asked at the filter; a press answered before | expected 'the Kind filter' to be 'nothing' |
-| a press counts for ever | a press answered before | expected 'the Kind filter' to be 'nothing' |
-| a press counts until the kinds come | a press answered before | expected 'the Kind filter' to be 'nothing' |
-| the focus taken from another control | the focus stays where the person put it (2) | expected false to be true |
-| the focus moved after a failure too | asking again fails (6), and 3 more | expected 'the Kind filter' to be 'Try again' |
-| the focus moved also when the kinds are refused again | the focus stays on nothing (2) | expected 'the Kind filter' to be 'nothing' |
+| the focus not moved to the filter | asks again and has the kinds (4), without scrolling (2) | expected 'nothing' to be 'the Kind filter' |
+| the button's focus looked at only after it is gone | asks again and has the kinds (4), without scrolling (2) | expected 'nothing' to be 'the Kind filter' |
+| the focus moved wherever it is | the person left the button and the kinds are there (2); stays where the person put it (2); no one asked at the filter; a press answered before | expected 'the Kind filter' to be 'nothing', and expected false to be true |
+| the focus moved also from nothing | the person left the button and the kinds are there (2); no one asked at the filter; a press answered before | expected 'the Kind filter' to be 'nothing' |
+| the focus moved after a failure too | asking again fails (6); a press answered before | expected 'the Kind filter' to be 'Try again' |
+| the last two together | those tests, and the person left the button and the kinds are refused again (2) | expected 'the Kind filter' to be 'nothing' |
 | a button for each kind of failure | refused then unavailable, unavailable then refused (4) | expected 'nothing' to be 'Try again' |
 | the button disabled while it asks | asks again and has the kinds (4) | expected true to be false |
 | the button does nothing | every test that presses it (13) | expected '' to be 'Reading the kinds again…', and others |
@@ -72,6 +72,10 @@ intercepting the answer to `GET /offering/kinds`; everything else came from Char
 | Kind filter, Charter not reachable, or no answer from the host | no message | "The kinds to filter by could not be read.", the reason and "Try again" |
 | Kind filter, being read | no message | "Reading the kinds" |
 | "Try again" pressed with Enter, then answered | no button | the kinds are offered and the focus is on the filter |
+
+After the second landing pass the focus was tried again on both pages: left on the button, with the page scrolled on, on
+nothing, after a click into the list, on another control, and with the kinds refused again. It moves to the filter only
+from the button, and the rows in view stay where they are.
 
 The Kind filter was seen on both pages at 1280 and 360 pixels, and the list was there each time. axe finds nothing after,
 in light and dark. At 360 pixels the page is 226 pixels too wide before and after: that is the top bar and the tabs.

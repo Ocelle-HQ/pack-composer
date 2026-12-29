@@ -40,7 +40,7 @@ Two reviewers, one for correctness and one for the interface. Each tried the pla
 | The shared frame says "nothing could be read" above rows that were read, and drops the reason when Charter gives no problem | the organism shows Charter's problem, or a line of its own with the reason |
 | As one item of the row, the message moves the State filter down | the organism owns the row; the message goes below it |
 | With a button for each failure, focus is lost when one turns into the other | one button |
-| Focus could be moved when a write, not the button, brings the kinds | only after the button was pressed; tested |
+| Focus could be moved when a write, not the button, brings the kinds | only after the button was pressed; tested. Since the second landing pass: only from the button |
 | A second failure of the same kind is silent; "Reading Charter again…" is inserted with its text | a status line that stays and changes |
 | The kinds are also read after writes | said in the plan and in `docs/architecture.md` |
 | axe reports the order of headings in a refusal on this branch alone | judged on the merged tree |
@@ -51,7 +51,7 @@ Two reviewers, one for correctness and one for the interface. Each tried the pla
 | Finding | Outcome |
 |---|---|
 | No test chooses a kind, so a one-way binding or swapped names would pass | tested on both pages |
-| "Only after the button was pressed" could mean for ever | a press counts until its own answer; tested |
+| "Only after the button was pressed" could mean for ever | a press counts until its own answer; tested. Since the second landing pass no press is remembered: the focus of the button decides |
 | A disabled button would lose focus in a browser and not in jsdom | never disabled; tested |
 | Guards and red tests were mixed; waiting for a pending read could time out; "another list" was unclear for a pack | said in the task |
 
