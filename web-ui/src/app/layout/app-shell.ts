@@ -28,6 +28,7 @@ const NAV_LINK =
           <a routerLink="/" routerLinkActive="bg-muted text-foreground" [routerLinkActiveOptions]="{ exact: true }" [class]="navLink">Connection</a>
           <a routerLink="/packs" routerLinkActive="bg-muted text-foreground" [class]="navLink">Offering</a>
           <a routerLink="/activations" routerLinkActive="bg-muted text-foreground" [class]="navLink">Activations</a>
+          <a routerLink="/drafts" routerLinkActive="bg-muted text-foreground" [class]="navLink">Drafts</a>
           <a routerLink="/register" routerLinkActive="bg-muted text-foreground" [class]="navLink">Register</a>
         </nav>
 

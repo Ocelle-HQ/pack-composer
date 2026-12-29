@@ -1,0 +1,163 @@
+import { DOCUMENT, Injectable, computed, effect, inject, signal } from '@angular/core';
+
+import { readArchive, writeArchive } from '../draft/archive';
+import {
+  MANIFEST,
+  changedFiles,
+  draftOf,
+  filesToSave,
+  groupsOf,
+  isChanged,
+  leavesOutManifest,
+  savedName,
+  textOf,
+  unsavedFiles,
+  withText,
+  type Draft,
+} from '../draft/draft-files';
+import type { ArchiveProblem } from '../draft/tar';
+
+export interface RefusedArchive {
+  readonly name: string;
+  readonly problems: readonly ArchiveProblem[];
+}
+
+/** One file of the draft, as a page shows it. */
+export interface OpenFile {
+  readonly path: string;
+  /** Null when the file is not text. */
+  readonly text: string | null;
+  readonly size: number;
+  readonly changed: boolean;
+  readonly isManifest: boolean;
+}
+
+export interface ListedFile {
+  readonly path: string;
+  /** What happened to it; empty when nothing did. */
+  readonly word: '' | 'changed' | 'left out';
+}
+
+export interface ListedGroup {
+  readonly name: string;
+  readonly files: readonly ListedFile[];
+}
+
+/**
+ * The draft of this browser tab. The route of the drafts area provides it, so
+ * it outlives a change of page. It is held in memory only: nothing here writes
+ * to browser storage, the host or Charter.
+ */
+@Injectable()
+export class DraftState {
+  private readonly window = inject(DOCUMENT).defaultView;
+  private readonly held = signal<Draft | null>(null);
+  /** Counts drafts, so that work begun for one never lands in another. */
+  private nth = 0;
+
+  readonly draft = this.held.asReadonly();
+  /** How many files differ from what was opened. */
+  readonly changed = computed(() => this.of((draft) => changedFiles(draft).length, 0));
+  /** How many files differ from what the person has as a file. */
+  readonly unsaved = computed(() => this.of((draft) => unsavedFiles(draft).length, 0));
+  readonly withoutManifest = computed(() => this.of(leavesOutManifest, false));
+  readonly hasPackFile = computed(() => this.of((draft) => draft.files.some((f) => f.path === 'pack.yaml'), false));
+  readonly groups = computed<readonly ListedGroup[]>(() => {
+    const withoutManifest = this.withoutManifest();
+    return this.of(
+      (draft) =>
+        groupsOf(draft.files).map(({ name, files }) => ({
+          name,
+          files: files.map((f) => ({
+            path: f.path,
+            word: f.path === MANIFEST && withoutManifest ? 'left out' : isChanged(f) ? 'changed' : '',
+          })),
+        })),
+      [],
+    );
+  });
+  readonly busy = signal<'opening' | 'packing' | null>(null);
+  readonly refused = signal<RefusedArchive | null>(null);
+
+  private readonly hasUnsaved = computed(() => this.unsaved() > 0);
+
+  constructor() {
+    effect((onCleanup) => {
+      if (!this.hasUnsaved()) return;
+      const ask = (event: BeforeUnloadEvent) => event.preventDefault();
+      this.window?.addEventListener('beforeunload', ask);
+      onCleanup(() => this.window?.removeEventListener('beforeunload', ask));
+    });
+  }
+
+  /** Opens an archive as the draft. The draft that is open stays if the archive is refused. */
+  async open(file: File): Promise<boolean> {
+    if (this.busy()) return false;
+    this.busy.set('opening');
+    this.refused.set(null);
+    try {
+      const opened = await readArchive(file);
+      if (!opened.ok) {
+        this.refused.set({ name: file.name, problems: opened.problems });
+        return false;
+      }
+      this.nth++;
+      this.held.set(draftOf(file.name, opened.archive));
+      return true;
+    } finally {
+      this.busy.set(null);
+    }
+  }
+
+  /** The file at a path, or without one the file to begin with; null when the draft has none. */
+  file(path?: string): OpenFile | null {
+    const files = this.held()?.files ?? [];
+    const file = path ? files.find((f) => f.path === path) : (files.find((f) => f.path === 'pack.yaml') ?? files[0]);
+    if (!file) return null;
+    return { path: file.path, text: textOf(file), size: file.now.length, changed: isChanged(file), isManifest: file.path === MANIFEST };
+  }
+
+  edit(path: string, text: string): void {
+    this.held.update((draft) => draft && withText(draft, path, text));
+  }
+
+  /** Packs the draft and hands it to the browser as a file. What the browser does with it is not known here. */
+  async handOver(): Promise<void> {
+    const draft = this.held();
+    if (!draft || this.busy()) return;
+    const nth = this.nth;
+    this.busy.set('packing');
+    try {
+      const packed = await writeArchive(filesToSave(draft), draft.topFolder);
+      if (nth !== this.nth) return;
+      const name = savedName(draft);
+      this.download(name, packed);
+      const contents = new Map(draft.files.map((f) => [f.path, f.now]));
+      const handedOver = { at: new Date(), name, contents, withoutManifest: leavesOutManifest(draft) };
+      this.held.update((now) => now && { ...now, handedOver });
+    } finally {
+      this.busy.set(null);
+    }
+  }
+
+  discard(): void {
+    this.nth++;
+    this.held.set(null);
+  }
+
+  private of<T>(look: (draft: Draft) => T, none: T): T {
+    const draft = this.held();
+    return draft ? look(draft) : none;
+  }
+
+  private download(name: string, bytes: Uint8Array<ArrayBuffer>): void {
+    const document = this.window!.document;
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/gzip' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = name;
+    link.click();
+    // Not at once: a browser may still be about to read it.
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  }
+}

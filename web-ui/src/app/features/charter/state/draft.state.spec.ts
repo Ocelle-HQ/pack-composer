@@ -1,0 +1,144 @@
+import { TestBed } from '@angular/core/testing';
+
+import { readArchive } from '../draft/archive';
+import { textOf } from '../draft/draft-files';
+import { teamRules, TEAM_RULES } from '../testing/archives';
+import { DraftState } from './draft.state';
+
+const NAMES = 'styleguides/names.styleguide.yaml';
+
+async function archive(name = 'team-rules-v1.0.0.tar.gz', changes: Record<string, string> = {}): Promise<File> {
+  return new File([await teamRules(changes)], name);
+}
+
+/** What the browser is handed, in place of a real download. */
+function downloads() {
+  const handed: { name: string; blob: Blob }[] = [];
+  let last: Blob;
+  URL.createObjectURL = vi.fn((blob: Blob) => ((last = blob), 'blob:test')) as typeof URL.createObjectURL;
+  URL.revokeObjectURL = vi.fn();
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+    handed.push({ name: this.download, blob: last });
+  });
+  return handed;
+}
+
+/** Whether the browser would ask before the tab is closed. */
+function asks(): boolean {
+  TestBed.tick();
+  const event = new Event('beforeunload', { cancelable: true });
+  window.dispatchEvent(event);
+  return event.defaultPrevented;
+}
+
+async function filesIn(blob: Blob): Promise<Record<string, string>> {
+  const opened = await readArchive(blob);
+  if (!opened.ok) throw new Error(JSON.stringify(opened.problems));
+  return Object.fromEntries([...opened.archive.files].map(([path, f]) => [path, new TextDecoder().decode(f.bytes)]));
+}
+
+describe('DraftState', () => {
+  let state: DraftState;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [DraftState] });
+    state = TestBed.inject(DraftState);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    TestBed.resetTestingModule();
+  });
+
+  const editNames = (from: string, to: string) => {
+    const file = state.draft()!.files.find((f) => f.path === NAMES)!;
+    state.edit(NAMES, textOf(file)!.replace(from, to));
+  };
+
+  it('hands over an archive in which only the edited value differs, without the manifest', async () => {
+    const handed = downloads();
+    await state.open(await archive());
+    editNames('Names', 'Good names');
+    await state.handOver();
+    expect(handed.map((h) => h.name)).toEqual(['team-rules-v1.0.0-draft.tar.gz']);
+    const { 'pack-manifest.yaml': _, ...rest } = TEAM_RULES;
+    expect(await filesIn(handed[0].blob)).toEqual({ ...rest, [NAMES]: TEAM_RULES[NAMES].replace('Names', 'Good names') });
+    expect(state.draft()!.handedOver?.withoutManifest).toBe(true);
+  });
+
+  it('hands over what was opened when nothing changed, manifest included', async () => {
+    const handed = downloads();
+    await state.open(await archive());
+    await state.handOver();
+    expect(await filesIn(handed[0].blob)).toEqual(TEAM_RULES);
+    expect(state.draft()!.handedOver?.withoutManifest).toBe(false);
+  });
+
+  it('has the browser ask before closing only while something is not saved', async () => {
+    downloads();
+    expect(asks()).toBe(false);
+    await state.open(await archive());
+    expect(asks()).toBe(false);
+    editNames('Names', 'Good names');
+    expect(asks()).toBe(true);
+    editNames('Good names', 'Names');
+    expect(asks()).toBe(false);
+    editNames('Names', 'Good names');
+    await state.handOver();
+    expect(asks()).toBe(false);
+    editNames('Good', 'Better');
+    expect(asks()).toBe(true);
+    state.discard();
+    expect(asks()).toBe(false);
+  });
+
+  it('counts what is typed while the draft is packed as not saved', async () => {
+    const handed = downloads();
+    await state.open(await archive());
+    editNames('Names', 'Good names');
+    const packing = state.handOver();
+    editNames('Good', 'Better');
+    await packing;
+    expect((await filesIn(handed[0].blob))[NAMES]).toContain('Good names');
+    expect(state.unsaved()).toBe(1);
+  });
+
+  it('hands over nothing of a draft that was discarded while it was packed', async () => {
+    const handed = downloads();
+    await state.open(await archive());
+    const packing = state.handOver();
+    state.discard();
+    await packing;
+    expect(handed).toEqual([]);
+    expect(state.draft()).toBeNull();
+    expect(state.busy()).toBeNull();
+  });
+
+  it('keeps the open draft when another archive is refused', async () => {
+    await state.open(await archive());
+    editNames('Names', 'Good names');
+    const before = state.draft();
+    expect(await state.open(new File(['no archive'], 'notes.txt'))).toBe(false);
+    expect(state.draft()).toBe(before);
+    expect(state.refused()).toEqual({ name: 'notes.txt', problems: [{ entry: null, reason: 'It is not a .tar.gz.' }] });
+    expect(await state.open(await archive('other.tar.gz'))).toBe(true);
+    expect(state.draft()!.from).toBe('other.tar.gz');
+    expect(state.refused()).toBeNull();
+  });
+
+  it('writes nothing to browser storage and requests nothing', async () => {
+    const store = vi.spyOn(Storage.prototype, 'setItem');
+    const fetched = vi.spyOn(globalThis, 'fetch');
+    const sent = vi.spyOn(XMLHttpRequest.prototype, 'send');
+    downloads();
+    await state.open(await archive());
+    editNames('Names', 'Good names');
+    await state.handOver();
+    expect(store).not.toHaveBeenCalled();
+    expect(fetched).not.toHaveBeenCalled();
+    expect(sent).not.toHaveBeenCalled();
+    // The watch works: a write is seen.
+    localStorage.setItem('x', 'y');
+    localStorage.removeItem('x');
+    expect(store).toHaveBeenCalledTimes(1);
+  });
+});

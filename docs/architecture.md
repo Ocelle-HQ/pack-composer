@@ -32,7 +32,8 @@ flowchart TB
 |---|---|---|
 | `ui/` | Atoms and molecules that know no domain word: the Markdown renderer, the structured-value renderer, loading, empty and error states, badges, breadcrumbs | helm primitives (`libs/ui`) |
 | `features/charter/data-access/` | The contract types, the `Result` type, the `CharterPort` abstraction and its HTTP adapter | — |
-| `features/charter/state/` | Feature-local state on signals: one injectable per page, provided by that page, plus the connection context | the port |
+| `features/charter/state/` | Feature-local state on signals: one injectable per page, provided by that page, plus the connection context, plus the draft, provided by its area | the port |
+| `features/charter/draft/` | Pure functions on the files of a draft: archive, change of a text. No Angular, no port | nothing; `state/` may use it, organisms its types only |
 | `features/charter/organisms/` | Domain organisms: the offering table, artefact body, effective table, problem view, reports. Inputs in, outputs out, no injected services | `ui/`; types only (never values) from `data-access/` and `state/` |
 | `features/charter/pages/` | Pages: read route parameters, connect organisms to feature state | organisms, state |
 | `features/charter/testing/` | A fixture adapter of the port, for tests and for work without a running Charter | the port |
@@ -65,7 +66,10 @@ Rules the code keeps:
   when it stops following). Only the registration in hand is shown. The Open Packs index is read through the host
   (`/host/open-packs-index`), which reads it from the configured release, URL or file on every request and keeps no
   copy. The index is discovery only; Charter says what is registered.
-- **Feature boundaries.** The Charter feature owns its port and state. Pages communicate through the URL. There is no
+- **A draft outlives a change of page.** Its state is provided by the route of the drafts area, not by a page, so that it
+  is still there when the person comes back. It is the only such state besides the connection.
+- **Feature boundaries.** The Charter feature owns its port and state. Pages communicate through the URL. The pages of the
+  drafts area also share the draft. There is no
   global store and no event bus.
 
 ### Host (`host/`)
@@ -98,5 +102,7 @@ Charter's.
 
 - No registry, activation store or conflict resolution of its own.
 - No multi-user authorisation: the host is for one local operator. Per-user authority is Charter's to decide.
-- No pack-source authoring.
+- No pack-source repository. A pack can be changed here as a **draft**: unsaved state of the page, in one browser tab,
+  never in the host, in browser storage or in Charter. The person can save it as a file. Where a pack has a repository,
+  that stays its source, and the saved file is meant to go there.
 - No shared component package, federation or composition host yet: one Angular application, with feature folders.
