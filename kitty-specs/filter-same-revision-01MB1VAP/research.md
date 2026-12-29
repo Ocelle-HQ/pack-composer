@@ -47,6 +47,23 @@ Two fresh reviewers: one with the profile of an architect, one with that of a de
 | "Different revisions" is wrong when only a pack changed | "may not match" |
 | The focus after each outcome was not said | written down; follows from the place and from the note that stays |
 | Small muted text lacks contrast on the caution colour in the fallback theme | the text of the note about a stale write |
-| The button can lose a choice of packs that is not saved | as "Read again" does today, and never by a filter; put to the orchestrator |
+| The button can lose a choice of packs that is not saved | as "Read again" does today, and never by a filter; the orchestrator agrees. `claude/unlisted-roots` settles what a new reading does to it, for both buttons |
 | "Focus stays on the filter" passes today | a guard of its own, FR-006 |
 | `follow` need not change | the list says its first page instead |
+
+## Review of the tasks
+
+By a fresh reviewer, who built a rough prototype of the plan in a copy.
+
+| Finding | Outcome |
+|---|---|
+| A list read before the pack was replaced, facts after it: the later check has the revision of the facts, so the note is missing | the check counts only for facts that were there before the list, or with the fingerprint of the page; tests in both orders |
+| Then a change of another pack in that moment brings the note | accepted, named in the specification; not after a filter |
+| `pages/refused-section.spec.ts` counts the reads of a pack whose facts are refused | nothing is asked while there are no facts |
+| The base plans a guard "a list of one page, with no second read of the pack" | it holds here while the fingerprint is the same; told to the orchestrator |
+| Some guards cannot pass on the unfixed code | sorted anew |
+| The sentence could come back for a moment while the pack is asked about | a press is answered only after that |
+| The comparison with the summary could be left out unnoticed | a test for each of the two |
+| The package did not say that it waits; 8 files, not 7 | corrected |
+
+The session of the base reported the same case: facts and first reading of two revisions. It is User Story 3 now.

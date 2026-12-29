@@ -17,7 +17,7 @@ Each time a list is begun, the page compares the marks of its first page with th
 **Project Type**: web
 **Performance Goals**: no further request when nothing changed
 **Constraints**: a change elsewhere is never reported; a filter changes nothing but the list
-**Scale/Scope**: 7 product files (2 new), 1 document, 1 new spec file
+**Scale/Scope**: 8 product files (2 new), 1 document, 1 new spec file
 
 ## Charter Check
 
@@ -47,10 +47,14 @@ The first row decides for the activation: writing over what was not seen is the 
 
 - **Activation**: `revision` and `governanceFingerprint` of the first page of the list with those of `summary`, the same operation without filters, whose marks stand above the list; and `revision` with that of `activation`, because a write names its entity tag. The two are separate reads and can differ. No request.
 - Tensions and skipped carry the marks as well, and presets and document of a pack an entity tag. They are not compared: they are read together with the facts, and what happens between those reads is not a matter of the list.
-- **Pack**: the revision found for the first page with that of the facts on screen. How it is found is the way of `claude/mission-one-pack-revision`: the latest read of the pack, when it has the source fingerprint of the page; otherwise the pack is read once, after the page came. That answer is kept, so the next filter costs nothing when nothing moved since.
-  - The same source fingerprint on the page and on the facts that are shown proves that they match, whatever a check found before.
-  - If the fingerprints of page and check differ, that way calls the revision of the page unknown. For this note the answer is good enough: what was read after the page has the revision of the facts, or the facts are old.
-  - No answer, or a refusal: unknown, so the note is shown.
+- **Pack**: the first page of each reading with the facts on screen, in this order:
+  1. Both have the same source fingerprint: they match, whatever was found before.
+  2. A fingerprint is missing, and the facts were not there before the list was asked for: nothing is known, and nothing is said.
+  3. Otherwise the pack is read once, after the page came, unless the latest answer of the pack has the fingerprint of the page already. That answer is kept, so the next filter costs nothing when nothing moved since.
+     - It has another revision than the facts, or there is no answer, or a refusal: they may not match.
+     - It has the revision of the facts: they match if the facts were there before the list was asked for (the revision was the same before and after the page), or if the answer has the fingerprint of the page. If neither, the facts can be newer than the list, and they may not match.
+
+  Without facts on screen there is nothing to compare and nothing is asked. Facts that come later are compared by the same rules.
 
 The list says which page it begins with: a signal with the first page's result, set in one step with the rows and empty while there are none. So an answer that was overtaken never counts. The state compares from there. `follow` stays as the base has it; where it and the note ask about the same page, they share one request.
 
@@ -59,7 +63,7 @@ The list says which page it begins with: a signal with the first page's result, 
 Facts and list are read apart, so for a moment they differ without a reason to say so. A helper in `state/` gives a signal:
 
 1. Another pack or activation than before: no.
-2. Facts or list are not there, are being read, or the revision of the first page is being asked for, or a write is under way: as before.
+2. Facts or list are not there, are being read, or the pack is being asked about the first page, or a write is under way: as before. What was found belongs to one first page; a page without a finding is still being asked about.
 3. Otherwise: whether the marks differ.
 
 So the note does not flash after a write or a list that starts over, does not speak of the person's own write, does not come because something could not be read, and keeps its button until all is in.
@@ -79,7 +83,7 @@ The note stands in the tab of the list, below the filters and above the frame of
 
 "Revisions" is not said: when only a pack changed, the revision of the activation is the same.
 
-While a press is answered, "Reading Charter again…" stands in the place of the sentence, beside the button. If the sentence still holds it comes back, so it is said again.
+While a press is answered, "Reading Charter again…" stands in the place of the sentence, beside the button. A press is answered when facts and list are in and compared, with the question about the pack. A filter does not change the sentence. If the sentence still holds it comes back, so it is said again.
 
 The focus stays on the filter: nothing around it is drawn anew. After a press it stays on the button while Charter is asked. If the note stays, also because something could not be read, so does the focus. When the note goes, the focus goes to the frame of the list by `focusPart()`, named "Artefacts" on a pack and "Effective artefacts" on an activation. It is right below and there in each state. Focus that is elsewhere is left alone.
 

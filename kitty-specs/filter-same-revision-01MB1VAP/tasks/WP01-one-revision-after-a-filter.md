@@ -44,6 +44,8 @@ tracker_refs:
 
 ## Do This First: Load Agent Profile
 
+Stop and report unless the base has `Ok.fingerprint` and the check `follow` in `state/pack.state.ts`; bring the branch up to date with it first.
+
 Run `spec-kitty agent profile show frontend-freddy` and `spec-kitty charter context --action implement --json`, and work by them.
 
 ## Objective
@@ -59,7 +61,12 @@ Make the repair as `plan.md` describes it. Read `spec.md`, `plan.md`, `research.
 - changed, then a kind is chosen (on an activation also a state): new rows, old facts, the sentence seen and said once between filter and list, one button;
 - the same with a list of one page, of several, and an empty one (pack);
 - a pack of the activation is replaced, the activation is not;
-- only the stored document of an activation is newer when the page opens;
+- the first load: the pack, or the activation, is changed between facts and list, in both orders; the same while the button's reads are under way; and after "Read the list again", between the new rows and the facts;
+- on an activation, when the page opens: only the stored document is newer than summary and list; only the summary is older than document and list;
+- another filter while the note stands: it stays, and is not said again;
+- the sentence below the list and this note together, ended by either button;
+- another pack or activation opened on the same page while the note stands: it is gone, also when the check of the first one comes late;
+- another pack is changed while the button's reads are under way: the sentence does not come back in between;
 - the button: everything around and the list of the new revision, the note gone, the focus on the frame of the list; while Charter is asked, button and focus stay and "Reading Charter again…" stands for the sentence;
 - changed again while the button's reads are under way: the note stays and is said again, one more press ends it;
 - after the press the facts, or the list, cannot be read: note, button and focus stay, and a press once Charter answers ends it;
@@ -72,13 +79,12 @@ Guards, each proved by a break of the fixed code:
 - nothing changed: the exact requests of a filter, and no note;
 - the facts and the check fail when the page opens, then the facts are read by their own button: no note;
 - a write while the list cannot be read afterwards, and a filter chosen during a write: no note;
-- the sentence below the list and this note together, ended by either button;
-- another pack changed: no note; on a pack one request more, and none for the next filter;
+- another pack changed, then a filter: no note;
 - a choice of packs that is not saved is still there after a filter, and the write that follows names the old entity tag;
-- another filter while the note stands: it stays, and is not said again;
 - after a write, after "Read again" at the top and after a list that starts over, with the answers in each order: no note at any moment;
-- another pack or activation opened on the same page: no note, also when the check of the first one comes late;
 - the pack replaced and put back.
+
+Counted on the fixed code: another pack changed, then a filter: one request for the pack more, and none for the next filter. Facts that are refused: no request for the pack beside their own.
 
 ### T002 - The repair
 
