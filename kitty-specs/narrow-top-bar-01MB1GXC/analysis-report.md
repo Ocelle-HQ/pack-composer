@@ -4,7 +4,7 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: narrow-top-bar-01MB1GXC
 mission_id: 01MB1GXCVF2TQ8YAYWJXB08TAT
-generated_at: '2026-12-29T19:12:36.055859+00:00'
+generated_at: '2026-12-29T20:46:36.594440+00:00'
 analyzer_agent: claude
 input_artifacts:
   spec.md:
@@ -12,7 +12,7 @@ input_artifacts:
     sha256: 8b28b03e834146ccfe3ae83de3391a7935c7f1f09fd885255cdbafc73d71ecce
   plan.md:
     path: kitty-specs/narrow-top-bar-01MB1GXC/plan.md
-    sha256: f668d6a774b5f52dbb52b6db93de9301f980cdf24ed5b447000ee3f37f07590e
+    sha256: 6eae70bde67253683042e98686fc0f4394e9c84b49e6dbeb745336ef415b0da9
   tasks.md:
     path: kitty-specs/narrow-top-bar-01MB1GXC/tasks.md
     sha256: a6b4ce6cb62bb00e36b1704147c37e739e2a1877be6acb385c241a7c8ba2d4e8
@@ -21,9 +21,9 @@ input_artifacts:
     sha256: 8f60cfe95ad931bede07fb5c9eca3dee0ae9788dc4cccfdd67c44e1f11a4c29a
 verdict: ready
 issue_counts:
-  medium: 0
-  critical: 0
   high: 0
+  critical: 0
+  medium: 0
   low: 1
   info: 0
 findings:
@@ -51,3 +51,5 @@ findings:
 Two reviewers read the specification, the plan and the tasks before this. Folded: windows with a height in SC-002, the text size in FR-005, the comparison of wide pictures, the widths where the look changes, a scrollbar at 768 px (46rem in place of 48rem), and one height wherever the bar stays.
 
 Recorded again after the landing pass, on the final specification and plan. The first record lacked the schema line, so its verdict read as unknown.
+
+Recorded once more after the operator granted the exception to PC-009 (see landing-review.md).
