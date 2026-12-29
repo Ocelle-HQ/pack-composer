@@ -1,6 +1,6 @@
 import { Component, input, output } from '@angular/core';
 
-import { EmptyState, ErrorState, LoadingIndicator } from '../../../ui';
+import { AnnouncedNote, EmptyState, ErrorState, LoadingIndicator } from '../../../ui';
 import type { CharterView } from '../state/charter-view';
 import { ProblemView } from './problem-view';
 
@@ -8,14 +8,19 @@ import { ProblemView } from './problem-view';
  * The four states of a Charter-backed section that are not its content:
  * loading, empty, refused (Charter's problem, rendered) and unavailable
  * (Charter or the host could not answer, which is not the same as empty).
- * Projects its content only when ready.
+ * Projects its content only when ready. While the same thing is read again,
+ * it says so above whatever it shows.
  */
 @Component({
   selector: 'app-charter-view-frame',
-  imports: [EmptyState, ErrorState, LoadingIndicator, ProblemView],
+  imports: [AnnouncedNote, EmptyState, ErrorState, LoadingIndicator, ProblemView],
   host: { class: 'block' },
   template: `
     @let v = view();
+    <!-- Beside the states, not in one: every previous answer can be read again, and what shows it stays in place. -->
+    @if (v.refreshing) {
+      <app-announced-note class="mb-1" message="Reading Charter again…" />
+    }
     @switch (v.status) {
       @case ('loading') {
         <app-loading-indicator [label]="loadingLabel()" />
@@ -37,9 +42,6 @@ import { ProblemView } from './problem-view';
         }
       }
       @default {
-        @if (v.refreshing) {
-          <p class="text-muted-foreground mb-1 text-xs" role="status">Reading Charter again…</p>
-        }
         <ng-content />
       }
     }
