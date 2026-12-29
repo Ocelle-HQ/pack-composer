@@ -175,6 +175,35 @@ describe('Reading an activation again', () => {
     expect(ticked()).toEqual(['foundation', 'python']);
   });
 
+  it('says that the choice starts again when other packs are stored after a read that failed', async () => {
+    const answers: { activation: Result<Activation> } = { activation: stored({ packId: 'foundation' }) };
+    const { section, ticked, toggle, press } = await open(answers);
+    await toggle('python');
+    answers.activation = unavailable('network', 'Failed to fetch');
+    await press('Read again');
+    answers.activation = stored({ packId: 'gone' });
+    await press('Read again');
+    expect(ticked()).toEqual(['gone']);
+    expect(section().textContent).toContain('The stored packs changed, so your choice starts again from them.');
+  });
+
+  it('says once in the section that Charter is being read again', async () => {
+    const { port, section, press } = await open({});
+    const lines = () => Array.from(section().querySelectorAll('[role="status"]')).filter((s) => s.textContent === 'Reading Charter again…').length;
+    const answer: (() => void)[] = [];
+    const activation = port.activation.bind(port);
+    const offering = port.offering.bind(port);
+    port.activation = (id) => new Promise((resolve) => answer.push(() => resolve(activation(id))));
+    port.offering = () => new Promise((resolve) => answer.push(() => resolve(offering())));
+    const read = press('Read again');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(answer).toHaveLength(2);
+    expect(lines()).toBe(1);
+    answer.forEach((a) => a());
+    await read;
+    expect(lines()).toBe(0);
+  });
+
   it('starts from what is stored when it is another activation', async () => {
     const answers: { activation: Result<Activation> } = { activation: stored({ packId: 'foundation' }) };
     const { section, show, ticked, toggle } = await open(answers);
