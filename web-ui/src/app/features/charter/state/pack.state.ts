@@ -1,9 +1,10 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, resource, signal, untracked } from '@angular/core';
 
 import { CharterPort } from '../data-access/charter-port';
 import type { ArtifactPage, ArtifactSummary, Pack } from '../data-access/charter.models';
 import { ok, type Ok, type Result } from '../data-access/result';
 import { charterResource } from './charter-view';
+import { isReading, mayDiffer } from './may-differ';
 import { pagedList } from './paged-list';
 
 /** One pack: its record, presets, document, and its artefacts by kind. */
@@ -13,6 +14,10 @@ export class PackState {
   private readonly packId = signal<string | undefined>(undefined);
   /** The latest read of a pack itself, which may be under way. */
   private latest: { packId: string; answer: Promise<Result<Pack>> } | undefined;
+  /** The pack that was shown when a first page was asked for. */
+  private readonly shownBefore = new WeakMap<ArtifactPage, Pack>();
+  /** The read of the pack that a first page is compared with, made once for each. */
+  private readonly readsFor = new WeakMap<ArtifactPage, Promise<Result<Pack>>>();
   /** The kind the artefact list shows; empty for every kind. */
   readonly kind = signal('');
 
@@ -30,12 +35,8 @@ export class PackState {
       const id = this.packId();
       return id === undefined ? undefined : { packId: id, kind: this.kind() };
     },
-    load: (p, cursor) => this.port.packArtifacts(p.packId, p.kind || undefined, cursor),
-    startedOver: () => {
-      this.pack.reload();
-      this.presets.reload();
-      this.document.reload();
-    },
+    load: (p, cursor) => this.readArtifacts(p.packId, p.kind, cursor),
+    startedOver: () => this.reloadAround(),
     follow: ({ packId }, first) => this.sameRevision(packId, first),
   });
 
@@ -44,14 +45,66 @@ export class PackState {
     (this.kinds.view().data?.kinds ?? []).filter((k) => k.artifact).map((k) => k.kind),
   );
 
+  /** Whether the first page of the list and the pack shown may be of different revisions. */
+  private readonly apart = resource({
+    params: () => {
+      const packId = this.packId();
+      const pack = this.pack.view();
+      const page = this.artifacts.firstPage();
+      if (!packId || !page || !pack.data || isReading(pack) || isReading(this.artifacts.view())) return undefined;
+      return { packId, page, pack: pack.data, fingerprint: pack.fingerprint };
+    },
+    loader: ({ params: { packId, page, pack, fingerprint } }) => this.mayBeApart(packId, page, pack, fingerprint),
+  });
+
+  /** Whether the list and the pack shown above it may be of different revisions. */
+  readonly revisions = mayDiffer(this.packId, () => {
+    const pack = this.pack.view();
+    if (isReading(pack) || isReading(this.artifacts.view()) || this.apart.isLoading()) return 'reading';
+    if (!this.artifacts.firstPage() || !pack.data) return 'unknown';
+    // A comparison that failed has no value.
+    return this.apart.hasValue() && !this.apart.value() ? 'same' : 'differ';
+  });
+
   select(packId: string): void {
     this.packId.set(packId);
+  }
+
+  reloadAll(): void {
+    this.reloadAround();
+    this.artifacts.reload();
+  }
+
+  /** Reads again all but the list of artefacts. */
+  private reloadAround(): void {
+    this.pack.reload();
+    this.presets.reload();
+    this.document.reload();
   }
 
   private readPack(packId: string): Promise<Result<Pack>> {
     const answer = this.port.pack(packId);
     this.latest = { packId, answer };
     return answer;
+  }
+
+  private async readArtifacts(packId: string, kind: string, cursor?: string): Promise<Result<ArtifactPage>> {
+    const shown = untracked(this.pack.view).data;
+    const result = await this.port.packArtifacts(packId, kind || undefined, cursor);
+    if (result.kind === 'ok' && shown) this.shownBefore.set(result.data, shown);
+    return result;
+  }
+
+  /** Whether the list that begins with `page` and the pack shown may be of different revisions. */
+  private async mayBeApart(packId: string, page: Ok<ArtifactPage>, pack: Pack, fingerprint?: string): Promise<boolean> {
+    if (fingerprint && fingerprint === page.fingerprint) return false;
+    const before = this.shownBefore.get(page.data) === pack;
+    // Read side by side, only fingerprints can tell which was first.
+    if (!before && !(fingerprint && page.fingerprint)) return false;
+    const now = await this.readFor(packId, page);
+    // The same revision before and after the page, or at its moment, is that of the page.
+    const known = now.kind === 'ok' && (before || now.fingerprint === page.fingerprint);
+    return !known || now.data.revision !== pack.revision;
   }
 
   /**
@@ -66,7 +119,7 @@ export class PackState {
     return async (later) => {
       if (fingerprint && later.fingerprint === fingerprint) return ok(true);
       // Facts read since then can still be of the state that the first page is of.
-      revision ??= (await begunWith) ?? (await this.revisionAt(packId, first));
+      revision ??= (await begunWith) ?? (await this.latestFor(packId, first))?.data.revision;
       if (revision === undefined) return ok(false);
       const now = await this.readPack(packId);
       if (now.kind !== 'ok') return now;
@@ -78,18 +131,24 @@ export class PackState {
 
   /** The revision that a first page is of; undefined when no read of the pack can be tied to that page. */
   private async revisionOf(packId: string, first: Ok<ArtifactPage>): Promise<string | undefined> {
-    const known = await this.revisionAt(packId, first);
-    if (known !== undefined) return known;
-    // Asked at once: later, Charter's fingerprint would have moved on.
-    const now = await this.readPack(packId);
+    const now = await this.readFor(packId, first);
     if (now.kind !== 'ok') return undefined;
     const apart = first.fingerprint && now.fingerprint && now.fingerprint !== first.fingerprint;
     return apart ? undefined : now.data.revision;
   }
 
-  /** The revision by the latest read of the pack, if that has the fingerprint of the page. */
-  private async revisionAt(packId: string, { fingerprint }: Ok<ArtifactPage>): Promise<string | undefined> {
+  /** The pack for a first page: the latest read when it has the fingerprint of the page, otherwise a new one. */
+  private readFor(packId: string, first: Ok<ArtifactPage>): Promise<Result<Pack>> {
+    // A new one is asked for at once: later, Charter's fingerprint would have moved on.
+    const read = async () => (await this.latestFor(packId, first)) ?? this.readPack(packId);
+    const answer = this.readsFor.get(first.data) ?? read();
+    this.readsFor.set(first.data, answer);
+    return answer;
+  }
+
+  /** The latest read of the pack, if it has the fingerprint of the page. */
+  private async latestFor(packId: string, { fingerprint }: Ok<ArtifactPage>): Promise<Ok<Pack> | undefined> {
     const known = this.latest?.packId === packId ? await this.latest.answer : undefined;
-    return known?.kind === 'ok' && fingerprint && known.fingerprint === fingerprint ? known.data.revision : undefined;
+    return known?.kind === 'ok' && fingerprint && known.fingerprint === fingerprint ? known : undefined;
   }
 }

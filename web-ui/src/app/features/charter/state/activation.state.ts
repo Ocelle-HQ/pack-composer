@@ -7,6 +7,7 @@ import { ok, type Result } from '../data-access/result';
 import { performIntent, type ActivationIntent, type WriteOutcome } from './activation-editor';
 import { charterResource } from './charter-view';
 import type { CharterView } from './charter-view';
+import { isReading, mayDiffer } from './may-differ';
 import { pagedList } from './paged-list';
 
 /** The activations Charter stores. */
@@ -100,6 +101,22 @@ export class ActivationState {
   readonly busy = signal<string | null>(null);
   /** How the last write ended. */
   readonly outcome = signal<WriteOutcome | null>(null);
+
+  /**
+   * Whether the list and what a person goes by beside it may be of different
+   * revisions: the summary above it, and the document whose tag a write names.
+   */
+  readonly revisions = mayDiffer(this.activationId, () => {
+    const summary = this.summary.view();
+    const activation = this.activation.view();
+    // What a write changed is read again after its answer.
+    if (this.busy() !== null || [summary, activation, this.effective.view()].some(isReading)) return 'reading';
+    const page = this.effective.firstPage()?.data;
+    if (!page) return 'unknown';
+    if (summary.data && (summary.data.revision !== page.revision || summary.data.governanceFingerprint !== page.governanceFingerprint)) return 'differ';
+    if (activation.data && activation.data.revision !== page.revision) return 'differ';
+    return summary.data && activation.data ? 'same' : 'unknown';
+  });
 
   /** The tag the next write names: the one the activation was last read with. */
   readonly etag = computed(() => this.activation.view().etag ?? null);
