@@ -91,7 +91,7 @@ One of its tests changes: `state/paged-list-keeps-rows.spec.ts`, "shows what cam
 
 ## Review of WP01
 
-Approved. The reviewer repeated the red run and broke the fix in 15 ways, each noticed by a test. In 8000 random orders of presses, re-reads, filters, changes and outages, no refused place was sent again and no rows of two states were mixed. The findings are all low:
+Approved. The reviewer repeated the red run and broke the fix in 15 ways, each noticed by a test. In a run of random orders of presses, re-reads, filters, changes and outages, no refused place was sent again and no rows of two states were mixed. The findings are all low:
 
 | Finding | Outcome |
 |---|---|
