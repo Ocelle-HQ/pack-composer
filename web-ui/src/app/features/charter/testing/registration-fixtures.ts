@@ -58,6 +58,23 @@ export const EVENT_DRIVEN_INDEX: OpenPacksIndexAnswer = {
   index: { schema_version: 1, tag: 'v0.4.0', packs: PACKS },
 };
 
+/** The descriptor id of `acme`, a pack of one's own, and of a pack that is in no index. */
+export const ACME_ID = '01M4P01D5TWB5FKZGNNQG3943R';
+export const LOST_ID = '01M4P01D5TWB5FKZGNNQG3943Q';
+
+/** Charter's refusal of `acme` because it holds none of the packs with these descriptor ids, in its own words. */
+export function acmeMisses(...ids: string[]): Problem {
+  const code = 'pack_dependency_unknown';
+  const violations = ids.map((id) => ({
+    pointer: '',
+    code,
+    detail: `In the closure rooted at acme: pack \`acme\` (${ACME_ID}) depends on pack \`${id}\`, which no configured pack declares`,
+  }));
+  const problem = { title: 'Pack dependency unknown', status: 422, code, packs: [{ descriptorPackId: ACME_ID, packId: 'acme', name: 'acme' }] };
+  if (ids.length === 1) return { ...problem, detail: violations[0].detail };
+  return { ...problem, detail: `${violations[0].detail} (${ids.length} fault(s); every one is in violations)`, violations };
+}
+
 /** What Charter says of one registration: a state it is in, or an answer that gives none. */
 export type RegistrationAnswer = { state: string; problem?: Problem } | Refused | Unavailable;
 
