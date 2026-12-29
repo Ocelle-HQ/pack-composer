@@ -11,6 +11,18 @@
       "title": "Pages are too wide with text at 200%",
       "verdict": "fixed",
       "wp": "WP01"
+    },
+    "#64": {
+      "evidence_ref": "Outside this mission; repaired on its own under #64",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "The dialog that asks before deleting does not fit a low window with enlarged text",
+      "verdict": "deferred-with-followup",
+      "wp": null
     }
   },
   "schema_version": 1
