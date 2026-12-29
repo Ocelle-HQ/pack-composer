@@ -1,7 +1,7 @@
-import { Component, ElementRef, Injector, afterNextRender, effect, inject, input, output } from '@angular/core';
+import { Component, ElementRef, Injector, afterNextRender, computed, effect, inject, input, output } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
-import { LoadingIndicator } from '../../../ui';
+import { AnnouncedNote, LoadingIndicator } from '../../../ui';
 import type { CharterView } from '../state/charter-view';
 import { CharterViewFrame } from './charter-view-frame';
 import { focusPart } from './focus-part';
@@ -14,13 +14,17 @@ import { focusPart } from './focus-part';
  */
 @Component({
   selector: 'app-later-page',
-  imports: [CharterViewFrame, HlmButtonImports, LoadingIndicator],
+  imports: [AnnouncedNote, CharterViewFrame, HlmButtonImports, LoadingIndicator],
   host: { class: 'mt-2 block' },
   template: `
     @let v = view();
     @if (v && v.status !== 'loading') {
-      <!-- That page was never read, so the button of a refusal does not say "again". -->
-      <app-charter-view-frame [view]="v" readAgainLabel="Load more" (retry)="more.emit()" />
+      @if (startsOver() && !v.refreshing) {
+        <!-- While the list is read, the note that says so takes this place. So this is said again when it comes back. -->
+        <app-announced-note class="mb-1" [message]="stopped()" />
+      }
+      <!-- That page was never read, so the button of a refusal does not say "again", unless it is the list it reads. -->
+      <app-charter-view-frame [view]="v" [readAgainLabel]="startsOver() ? 'Read the list again' : 'Load more'" (retry)="more.emit()" />
     } @else if (v || hasMore()) {
       <div class="flex items-center gap-3">
         <button hlmBtn variant="outline" size="sm" type="button" (click)="more.emit()">Load more</button>
@@ -35,9 +39,15 @@ export class LaterPage {
   /** The view of the page asked for last: null when there is nothing to say of it. */
   readonly view = input.required<CharterView<unknown> | null>();
   readonly hasMore = input.required<boolean>();
+  /** Whether Charter does not go on from where the list stopped, so that asking for more reads it anew. */
+  readonly startsOver = input.required<boolean>();
+  /** What may be the reason for that, as a sentence. */
+  readonly possibleReason = input('');
   /** The first row that the latest page brought, if it brought one. */
   readonly firstNew = input.required<() => HTMLElement | undefined>();
   readonly more = output<void>();
+
+  protected readonly stopped = computed(() => `Charter does not continue this list from here. ${this.possibleReason()}`.trim());
 
   constructor() {
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

@@ -9,9 +9,14 @@ export interface PagedList<T> {
   readonly view: Signal<CharterView<T[]>>;
   readonly moreView: Signal<CharterView<unknown> | null>;
   readonly hasMore: Signal<boolean>;
+  /** Whether Charter does not go on from where the list stopped, so that `loadMore()` reads it anew. */
+  readonly startsOver: Signal<boolean>;
   loadMore(): void;
   /** The index of the first item that the latest press of the button below the list brought; null when it brought none since the list was read. */
   lastPageStart(): number | null;
+  /** Asks once more for a list that could not be read, and goes on with a new start that failed. */
+  retry(): void;
+  /** Reads the list again, and forgets such a new start: for an owner that reads the rest again itself. */
   reload(): void;
 }
 
@@ -44,6 +49,8 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
   /** Reads a page: the first without a cursor, in the size Charter chooses without a size. */
   load: (params: P, cursor?: string, size?: number) => Promise<Result<R>>;
   emptyWhenNone?: boolean;
+  /** Called when rows are in after the list had to start over: what else was read before may be old, too. */
+  startedOver?: () => void;
 }): PagedList<T> {
   const first = signal<CharterView<T[]>>({ status: 'loading' });
   const more = signal<CharterView<unknown> | null>(null);
@@ -52,16 +59,21 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
   let generation = 0;
   let current: P | undefined;
   let lastPageStart: number | null = null;
-  /** The most rows shown for these params after "Load more", and how many pages were asked for to see them. */
+  /**
+   * How many rows a list read again asks for, and in how many requests at most:
+   * what "Load more" brought, and one page more once the list starts over.
+   */
   let wanted = 0;
   let pages = 1;
-  /** Whether the list was read again only in part. */
-  let inPart = false;
+  /** How many rows Charter gives in a page when it is asked for no size. */
+  let pageSize = 0;
+  /** Whether the list starts over, and no row of that is in yet. `retry()` goes on with it; any other reading ends it. */
+  let startingOver = false;
 
   /**
-   * Reads as many rows as were shown, from the first page on: a cursor from
-   * before a change is refused after it. The new rows are shown once all are in,
-   * so old and new never mix. It takes no more requests than there were before.
+   * Reads `wanted` rows in at most `pages` requests, from the first page on: a
+   * cursor from before a change is refused after it. The new rows are shown once
+   * all are in, so old and new never mix.
    * Rows after the first `shownBefore` count as a later page.
    */
   const read = async (params: P, gen: number, shownBefore: number) => {
@@ -78,6 +90,7 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
       if (result.kind === 'ok') {
         items.push(...result.data.items);
         next = nextCursor(result.data);
+        if (size === undefined) pageSize = pagingOf(result.data)?.pageSize ?? pageSize;
       }
     } while (result.kind === 'ok' && next !== null && items.length < wanted && asked < pages);
 
@@ -85,7 +98,6 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
       // What could be read is shown, and `next` still names the page that could not.
       first.set({ status: 'ready', data: items });
       more.set(viewOf(result));
-      inPart = true;
     } else {
       const view = viewOf(result, () => (options.emptyWhenNone ?? true) && items.length === 0);
       first.set({ ...view, data: view.data && items, refreshing: false } as CharterView<T[]>);
@@ -93,6 +105,10 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
     }
     if (items.length > shownBefore) lastPageStart = shownBefore;
     cursor.set(next);
+    if (startingOver && (result.kind === 'ok' || asked > 1)) {
+      startingOver = false;
+      options.startedOver?.();
+    }
   };
 
   /** Reads the list from its first page on. `forTheRest`: the button below the rows asked, so what stands there stays. */
@@ -100,10 +116,10 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
     const gen = ++generation;
     current = params;
     lastPageStart = null;
-    inPart = false;
     if (!again) {
       wanted = 0;
       pages = 1;
+      startingOver = false;
     }
     // Reading the same list again keeps the rows shown, marked as refreshing;
     // a read for other params starts empty, so two choices never mix.
@@ -128,11 +144,20 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
     view: first.asReadonly(),
     moreView: more.asReadonly(),
     hasMore: computed(() => cursor() !== null && first().status === 'ready' && !reading(more())),
+    startsOver: computed(() => isCursorRefused(more())),
     loadMore: () => {
       const c = cursor();
       if (c === null || current === undefined || reading(more())) return;
-      // Once somebody else changed the activation, the cursor is refused for good: then only the first page leads on.
-      if (inPart && isCursorRefused(more())) return start(current, true, true);
+      if (isCursorRefused(more())) {
+        // Only the first page leads on. The person asked for more, so one page more than is shown.
+        const enough = (untracked(first).data?.length ?? 0) + pageSize;
+        if (enough > wanted) {
+          wanted = enough;
+          pages++;
+        }
+        startingOver = true;
+        return start(current, true, true);
+      }
       const gen = generation;
       // After a failure the reason stays, marked as refreshing, until the answer is in.
       more.update((v) => (v ? { ...v, refreshing: true } : { status: 'loading' }));
@@ -151,6 +176,10 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
       });
     },
     lastPageStart: () => lastPageStart,
-    reload: () => reloadToken.update((n) => n + 1),
+    retry: () => reloadToken.update((n) => n + 1),
+    reload: () => {
+      startingOver = false;
+      reloadToken.update((n) => n + 1);
+    },
   };
 }

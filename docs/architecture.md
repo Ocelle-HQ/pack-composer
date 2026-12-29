@@ -105,14 +105,20 @@ A person reads something again with "Read again" or a button in a section; the p
 - **A list keeps its length.** Read again, a paged list brings as many rows as the person had loaded, in no more
   requests than before; an activation's list asks for all of them at once, at most 200 in one request. The old rows
   stay until all new ones are in, so rows from before and after a change never mix. When a later part cannot be read,
-  what came is shown with the reason below it, and the button there reads on. Only when Charter answers a `400`
-  without a code, as it does to a cursor from before a change, the button reads the whole list again. Another filter,
-  pack or activation starts with the first page.
+  what came is shown with the reason below it, and the button there reads on or, as said below, starts the list over.
+  Another filter, pack or activation starts with the first page.
 - **The focus is not lost.** When the answer takes away what had it, such as the button that asked, it goes to the
   section, or to the button that asks again now. The page does not scroll, and focus that is elsewhere is left alone.
 - **The next page of a list is asked for in place.** Below the list stands one button. It stays while the page is read,
   and so does the reason when the page could not be read before. When rows come, focus that was on the button goes to
   the first of them.
+- **A list that Charter does not continue starts over.** Charter refuses the cursor of an activation's list for good
+  once the activation or one of its packs has changed. The page sees only a `400` without a code, which can have other
+  reasons, and never goes by the detail. So it says that Charter does not continue the list from here, on an
+  activation also that a change may be the reason, and the button reads the list from its first page: the rows shown
+  and one page more. Once they are in, the rest of an activation's page is read again as well. If Charter cannot be
+  reached for that, "Try again" goes on with it, and another choice ends it. After every other failure the button asks
+  for the same page again. Nothing is asked for without a press.
 - **A refusal is not the end.** A refused section can be read again from where it stands, as an unavailable one can.
 - **Presets need the packs.** They are read for the packs of an activation. When those could not be read, the presets
   show why, and reading them again starts with the packs.

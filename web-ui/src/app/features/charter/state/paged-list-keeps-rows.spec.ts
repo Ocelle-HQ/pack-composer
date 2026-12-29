@@ -184,7 +184,7 @@ describe('pagedList, read again after more than one page', () => {
     expect(asked.at(-1)?.cursor).toBe('newer-2');
     await answer(EXPIRED);
     list.loadMore();
-    expect(asked.at(-1)?.cursor).toBe('newer-2');
+    expect(asked.at(-1)?.cursor).toBeUndefined();
   });
 
   for (const [name, refusal] of [

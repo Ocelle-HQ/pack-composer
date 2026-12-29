@@ -120,7 +120,7 @@ import { ActivationState, type ActivationIntent } from '../state';
           [view]="state.effective.view()"
           emptyMessage="Charter lists no artefact for this choice."
           refusedContext="Charter refused to read the effective set"
-          (retry)="state.effective.reload()"
+          (retry)="state.effective.retry()"
         >
           <app-effective-table
             [activationId]="activationId()"
@@ -134,6 +134,8 @@ import { ActivationState, type ActivationIntent } from '../state';
           <app-later-page
             [view]="state.effective.moreView()"
             [hasMore]="state.effective.hasMore()"
+            [startsOver]="state.effective.startsOver()"
+            possibleReason="The activation or one of its packs may have changed."
             [firstNew]="firstNew"
             (more)="state.effective.loadMore()"
           />
