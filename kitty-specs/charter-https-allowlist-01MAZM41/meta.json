@@ -1,4 +1,19 @@
 {
+  "acceptance_history": [
+    {
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-29T00:53:26.898442+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "890468d928ab2bdf87c0d7b8e280d08dbfa1aa7c",
+      "path_conventions_waived": {
+        "reason": "The project keeps its code in web-ui/ and host/, with tests beside the code."
+      }
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-29T00:53:26.898442+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "890468d928ab2bdf87c0d7b8e280d08dbfa1aa7c",
   "contracts": "none",
   "contracts_rationale": "No interface is defined or changed; the mission changes one section of the README.",
   "created_at": "2026-12-29T00:45:05.130002+00:00",
