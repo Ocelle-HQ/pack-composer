@@ -43,10 +43,11 @@ What becomes of a choice that is not saved, on main:
 |---|---|
 | the same stored roots | stays: `chosen` depends on the stored roots alone, and `rootPackIds` compares by content |
 | other stored roots | starts again from them, without a word. Pull request 23 pins that it starts again |
+| the activation cannot be read | the section goes, and the choice with it; without a word |
 | the offering cannot be read | on main it stays: the frame hides the chooser, but the page keeps it |
 | a pack ticked but not stored left the offering | its box goes, and it is neither counted nor sent; without a word |
 
-On the mission on refused packs the third is a loss too: its chooser stands inside the block of the offering's answer. The second and the fourth are losses the person does not see. Before #47 is repaired the fourth cannot happen by "Read again".
+On the mission on refused packs a failed read of the offering is a loss too: its chooser stands inside the block of the offering's answer. All but the first are then losses the person does not see. Before #47 is repaired the last cannot happen by "Read again".
 
 Charter refuses a document that names a pack twice (`422 activation_invalid`), so the stored roots hold no doubles.
 
@@ -70,7 +71,7 @@ It passes no stored roots, so no box can be unlisted there. `ordered()` is uncha
 | Most lines of the documentation around the bullet conflict with open branches | should fix | folded: only its inner lines change |
 | Two tests named "red" are green on the unfixed code; others need another break | should fix | folded: named as guards with their breaks |
 | Nothing pins that no chooser is there without any box | should fix | folded: a test with neither packs nor roots |
-| FR-008 promises more than the plan gives when the activation cannot be read | should fix | folded: said in FR-008, reported |
+| FR-008 promises more than the plan gives when the activation cannot be read | should fix | reported; became #52 and is repaired here (FR-009) |
 | The message may not be announced | should fix | folded: the status element is always there |
 | The message goes beyond the titles of the issues | nit | kept: the orchestrator asked that no choice is lost unseen |
 | A stored root named twice would be counted twice | nit | Charter refuses such a document |

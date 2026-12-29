@@ -5,7 +5,7 @@
 
 ## Summary
 
-The chooser makes its boxes from the offering and its choice from the stored roots. The repair gives both one source: the boxes are the packs on offer and, after them, every other pack that is stored or that the person touched. A second, small repair makes "Read again" read the offering too, and keeps or explains what becomes of an unsaved choice.
+The chooser makes its boxes from the offering and its choice from the stored roots. The repair gives both one source: the boxes are the packs on offer and, after them, every other pack that is stored or that the person touched. A second, small repair makes "Read again" read the offering too, and keeps or explains what becomes of an unsaved choice. A third keeps that choice when the activation itself cannot be read again.
 
 ## Technical Context
 
@@ -39,10 +39,12 @@ No violations.
 | `activation.state.ts` (#47) | `reloadAll()`, which the page calls when the person asks, reads the offering too; `perform()` calls a private `reloadActivation()` with the seven reads of today | a new method for the person's action: it would edit the button's line, which the open graph change touches. The offering after every write: a write does not change it |
 | `activation.page.ts` (#47) | the chooser is also disabled while the activation is being read again | leaving it on: a tick in that moment would be dropped by the answer |
 | `pack-chooser.ts`, an unsaved choice (#47) | a pack the person touched keeps its box when it leaves the offering, marked like a stored one, ticked or not. This needs nothing of its own: the choice is a map from pack to ticked, and every pack in it has a box. When the stored roots change under an unsaved choice, the choice starts again from them, as today, and the chooser says so until the next tick, in a status element that is always there so that it is announced (asked for by the orchestrator: no unsaved choice may be lost unseen). After a save the stored roots are the choice, so nothing is said | carrying the changes over to the new roots: merging is a decision the person should make, and pull request 23 pins the new start |
+| `activation.page.ts` (#52) | the section is always there, and a frame on the read of the activation stands around the frame of the offering: it shows a refusal or a missing answer in place of the boxes. The frame hides what it holds and does not destroy it, so the choice stays | saying that the choice is lost: keeping it takes no more code |
+| `activation.state.ts` (#52) | the stored roots stay the last ones read of the same activation while it cannot be read, so the choice does not start again from nothing | keeping the whole last answer: the entity tag and the other tabs would show what Charter does not serve |
 
 The mark uses `ToneBadge` of `ui/` in the tone caution.
 
-Two product commits, each green by itself: #46, then #47.
+Three product commits, each green by itself: #46, #47, #52.
 
 ## The seam with the mission on refused packs
 
@@ -88,7 +90,7 @@ web-ui/src/app/features/charter/
 ### IC-01 — The boxes are the choice
 
 - **Purpose**: what is ticked, counted and sent is one thing, whatever the offering lists.
-- **Relevant requirements**: FR-001 to FR-008
+- **Relevant requirements**: FR-001 to FR-009
 - **Affected surfaces**: the files above
 - **Sequencing/depends-on**: the mission on refused packs, for the condition around the chooser
 - **Risks**: a stored root dropped by a save; a choice lost by a new read; an edit beside lines the open branches change.

@@ -3,7 +3,7 @@
 **Mission Branch**: `claude/mission-unlisted-roots`
 **Created**: 2026-12-29
 **Status**: Ready
-**Input**: two issues of open-kitty/pack-composer. #46: "Saving an activation's packs also sends packs the page does not show". #47: "Read again on an activation keeps an old list of packs to build on". The orchestrator's brief replaces the discovery interview: it states the fault, the expected behaviour, the limits and the proof wanted.
+**Input**: three issues of open-kitty/pack-composer. #46: "Saving an activation's packs also sends packs the page does not show". #47: "Read again on an activation keeps an old list of packs to build on". #52: an unsaved choice of packs is lost when the activation cannot be read again; it was added while the package was being made. The orchestrator's brief replaces the discovery interview: it states the fault, the expected behaviour, the limits and the proof wanted.
 
 ## Intent Summary
 
@@ -66,13 +66,28 @@ Someone registered another pack, or one went. The person presses "Read again" on
 5. **Given** the same, **When** the stored roots have changed meanwhile, **Then** the boxes start again from the stored roots, and the page says so.
 6. **Given** the same, **When** the offering cannot be read, **Then** the page says so, and once it can be read `python` is still ticked.
 
+### User Story 3 - The choice outlasts a failed read (Priority: P2)
+
+A person has ticked `python` and not saved. They press "Read again", and Charter refuses the activation or does not answer. The section stays and says so. Once the activation can be read, `python` is still ticked.
+
+**Why this priority**: today the section goes without a word, and the choice with it. It needs a failed read to happen.
+
+**Independent Test**: tick a pack, let the read of the activation fail, let it succeed again, and compare the boxes.
+
+**Acceptance Scenarios**:
+
+1. **Given** `python` is ticked and not saved, **When** Charter refuses to read the activation again, **Then** the section "The packs it builds on" shows Charter's words, and "Read again" at the top of the page tries again.
+2. **Given** the same, **When** Charter does not answer, **Then** the section says so and offers "Try again".
+3. **Given** one of these, **When** the activation can be read again with the same stored roots, **Then** `python` is still ticked.
+4. **Given** one of these, **When** the person goes to another activation, **Then** its boxes start from what that one stores.
+
 ### Edge Cases
 
 - The offering is read again and a stored root is gone from it: the box stays, now marked.
 - A pack that is neither stored nor on offer any more is unticked: its box stays, so that it can be ticked again.
 - The activation is being read again: the boxes cannot be changed until the answer is in, so that no tick is lost to it.
 - A save succeeds: the stored roots are now what was chosen. The page does not say that the choice started again.
-- The activation itself cannot be read again: the page has no stored roots, so the whole section goes, as today, and the choice with it.
+- The activation cannot be read again and, when it can, its stored roots are others: the boxes start again from them, and the page says so.
 - Every box is unticked: what is sent names no pack, and Charter refuses it. Pack Composer does not judge it beforehand.
 - An unlisted root has no version and no level to show; none is made up.
 - "New activation" uses the same chooser and has no stored roots: nothing changes there.
@@ -90,7 +105,8 @@ Someone registered another pack, or one went. The person presses "Read again" on
 | FR-005 | The count is what is ticked | As a person, I want the number of chosen packs to be the number of ticked boxes. | High | Open | [fix] | no |
 | FR-006 | Also when nothing is offered | As a person, I want to see and take out the stored roots when the offering has no packs. | High | Open | [fix] | no |
 | FR-007 | "Read again" reads the offering | As a person, I want "Read again", also after a stale revision, to bring the packs on offer up to date. | High | Open | [fix] | no |
-| FR-008 | An unsaved choice is not lost unseen | As a person, I want what I ticked and did not save to stay when the page is read again, also when its pack left the offering; and to be told when it starts again because the stored roots changed. When Charter does not answer the activation itself, the section goes, and the choice with it, as today. | High | Open | [fix] | no |
+| FR-008 | An unsaved choice is not lost unseen | As a person, I want what I ticked and did not save to stay when the page is read again, also when its pack left the offering; and to be told when it starts again because the stored roots changed. | High | Open | [fix] | no |
+| FR-009 | A failed read keeps the choice | As a person, I want the section to say that the activation cannot be read, and my unsaved choice to be there once it can. | Medium | Open | [fix] | no |
 
 ### Non-Functional Requirements
 
@@ -107,7 +123,7 @@ Someone registered another pack, or one went. The person presses "Read again" on
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
 | C-001 | Only what is known | The page says that the offering does not list the pack. It gives no reason; Charter's reason, if it refused the pack, stands in the refused closures. | Product | High | Open |
-| C-002 | The chooser holds the repair | The rule is in the chooser. The page changes only where it asks for a new read, and where the mission on refused packs hides the chooser. What the page does with `kinds` belongs to another mission. | Compatibility | High | Open |
+| C-002 | The chooser holds the repair | The rule is in the chooser. The page changes only where it asks for a new read, where it shows a failed one, and where the mission on refused packs hides the chooser. What the page does with `kinds` belongs to another mission. | Compatibility | High | Open |
 | C-003 | Documentation follows | `docs/architecture.md` changes in the same commit, at a place no open branch changes. | Documentation | High | Open |
 | C-004 | No new dependency | None is added. | Technical | High | Open |
 
@@ -120,5 +136,5 @@ Someone registered another pack, or one went. The person presses "Read again" on
 
 ## Assumptions
 
-- Out of scope, reported: a write made while the page is still reading again is not followed by a new read; an unsaved choice goes when the activation cannot be read again.
+- Out of scope, reported: a write made while the page is still reading again is not followed by a new read. It has a mission of its own.
 - Out of scope, reported as a bug of its own: an activation whose root is lost or refused cannot be repaired or deleted in Pack Composer, because Charter refuses the read that gives the entity tag. It has a mission of its own.
