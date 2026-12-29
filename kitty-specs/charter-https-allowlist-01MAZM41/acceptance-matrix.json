@@ -36,13 +36,13 @@
     },
     {
       "criterion_id": "FR-004",
-      "description": "Verify FR-004 is satisfied",
+      "description": "The README names the versions tested and starts the host with that release",
       "proof_type": "manual_review",
       "evidence": "README.md in bbbd544; runs D and F in research/evidence.md",
       "pass_fail": "pass",
       "verified_by": "claude",
-      "verified_at": "2026-12-29T00:53:06.612867+00:00",
-      "notes": "TODO: replace with a real acceptance criterion"
+      "verified_at": "2026-12-29T00:53:24.301310+00:00",
+      "notes": "rc.10 refused foundation of v0.6.0, the latest release"
     }
   ],
   "negative_invariants": []
