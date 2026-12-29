@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { AppBreadcrumb } from '../../../ui';
@@ -60,14 +60,23 @@ import { NewActivationState } from '../state';
 export class NewActivationPage {
   protected readonly state = inject(NewActivationState);
   private readonly router = inject(Router);
-  private readonly destroyRef = inject(DestroyRef);
   protected readonly activationId = signal('');
+  /** The activation Charter created, until the page goes to it. */
+  private readonly created = signal<string | null>(null);
 
-  /** Creates the activation and goes to its page, unless the person has gone, or is on their way, to another page. */
+  constructor() {
+    // The effect ends with the page, so nobody is taken from another one. While
+    // another page is loading it waits, and goes on only if that one never came.
+    effect(() => {
+      const id = this.created();
+      if (id === null || this.router.currentNavigation()) return;
+      this.created.set(null);
+      void this.router.navigate(['/activations', id]);
+    });
+  }
+
   protected async create(packIds: string[]): Promise<void> {
     const result = await this.state.create(this.activationId(), packIds);
-    if (result.kind === 'ok' && !this.destroyRef.destroyed && !this.router.currentNavigation()) {
-      await this.router.navigate(['/activations', result.data.activationId]);
-    }
+    if (result.kind === 'ok') this.created.set(result.data.activationId);
   }
 }

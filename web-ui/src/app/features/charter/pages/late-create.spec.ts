@@ -17,6 +17,7 @@ describe('An activation that Charter creates late', () => {
   /** Charter's answer that the activation is created. */
   let created: () => void;
   let arrive: (() => void) | undefined;
+  let fail: () => void;
 
   const router = () => TestBed.inject(Router);
 
@@ -30,7 +31,7 @@ describe('An activation that Charter creates late', () => {
         provideRouter([
           { path: 'new', component: NewActivationPage },
           { path: 'packs', component: Elsewhere },
-          { path: 'slow', loadComponent: () => new Promise<typeof Elsewhere>((resolve) => (arrive = () => resolve(Elsewhere))) },
+          { path: 'slow', loadComponent: () => new Promise<typeof Elsewhere>((resolve, reject) => ((arrive = () => resolve(Elsewhere)), (fail = () => reject(new Error('not loaded'))))) },
           { path: 'activations/:activationId', component: Elsewhere },
         ]),
         provideSpartanHlm(),
@@ -70,10 +71,24 @@ describe('An activation that Charter creates late', () => {
     created();
     // Nothing is stable while a page is loading, so only let the answer through.
     await new Promise((resolve) => setTimeout(resolve));
+    TestBed.tick();
     expect(router().navigate).not.toHaveBeenCalled();
     arrive!();
     await way;
     expect(router().url).toBe('/slow');
+  });
+
+  it('opens after all when the page they asked for cannot be loaded, so that it is not created twice', async () => {
+    const way = harness.navigateByUrl('/slow');
+    await vi.waitFor(() => expect(arrive).toBeDefined());
+    created();
+    await new Promise((resolve) => setTimeout(resolve));
+    TestBed.tick();
+    expect(router().navigate).not.toHaveBeenCalled();
+    fail();
+    await expect(way).rejects.toThrow('not loaded');
+    await settle();
+    expect(router().navigate).toHaveBeenCalledExactlyOnceWith(['/activations', 'mine']);
   });
 
   it('opens when the person has waited for it', async () => {
