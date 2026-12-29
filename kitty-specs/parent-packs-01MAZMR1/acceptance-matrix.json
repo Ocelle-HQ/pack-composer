@@ -88,11 +88,11 @@
       "criterion_id": "FR-008",
       "description": "Verify FR-008 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "registration-list.spec.ts (organism): 'says what stays, what leaving does and that held packs are left alone'; registration-list-words.spec.ts: 'the words of a run'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:15:19.173480+00:00",
+      "notes": "Also done with the finished page, the real host, Charter rc.10 and published archives"
     },
     {
       "criterion_id": "FR-008a",
