@@ -1,6 +1,8 @@
 {
+  "accept_commit": "c229dfd1c5ff1d98966e84566a1b5d2b0d1b7430",
   "acceptance_history": [
     {
+      "accept_commit": "c229dfd1c5ff1d98966e84566a1b5d2b0d1b7430",
       "acceptance_mode": "pr",
       "accepted_at": "2026-12-29T20:45:00.830154+00:00",
       "accepted_by": "claude::frontend-freddy",
