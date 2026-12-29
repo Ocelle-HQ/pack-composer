@@ -1,16 +1,16 @@
 {
   "rows": {
     "#36": {
-      "evidence_ref": "<link or commit>",
+      "evidence_ref": "WP01",
       "fr": null,
       "nfr": null,
       "repo": null,
       "sc": null,
       "scope": null,
       "source_file": "spec.md",
-      "title": "<fill at WP-implementation time>",
-      "verdict": "unknown",
-      "wp": null
+      "title": "An activation's list links items Charter has no page for",
+      "verdict": "in-mission",
+      "wp": "WP01"
     }
   },
   "schema_version": 1
