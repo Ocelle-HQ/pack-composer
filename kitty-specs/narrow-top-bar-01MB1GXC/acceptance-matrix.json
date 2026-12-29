@@ -30,8 +30,8 @@
       "proof_type": "automated_test",
       "evidence": "research/browser-checks.patch: e2e/top-bar.spec.ts",
       "pass_fail": "pass",
-      "verified_by": "claude::reviewer-renata",
-      "verified_at": "2026-12-29T18:57:00.811733+00:00",
+      "verified_by": "claude::implementer-ivan",
+      "verified_at": "2026-12-29T18:57:48.262103+00:00",
       "notes": "Red on main and green with the change, in light and dark, in Chromium."
     },
     {
