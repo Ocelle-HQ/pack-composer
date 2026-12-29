@@ -98,5 +98,7 @@ Charter's.
 
 - No registry, activation store or conflict resolution of its own.
 - No multi-user authorisation: the host is for one local operator. Per-user authority is Charter's to decide.
+- No list of the kinds Charter can show. A name in an activation's list is a link only when Charter's answer for it
+  carries the link to read it; the page it opens is Pack Composer's own.
 - No pack-source authoring.
 - No shared component package, federation or composition host yet: one Angular application, with feature folders.
