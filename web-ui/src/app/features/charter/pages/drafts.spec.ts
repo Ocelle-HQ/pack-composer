@@ -6,6 +6,7 @@ import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 
 import { CHARTER_ROUTES } from '../charter.routes';
 import { CharterPort } from '../data-access/charter-port';
+import { DraftState } from '../state/draft.state';
 import { FixtureCharterPort, gzipped, rawTar, teamRules } from '../testing';
 
 @Component({ template: '<h1>Elsewhere</h1>' })
@@ -34,7 +35,11 @@ describe('the drafts area', () => {
   function choose(file: File): void {
     const input = el().querySelector('input[type=file]') as HTMLInputElement;
     Object.defineProperty(input, 'files', { value: [file], configurable: true });
+    const emptied = vi.fn();
+    Object.defineProperty(input, 'value', { set: emptied, configurable: true });
     input.dispatchEvent(new Event('change'));
+    // A browser reports no change when the same file is chosen again, unless the field was emptied.
+    expect(emptied).toHaveBeenCalledWith('');
   }
 
   async function open(changes: Record<string, string> = {}): Promise<void> {
@@ -64,7 +69,11 @@ describe('the drafts area', () => {
     harness = await RouterTestingHarness.create();
     document.body.appendChild(harness.fixture.nativeElement);
   });
-  afterEach(() => {
+  afterEach(async () => {
+    // The test bed leaves the state of a route alive, and with it what it listens to in the window all tests share.
+    await harness.navigateByUrl('/drafts');
+    harness.routeDebugElement!.injector.get(DraftState).discard();
+    TestBed.tick();
     vi.restoreAllMocks();
     TestBed.resetTestingModule();
   });
@@ -89,6 +98,14 @@ describe('the drafts area', () => {
     expect(words['README.md']).toBeUndefined();
   });
 
+  it('gives each file a field of its own, so that undo brings back no text of another', async () => {
+    await open();
+    const first = field();
+    await harness.navigateByUrl('/drafts/content?file=README.md');
+    expect(field().value).toContain('# Team rules');
+    expect(field()).not.toBe(first);
+  });
+
   it('shows the file the address names, and moves the focus to its name', async () => {
     await open();
     (Array.from(el().querySelectorAll('nav a')).find((a) => a.textContent!.includes('names')) as HTMLElement).dispatchEvent(
@@ -100,14 +117,25 @@ describe('the drafts area', () => {
     expect(document.activeElement).toBe(el().querySelector('h2#draft-file'));
   });
 
+  it('leads from the link of the shown file to its text, past the rest of the list', async () => {
+    await open();
+    await harness.navigateByUrl('/drafts/content?file=README.md');
+    const link = el().querySelector('nav a[aria-current]') as HTMLElement;
+    link.focus();
+    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    await until(() => document.activeElement === el().querySelector('h2#draft-file'));
+  });
+
   it('leaves the focus in the selection field, which may change with every arrow key', async () => {
     await open();
     const select = el().querySelector('select') as HTMLSelectElement;
     select.focus();
+    const moved = vi.spyOn(TestBed.inject(Router), 'navigate');
     select.value = 'README.md';
     select.dispatchEvent(new Event('change'));
     await until(() => field()?.value.includes('# Team rules'));
     expect(document.activeElement).toBe(select);
+    expect(moved.mock.lastCall![1]).toMatchObject({ replaceUrl: true });
   });
 
   it('keeps the draft while the person is on another page', async () => {
@@ -127,14 +155,42 @@ describe('the drafts area', () => {
     type((t) => t.replace('1.0.0', '1.1.0'));
     button('Save as a file').click();
     await until(() => text().includes('was handed to the browser'));
-    expect(text()).toMatch(/team-rules-v1\.0\.0-draft\.tar\.gz was handed to the browser at \d\d:\d\d/);
+    expect(text()).toMatch(/team-rules-v1\.0\.0-draft\.tar\.gz was handed to the browser at \d\d:\d\d:\d\d/);
     expect(text()).toContain('pack-manifest.yaml is not in it.');
     expect(text()).toContain('Changes made to it in Charter would be gone.');
-    expect(text()).toMatch(/Nothing changed since the browser was handed the file at \d\d:\d\d\./);
+    expect(text()).toMatch(/Nothing changed since the browser was handed the file at \d\d:\d\d:\d\d\./);
     expect(el().querySelector('[role=status]')!.textContent).toContain('was handed to the browser');
     type((t) => t + '# more\n');
-    expect(text()).toMatch(/1 file changed since the browser was handed the file at \d\d:\d\d, 1 since you opened it\./);
+    expect(text()).toMatch(/1 file changed since the browser was handed the file at \d\d:\d\d:\d\d, 1 since you opened it\./);
     expect(text()).toContain('pack-manifest.yaml is not in it.');
+  });
+
+  it('announces each save anew, and nothing that is over', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 0, 1, 9, 5, 7) });
+    try {
+      await open();
+      const said = () => Array.from(el().querySelectorAll('[role=status]')).map((s) => s.textContent!.trim());
+      const save = async (at: string) => {
+        button('Save as a file').click();
+        await until(() => said().join().includes(at));
+        expect(said()).toEqual([`team-rules-v1.0.0-draft.tar.gz was handed to the browser at ${at}.`]);
+      };
+      await save('09:05:07');
+      vi.setSystemTime(new Date(2026, 0, 1, 9, 5, 8));
+      await save('09:05:08');
+      await harness.navigateByUrl('/drafts');
+      button('Hide this').click();
+      await harness.navigateByUrl('/drafts/content');
+      expect(text()).not.toContain('Hide this');
+      await harness.navigateByUrl('/drafts');
+      expect(said()).toEqual(['']);
+      expect(text()).not.toContain('Hide this');
+      await harness.routeDebugElement!.injector.get(DraftState).open(new File(['no archive'], 'notes.txt'));
+      harness.detectChanges();
+      expect(said()).toEqual(['notes.txt was not opened.']);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('does not say that the manifest is missing when it is not', async () => {
@@ -165,7 +221,12 @@ describe('the drafts area', () => {
     expect(text()).toContain('p/link-9: It is a link.');
     expect(text()).not.toContain('p/link-10');
     expect(text()).toContain('And 2 more.');
-    expect(document.activeElement!.textContent).toContain('bad.tar.gz was not opened');
+    const box = document.activeElement!;
+    expect(box.getAttribute('role')).toBe('group');
+    expect(document.getElementById(box.getAttribute('aria-labelledby')!)!.textContent).toBe('bad.tar.gz was not opened');
+    await harness.navigateByUrl('/elsewhere');
+    await harness.navigateByUrl('/drafts');
+    expect(text()).not.toContain('was not opened');
     await harness.navigateByUrl('/drafts/content');
     expect(text()).toContain('There is no draft in this tab');
     expect(document.activeElement).toBe(el().querySelector('h1'));
@@ -208,5 +269,6 @@ describe('the drafts area', () => {
     await until(() => field());
     expect(text()).toContain('There is no pack.yaml at the top of this archive');
     expect(text()).toContain('folders without one are not in a saved file: none');
+    expect(text()).not.toContain('more');
   });
 });

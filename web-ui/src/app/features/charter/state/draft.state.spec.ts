@@ -125,6 +125,14 @@ describe('DraftState', () => {
     expect(state.refused()).toBeNull();
   });
 
+  it('says so when the browser cannot read the file any more', async () => {
+    const gone = new File(['x'], 'gone.tar.gz');
+    gone.arrayBuffer = () => Promise.reject(new DOMException('gone', 'NotFoundError'));
+    expect(await state.open(gone)).toBe(false);
+    expect(state.refused()!.problems[0].reason).toContain('The browser could not read it.');
+    expect(state.busy()).toBeNull();
+  });
+
   it('writes nothing to browser storage and requests nothing', async () => {
     const store = vi.spyOn(Storage.prototype, 'setItem');
     const fetched = vi.spyOn(globalThis, 'fetch');

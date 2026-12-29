@@ -26,7 +26,7 @@ import { RegistrationState } from '../state';
       <h1 class="text-2xl font-semibold tracking-tight">Register packs</h1>
       <p class="text-muted-foreground text-sm">
         Registering hands Charter a whole pack, which it validates and then holds. It adopts the pack nowhere: an
-        activation puts it in force. A pack's files are versioned in its own repository; a <a class="underline underline-offset-4" routerLink="/drafts">draft</a> changes them.
+        activation puts it in force. A pack's files are versioned in its own repository; a <a class="underline underline-offset-4" routerLink="/drafts">draft</a> changes a copy of them.
         Registration needs a token with offering:publish, and Charter started with registration on.
       </p>
     </header>

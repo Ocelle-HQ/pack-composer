@@ -19,6 +19,9 @@ import { DISCARD } from './drafts.page';
         [changed]="state.changed()"
         [unsaved]="state.unsaved()"
         [busy]="state.busy() !== null"
+        [news]="state.news()"
+        [telling]="state.telling()"
+        (hidden)="state.telling.set(false)"
         (save)="state.handOver()"
         (discard)="discard()"
       />
@@ -30,7 +33,10 @@ import { DISCARD } from './drafts.page';
       @if (draft.emptyFolders.length) {
         <p class="border-caution-border bg-caution-surface rounded-md border p-3 text-sm">
           A draft holds files, so folders without one are not in a saved file:
-          <span class="font-mono break-all">{{ draft.emptyFolders.join(', ') }}</span>
+          <span class="font-mono break-all">{{ draft.emptyFolders.slice(0, 10).join(', ') }}</span>
+          @if (draft.emptyFolders.length > 10) {
+            and {{ draft.emptyFolders.length - 10 }} more
+          }
         </p>
       }
       <div class="grid gap-5 md:grid-cols-[17rem_minmax(0,1fr)]">
@@ -39,10 +45,11 @@ import { DISCARD } from './drafts.page';
           [groups]="state.groups()"
           [current]="shown()?.path ?? null"
           (choose)="choose($event)"
+          (again)="focusFile()"
         />
         @if (shown(); as f) {
           <section class="flex min-w-0 flex-col gap-3" aria-labelledby="draft-file">
-            <h2 #fileHeading id="draft-file" tabindex="-1" class="font-mono text-lg font-semibold break-all outline-none">{{ f.path }}</h2>
+            <h2 #fileHeading id="draft-file" tabindex="-1" class="scroll-mt-20 font-mono text-lg font-semibold break-all outline-none">{{ f.path }}</h2>
             @if (f.isManifest) {
               <p class="text-sm">
                 It lists the checksums of the pack's files and is not written by hand.
@@ -62,13 +69,13 @@ import { DISCARD } from './drafts.page';
           </section>
         } @else {
           <section aria-labelledby="draft-file">
-            <h2 #fileHeading id="draft-file" tabindex="-1" class="text-lg font-semibold outline-none">Not in this draft</h2>
+            <h2 #fileHeading id="draft-file" tabindex="-1" class="scroll-mt-20 text-lg font-semibold outline-none">Not in this draft</h2>
             <p class="text-sm">The draft has no file <span class="font-mono break-all">{{ file() }}</span>. Choose one from the list.</p>
           </section>
         }
       </div>
     } @else {
-      <h1 #none tabindex="-1" class="text-2xl font-semibold tracking-tight outline-none">There is no draft in this tab</h1>
+      <h1 #none tabindex="-1" class="scroll-mt-20 text-2xl font-semibold tracking-tight outline-none">There is no draft in this tab</h1>
       <p class="text-sm">
         A draft is gone once the page is reloaded or closed. If you saved it as a file, you can
         <a class="underline underline-offset-4" routerLink="/drafts">open that file</a>.
@@ -94,6 +101,7 @@ export class DraftContentPage {
   private stay = false;
 
   constructor() {
+    this.state.forgetNews();
     afterRenderEffect(() => {
       this.file();
       untracked(() => {
@@ -101,16 +109,21 @@ export class DraftContentPage {
           this.bar()?.focusHeading();
           this.none()?.nativeElement.focus();
         }
-        if (this.arrived && !this.stay) this.fileHeading()?.nativeElement.focus();
+        if (this.arrived && !this.stay) this.focusFile();
         this.arrived = true;
         this.stay = false;
       });
     });
   }
 
+  protected focusFile(): void {
+    this.fileHeading()?.nativeElement.focus();
+  }
+
   protected choose(path: string): void {
     this.stay = true;
-    void this.router.navigate(['/drafts/content'], { queryParams: { file: path } });
+    // Replaced, so that Back does not step through every file an arrow key passed.
+    void this.router.navigate(['/drafts/content'], { queryParams: { file: path }, replaceUrl: true });
   }
 
   /** The page it leads to does it, so that this one never shows a draft that is gone. */

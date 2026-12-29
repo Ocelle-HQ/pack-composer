@@ -16,6 +16,7 @@ import {
   type Draft,
 } from '../draft/draft-files';
 import type { ArchiveProblem } from '../draft/tar';
+import { clock } from '../draft/clock';
 
 export interface RefusedArchive {
   readonly name: string;
@@ -78,6 +79,10 @@ export class DraftState {
   });
   readonly busy = signal<'opening' | 'packing' | null>(null);
   readonly refused = signal<RefusedArchive | null>(null);
+  /** The last thing that happened, for the one announcer of each page. */
+  readonly news = signal('');
+  /** Whether the page still shows what was handed over. Until the person hides it, so that nothing moves while they type. */
+  readonly telling = signal(false);
 
   private readonly hasUnsaved = computed(() => this.unsaved() > 0);
 
@@ -95,13 +100,15 @@ export class DraftState {
     if (this.busy()) return false;
     this.busy.set('opening');
     this.refused.set(null);
+    this.news.set('Opening…');
     try {
       const opened = await readArchive(file);
       if (!opened.ok) {
         this.refused.set({ name: file.name, problems: opened.problems });
+        this.news.set(`${file.name} was not opened.`);
         return false;
       }
-      this.nth++;
+      this.discard();
       this.held.set(draftOf(file.name, opened.archive));
       return true;
     } finally {
@@ -133,8 +140,10 @@ export class DraftState {
       const name = savedName(draft);
       this.download(name, packed);
       const contents = new Map(draft.files.map((f) => [f.path, f.now]));
-      const handedOver = { at: new Date(), name, contents, withoutManifest: leavesOutManifest(draft) };
-      this.held.update((now) => now && { ...now, handedOver });
+      const at = new Date();
+      this.held.update((now) => now && { ...now, handedOver: { at, name, contents, withoutManifest: leavesOutManifest(draft) } });
+      this.telling.set(true);
+      this.news.set(`${name} was handed to the browser at ${clock(at)}.`);
     } finally {
       this.busy.set(null);
     }
@@ -143,6 +152,14 @@ export class DraftState {
   discard(): void {
     this.nth++;
     this.held.set(null);
+    this.telling.set(false);
+    this.forgetNews();
+  }
+
+  /** What is over: a page that is opened anew says nothing of it. */
+  forgetNews(): void {
+    this.refused.set(null);
+    this.news.set('');
   }
 
   private of<T>(look: (draft: Draft) => T, none: T): T {

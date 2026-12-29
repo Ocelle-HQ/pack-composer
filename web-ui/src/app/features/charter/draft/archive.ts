@@ -20,7 +20,9 @@ export type OpenedArchive =
 export async function readArchive(file: Pick<Blob, 'size' | 'arrayBuffer'>): Promise<OpenedArchive> {
   const refuse = (reason: string): OpenedArchive => ({ ok: false, problems: [{ entry: null, reason }] });
   if (file.size > MAX_BYTES) return refuse('It is larger than 32 MiB.');
-  const packed = new Uint8Array(await file.arrayBuffer());
+  const content = await file.arrayBuffer().catch(() => null);
+  if (!content) return refuse('The browser could not read it. It may have been moved or changed since you chose it.');
+  const packed = new Uint8Array(content);
   if (packed[0] === 0x50 && packed[1] === 0x4b) return refuse('It is a zip. This page opens .tar.gz only.');
   if (packed[0] !== 0x1f || packed[1] !== 0x8b) return refuse('It is not a .tar.gz.');
   const tar = await gunzip(packed);

@@ -42,7 +42,7 @@ What it does today:
   an activation does. Removing packs is not offered.
 - **Change a pack as a draft**: open a pack's archive (`.tar.gz`) from a file, read and change its files as text, and save
   the result as an archive again. Only what was changed differs; `pack-manifest.yaml` is left out once anything did,
-  because its checksums no longer fit. A draft lives in one browser tab and nowhere else: closing or reloading the tab
+  because its checksums may no longer fit. A draft lives in one browser tab and nowhere else: closing or reloading the tab
   loses what was not saved. Nothing of it is sent to Charter.
 - **Understand refusals and unavailability**: every refusal is Charter's problem, rendered as it came (code, detail,
   violations by pointer, packs named). A Charter that cannot be reached is shown as unavailable, never as empty.

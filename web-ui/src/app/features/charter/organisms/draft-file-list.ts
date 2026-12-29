@@ -33,6 +33,7 @@ import type { ListedGroup } from '../state/draft.state';
                   routerLink="/drafts/content"
                   [queryParams]="{ file: f.path }"
                   [attr.aria-current]="f.path === current() ? 'true' : null"
+                  (click)="f.path === current() && again.emit()"
                   class="hover:bg-muted focus-visible:ring-ring aria-[current]:bg-accent aria-[current]:text-accent-foreground flex items-baseline justify-between gap-2 rounded-md px-2 py-1 font-mono text-[0.8rem] outline-none focus-visible:ring-2"
                 >
                   <span class="min-w-0 wrap-anywhere">{{ g.shorten ? nameOf(f.path) : f.path }}</span>
@@ -56,6 +57,8 @@ export class DraftFileList {
   readonly current = input<string | null>(null);
   /** A file chosen in the selection field; the list has links. */
   readonly choose = output<string>();
+  /** The link of the current file, which leads nowhere new: a way to it past the rest of the list. */
+  readonly again = output<void>();
 
   protected readonly shown = computed(() =>
     // Two files of one name are told apart by their paths.
@@ -66,7 +69,6 @@ export class DraftFileList {
   protected value(event: Event): string {
     return (event.target as HTMLSelectElement).value;
   }
-
 }
 
 function nameOf(path: string): string {

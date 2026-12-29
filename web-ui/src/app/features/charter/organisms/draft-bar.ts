@@ -1,8 +1,9 @@
-import { Component, ElementRef, computed, input, linkedSignal, output, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, input, output, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 import { ConfirmDialog } from '../../../ui';
+import { clock } from '../draft/clock';
 import type { Draft } from '../draft/draft-files';
 
 /**
@@ -16,7 +17,7 @@ import type { Draft } from '../draft/draft-files';
   template: `
     <header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
       <div class="min-w-0">
-        <h1 #heading tabindex="-1" class="text-2xl font-semibold tracking-tight outline-none">
+        <h1 #heading tabindex="-1" class="scroll-mt-20 text-2xl font-semibold tracking-tight outline-none">
           Draft of <span class="font-mono text-xl break-all">{{ draft().from }}</span>
         </h1>
         <p class="text-muted-foreground text-sm">
@@ -29,7 +30,7 @@ import type { Draft } from '../draft/draft-files';
       </div>
     </header>
 
-    <p class="sr-only" role="status">{{ busy() ? '' : announcement() }}</p>
+    <p class="sr-only" role="status">{{ news() }}</p>
 
     @if (told(); as h) {
       <section class="border-border bg-muted/40 rounded-md border p-4 text-sm" aria-labelledby="draft-handed-over">
@@ -39,8 +40,8 @@ import type { Draft } from '../draft/draft-files';
         <p class="mt-1">This page cannot see whether the browser kept it. Look for it among your downloads before you close the tab.</p>
         @if (h.withoutManifest) {
           <p class="mt-2">
-            <span class="font-mono">pack-manifest.yaml</span> is not in it. It lists checksums that no longer fit, and Charter
-            refuses a pack for that. If you unpack the file over the pack's repository, delete it there too.
+            <span class="font-mono">pack-manifest.yaml</span> is not in it. It lists checksums of the pack's files, and Charter
+            refuses a pack whose files do not match them. If you unpack the file over the pack's repository, delete it there too.
           </p>
         }
         <p class="mt-2">
@@ -70,15 +71,19 @@ export class DraftBar {
   /** How many files differ from what the person has as a file. */
   readonly unsaved = input.required<number>();
   readonly busy = input(false);
+  /** What to announce. The page has no other announcer. */
+  readonly news = input('');
+  /** Whether to show what was handed over. */
+  readonly telling = input(false);
   readonly save = output<void>();
   readonly discard = output<void>();
+  readonly hidden = output<void>();
 
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
   protected readonly clock = clock;
   protected readonly asking = signal(false);
   private readonly handedOver = computed(() => this.draft().handedOver);
-  /** Shown until it is hidden, so that nothing moves while the person types on. */
-  protected readonly told = linkedSignal(() => this.handedOver());
+  protected readonly told = computed(() => (this.telling() ? this.handedOver() : null));
 
   protected readonly standing = computed(() => {
     const at = this.handedOver()?.at;
@@ -88,17 +93,13 @@ export class DraftBar {
     return unsaved ? `${files(unsaved)} changed ${since}, ${changed} since you opened it.` : `Nothing changed ${since}.`;
   });
   protected readonly loss = computed(() => lossOf(this.draft(), this.unsaved()));
-  protected readonly announcement = computed(() => {
-    const h = this.handedOver();
-    return h ? `${h.name} was handed to the browser at ${clock(h.at)}.` : '';
-  });
 
   focusHeading(): void {
     this.heading().nativeElement.focus();
   }
 
   protected hide(): void {
-    this.told.set(null);
+    this.hidden.emit();
     this.focusHeading();
   }
 }
@@ -112,8 +113,4 @@ export function lossOf(draft: Draft, unsaved: number): string {
 
 function files(count: number): string {
   return count === 1 ? '1 file' : `${count} files`;
-}
-
-function clock(at: Date): string {
-  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
 }

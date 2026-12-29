@@ -25,6 +25,9 @@ const NAMED = 10;
           [changed]="state.changed()"
           [unsaved]="state.unsaved()"
           [busy]="state.busy() !== null"
+          [news]="state.news()"
+          [telling]="state.telling()"
+          (hidden)="state.telling.set(false)"
           (save)="state.handOver()"
           (discard)="discard()"
         />
@@ -32,20 +35,21 @@ const NAMED = 10;
       </div>
     } @else {
       <header>
-        <h1 #heading tabindex="-1" class="text-2xl font-semibold tracking-tight outline-none">Drafts</h1>
+        <h1 #heading tabindex="-1" class="scroll-mt-20 text-2xl font-semibold tracking-tight outline-none">Drafts</h1>
         <p class="text-muted-foreground max-w-3xl text-sm">
           Open a pack from a file, change it here, and save it as a file again. The draft lives only in this browser tab: nothing
           of it is sent to Charter or kept anywhere, and closing or reloading the tab loses what you have not saved.
         </p>
       </header>
+      <p class="sr-only" role="status">{{ state.news() }}</p>
     }
 
     <section class="border-border bg-card flex max-w-3xl flex-col gap-3 rounded-lg border p-5" aria-labelledby="open-pack">
       <h2 id="open-pack" class="text-base font-semibold">{{ state.draft() ? 'Open another pack' : 'Open a pack from a file' }}</h2>
 
       @if (state.refused(); as r) {
-        <div #refusal tabindex="-1" class="border-destructive/40 bg-destructive/5 focus-visible:ring-ring rounded-md border p-3 text-sm outline-none focus-visible:ring-2">
-          <h3 class="text-destructive font-semibold"><span class="font-mono break-all">{{ r.name }}</span> was not opened</h3>
+        <div #refusal tabindex="-1" role="group" aria-labelledby="not-opened" class="scroll-mt-20 border-destructive/40 bg-destructive/5 focus-visible:ring-ring rounded-md border p-3 text-sm outline-none focus-visible:ring-2">
+          <h3 id="not-opened" class="text-destructive font-semibold"><span class="font-mono break-all">{{ r.name }}</span> was not opened</h3>
           <ul class="mt-1 flex flex-col gap-1">
             @for (p of r.problems.slice(0, named); track $index) {
               <li>
@@ -67,7 +71,9 @@ const NAMED = 10;
         <span class="font-medium">Pack archive (.tar.gz)</span>
         <input #field type="file" class="file:border-input file:bg-background hover:file:bg-muted focus-visible:ring-ring max-w-full rounded-md text-sm outline-none file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-solid file:px-3 file:py-1.5 file:font-medium focus-visible:ring-2" accept=".tar.gz,.tgz,application/gzip" [disabled]="state.busy() !== null" (change)="pick(field)" />
       </label>
-      <p role="status" class="text-sm" [class.sr-only]="state.busy() !== 'opening'">{{ state.busy() === 'opening' ? 'Opening…' : '' }}</p>
+      @if (state.busy() === 'opening') {
+        <p class="text-sm">Opening…</p>
+      }
       <div class="text-muted-foreground flex flex-col gap-2 text-sm">
         <p>
           The files are changed as text, so this is for people who know the pack format. There are no forms yet.
@@ -108,6 +114,7 @@ export class DraftsPage {
   });
 
   constructor() {
+    this.state.forgetNews();
     if (this.router.currentNavigation()?.extras.info === DISCARD) this.discard();
   }
 
