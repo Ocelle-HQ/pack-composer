@@ -1,5 +1,6 @@
 // The steps of the report in Chromium, against the real host and a stand-in for Charter that is stopped and started.
-// From the repository root, with Playwright at hand:
+// From the repository root. Playwright has to be found (NODE_PATH, if it is installed globally), and the ports
+// 4401 to 4408 and 18101 to 18108 have to be free:
 //   node <this file> <built web UI> <name of the pictures> <axe.min.js>
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -48,15 +49,16 @@ function charter(port) {
   let server;
   return {
     held,
-    start: () => new Promise((done) => {
+    start: () => new Promise((done, fail) => {
       server = createServer((request, response) => {
         held.requests++;
         const [status, body, etag] = answer(request.method, request.url);
         response.writeHead(status, { 'content-type': status < 400 ? 'application/json' : 'application/problem+json', ...(etag ? { etag } : {}) });
         response.end(JSON.stringify(body));
-      }).listen(port, '127.0.0.1', done);
+      }).once('error', fail).listen(port, '127.0.0.1', done);
     }),
     stop: () => new Promise((done) => {
+      if (!server) return done();
       server.close(done);
       server.closeAllConnections();
     }),
@@ -75,21 +77,30 @@ const browser = await chromium.launch();
 async function run(index, colorScheme, how, { width, percent, picture }) {
   const [charterPort, hostPort] = [18100 + index, 4400 + index];
   const service = charter(charterPort);
-  await service.start();
-  const host = spawn(process.execPath, ['host/src/main.mjs'], {
-    env: { ...process.env, CHARTER_URL: `http://127.0.0.1:${charterPort}`, CHARTER_TOKEN: 'stand-in', PACK_COMPOSER_PORT: String(hostPort), PACK_COMPOSER_STATIC: path.resolve(statics) },
-    stdio: ['ignore', 'pipe', 'inherit'],
-  });
-  await new Promise((done) => host.stdout.once('data', done));
-  const page = await browser.newPage({ colorScheme, viewport: { width, height: 720 }, deviceScaleFactor: picture ? 2 : 1 });
-  page.setDefaultTimeout(8000);
+  let host;
+  let page;
+  const startHost = async () => {
+    host = spawn(process.execPath, ['host/src/main.mjs'], {
+      env: { ...process.env, CHARTER_URL: `http://127.0.0.1:${charterPort}`, CHARTER_TOKEN: 'stand-in', PACK_COMPOSER_PORT: String(hostPort), PACK_COMPOSER_STATIC: path.resolve(statics) },
+      stdio: ['ignore', 'pipe', 'inherit'],
+    });
+    await new Promise((done, fail) => {
+      host.stdout.once('data', done);
+      host.once('error', fail);
+      host.once('exit', (code) => fail(new Error(`the host ended with ${code}`)));
+    });
+  };
   const say = (what) => `${how}, ${colorScheme}: ${what}`;
-  const unknown = page.getByText('it is not known whether the write happened');
-  const dismiss = page.getByRole('button', { name: 'Dismiss' });
-  const focused = () => page.evaluate(() => (document.activeElement === document.body ? 'nothing' : `${document.activeElement.getAttribute('role') ?? ''} ${document.activeElement.textContent.trim()}`.trim()));
-  page.on('pageerror', (error) => console.log(`     ${say(error.message)}`));
-  page.on('console', (message) => message.type() === 'error' && !message.text().startsWith('Failed to load') && console.log(`     ${say(message.text())}`));
   try {
+    await service.start();
+    await startHost();
+    page = await browser.newPage({ colorScheme, viewport: { width, height: 720 }, deviceScaleFactor: picture ? 2 : 1 });
+    page.setDefaultTimeout(8000);
+    page.on('pageerror', (error) => console.log(`     ${say(error.message)}`));
+    page.on('console', (message) => message.type() === 'error' && !message.text().startsWith('Failed to load') && console.log(`     ${say(message.text())}`));
+    const unknown = page.getByText('it is not known whether the write happened');
+    const dismiss = page.getByRole('button', { name: 'Dismiss' });
+    const focused = () => page.evaluate(() => (document.activeElement === document.body ? 'nothing' : `${document.activeElement.getAttribute('role') ?? ''} ${document.activeElement.textContent.trim()}`.trim()));
     await page.goto(`http://127.0.0.1:${hostPort}/activations/my-project`);
     if (percent !== 100) await page.addStyleTag({ content: `html { font-size: ${percent}% }` });
     await page.getByRole('button', { name: 'Exclude directive commit-messages' }).waitFor();
@@ -156,10 +167,10 @@ async function run(index, colorScheme, how, { width, percent, picture }) {
     await service.start();
   } catch (error) {
     failures.push(how);
-    console.log(`FAIL ${say(error.message)}\n     the page says: ${(await page.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 1500)}`);
+    console.log(`FAIL ${say(error.message)}\n     the page says: ${(page ? await page.locator('body').innerText() : 'nothing').replace(/\s+/g, ' ').slice(0, 1500)}`);
   } finally {
-    await page.close();
-    host.kill();
+    host?.kill();
+    await page?.close();
     await service.stop().catch(() => undefined);
   }
 }

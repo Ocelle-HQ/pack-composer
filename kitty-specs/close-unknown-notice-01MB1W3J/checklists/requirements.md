@@ -1,4 +1,4 @@
-# Specification Quality Checklist: The notice about an old state goes
+# Specification Quality Checklist: The notice about an unknown outcome can be closed
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-29
