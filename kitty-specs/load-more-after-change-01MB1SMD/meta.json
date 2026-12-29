@@ -30,6 +30,7 @@
   "purpose_context": "Charter does not go on with a list of artefacts from the place where it stopped once the activation or one of its packs has changed. Pressing \"Load more\" again was refused every time, and nothing said what helps. This mission says what may have happened and offers to read the list again from its start.",
   "purpose_tldr": "When Charter does not continue a long list, the page says so where \"Load more\" was pressed and offers a way on that works.",
   "slug": "load-more-after-change-01MB1SMD",
+  "status_phase": "1",
   "target_branch": "claude/mission-load-more-after-change",
   "topology": "single_branch",
   "topology_source": "explicit"
