@@ -1,0 +1,41 @@
+{
+  "rows": {
+    "#46": {
+      "evidence_ref": "594a2a2; red and green proof in red-proof.md",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Saving an activation's packs also sends packs the page does not show",
+      "verdict": "fixed",
+      "wp": "WP01"
+    },
+    "#47": {
+      "evidence_ref": "9e72b76; red and green proof in red-proof.md",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Read again on an activation keeps an old list of packs to build on",
+      "verdict": "fixed",
+      "wp": "WP01"
+    },
+    "#52": {
+      "evidence_ref": "14051cb; red and green proof in red-proof.md",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "An unsaved choice of packs is lost when the activation cannot be read again",
+      "verdict": "fixed",
+      "wp": "WP01"
+    }
+  },
+  "schema_version": 1
+}
