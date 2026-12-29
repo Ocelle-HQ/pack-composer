@@ -5,6 +5,7 @@ import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 import { CharterPort } from '../data-access/charter-port';
 import type { Problem } from '../data-access/charter.models';
 import { ok, refused, unavailable } from '../data-access/result';
+import { RegistrationState } from '../state/registration.state';
 import { ACME_ID, DIGEST, EVENT_DRIVEN_INDEX, HoldingFixturePort, LOST_ID, acmeMisses, closureMisses, type PackAnswers } from '../testing';
 import { RegistrationPage } from './registration.page';
 
@@ -68,7 +69,7 @@ async function filled(problem: Problem, { holds = [], answers = {}, index }: { h
     await pass();
   };
   return {
-    el, port, perPack, said, spoke, pass, status, help, panel, button, press, file, packId, form,
+    el, port, perPack, state: fixture.debugElement.injector.get(RegistrationState), said, spoke, pass, status, help, panel, button, press, file, packId, form,
     /** Presses a button of the form and waits for the answer. */
     send: async (label = 'Register') => {
       await press(button(label, form));
@@ -82,6 +83,9 @@ async function filled(problem: Problem, { holds = [], answers = {}, index }: { h
     uploads: () => port.calls.filter((c) => c.method === 'registerFromArchive').map((c) => c.args),
   };
 }
+
+const HELD_NOW = 'Charter now holds the packs named here. Press Register to send acme again.';
+const SEND_AGAIN = 'acme was not sent, and its form is still filled in as you left it. Charter now holds the packs its refusal named. Press Register to send acme again.';
 
 describe("RegistrationPage, with a pack of one's own that Charter refuses", () => {
   beforeEach(() => vi.useFakeTimers());
@@ -175,19 +179,64 @@ describe("RegistrationPage, with a pack of one's own that Charter refuses", () =
     await p.pass(20_000);
     expect(p.sent()).toEqual(['testing', 'writing']);
     expect(p.title()).toBe('All 2 packs are registered');
-    expect(p.lead().endsWith(NOT_SENT)).toBe(true);
+    expect(p.lead().endsWith(SEND_AGAIN)).toBe(true);
     expect(Array.from(p.panel()!.querySelectorAll('nav a')).map(text)).toEqual(['Browse testing', 'Browse writing', 'Create an activation with them']);
     expect(p.uploads()).toHaveLength(1);
 
     await p.press(p.button('Close'));
     await p.pass(5000);
     expect(p.uploads()).toHaveLength(1);
+    expect(text(p.status())).toContain(HELD_NOW);
     expect([p.packId.isConnected, p.packId.value, p.file.isConnected, p.file.disabled]).toEqual([true, 'acme', true, false]);
     p.perPack['acme'] = {};
     await p.send();
     expect(p.uploads()).toEqual([1, 2].map(() => ['acme', FILE, 'application/gzip', false, { ifNoneMatch: '*' }]));
     expect(text(p.status())).toContain('succeeded');
+    expect(text(p.status())).not.toContain('Charter now holds');
     expect(p.help()).toBeNull();
+  });
+
+  it('says of a preview only that it can be tried again', async () => {
+    const p = await filled(acmeMisses(idOf('testing')));
+    await p.send('Preview (dry run)');
+    expect(text(p.status())).not.toContain('Charter now holds');
+    await p.press(p.button('Show what testing needs'));
+    await p.press(p.button('Register these 2 packs'));
+    await p.pass(20_000);
+    await p.press(p.button('Close'));
+    expect(text(p.status())).toContain('Charter now holds the packs named here. Press Preview (dry run) to try acme again.');
+    expect(text(p.status())).not.toContain('Press Register');
+  });
+
+  it('says so as the button of its form reads when it would replace a held pack', async () => {
+    const p = await filled(acmeMisses(idOf('testing')), { holds: ['foundation', 'acme'] });
+    await p.send('Replace held pack');
+    await p.press(p.button('Show what testing needs'));
+    await p.press(p.button('Register testing'));
+    await p.pass(20_000);
+    expect(p.lead().endsWith('Press Replace held pack to send acme again.')).toBe(true);
+    await p.press(p.button('Close'));
+    expect(text(p.status())).toContain('Press Replace held pack to send acme again.');
+    expect(p.button('Replace held pack', p.form)?.disabled).toBe(false);
+  });
+
+  it('says nothing of the kind of a refusal that names no missing pack, or while what is held is not known', async () => {
+    const p = await filled(DIGEST);
+    await p.send();
+    expect(text(p.status())).not.toContain('Charter now holds');
+    TestBed.resetTestingModule();
+    const q = await filled(acmeMisses(idOf('testing')));
+    await q.send();
+    q.port.hold('testing');
+    const read = q.port.offering.bind(q.port);
+    q.port.offering = () => Promise.resolve(unavailable('charter', 'down')) as never;
+    q.state.reread();
+    await q.pass();
+    expect(text(q.status())).not.toContain('Charter now holds');
+    q.port.offering = read;
+    q.state.reread();
+    await q.pass();
+    expect(text(q.status())).toContain(HELD_NOW);
   });
 
   it('is told of in the list again after a run that ended early', async () => {

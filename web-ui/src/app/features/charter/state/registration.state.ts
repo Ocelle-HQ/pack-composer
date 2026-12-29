@@ -36,6 +36,15 @@ interface OwnPack {
   readonly problem: Problem;
 }
 
+/** A pack of the person's own that can be sent again, as its button will. */
+export interface OwnPackToSend {
+  readonly name: string;
+  /** What was refused was a preview. */
+  readonly dryRun: boolean;
+  /** Charter holds a pack under its id. */
+  readonly replaces: boolean;
+}
+
 /** What the page knows of a single registration and Charter does not say. */
 type SentAs = Pick<RegistrationInHand, 'taken' | 'own'>;
 
@@ -155,6 +164,13 @@ export class RegistrationState {
   readonly unheld = computed<readonly UnheldPack[]>(() => {
     const own = this.ownRefused();
     return own ? unheldPacks(own.problem, this.index.view().data?.index.packs ?? null, this.held()) : [];
+  });
+  /** The refused pack of the person's own once Charter holds every pack that refusal says is not held; null before, and where it names none. */
+  readonly ownToSend = computed<OwnPackToSend | null>(() => {
+    const own = this.ownRefused();
+    const held = this.held();
+    if (!own || !held || this.unheld().length || !unheldPacks(own.problem, null, null).length) return null;
+    return { name: own.name, dryRun: !!this.inHand()?.dryRun, replaces: held.has(own.name) };
   });
   /** The list or the run in hand; it stands before a single registration. */
   private readonly opened = signal<Opened | null>(null);

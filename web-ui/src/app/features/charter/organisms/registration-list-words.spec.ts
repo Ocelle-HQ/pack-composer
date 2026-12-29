@@ -4,7 +4,7 @@ import type { HeldPack } from '../state/held-match';
 import { agreed, type RegistrationList } from '../state/registration-list';
 import type { RegistrationRun } from '../state/registration-run';
 import { DIGEST, EVENT_DRIVEN_INDEX, NOTICES, answered, held, listOf, runOf } from '../testing';
-import { agreeLabel, forceSentence, listHeading, listLead, runAnnouncement, runHeading, runLead, showNeedsLabel, showNeedsNote } from './registration-list-words';
+import { agreeLabel, forceSentence, listHeading, listLead, runAnnouncement, runHeading, runLead, sendAgain, showNeedsLabel, showNeedsNote } from './registration-list-words';
 
 /*
  * Every text in full, so that it can be read as the person reads it: the
@@ -255,6 +255,15 @@ describe("the words of a list for a pack of one's own", () => {
       expect(runAnnouncement(list, run, false, 'acme')).toBe(`${said} ${NOT_SENT}`);
     });
   }
+
+  it('says that it can be sent again, and how, once all its refusal named is held', () => {
+    const again = 'acme was not sent, and its form is still filled in as you left it. Charter now holds the packs its refusal named. Press Register to send acme again.';
+    const resend = sendAgain({ name: 'acme', dryRun: false, replaces: false });
+    expect(runLead(one, runOf(one, 1, 'succeeded', answered('succeeded'), 'completed'), false, 'acme', resend)).toBe(`Charter holds testing and every pack the index says it builds on. ${again}`);
+    expect(listLead(own(['testing'], [held('testing')]), true, 'acme', resend)).toBe(`Charter holds testing. There is nothing to agree to. ${again}`);
+    expect(sendAgain({ name: 'acme', dryRun: false, replaces: true })).toBe('Press Replace held pack to send acme again.');
+    expect(sendAgain({ name: 'acme', dryRun: true, replaces: true })).toBe('Press Preview (dry run) to try acme again.');
+  });
 
   it('does not say what a wanted pack that was held before builds on', () => {
     const list = own(['testing', 'writing'], [held('testing')]);

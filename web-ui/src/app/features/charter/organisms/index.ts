@@ -17,6 +17,6 @@ export * from './write-outcome';
 export * from './index-table';
 export * from './registration-form';
 export * from './registration-list';
-export { listHeading, runAnnouncement } from './registration-list-words';
+export { listHeading, runAnnouncement, sendAgain } from './registration-list-words';
 export * from './registration-status';
 export * from './unheld-packs';

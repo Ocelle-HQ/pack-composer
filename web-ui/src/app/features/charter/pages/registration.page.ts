@@ -14,6 +14,7 @@ import {
   UnheldPacksView,
   listHeading,
   runAnnouncement,
+  sendAgain,
   type IndexPackIntent,
   type OpenListIntent,
 } from '../organisms';
@@ -66,6 +67,7 @@ function ignoreSecondClick(event: MouseEvent): void {
         [changed]="state.listChanged()"
         [again]="state.again()"
         [own]="state.own()"
+        [toSend]="toSend()"
         (agree)="agree()"
         (askAlone)="askAlone()"
         (closed)="closeList()"
@@ -86,6 +88,8 @@ function ignoreSecondClick(event: MouseEvent): void {
               (showNeeds)="openUnheld()"
               (reread)="readIndexAgain()"
             />
+          } @else if (toSend()) {
+            <p class="text-sm">Charter now holds the packs named here. {{ toSend() }}</p>
           }
         </app-registration-status>
       }
@@ -169,6 +173,11 @@ export class RegistrationPage {
   private readonly panel = viewChild(RegistrationListView);
 
   protected readonly listOrRun = computed(() => this.state.stage() === 'list' || this.state.stage() === 'run');
+  /** How to send the refused pack of the person's own again, once Charter holds what the refusal named. */
+  protected readonly toSend = computed(() => {
+    const own = this.state.ownToSend();
+    return own && sendAgain(own);
+  });
   /** All that is said aloud of a list or a run. Everything else about them is silent. */
   protected readonly announcement = computed(() => {
     const [list, run] = [this.state.list(), this.state.run()];

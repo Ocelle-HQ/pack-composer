@@ -340,6 +340,8 @@ export class RegistrationListView {
   readonly again = input(false);
   /** The refused pack of the person's own that the list was opened for. */
   readonly own = input<string | null>(null);
+  /** How to send that pack again, once Charter holds what its refusal named. */
+  readonly toSend = input<string | null>(null);
 
   readonly agree = output<void>();
   readonly askAlone = output<void>();
@@ -380,7 +382,7 @@ export class RegistrationListView {
   protected readonly lead = computed(() => {
     const [list, run] = [this.list(), this.run()];
     if (!list) return null;
-    return run ? runLead(list, run, this.stopAsked(), this.own()) : listLead(list, this.again(), this.own());
+    return run ? runLead(list, run, this.stopAsked(), this.own(), this.toSend()) : listLead(list, this.again(), this.own(), this.toSend());
   });
 
   protected readonly left = computed(() => {

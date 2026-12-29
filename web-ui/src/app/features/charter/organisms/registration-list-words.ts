@@ -1,11 +1,12 @@
 import { isBlank } from '../../../ui';
 import type { Problem } from '../data-access/charter.models';
-import type { ListEntry, RegistrationList, RegistrationRun, RunPack } from '../state/registration.state';
+import type { ListEntry, OwnPackToSend, RegistrationList, RegistrationRun, RunPack } from '../state/registration.state';
 
 /*
  * What the page says about a list and its run: pure functions, so that the
  * heading, the text below it and the announcement cannot tell different stories.
- * `own` is the name of the refused pack of the person's own a list was opened for.
+ * `own` is the name of the refused pack of the person's own a list was opened for,
+ * `toSend` how to send it again (`sendAgain`), once it can be.
  */
 
 /** "a", "a and b", "a, b and c". */
@@ -109,15 +110,26 @@ function versionNotSaid(list: RegistrationList, own: string): string {
   return `${own} itself is not among them. Charter has not said which ${wanted.length === 1 ? 'version' : 'versions'} of ${namesOf(wantedNames(list))} ${wanted.length === 1 ? 'is' : 'are'} asked for; the index offers ${offers}.`;
 }
 
-/** How a pack of the person's own stands when the list or run for it is done: nothing but its own button sends it. */
-function ownNotSent(own: string | null): string[] {
-  if (!own) return [];
-  return [`${own} was not sent, and its form is still filled in as you left it: send it once the missing packs are held.`];
+/** Which button of its form sends the refused pack of the person's own again. */
+export function sendAgain({ name, dryRun, replaces }: OwnPackToSend): string {
+  if (dryRun) return `Press Preview (dry run) to try ${name} again.`;
+  return `Press ${replaces ? 'Replace held pack' : 'Register'} to send ${name} again.`;
 }
 
-export function listLead(list: RegistrationList, again: boolean, own: string | null = null): string {
+/**
+ * How a pack of the person's own stands when the list or run for it is done:
+ * nothing but its own button sends it. `again` says which, once Charter holds
+ * every pack its refusal named.
+ */
+function ownNotSent(own: string | null, again: string | null = null): string[] {
+  if (!own) return [];
+  const stands = `${own} was not sent, and its form is still filled in as you left it`;
+  return [again ? `${stands}. Charter now holds the packs its refusal named. ${again}` : `${stands}: send it once the missing packs are held.`];
+}
+
+export function listLead(list: RegistrationList, again: boolean, own: string | null = null, toSend: string | null = null): string {
   if (nothingLeft(list)) {
-    return [`Charter holds ${namesOf(wantedNames(list))}. There is nothing to agree to.`, ...ownNotSent(own)].join(' ');
+    return [`Charter holds ${namesOf(wantedNames(list))}. There is nothing to agree to.`, ...ownNotSent(own, toSend)].join(' ');
   }
   return [
     ...(list.othersMissing ? ['Charter refuses a pack while a pack it builds on is not held.'] : []),
@@ -221,7 +233,7 @@ function nextStep(list: RegistrationList, run: RegistrationRun): string {
   return goOn;
 }
 
-export function runLead(list: RegistrationList, run: RegistrationRun, stopAsked: boolean, own: string | null = null): string {
+export function runLead(list: RegistrationList, run: RegistrationRun, stopAsked: boolean, own: string | null = null, toSend: string | null = null): string {
   if (run.end === null) {
     const next = !stopAsked && run.at + 1 < run.packs.length ? 'The next pack is sent when Charter says this one succeeded. ' : '';
     // The form of a pack of one's own is on the other tab than the table.
@@ -232,7 +244,7 @@ export function runLead(list: RegistrationList, run: RegistrationRun, stopAsked:
     const wanted = wantedNames(list);
     // Of a wanted pack that was held before, the list does not say what it builds on.
     const others = list.entries.some((e) => e.action.kind === 'none' || (e.wanted && e.action.kind === 'leave')) ? '' : ` and every pack the index says ${wanted.length === 1 ? 'it builds' : 'they build'} on`;
-    return [`Charter holds ${namesOf(wanted)}${others}.`, ...ownNotSent(own)].join(' ');
+    return [`Charter holds ${namesOf(wanted)}${others}.`, ...ownNotSent(own, toSend)].join(' ');
   }
   const registered = namesIn(run, 'succeeded');
   const notSent = namesIn(run, 'notSent');
@@ -244,7 +256,7 @@ export function runLead(list: RegistrationList, run: RegistrationRun, stopAsked:
     ...(notSent.length ? [`${namesOf(notSent)} ${notSent.length === 1 ? 'was' : 'were'} not sent.`] : []),
     `${forceSentence(registeredPacks(run), NOT_IN_FORCE)} Nothing is sent again by itself.`,
     nextStep(list, run),
-    ...ownNotSent(own),
+    ...ownNotSent(own, toSend),
   ].join(' ');
 }
 
