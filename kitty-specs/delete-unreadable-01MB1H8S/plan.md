@@ -38,16 +38,16 @@ No violations.
 |---|---|---|
 | `activation.state.ts`: `list` | a read of Charter's list whose parameter is the activation's id while its read is refused with `500` or `422`, else nothing. That id is a `computed` of its own (`unreadId`), so reading the activation again does not start the list from loading; the page shows the section only while it is there. `reloadAll()` reads the list again too | asking the list always: a request for nothing. Charter's codes: C-002 |
 | `activation.state.ts`: `listed`, `listedTarget` | what the list says of this activation: a revision, no revision (`unreadable`), or not there | the list as such on the page: the rule would sit in the template |
-| `activation.state.ts`: `deleteListed(target)` | deletes at the target's revision, if the target is the activation in hand and nothing is in flight. Marks busy as `perform()` does. If the address has changed when the answer comes, it reports nothing on the other activation's page, and the page does not leave | widening `etag`: every other write would open too |
+| `activation.state.ts`: `deleteListed(target)` | deletes at the target's revision, if the target is the activation in hand, it is still unread and nothing is in flight. Marks busy as `perform()` does. If the address has changed when the answer comes, it reports nothing on the other activation's page, and the page does not leave | widening `etag`: every other write would open too |
 | `activation-editor.ts` | `deleteAtRevision()` puts the revision in quotes and maps the answer as `performIntent()` does, through one shared function. `ActivationOutcome` is a `WriteOutcome` that may say that its revision came from the list | a member on the `refused` line of `WriteOutcome`: an open branch changes that line |
-| `write-outcome.ts` | on `412` after a delete at the list's revision: "The activation is no longer at the revision Charter's list gave. Nothing was deleted. Read again, then decide." | the words of today: this page did not read the activation |
+| `write-outcome.ts` | on `412` after a delete at the list's revision: "The activation is no longer at the revision Charter's list gave. Nothing was deleted. Read it again, then decide." | the words of today: this page did not read the activation |
 | `organisms/unread-activation.ts` | new: says what the list's answer means, with the revision | more text in the page's template |
-| `activation.page.ts` | the section under the header; "Delete" opens the confirmation with the target it will name, kept until the next opening; a change of the address closes it | reading the revision when confirmed: the list may have been read again in between |
+| `activation.page.ts` | the section under the header; "Delete" opens the confirmation with the target it will name, kept until the next opening; it closes when the address changes or Charter reads the activation after all | reading the revision when confirmed: the list may have been read again in between |
 | `ui/confirm-dialog.ts` | only if the revision, 71 characters without a space, does not fit: the description may then break anywhere | a shorter revision: it would not be the one sent |
 
 The confirmation keeps its target (`activationId` and `revision`) from the moment it opens. Its words and the write both use that target, so what is sent is what was shown.
 
-Documents: in `docs/architecture.md` a few sentences in "Writes are intentions"; in `README.md` one sentence in "Administer activations".
+Documents: in `docs/architecture.md` one entry in "What is deliberately not here", because nothing but the delete is offered; in `README.md` one sentence in "Administer activations".
 
 One product commit. Names and places were chosen so that the change merges with every open branch without a conflict.
 
