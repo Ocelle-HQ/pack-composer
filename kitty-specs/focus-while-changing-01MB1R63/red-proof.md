@@ -70,11 +70,34 @@ Each part of the repair was broken alone, and the whole web suite was run (283 t
 
 | Break | Tests that fail |
 |---|---|
-BREAKS
+| native disabled while it has the focus | 14 |
+| never natively disabled | 17 |
+| no aria-disabled | 14 |
+| a press while unavailable is sent | 4 |
+| a held Enter presses on | 1 |
+| Space released late presses | 1 |
+| Space never presses | 1 |
+| a dialog takes the focus for good | 3 |
+| another window takes the focus for good | 1 |
+| no hand-over in the list | 5 |
+| a moved row loses its button | 1 |
+| the last row has no follower | 1 |
+| the same row is not looked for | 1 |
+| focus moved elsewhere is taken | 22 |
+| a held key follows the link | 1 |
+| a change before the page has read again | 2 |
+| locked during every read | 2 |
+| delete does not wait for the list | 1 |
+| Dismiss loses the focus | 3 |
+| Read it again loses the focus | 1 |
+| the notice takes focus from elsewhere | 1 |
+| the notice takes focus nobody had | 1 |
 
-The first round found three breaks that no test noticed: a row that moves, "Delete" by the list, and a notice closed while nothing has the focus. Their tests came then.
+The first round found three breaks that no test noticed: a row that moves, "Delete" by the list, and a notice closed while nothing has the focus. Their tests came then, in a commit of their own on the mission branch; the pull request branch has each with the code it covers.
 
 ## With the repair
+
+Each commit alone:
 
 | Commit | Web UI tests | Host tests | Build |
 |---|---|---|---|
