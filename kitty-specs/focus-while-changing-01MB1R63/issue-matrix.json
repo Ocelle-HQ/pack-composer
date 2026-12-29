@@ -13,7 +13,7 @@
       "wp": "WP01"
     },
     "#66": {
-      "evidence_ref": "<link or commit>",
+      "evidence_ref": "WP01, red-proof.md and research/browser-checks.patch",
       "fr": null,
       "nfr": null,
       "repo": null,
