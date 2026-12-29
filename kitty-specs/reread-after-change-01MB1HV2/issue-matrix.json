@@ -13,7 +13,7 @@
       "wp": "WP01"
     },
     "#53": {
-      "evidence_ref": "",
+      "evidence_ref": "WP02 and red-proof.md",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -21,7 +21,7 @@
       "scope": null,
       "source_file": null,
       "title": "Try again gives no sign that Pack Composer is asking again",
-      "verdict": "in-mission",
+      "verdict": "fixed",
       "wp": "WP02"
     },
     "#54": {
