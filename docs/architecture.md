@@ -102,6 +102,11 @@ A person reads something again with "Read again" or a button in a section; the p
   hear it once for the whole page.
 - **No request to read is dropped.** One made while the same thing is still being read waits for that read, and the
   older answer is not shown. A paged list starts anew at once instead.
+- **A list keeps its length.** Read again, a paged list brings as many rows as the person had loaded, in pages as large
+  as Charter allows and in no more requests than before. The old rows stay until all new ones are in, so rows from
+  before and after a change never mix. When a later part cannot be read, what came is shown with the reason below it;
+  the button there reads on, or reads the whole list again when Charter refused to go on. Another filter, pack or
+  activation starts with the first page.
 - **The focus is not lost.** When the answer takes away what had it, such as the button that asked, it goes to the
   section, or to the button that asks again now. The page does not scroll, and focus that is elsewhere is left alone.
 - **The next page of a list is asked for in place.** Below the list stands one button. It stays while the page is read,
