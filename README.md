@@ -39,7 +39,11 @@ What it does today:
   status to its end and shows Charter's result (outcome, version, notices, diagnostics) or its refusal (violations by
   pointer). A pack Charter already holds is replaced only at the revision the page shows (`If-Match`); any other
   registration is sent with `If-None-Match: *`, so it never replaces a pack unseen. Only the registration in hand is shown: Charter keeps any history. Registering a pack adopts it nowhere;
-  an activation does. Removing packs and authoring pack files are not offered.
+  an activation does. Removing packs is not offered.
+- **Change a pack as a draft**: open a pack's archive (`.tar.gz`) from a file, read and change its files as text, and save
+  the result as an archive again. Only what was changed differs; `pack-manifest.yaml` is left out once anything did,
+  because its checksums may no longer fit. A draft lives in one browser tab and nowhere else: closing or reloading the tab
+  loses what was not saved. Nothing of it is sent to Charter.
 - **Understand refusals and unavailability**: every refusal is Charter's problem, rendered as it came (code, detail,
   violations by pointer, packs named). A Charter that cannot be reached is shown as unavailable, never as empty.
 
@@ -118,7 +122,8 @@ Tests: `npm test` in `web-ui` (Vitest) and `npm test` in `host` (Node's test run
 
 - Pack Composer is for local, single-operator use. The host listens on loopback only and refuses requests addressed to
   any other host name. Whoever can reach it acts with its token's authority; Charter decides what that authority is.
-- Authoring pack source (the files of a pack) happens in the pack's own repository, not here.
+- The source of a pack is its own repository. A draft is a way to change a copy of it: put the saved files into the
+  repository, and delete `pack-manifest.yaml` there if the page says that it was left out.
 
 ## Licence
 
