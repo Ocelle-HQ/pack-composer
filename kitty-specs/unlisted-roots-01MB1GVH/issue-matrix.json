@@ -25,7 +25,7 @@
       "wp": "WP01"
     },
     "#52": {
-      "evidence_ref": "",
+      "evidence_ref": "14051cb; red and green proof in red-proof.md",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -33,7 +33,7 @@
       "scope": null,
       "source_file": null,
       "title": "An unsaved choice of packs is lost when the activation cannot be read again",
-      "verdict": "in-mission",
+      "verdict": "fixed",
       "wp": "WP01"
     }
   },
