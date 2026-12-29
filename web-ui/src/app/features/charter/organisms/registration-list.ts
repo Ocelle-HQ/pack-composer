@@ -7,8 +7,11 @@ import { LoadingIndicator, StructuredValue, ToneBadge, isBlank } from '../../../
 import type { ListEntry, RegistrationList, RegistrationRun, RunPack, UnreadSource } from '../state/registration.state';
 import { ProblemView } from './problem-view';
 import {
+  FORCE_NOTICES,
   NOT_IN_FORCE,
+  affectsActivation,
   agreeLabel,
+  counted,
   isTaken,
   listHeading,
   listLead,
@@ -302,14 +305,19 @@ interface Row {
         }
       </div>
 
-      <!-- Charter gives one for nearly every pack: they stand last, so that the next steps stay beside the table. -->
-      @if (r?.end) {
-        @for (n of notices(); track n.name) {
-          <div>
-            <h3 class="mb-1 text-sm font-medium">What {{ n.name }} changes for force</h3>
-            <app-structured-value [value]="n.notices" />
+      <!-- Charter gives one for nearly every pack, mostly the same: folded, and last, so that the next steps stay beside the table. -->
+      @if (r?.end && notices().length) {
+        <details [open]="affected()">
+          <summary class="focus-visible:ring-ring cursor-pointer rounded-sm text-sm font-medium outline-none focus-visible:ring-2">{{ noticesTitle }} ({{ counted(notices().length) }})</summary>
+          <div class="mt-3 flex flex-col gap-4">
+            @for (n of notices(); track n.name) {
+              <div>
+                <h3 class="mb-1 text-sm font-medium">What {{ n.name }} changes for force</h3>
+                <app-structured-value [value]="n.notices" />
+              </div>
+            }
           </div>
-        }
+        </details>
       }
     </section>
   `,
@@ -342,6 +350,8 @@ export class RegistrationListView {
   protected readonly taken = isTaken;
   protected readonly notInForce = NOT_IN_FORCE;
   protected readonly noAnswer = noAnswerReason;
+  protected readonly noticesTitle = FORCE_NOTICES;
+  protected readonly counted = counted;
 
   /** The run is not at its end yet: nothing here may lead away from the page. */
   protected readonly going = computed(() => this.run()?.end === null);
@@ -421,6 +431,8 @@ export class RegistrationListView {
   protected readonly notices = computed(() =>
     (this.run()?.packs ?? []).map((p) => ({ name: p.agreed.name, notices: this.resultOf(p)?.notices })).filter((n) => !isBlank(n.notices)),
   );
+
+  protected readonly affected = computed(() => this.notices().some((n) => affectsActivation(n.notices)));
 
   /** Charter's word for the state of a registration, while it gives one. */
   protected stateOf({ inHand }: RunPack): string | null {

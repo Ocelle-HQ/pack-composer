@@ -272,6 +272,23 @@ describe('RegistrationListView, in a run', () => {
     expect(render({ list, run: { ...noticed, end: null } }).text()).not.toContain('notice');
   });
 
+  it('folds what changes for force into one part, last, which is open only when an activation is affected', () => {
+    const run = withNotices(runOf(list, 4, 'succeeded', answered('succeeded'), 'completed'));
+    const v = render({ list, run });
+    const parts = v.el.querySelectorAll('details');
+    expect(parts).toHaveLength(1);
+    expect(parts[0].querySelector('summary')?.textContent?.trim()).toBe('What this changes for force (5 packs)');
+    expect(parts[0].querySelectorAll('app-structured-value')).toHaveLength(5);
+    expect(parts[0].open).toBe(false);
+    TestBed.resetTestingModule();
+
+    const last = answered('succeeded');
+    if (last.kind === 'ok') last.data.result!.notices = { activationsAffected: ['my-project'] };
+    const affected = render({ list, run: runOf(list, 0, 'succeeded', last, 'stopped') }).el.querySelector('details');
+    expect(affected?.querySelector('summary')?.textContent?.trim()).toBe('What this changes for force (1 pack)');
+    expect(affected?.open).toBe(true);
+  });
+
   it("shows Charter's refusal of the request as it came, and puts no word of the page in a badge", () => {
     const v = render({ list, run: runOf(list, 2, 'refused', refused(DIGEST, '5'), 'refused', false) });
     expect(v.heading()).toBe('Stopped at refactoring: 2 of 5 packs registered');

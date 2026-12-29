@@ -15,6 +15,15 @@ export function namesOf(names: readonly string[]): string {
 /** The sentence on what registering does not do, the same before and after a run. */
 export const NOT_IN_FORCE = 'Registering puts a new pack in force nowhere; an activation does.';
 
+/** What stands above Charter's notices on what a registration changes for force. */
+export const FORCE_NOTICES = 'What this changes for force';
+
+/** Whether these notices name an activation whose in-force set changed. */
+export function affectsActivation(notices: Readonly<Record<string, unknown>> | undefined): boolean {
+  const affected = notices?.['activationsAffected'];
+  return Array.isArray(affected) && affected.length > 0;
+}
+
 /** Why asking for a pack whose id another pack holds comes to nothing. */
 export function takenId(name: string): string {
   return `Another pack holds the id ${name} and was not replaced. Asking again gives the same refusal while it does.`;
@@ -24,7 +33,7 @@ function itOrThem(names: readonly string[]): string {
   return names.length === 1 ? 'it' : 'them';
 }
 
-function counted(n: number): string {
+export function counted(n: number): string {
   return `${n} ${n === 1 ? 'pack' : 'packs'}`;
 }
 

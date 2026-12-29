@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
 import { LoadingIndicator, StructuredValue, ToneBadge, isBlank } from '../../../ui';
 import type { RegistrationInHand } from '../state/registration.state';
 import { ProblemView } from './problem-view';
-import { takenId } from './registration-list-words';
+import { FORCE_NOTICES, takenId } from './registration-list-words';
 import { toneOf } from './tones';
 
 /**
@@ -70,7 +70,7 @@ import { toneOf } from './tones';
           </dl>
           @if (!blank(r.notices)) {
             <div>
-              <h3 class="mb-1 text-xs font-medium uppercase tracking-wide">What this changes for force</h3>
+              <h3 class="mb-1 text-xs font-medium uppercase tracking-wide">{{ noticesTitle }}</h3>
               <app-structured-value [value]="r.notices" />
             </div>
           }
@@ -124,6 +124,7 @@ export class RegistrationStatusView {
   protected tone = toneOf;
   protected blank = isBlank;
   protected takenId = takenId;
+  protected readonly noticesTitle = FORCE_NOTICES;
   protected readonly status = computed(() => {
     const r = this.inHand().result;
     return r?.kind === 'ok' ? r.data : null;
