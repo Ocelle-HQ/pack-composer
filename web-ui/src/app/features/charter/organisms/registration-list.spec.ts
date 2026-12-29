@@ -242,6 +242,7 @@ describe('RegistrationListView, in a run', () => {
   it('says that it stops once asked to', () => {
     const v = render({ list, run: runOf(list, 1, 'inHand', answered('running'), null), stopAsked: true });
     expect(v.text()).toContain('Stopping after writing: no other pack is sent.');
+    expect(v.text()).not.toContain('The next pack is sent');
     expect(v.buttons()).toEqual([]);
   });
 

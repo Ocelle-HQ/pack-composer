@@ -24,8 +24,8 @@ const NEW_LIST = 'The list is made from what Charter holds now. Nothing of it ha
 
 describe('the words of a list', () => {
   const unanswered = (...names: string[]) => new Set(wanting(...names));
-  const lists: [string, RegistrationList, boolean, string, string, string][] = [
-    // when, the list, whether it comes after a run, heading, text, button
+  const lists: [string, RegistrationList, boolean, string, string, string?][] = [
+    // when, the list, whether it comes after a run, heading, text, button (none with nothing left)
     ['others are missing', listOf([held('foundation')]), false,
       'event-driven builds on packs Charter does not hold', `${REFUSES} ${ORDER} Nothing has been sent yet.`, 'Register these 5 packs'],
     ['one other is missing', listOf(['foundation', 'testing', 'writing', 'refactoring'].map((n) => held(n))), false,
@@ -41,7 +41,7 @@ describe('the words of a list', () => {
     ['another pack got no answer', listOf([held('architecture'), held('event-driven')], { unanswered: unanswered('testing') }), true,
       'event-driven is still to be replaced', `${ORDER} ${NEW_LIST}`, 'Replace event-driven'],
     ['nothing is left', listOf([held('event-driven')], { keepHeld: true }), true,
-      'Nothing is left to send', 'Charter holds event-driven. There is nothing to agree to.', 'Register these 0 packs'],
+      'Nothing is left to send', 'Charter holds event-driven. There is nothing to agree to.'],
     ['several are wanted and nothing else is missing', listOf([], { wanted: wanting('foundation', 'testing'), keepHeld: true }), false,
       'foundation and testing are still to be registered', `${ORDER} Nothing has been sent yet.`, 'Register these 2 packs'],
     ['several are wanted and others are missing', listOf([], { wanted: wanting('foundation', 'refactoring'), keepHeld: true }), false,
@@ -49,14 +49,13 @@ describe('the words of a list', () => {
     ['several are wanted, and one of them is held', listOf([held('foundation')], { wanted: wanting('foundation', 'refactoring'), keepHeld: true }), false,
       'refactoring builds on a pack Charter does not hold', `${REFUSES} ${ORDER} Nothing has been sent yet.`, 'Register these 2 packs'],
     ['several were wanted and nothing is left', listOf([held('foundation'), held('testing')], { wanted: wanting('foundation', 'testing'), keepHeld: true }), true,
-      'Nothing is left to send', 'Charter holds foundation and testing. There is nothing to agree to.', 'Register these 0 packs'],
+      'Nothing is left to send', 'Charter holds foundation and testing. There is nothing to agree to.'],
   ];
   for (const [when, list, again, heading, lead, button] of lists) {
     it(`when ${when}`, () => {
       expect(listHeading(list)).toBe(heading);
       expect(listLead(list, again)).toBe(lead);
-      // With nothing left there is no such button.
-      if (list.toSend) expect(agreeLabel(list)).toBe(button);
+      if (button) expect(agreeLabel(list)).toBe(button);
     });
   }
 });
