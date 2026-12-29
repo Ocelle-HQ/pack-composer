@@ -22,7 +22,7 @@ Two small repairs, each with tests that fail first. The State filter offers the 
 ## Charter Check
 
 - PC-001, PC-002: the filter names only states Charter gave, in Charter's word, and adds no count.
-- PC-003: a summary that cannot be read no longer looks like "every state".
+- PC-003: with a state chosen, a summary that cannot be read no longer looks like "every state". That the page does not say why the summary is missing is older and not repaired here.
 - PC-005: the host still only serves and carries; it learns the shape of the page addresses, nothing about packs.
 - PC-006: the options are state and stay in `state/`; the page only shows them.
 - PC-009, PC-010: red-first tests; `docs/architecture.md` in the same commits.
@@ -35,9 +35,9 @@ No violations.
 | Issue | Change | Not chosen |
 |---|---|---|
 | #31 | `stateChoices` in `ActivationState`: the summary's states in its order, then the chosen one if it is not among them. The select lists these; the strip of counts keeps using `summaryEntries` | Reset to every state: drops what the person asked for, and after a failed read on no answer. Remember every state ever seen: offers states Charter no longer names. A second reset button: "every state" is that already |
-| #32 | `serveStatic` answers with the page for a missing file when the address has no extension, as today, or has the shape of a page address: `packs` or `activations`, then an id, or an id, a kind and an artefact id. No encoded slash or backslash | Looking at `Accept` or `Sec-Fetch-Dest`: a missing asset opened by address would get the page. A list of asset folders: the build puts files at the top too, and a list of extensions cannot tell `notes.js` the id from the file. Falling back always: hides a broken build |
+| #32 | `serveStatic` answers with the page for a missing file when the address has no extension, as today, or has the shape of a page address: `packs` or `activations`, then an id, or an id, a kind and an artefact id. The shape is tested on the address as sent, before it is decoded, so an encoded slash never makes a part; a part is any characters but `/`; an address with an encoded slash or backslash is left out | Looking at `Accept` or `Sec-Fetch-Dest`: a missing asset opened by address would get the page. A list of asset folders: the build puts files at the top too, and a list of extensions cannot tell `notes.js` the id from the file. Falling back always: hides a broken build. Everything below `packs` and `activations`: simpler, but answers `/packs/a/b.js`, which is no page |
 
-The file is still looked up first and must lie inside the folder, so no check moves.
+The file is still looked up first and must lie inside the folder, so no check moves: the change can only turn a 404 into `index.html`. An id with a control character and a dot gets the page too, as one without a dot does today; nothing is read by its name.
 
 The production build puts its scripts, styles, icon and `theme-init.js` at the top and fonts in `media/`. None lies below `packs` or `activations`, and `<base href="/">` keeps relative addresses at the top, so no asset is asked for there.
 
@@ -85,4 +85,4 @@ web-ui/src/app/features/charter/
 - **Relevant requirements**: FR-003, FR-004, FR-005
 - **Affected surfaces**: `host/src/server.mjs`, `docs/architecture.md`
 - **Sequencing/depends-on**: none
-- **Risks**: a page added later under another first segment needs its shape here when its id can hold a dot; `docs/architecture.md` says so.
+- **Risks**: a page added later under another first segment needs its shape here when its id can hold a dot; `docs/architecture.md` says so, and a comment at the rule names `charter.routes.ts`.

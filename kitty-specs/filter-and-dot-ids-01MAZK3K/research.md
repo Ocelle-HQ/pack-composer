@@ -34,3 +34,27 @@ No open branch repairs either.
 
 - Whether a running Charter leaves a state out of the summary or counts it as 0.
 - Which characters Charter allows in an id.
+
+## Found nearby, not in this mission
+
+Older than this change, and reported to the orchestrator.
+
+1. "Read again", or a write, during the very first read of the summary does not read the summary a second time: `resource.reload()` does nothing while a first load runs. The strip can then show counts from before the write.
+2. When the summary is refused or unavailable, its strip disappears without a reason.
+3. When the options change while the list of the select is open, the browser may commit another option than the one marked. Filter and request still agree.
+
+## Review of the spec and the plan
+
+Two reviewers, one for each issue. Each tried the plan on a copy: the filter in Chromium with 150 random summaries, the host with some 65 addresses. No finding blocks.
+
+| Finding | Outcome |
+|---|---|
+| #31: "every state" can be tested so that it passes on the unfixed code | the test picks as a person does, and sees the chosen state first |
+| #31: the charter check claimed too much about a summary that cannot be read | narrowed |
+| #31: three older faults nearby | listed above, not repaired |
+| #32: raw or decoded address was left open, and one reading loosens a check | the address as sent; tests added |
+| #32: reusing the pattern of the forwarded operations would miss `@` and `:` | named in the task; tests added |
+| #32: a control character with a dot now gets the page | accepted and stated: without a dot it does today |
+| #32: the host repeats the shape of the routes | a comment at the rule and the line in the documentation |
+| #32: matrix parameters on pages without an id stay 404 | accepted: nothing links there |
+| #32: simpler rival, everything below the two segments | added to "Not chosen" |
