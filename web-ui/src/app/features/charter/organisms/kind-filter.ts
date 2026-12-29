@@ -1,4 +1,18 @@
-import { Component, ElementRef, afterRenderEffect, computed, input, linkedSignal, model, output, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  model,
+  output,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 import { LoadingIndicator } from '../../../ui';
@@ -39,7 +53,7 @@ import { ProblemView } from './problem-view';
         <p class="text-destructive text-sm" role="alert">The kinds to filter by could not be read. {{ v.reason }}</p>
       }
       <div class="flex flex-wrap items-center gap-3">
-        <button hlmBtn variant="outline" size="sm" type="button" (click)="askAgain()">Try again</button>
+        <button #again hlmBtn variant="outline" size="sm" type="button" (click)="retry.emit()">Try again</button>
         <p class="text-muted-foreground text-xs" role="status">
           @if (v.refreshing) {
             Reading the kinds again…
@@ -67,23 +81,18 @@ export class KindFilter {
   });
 
   private readonly select = viewChild.required<ElementRef<HTMLSelectElement>>('select');
-  /** Whether the button was pressed and its answer is not in yet. */
-  private asked = false;
+  private readonly button = viewChild<string, ElementRef<HTMLButtonElement>>('again', { read: ElementRef });
 
   constructor() {
-    // An answer takes the button away, and the focus with it. The person may have scrolled on by then.
-    afterRenderEffect(() => {
-      if (this.view().refreshing || !this.asked) return;
-      this.asked = false;
-      const select = this.select().nativeElement;
-      const { activeElement, body } = select.ownerDocument;
-      if (!this.unread() && activeElement === body) select.focus({ preventScroll: true });
+    const injector = inject(Injector);
+    // Once the kinds are answered the button goes, and the focus with it if the button has it. This runs before the
+    // button goes. The person may have scrolled on, so the page stays where it is.
+    effect(() => {
+      if (this.unread()) return;
+      const button = untracked(this.button)?.nativeElement;
+      if (!button || button !== button.ownerDocument.activeElement) return;
+      afterNextRender(() => this.select().nativeElement.focus({ preventScroll: true }), { injector });
     });
-  }
-
-  protected askAgain(): void {
-    this.asked = true;
-    this.retry.emit();
   }
 }
 

@@ -276,16 +276,22 @@ describe('The Kind filter', () => {
         expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
       });
 
-      it('leaves the focus on nothing when the person left the button and the kinds are refused again', async () => {
-        const view = await openWith(page, REFUSED);
-        const answer = view.port.holdKinds();
-        await view.press('Try again');
-        view.button('Try again').blur();
-        answer(REFUSED);
-        await view.settle();
-        expect(view.status()).toBe('The kinds still could not be read.');
-        expect(view.focused()).toBe('nothing');
-      });
+      for (const { answered, kinds, offers } of [
+        { answered: 'there', kinds: KINDS, offers: page.offered },
+        { answered: 'refused again', kinds: REFUSED, offers: ['every kind'] },
+      ]) {
+        it(`leaves the focus on nothing when the person left the button and the kinds are ${answered}`, async () => {
+          const view = await openWith(page, REFUSED);
+          const answer = view.port.holdKinds();
+          await view.press('Try again');
+          view.button('Try again').blur();
+          answer(kinds);
+          await view.settle();
+          expect(view.offered()).toEqual(offers);
+          expect(view.status()).not.toBe('Reading the kinds again…');
+          expect(view.focused()).toBe('nothing');
+        });
+      }
     });
   }
 
