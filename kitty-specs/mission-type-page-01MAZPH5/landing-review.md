@@ -21,6 +21,7 @@ Merged on `main` at `8d72e3f` in this order, then tested as one tree:
 | `claude/markdown-fixes` | `e3292be` |
 | `claude/filter-and-dot-ids` | `4b4a608` |
 | this product commit | `17a7409` |
+| `claude/17-https-allowlist` | `6d630c9` |
 
 - 0 conflicts.
 - 419 web UI tests, 39 host tests and 46 browser accessibility checks pass, and the production build passes.
