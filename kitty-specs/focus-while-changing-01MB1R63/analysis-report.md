@@ -4,15 +4,15 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: focus-while-changing-01MB1R63
 mission_id: 01MB1R638VS9714Q0NKZGXES92
-generated_at: '2026-12-29T20:46:45.153032+00:00'
+generated_at: '2026-12-29T21:02:31.533965+00:00'
 analyzer_agent: claude
 input_artifacts:
   spec.md:
     path: kitty-specs/focus-while-changing-01MB1R63/spec.md
-    sha256: 0cfd5eec81f75707a1d2a1326866c109a06a0fd5227c30b60f344212858239fa
+    sha256: 29ba4f21e8371cf9c5d0c8909dffed1ec29ce406b9fced8d68b12d6ececd37d5
   plan.md:
     path: kitty-specs/focus-while-changing-01MB1R63/plan.md
-    sha256: 02efa20309f74836ca78c4a27bec2f45a5ab91abe56a90b00b12fc65c1b831a1
+    sha256: 0cbdfc814efca0f6f257ccaa10eb7832b1a125335ceac7bb4cf0b03d9465acd2
   tasks.md:
     path: kitty-specs/focus-while-changing-01MB1R63/tasks.md
     sha256: 5bc4e91903b07669139550b2b238ba481ed3b803b6662f188807542fe198f625
@@ -21,14 +21,15 @@ input_artifacts:
     sha256: 8f60cfe95ad931bede07fb5c9eca3dee0ae9788dc4cccfdd67c44e1f11a4c29a
 verdict: unknown
 issue_counts:
-  critical:
+  low:
+  high:
   info:
   medium:
-  high:
-  low:
+  critical:
 findings: []
 ---
 
+
 ## Specification Analysis Report
 
-Every functional requirement is held by WP01 and every subtask traces to one. Two independent reviewers, one for correctness and one for design and accessibility, tried to break spec, plan and a prototype before the tasks were cut; `research.md` R9 lists each finding with its outcome. There is one package, so there was no second round for the tasks. The merge with the open branches (NFR-002) belongs to the landing check. Open: the exception to PC-009 (C-003), asked and not answered yet.
+Every functional requirement is held by WP01 and every subtask traces to one. Two independent reviewers, one for correctness and one for design and accessibility, tried to break spec, plan and a prototype before the tasks were cut; `research.md` R9 lists each finding with its outcome. There is one package, so there was no second round for the tasks. The merge with the open branches (NFR-002) belongs to the landing check. The exception to PC-009 (C-003) was asked and is granted.
