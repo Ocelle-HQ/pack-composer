@@ -30,6 +30,7 @@
   "purpose_context": "Lists of facts, the list of packs and a few rows keep their parts side by side whatever the size of the text. With text at 200% on a narrow window some pages are therefore wider than the window. This mission puts those parts below each other where they do not fit, and changes nothing at the normal text size where values fitted, but for the table of violations below 896 px.",
   "purpose_tldr": "With text at 200% no page scrolls sideways from 320 pixels up.",
   "slug": "enlarged-text-01MB1K83",
+  "status_phase": "1",
   "target_branch": "claude/mission-enlarged-text",
   "topology": "single_branch",
   "topology_source": "explicit"
