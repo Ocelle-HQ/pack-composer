@@ -1,4 +1,19 @@
 {
+  "acceptance_history": [
+    {
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-29T04:32:35.755936+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "8c4477f440526294676ca4e788f7f941d1b866a7",
+      "path_conventions_waived": {
+        "reason": "The project keeps its code in web-ui/ and host/, each with its own tests"
+      }
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-29T04:32:35.755936+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "8c4477f440526294676ca4e788f7f941d1b866a7",
   "contracts": "none",
   "contracts_rationale": "The mission reads Charter's published contract and adds no interface of its own.",
   "created_at": "2026-12-29T00:53:55.697105+00:00",
