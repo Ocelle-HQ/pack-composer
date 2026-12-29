@@ -13,7 +13,7 @@ requirement_refs:
 - C-002
 planning_base_branch: claude/mission-17-https-allowlist
 merge_target_branch: claude/mission-17-https-allowlist
-branch_strategy: Planning artifacts were generated on claude/mission-17-https-allowlist; completed changes must merge back into claude/mission-17-https-allowlist.
+branch_strategy: Planning artifacts for this mission were generated on claude/mission-17-https-allowlist. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into claude/mission-17-https-allowlist unless the human explicitly redirects the landing branch.
 subtasks:
 - T001
 - T002
@@ -24,6 +24,7 @@ history:
   action: Prompt generated via /spec-kitty.tasks
 agent_profile: scribe-sally
 authoritative_surface: README.md
+create_intent: []
 execution_mode: code_change
 owned_files:
 - README.md
