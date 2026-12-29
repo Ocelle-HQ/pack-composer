@@ -30,6 +30,7 @@
   "purpose_context": "The bar at the top is one row that never wraps. Below about 615 pixels every page scrolls sideways, and the connection status and the theme choice start off screen. The tabs of an activation are too wide for a phone as well, and in a low window the bar covers what has the focus. This mission lets the bar and the tabs wrap, keeps the bar fixed to the top only where it is one row, and leaves room for it there.",
   "purpose_tldr": "On a phone no page scrolls sideways because of the top bar or the tabs, and the bar never hides what has the keyboard focus.",
   "slug": "narrow-top-bar-01MB1GXC",
+  "status_phase": "1",
   "target_branch": "claude/mission-narrow-top-bar",
   "topology": "single_branch",
   "topology_source": "explicit"

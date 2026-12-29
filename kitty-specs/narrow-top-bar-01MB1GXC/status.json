@@ -47,7 +47,11 @@
         "T001": "done",
         "T002": "done",
         "T003": "done"
-      }
+      },
+      "tracker_refs": [
+        "#43",
+        "#49"
+      ]
     },
     "WP02": {
       "actor": "claude",
@@ -78,7 +82,10 @@
         "T004": "done",
         "T005": "done",
         "T006": "done"
-      }
+      },
+      "tracker_refs": [
+        "#48"
+      ]
     }
   }
 }
