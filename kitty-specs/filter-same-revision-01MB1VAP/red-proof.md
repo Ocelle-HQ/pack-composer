@@ -1,6 +1,6 @@
 # Red proof
 
-`filter-after-change.spec.ts`, as it is after the landing pass, on the code of `claude/mission-one-pack-revision` at `e177463`: 50 fail and 19 pass. With the repair all 69 pass. (When the work package was reviewed, 43 of 61 failed on `370e350`.)
+`filter-after-change.spec.ts`, as it is after the landing pass, on the code of `claude/mission-one-pack-revision` at `e177463`: 51 fail and 19 pass. With the repair all 70 pass. (When the work package was reviewed, 43 of 61 failed on `370e350`.)
 
 ## Red
 
@@ -33,6 +33,7 @@ Each was made alone on the code after the landing pass, with `filter-after-chang
 | without a fingerprint an unchanged pack is reported | 1 |
 | only a fingerprint can tie the pack to the list | 1: another pack changes once more |
 | an unknown revision passes | 4: the question refused, not answered; the first load; a press |
+| a comparison that failed is not looked at | 1: the question breaks |
 | nothing to compare counts as a difference | 1: facts that come later |
 | the note does not stay as it was | 15 |
 | it stays for another pack or activation | 2 |
@@ -48,4 +49,4 @@ The breaks for another pack or activation, for the focus put elsewhere, for anot
 
 ## All
 
-Web UI: 341 tests in 31 files pass, none of the existing ones changed. Host: 20 pass. The build passes without a budget warning.
+Web UI: 342 tests in 31 files pass, none of the existing ones changed. Host: 20 pass. The build passes without a budget warning.
