@@ -57,7 +57,7 @@ A new organism `kind-filter.ts`, used by both pages in place of their two copies
 
 The select stays usable all the time. Without kinds it offers "every kind", which is what the list then shows. The button is the same one for both failures, so focus stays on it when one turns into the other. It is never disabled. When the answer to a press takes the button away, and only then, focus that fell to the body goes to the select.
 
-Whenever the page of an activation reads again ("Read again", after a write, after a stale write), it also reads the kinds if they are not read yet: otherwise the message would outlive its cause.
+Whenever the page of an activation reads again ("Read again", or after a write that may have changed something), it also reads the kinds if they are not read yet: otherwise the message would outlive its cause.
 
 | Not chosen | Why |
 |---|---|
