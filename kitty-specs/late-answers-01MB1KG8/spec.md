@@ -74,6 +74,7 @@ This too holds while the page goes on.
 
 1. **Given** the person has left "New activation" or asked for another page that is still loading, **When** Charter answers that the activation is created, **Then** they stay at, or arrive at, the page they chose.
 2. **Given** the person is still on "New activation", **When** Charter answers so, **Then** the page of the new activation opens, as today.
+3. **Given** the page the person asked for never comes, **When** they are still on "New activation", **Then** the page of the new activation opens after all. Otherwise nothing would say that it exists, and they might create it twice.
 
 ### User Story 5 - A confirmation is for the activation it was opened for (Priority: P3)
 
@@ -122,7 +123,7 @@ In Chromium the browser's history already closes the confirmation, so a person w
 |----|-------|------------|----------|----------|--------|
 | C-001 | Nothing is sent by itself | No change is sent again, and no request is cancelled. | Product | High | Open |
 | C-002 | No store | What is remembered lives with the page. `docs/architecture.md` knows no global store. | Product | High | Open |
-| C-003 | Nothing outlives the page | What becomes of an answer after its page was left, also that of a refused create, stays as it is. The orchestrator decided so; it is an issue of its own. | Scope | High | Open |
+| C-003 | Nothing outlives the page | What becomes of an answer after its page was left, also that of a refused create, stays as it is. The orchestrator decided so; it is open-kitty/pack-composer#61. | Scope | High | Open |
 | C-004 | Documentation follows | `docs/architecture.md` changes in the commit that changes the behaviour. | Documentation | High | Open |
 
 ## Success Criteria

@@ -1,10 +1,10 @@
 # Red proof of WP01
 
-20 tests in `pages/late-answers.spec.ts` and 3 in `pages/late-create.spec.ts`. The messages are copied from the runs; `…` is the runner's own shortening.
+20 tests in `pages/late-answers.spec.ts` and 4 in `pages/late-create.spec.ts`. The messages are copied from the runs; `…` is the runner's own shortening.
 
 ## On the unfixed code
 
-Base `62a703e`. 19 of the 23 failed and 4 passed.
+Base `62a703e`. 20 of the 24 failed and 4 passed.
 
 | Tests | Message |
 |---|---|
@@ -19,6 +19,7 @@ Base `62a703e`. 19 of the 23 failed and 4 passed.
 | an unread activation: is told when the person is there again | `expected 'ActivationsoneoneRevisionsha256:aaaGo…' to contain 'Nothing was deleted'` |
 | an unread activation: does not take the person away from another page | `expected "navigate" to not be called at all, but actually been called 1 times` |
 | a late create: from the page they went to; while the page they asked for is still loading | the same |
+| a late create: opens after all when the page they asked for cannot be loaded | the same: it was called too early |
 
 Green before the repair too: three of the four tests of coming back before the answer, and that a person who waits is led to the new activation.
 
@@ -49,14 +50,19 @@ Each part of the repair was broken alone, and both files run.
 | never goes to the list | leads to the list when the delete is done |
 | the confirmation stays | a confirmation that was opened for another activation |
 | a navigation under way is ignored, delete | while the page they asked for is still loading |
-| a navigation under way is ignored, create | the same, for a create |
-| leaving "New activation" is not noticed | does not take the person away from the page they went to |
+| a navigation under way is ignored, create | while the page they asked for is still loading; opens after all |
+| it goes to the new activation from anywhere | does not take the person away; while the page they asked for is still loading; opens after all |
+| a created activation is forgotten when a navigation is under way | opens after all when the page they asked for cannot be loaded |
 | never goes to the new activation | opens when the person has waited for it |
 
+No test notices when the page that creates does not forget the id before it goes on. That line keeps it from trying again and again when the page of the new activation cannot be loaded.
+
 ## Whole suites
+
+The commits are those of the pull request's branch, where each repair is folded with all its tests.
 
 | State | Web UI tests | Host tests | Build |
 |---|---|---|---|
 | base `62a703e` | 114 passed | 20 passed | passes, no warning |
 | first commit (#58) | 134 passed | 20 passed | passes, no warning |
-| second commit (#59) | 137 passed | 20 passed | passes, no warning |
+| second commit (#59) | 138 passed | 20 passed | passes, no warning |

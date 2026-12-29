@@ -48,7 +48,7 @@ A fresh reviewer tried to break the design with tests of their own.
 | Finding | Severity | Outcome |
 |---|---|---|
 | A done delete takes the person back while the page they asked for is still loading | must fix | folded: the page asks the router; story 1.4, with a test |
-| The usual way through the list closes the page, so there the answer and the lock are lost, and the spec promised more | should fix | the words are limited to a page that goes on; the orchestrator decided to leave the rest to an issue of its own (C-003) |
+| The usual way through the list closes the page, so there the answer and the lock are lost, and the spec promised more | should fix | the words are limited to a page that goes on; the orchestrator decided to leave the rest to #61 (C-003) |
 | Back before the answer, the second read may not start | should fix | said in the spec, R3 and the plan |
 | Some words ask on return for what the page has just done | should fix | kept; said in the plan |
 | Two notices with the same words are not said by a screen reader | nit | said in the plan |
@@ -70,3 +70,14 @@ A second reviewer looked at the tests and the documents. They tried about 40 bre
 | The event log holds the address of the tool's git identity | should fix | left: the tool writes it, and every mission has the same |
 | A test of an unread activation was red for a neighbouring reason | nit | split in two |
 | Accessibility was not mentioned | nit | NFR-005 |
+
+The reviewer of the work package judged it fit to approve and found:
+
+| Finding | Severity | Outcome |
+|---|---|---|
+| When the page the person asked for never comes, a done create is told nowhere, and they might create it twice | should fix | folded, with a test that fails without it |
+| The document still said that every write is read again | should fix | corrected |
+| The number of tests for each commit was that of the folded history | should fix | the table says so |
+| A short line in the document | nit | corrected |
+
+To merge with `claude/unlisted-roots` without a conflict, one import stands on a line of its own in `activation.state.ts`.

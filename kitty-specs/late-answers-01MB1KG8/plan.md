@@ -44,7 +44,7 @@ In `state/activation.state.ts`; the parts of the pages are named.
 | Back before the answer | nothing special: the ids are equal again, so all is as without the detour | |
 | The page is left | the answer is lost with the page, as before. The next page reads what Charter holds now | a store beside the pages: `docs/architecture.md` rules it out |
 | The confirmation (`activation.page.ts`) | it closes whenever the address names another activation | keeping the activation it was opened for beside the target that an unread activation has: closing it is enough, and the effect runs before the page is drawn again |
-| Creating (`new-activation.page.ts`) | after the `await` the page goes to the new activation only if it is still there (`DestroyRef.destroyed`) and no navigation is under way | a helper for both pages: one line each |
+| Creating (`new-activation.page.ts`) | an effect goes to the new activation. It ends with the page, and it waits while a navigation is under way, so it goes on if that one never came | dropping the answer while a navigation is under way: this page shows no word of a done create, so the person might create it twice. The page of an activation says that the delete is done, so there it is enough not to leave |
 
 `docs/architecture.md`: "Writes are intentions" says where an answer is told, and that a page leads on only the person who is still there.
 
@@ -52,7 +52,7 @@ Two product commits: the activation page (#58) and creating (#59).
 
 ## Known limits
 
-- When the page was left altogether, nothing tells how the change ended (C-002). The usual way from one activation to another passes the list, so this is common. It was so before, and so for a refused create. The orchestrator decided to leave it to an issue of its own.
+- When the page was left altogether, nothing tells how the change ended (C-002). The usual way from one activation to another passes the list, so this is common. It was so before, and so for a refused create. The orchestrator decided to leave it to #61.
 - An answer that comes after the address changed but before the page's next update counts for the activation still on the screen: a moment within one frame.
 - On return, "Read it again" and "Read the activation again before deciding" ask for what the page has just done. The words are kept: they do no harm, and new words are the operator's decision.
 - When the notices of two activations have the same words, going from one to the other changes nothing in the live region, so a screen reader does not say the second one.
