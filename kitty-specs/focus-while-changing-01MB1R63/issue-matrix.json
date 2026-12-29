@@ -1,5 +1,17 @@
 {
   "rows": {
+    "#22": {
+      "evidence_ref": "Cited for context in spec.md (C-003) and plan.md; no work owed here",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Pull request that brings the browser runner",
+      "verdict": "not-applicable",
+      "wp": null
+    },
     "#65": {
       "evidence_ref": "WP01, red-proof.md and research/browser-checks.patch",
       "fr": null,
