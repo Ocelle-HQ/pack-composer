@@ -1,15 +1,15 @@
 # Red proof of WP01
 
-20 tests in `pages/late-answers.spec.ts` and 4 in `pages/late-create.spec.ts`. The messages are copied from the runs; `…` is the runner's own shortening.
+21 tests in `pages/late-answers.spec.ts` and 5 in `pages/late-create.spec.ts`. The messages are copied from the runs; `…` is the runner's own shortening.
 
 ## On the unfixed code
 
-Base `62a703e`. 20 of the 24 failed and 4 passed.
+Base `62a703e`. 22 of the 26 failed and 4 passed.
 
 | Tests | Message |
 |---|---|
 | is not told on the page of another activation, but on its own (4 tests, one for each answer) | `expected 'ActivationstwotwoRevisionsha256:aaaGo…' not to contain 'Delete the activation'` |
-| does not take the person away from another activation; from another page; while the page they asked for is still loading | `expected "navigate" to not be called at all, but actually been called 1 times` |
+| does not take the person away from another activation; before the page has drawn it; from another page; while the page they asked for is still loading | `expected "navigate" to not be called at all, but actually been called 1 times` |
 | tells a done change that is no delete on its own page only | `expected 'ActivationstwotwoRevisionsha256:aaaGo…' not to contain ': done'` |
 | is told once | `expected 'ActivationsoneoneRevisionsha256:aaaGo…' to contain 'Nothing was written'`: it was told on "two" and so not on "one" |
 | leaves the other activation free (2 tests, one for each order) | `expected 'ActivationstwotwoRevisionsha256:aaaGo…' not to contain 'Asking Charter…'` |
@@ -20,6 +20,7 @@ Base `62a703e`. 20 of the 24 failed and 4 passed.
 | an unread activation: does not take the person away from another page | `expected "navigate" to not be called at all, but actually been called 1 times` |
 | a late create: from the page they went to; while the page they asked for is still loading | the same |
 | a late create: opens after all when the page they asked for cannot be loaded | the same: it was called too early |
+| a late create: is not created a second time | `expected undefined to be true`: the page was no longer there |
 
 Green before the repair too: three of the four tests of coming back before the answer, and that a person who waits is led to the new activation.
 
@@ -48,12 +49,14 @@ Each part of the repair was broken alone, and both files run.
 | not read again when the person is back | is told there, and the activation is read again |
 | read again after every answer | is told there without another read |
 | never goes to the list | leads to the list when the delete is done |
+| the page does not ask the address after a done delete | before the page has drawn the other activation |
 | the confirmation stays | a confirmation that was opened for another activation |
 | a navigation under way is ignored, delete | while the page they asked for is still loading |
-| a navigation under way is ignored, create | while the page they asked for is still loading; opens after all |
-| it goes to the new activation from anywhere | does not take the person away; while the page they asked for is still loading; opens after all |
-| a created activation is forgotten when a navigation is under way | opens after all when the page they asked for cannot be loaded |
-| never goes to the new activation | opens when the person has waited for it |
+| a navigation under way is ignored, create | while the page they asked for is still loading; not created a second time; opens after all |
+| it goes to the new activation from anywhere | does not take the person away; while the page they asked for is still loading; not created a second time; opens after all |
+| a created activation is forgotten when a navigation is under way | not created a second time; opens after all |
+| never goes to the new activation | opens when the person has waited for it; opens after all |
+| "Create activation" can be pressed while the page waits to go on | not created a second time |
 
 No test notices when the page that creates does not forget the id before it goes on. That line keeps it from trying again and again when the page of the new activation cannot be loaded.
 
@@ -64,5 +67,5 @@ The commits are those of the pull request's branch, where each repair is folded 
 | State | Web UI tests | Host tests | Build |
 |---|---|---|---|
 | base `62a703e` | 114 passed | 20 passed | passes, no warning |
-| first commit (#58) | 134 passed | 20 passed | passes, no warning |
-| second commit (#59) | 138 passed | 20 passed | passes, no warning |
+| first commit (#58) | 135 passed | 20 passed | passes, no warning |
+| second commit (#59) | 140 passed | 20 passed | passes, no warning |

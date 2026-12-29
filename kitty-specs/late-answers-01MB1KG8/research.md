@@ -80,4 +80,6 @@ The reviewer of the work package judged it fit to approve and found:
 | The number of tests for each commit was that of the folded history | should fix | the table says so |
 | A short line in the document | nit | corrected |
 
+What the landing pass found is in [landing-review.md](landing-review.md).
+
 To merge with `claude/unlisted-roots` without a conflict, one import stands on a line of its own in `activation.state.ts`.

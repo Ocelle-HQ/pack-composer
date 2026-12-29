@@ -44,7 +44,7 @@ In `state/activation.state.ts`; the parts of the pages are named.
 | Back before the answer | nothing special: the ids are equal again, so all is as without the detour | |
 | The page is left | the answer is lost with the page, as before. The next page reads what Charter holds now | a store beside the pages: `docs/architecture.md` rules it out |
 | The confirmation (`activation.page.ts`) | it closes whenever the address names another activation | keeping the activation it was opened for beside the target that an unread activation has: closing it is enough, and the effect runs before the page is drawn again |
-| Creating (`new-activation.page.ts`) | an effect goes to the new activation. It ends with the page, and it waits while a navigation is under way, so it goes on if that one never came | dropping the answer while a navigation is under way: this page shows no word of a done create, so the person might create it twice. The page of an activation says that the delete is done, so there it is enough not to leave |
+| Creating (`new-activation.page.ts`) | an effect goes to the new activation. It ends with the page, and it waits while a navigation is under way, so it goes on if that one never came. Until it goes on, no second create is offered | dropping the answer while a navigation is under way: this page shows no word of a done create, so the person might create it twice. The page of an activation says that the delete is done, so there it is enough not to leave |
 
 `docs/architecture.md`: "Writes are intentions" says where an answer is told, and that a page leads on only the person who is still there.
 
@@ -52,8 +52,9 @@ Two product commits: the activation page (#58) and creating (#59).
 
 ## Known limits
 
-- When the page was left altogether, nothing tells how the change ended (C-002). The usual way from one activation to another passes the list, so this is common. It was so before, and so for a refused create. The orchestrator decided to leave it to #61.
-- An answer that comes after the address changed but before the page's next update counts for the activation still on the screen: a moment within one frame.
+- When the page was left altogether, nothing tells how the change ended (C-003). The usual way from one activation to another passes the list, so this is common. It was so before, and so for a refused create. The orchestrator decided to leave it to #61.
+- An answer that comes during the switch itself, before the other activation is drawn, counts for the one still on the screen and is not told again on return. The switch takes milliseconds. A done delete does not lead away in that moment: the page compares the address.
+- A delete is done while another page is loading, and that page never comes: the person stays, the page says that the delete is done, and still shows what it had read. A further change names the old revision, so Charter refuses it.
 - On return, "Read it again" and "Read the activation again before deciding" ask for what the page has just done. The words are kept: they do no harm, and new words are the operator's decision.
 - When the notices of two activations have the same words, going from one to the other changes nothing in the live region, so a screen reader does not say the second one.
 - An answer that comes while the first read after the return is under way does not start another (R3).

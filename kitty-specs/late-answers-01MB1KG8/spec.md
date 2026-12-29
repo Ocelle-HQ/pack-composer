@@ -74,7 +74,7 @@ This too holds while the page goes on.
 
 1. **Given** the person has left "New activation" or asked for another page that is still loading, **When** Charter answers that the activation is created, **Then** they stay at, or arrive at, the page they chose.
 2. **Given** the person is still on "New activation", **When** Charter answers so, **Then** the page of the new activation opens, as today.
-3. **Given** the page the person asked for never comes, **When** they are still on "New activation", **Then** the page of the new activation opens after all. Otherwise nothing would say that it exists, and they might create it twice.
+3. **Given** the page the person asked for never comes, **When** they are still on "New activation", **Then** the page of the new activation opens after all. Otherwise nothing would say that it exists, and they might create it twice. While the page waits, no second one can be created.
 
 ### User Story 5 - A confirmation is for the activation it was opened for (Priority: P3)
 
@@ -99,32 +99,32 @@ In Chromium the browser's history already closes the confirmation, so a person w
 
 | ID | Title | User Story | Priority | Status | Delivery | No-op passable? |
 |----|-------|------------|----------|--------|----------|-----------------|
-| FR-001 | Not told elsewhere | As a person, I want no page to tell an answer about another activation, nor to read itself again for it. | High | Open | [fix] | no |
-| FR-002 | Not led away | As a person, I want to stay where I went when a delete is done late. | High | Open | [fix] | no |
-| FR-003 | Told on return | As a person, I want to be told how the change ended when the page shows its activation again, once. | High | Open | [fix] | no |
-| FR-004 | The other one is free | As a person, I want to change another activation while an answer is awaited, and only the activation asked about to be locked. | Medium | Open | [fix] | no |
-| FR-005 | Back before the answer | As a person, I want everything as without the detour when I am back before the answer. | High | Open | [ratchet] | yes, paired with FR-001 |
-| FR-006 | Create leads nobody away | As a person, I want to stay where I went when an activation is created late. | Medium | Open | [fix] | no |
-| FR-007 | The confirmation's own activation | As a person, I want to delete only the activation that the confirmation was opened for. | Medium | Open | [fix] | no |
+| FR-001 | Not told elsewhere | As a person, I want no page to tell an answer about another activation, nor to read itself again for it. | High | Met | [fix] | no |
+| FR-002 | Not led away | As a person, I want to stay where I went when a delete is done late. | High | Met | [fix] | no |
+| FR-003 | Told on return | As a person, I want to be told how the change ended when the page shows its activation again, once. | High | Met | [fix] | no |
+| FR-004 | The other one is free | As a person, I want to change another activation while an answer is awaited, and only the activation asked about to be locked. | Medium | Met | [fix] | no |
+| FR-005 | Back before the answer | As a person, I want everything as without the detour when I am back before the answer. | High | Met | [ratchet] | yes, paired with FR-001 |
+| FR-006 | Create leads nobody away | As a person, I want to stay where I went when an activation is created late. | Medium | Met | [fix] | no |
+| FR-007 | The confirmation's own activation | As a person, I want to delete only the activation that the confirmation was opened for. | Medium | Met | [fix] | no |
 
 ### Non-Functional Requirements
 
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
-| NFR-001 | Red first | 100% of the tests of FR-001 to FR-004, FR-006 and FR-007 fail on the unfixed code on the assertion they are about. Those of FR-005 are guards, each proved by a break. | Quality | High | Open |
-| NFR-002 | Existing suites pass | All 114 web UI tests and all 20 host tests pass unedited. | Reliability | High | Open |
-| NFR-003 | Merges with the open changes | The branch merges with the 12 open pull request branches with 0 conflicts of its own, and no test fails there that does not fail without it. | Compatibility | High | Open |
-| NFR-004 | Seen in a browser | In Chromium, through the browser's history, the fault is seen on the unfixed page and not on the repaired one. | Quality | High | Open |
-| NFR-005 | Accessible | No markup changes. axe, as far as an open branch brings it, finds nothing on the merged result that it does not find without this change. | Accessibility | High | Open |
+| NFR-001 | Red first | Every test of a fault fails on the unfixed code on the assertion it is about. The tests of what must stay as it was (FR-005 and story 4.2) are guards, each proved by a break. | Quality | High | Met |
+| NFR-002 | Existing suites pass | All 114 web UI tests and all 20 host tests pass unedited. | Reliability | High | Met |
+| NFR-003 | Merges with the open changes | The branch merges with the 12 open pull request branches with 0 conflicts of its own, and no test fails there that does not fail without it. | Compatibility | High | Met |
+| NFR-004 | Seen in a browser | In Chromium, through the browser's history, the fault is seen on the unfixed page and not on the repaired one. | Quality | High | Met |
+| NFR-005 | Accessible | No markup changes. axe, as far as an open branch brings it, finds nothing on the merged result that it does not find without this change. | Accessibility | High | Met |
 
 ### Constraints
 
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
-| C-001 | Nothing is sent by itself | No change is sent again, and no request is cancelled. | Product | High | Open |
-| C-002 | No store | What is remembered lives with the page. `docs/architecture.md` knows no global store. | Product | High | Open |
-| C-003 | Nothing outlives the page | What becomes of an answer after its page was left, also that of a refused create, stays as it is. The orchestrator decided so; it is open-kitty/pack-composer#61. | Scope | High | Open |
-| C-004 | Documentation follows | `docs/architecture.md` changes in the commit that changes the behaviour. | Documentation | High | Open |
+| C-001 | Nothing is sent by itself | No change is sent again, and no request is cancelled. | Product | High | Met |
+| C-002 | No store | What is remembered lives with the page. `docs/architecture.md` knows no global store. | Product | High | Met |
+| C-003 | Nothing outlives the page | What becomes of an answer after its page was left, also that of a refused create, stays as it is. The orchestrator decided so; it is open-kitty/pack-composer#61. | Scope | High | Met |
+| C-004 | Documentation follows | `docs/architecture.md` changes in the commit that changes the behaviour. | Documentation | High | Met |
 
 ## Success Criteria
 
