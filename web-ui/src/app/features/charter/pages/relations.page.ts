@@ -29,6 +29,7 @@ import {
   type CharterView,
 } from '../state';
 import { titleOf } from './artifact.page';
+import { focusHeading } from './focus-heading';
 
 interface MissingTitles {
   partly: boolean;
@@ -321,9 +322,6 @@ export class RelationsPage {
   }
 
   private focusHeading(): void {
-    const heading = this.heading().nativeElement;
-    // Scrolls only as far as needed; focus() alone may put the heading in the middle.
-    heading.focus({ preventScroll: true });
-    heading.scrollIntoView?.({ block: 'nearest' });
+    focusHeading(this.heading().nativeElement);
   }
 }

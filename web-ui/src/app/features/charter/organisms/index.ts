@@ -8,6 +8,7 @@ export * from './mission-type-definition';
 export * from './node-list';
 export * from './node-relations';
 export * from './offering-table';
+export * from './pack-picture';
 export * from './preset-list';
 export * from './problem-view';
 export * from './reference-list';
