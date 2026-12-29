@@ -9,3 +9,7 @@ wp_id: WP01
 ---
 
 Approved by claude::reviewer-renata: approval:WP01
+
+Where the substance is: the approval note in `status.events.jsonl` (the tests shown red again on the old code, nine mutations, two style nits folded), and `research.md` for the checks on the built page.
+
+This approval came before the notice was worded again. A second look covered that rewording and the landing folds, and approved them for WP01; see `landing-review.md`.
