@@ -52,7 +52,8 @@ What Charter stores is good news for #919: the stored files are the uploaded byt
 | Same or older version with other content | `pack_version_conflict` (409) | none | names both versions |
 | Changed descriptor id | `validation_failed` | none | names both ids |
 | Descriptor id held under another pack id | `registration_conflict` (409) | none | names the holder |
-| Two items with one id | `pack_unreadable` (**500**) | none | names both files |
+| Two items with one id: styleguide, tactic, toolguide | `duplicate_artifact_id` | the second file | names both files |
+| Two profiles with one id | `pack_unreadable` (**500**) | none | names both files |
 
 - **Problems come in stages.** Broken files are reported together, but version, dependencies and references are judged only once every file is good. A person may need several rounds.
 - **Accepted without a word:** an `id` that differs from its file name; a graph node or edge left behind by a removed item; an item without a graph node.
@@ -84,6 +85,8 @@ On the 858 YAML files of Open Packs, with the `yaml` package (2.9.0, ISC, no dep
 ## R6. Checking shape in the browser
 
 - All 747 items of Open Packs with a schema pass Charter's published schemas, so the schemas raise no false alarm there.
+- A pack Charter holds but whose closure it refuses is missing from the offering's `packs` (contract). The Register page of today reads such packs one by one; drafts need the same.
+- The generated validators ask for two small helper files of Ajv at run time, in an older module format. The script has to bundle them in.
 - The host's page policy (`script-src 'self'`) blocks code made at run time, which is how Ajv works by default (tried in Chromium). Validators generated at build time work: ten schemas give 512 kB, 44 kB compressed. The schemas themselves, which a form needs, are 11 kB compressed. All of it can load with the draft pages only.
 - **The schemas explain little.** Of the 58 properties of a profile 8 have a description, of the 11 of the relation file none, of a paradigm 3 of 7. Of the fields a person must fill, most have none. Forms need a help text of their own.
 - What Charter holds of an archive is decided by a table of rules (`file-kinds.yaml`), not by a schema. The page does not copy it.
@@ -97,7 +100,8 @@ On the 858 YAML files of Open Packs, with the `yaml` package (2.9.0, ISC, no dep
 - Such a reference is **not** a relation. With only the reference, Charter's references read of the profile is empty; with an edge in the graph document it lists it. ADR-0064 says the two answer different questions: what the profile is handed, and how two artefacts relate.
 - Open Packs, 33 profiles, 194 references: 160 also have an edge (155 `requires`, 5 `suggests`), 34 have none. Seven profiles build on another (`specializes_from`, an edge only).
 - Fields in the 33 profiles: `canonical-verbs` and `routing-priority` 33, `avoidance-boundary`, `output-artifacts` and `mode-defaults` 28, `success-definition` 26, `operating-procedures` 12, `alt-roles` 10, `applicability` and `self-review-protocol` 7. The schema says of the domain keywords that nothing selects on them.
-- Building on a profile copies nothing; activating it does not put the other in force (Charter's notes on relations, D5).
+- **The relation decides what comes into force.** On rc.10, selecting `java-jenny` alone put 1 item in force. Selecting it with a cascade over six kinds put 103 in force: what it requires, what those require, and what `implementer-ivan` requires, but not `implementer-ivan`. Charter walks relations only; a reference in the file brings nothing. So a relation the guide writes has consequences the person must be told.
+- Building on a profile copies nothing.
 - The profile "Spring Sam" of the pictures was sent to rc.10 as drawn, as part of `java` 3.2.0: a dry run accepts it. The two refusals in the pictures are rc.10's words for that draft with two faults put in.
 - 24 different roles are used; the schema accepts any slug. `generic` and `operator` are reserved.
 
@@ -136,8 +140,23 @@ Two fresh reviewers, 24 findings, all folded.
 | Accessibility could not be measured | NFR-001 to NFR-004 |
 | Loose ends in both | Spec |
 
+The plan and the pictures had two more fresh reviewers: 24 findings, all folded. Those that changed the design:
+
+| Finding | What was done |
+|---|---|
+| After a registration from this tab, a colleague's later change was replaced without a question | One rule: the held revision must be the known one |
+| A pack with a refused closure counted as "not held" | All held packs are read |
+| No rule when another pack holds the pack id | data-model.md |
+| "Is this the pack Charter holds?" could not be asked, since the version changes first | The files as opened are sent |
+| A picture said that relations put nothing in force | Tried: 1 against 103; said in the guide and in the decision |
+| Two pull requests were too large, and one needed what a later one brought | Seven instead of five |
+| The architecture text did not say who may use `draft/`, and was tied to one pull request | Divided |
+| The pictures named the descriptor id "Pack id", hid what was changed, and drew the hard case for A only | Drawn again |
+| No picture of making something new | Drawn |
+
 ## Not verified
 
+- A refused closure, a `modified` pack and a 412 after acceptance, live. These come from the contract and the code.
 - Firefox and Safari: compression, download and the question before leaving.
 - Archives made by other tools (macOS `tar` with its extra headers, `git archive`).
 - Draft sizes above 0.5 MB in the browser.
