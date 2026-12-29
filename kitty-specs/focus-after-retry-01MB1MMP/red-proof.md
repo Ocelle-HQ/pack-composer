@@ -4,16 +4,19 @@ Each commit's tests were run on the code just before that commit. Messages are s
 
 ## Sections (T001)
 
-10 fail and 4 pass.
+14 fail and 5 pass.
 
 | Test | Message seen |
 |---|---|
 | From unavailable and from refused, the focus goes to the section once that is ready, empty or loading (6 tests) | expected &lt;body&gt; … to be &lt;div&gt; |
 | It goes to the button that asks again after another failure | expected [] to deeply equal [ [ { preventScroll: true } ] ] |
-| The content goes: to "Try again", and to "Read it again" (2 tests) | expected 'Charter is unavailable. …' to be 'Try again' |
-| The content goes and there is nothing: to the section | expected &lt;body&gt; … to be &lt;app-charter-view-frame&gt; |
+| The content goes, by the frame or by the page itself: to "Try again", and to "Read it again" (4 tests) | expected 'Charter is unavailable. …' to be 'Try again' |
+| The same and there is nothing: to the section (2 tests) | expected &lt;body&gt; … to be &lt;app-charter-view-frame&gt; |
+| The Connection page: from a link in a section to "Try again" | expected 'Connection This page …' to be 'Try again' |
 
-Guards: focus moved elsewhere or dropped is left alone (2 tests), so is focus that the page itself moved while the answer was drawn, and focus in content that stays.
+Guards: focus moved elsewhere or dropped is left alone (2 tests), so is focus that the page itself moved while the answer was drawn, and focus in content that stays (2 tests).
+
+The first review found that the frame looked too late, in an effect, for content that the page itself removes. With that frame, the 4 tests for such content fail, and all others pass.
 
 ## Later pages (T002)
 
@@ -36,17 +39,17 @@ Guards: focus moved elsewhere or dropped is left alone (both presses, 2 pages), 
 
 ## Breaks
 
-Each part of the fix was broken alone, and the 65 tests of the frame, the later pages and the list were run.
+Each part of the fix was broken alone, and the 70 tests of the frame, the later pages and the list were run.
 
 | Break | Tests that fail |
 |---|---|
 | the frame moves the focus wherever it was | 27 |
-| the frame watches its button only | 9 |
+| the frame watches its button only | 13 |
 | the frame does not look whether somebody moved it | 1 |
-| the frame ignores the button that asks again now | 7 |
+| the frame ignores the button that asks again now | 10 |
 | the frame scrolls to that button | 1 |
-| the frame does not go to the section | 9 |
-| the frame takes the focus of content that stays | 50 |
+| the frame does not go to the section | 10 |
+| the frame watches its content also while it stays ready | 21 |
 | going to a part of the page scrolls | 6 |
 | the later page moves the focus wherever it was | 4 |
 | it does not look whether somebody moved it | 2 |
@@ -63,4 +66,4 @@ Each part of the fix was broken alone, and the 65 tests of the frame, the later 
 
 ## With the fix
 
-119 web UI tests after the first commit and 163 after the second (105 before), none of the earlier ones edited; 20 host tests; the production build without a budget warning.
+124 web UI tests after the first commit and 168 after the second (105 before), none of the earlier ones edited; 20 host tests; the production build without a budget warning.

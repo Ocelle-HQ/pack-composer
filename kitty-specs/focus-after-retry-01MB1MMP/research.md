@@ -64,3 +64,7 @@ A fresh reviewer, with a prototype of the change. The design is right; changes r
 ## Seen in Chromium with the final code
 
 As with the prototype, on the page of a pack (refused, unavailable and first press) and on the list of activations. One limit: the reason is taller than "Load more". When the person pressed at the lower edge of the window, the reason comes into view there and its button, which has the focus, can stand just below the edge. The page does not scroll there by itself, by the rule of the specification.
+
+On the Connection page, focus on the summary or on a link in the Charter section goes to "Read it again" when the re-read is refused. On the page of an activation, focus on "Load more" goes to the button when the list is read anew and fails.
+
+One more limit: the packs that an activation builds on stand in a part that the page removes, section and all, when the activation cannot be read. Focus in there is lost, as before.

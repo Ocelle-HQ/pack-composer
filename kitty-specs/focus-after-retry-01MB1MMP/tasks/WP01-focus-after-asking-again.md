@@ -27,6 +27,7 @@ create_intent:
 - web-ui/src/app/features/charter/organisms/charter-view-frame-focus.spec.ts
 - web-ui/src/app/features/charter/organisms/focus-part.ts
 - web-ui/src/app/features/charter/organisms/later-page.ts
+- web-ui/src/app/features/charter/pages/connection-focus.spec.ts
 - web-ui/src/app/features/charter/pages/later-page.spec.ts
 - web-ui/src/app/features/charter/state/paged-list-again.spec.ts
 execution_mode: code_change
@@ -40,6 +41,7 @@ owned_files:
 - web-ui/src/app/features/charter/organisms/index.ts
 - web-ui/src/app/features/charter/organisms/later-page.ts
 - web-ui/src/app/features/charter/pages/activation.page.ts
+- web-ui/src/app/features/charter/pages/connection-focus.spec.ts
 - web-ui/src/app/features/charter/pages/later-page.spec.ts
 - web-ui/src/app/features/charter/pages/pack.page.ts
 - web-ui/src/app/features/charter/state/paged-list-again.spec.ts
@@ -70,8 +72,9 @@ Work in the workspace that `spec-kitty agent action implement WP01` names. Plann
 
 ### T001 - Sections, FR-004 and FR-005
 
-- `charter-view-frame.ts` and `focus-part.ts`. The constructor stands at the end of the class, away from lines that open branches change.
-- `charter-view-frame-focus.spec.ts`. Red: from unavailable and from refused, the focus goes to the section once that is ready, empty or loading, by name and with `preventScroll`; from one failure to the other it goes to the new button; focus in the content goes to the button or the section when the content goes. Guards: focus moved elsewhere, also while the answer is drawn, and focus dropped, stay; so does focus in content that stays.
+- `charter-view-frame.ts` and `focus-part.ts`. The new code stands at the end of the class, away from lines that open branches change.
+- `charter-view-frame-focus.spec.ts`. Red: from unavailable and from refused, the focus goes to the section once that is ready, empty or loading, by name and with `preventScroll`; from one failure to the other it goes to the new button; focus in the content goes to the button or the section when the content goes, also when the page itself removes it. Guards: focus moved elsewhere, also while the answer is drawn, and focus dropped, stay; so does focus in content that stays.
+- `pages/connection-focus.spec.ts`. Red: the same on a real page, from a link of the Connection page.
 
 ### T002 - Later pages, FR-001 to FR-003, FR-005 and FR-006
 

@@ -17,7 +17,7 @@ Two repairs, a commit each. **Sections (#62)**: the frame of the sections sees t
 **Project Type**: web
 **Performance Goals**: no more requests than before
 **Constraints**: no page repairs the focus
-**Scale/Scope**: 7 product files changed, 2 new, 1 document, 3 new spec files
+**Scale/Scope**: 7 product files changed, 2 new, 1 document, 4 new spec files
 
 ## Charter Check
 
@@ -46,7 +46,7 @@ No violations.
 
 ### Decision: how the frame knows
 
-An effect on `view` runs before Angular draws the answer, while the button is still there. It acts only if the focus is then on something that goes: the button, or anything in the section when the section is not ready any more. While it stays ready, the content looks after its own focus. After the drawing it moves the focus only if that is on the body. So whoever moved the focus in between keeps it. The Register page of open branches checks for the body as well, so there it moves once. The page of relations on `claude/5-graph-view` does not check: there it goes on to the page's heading, as that branch wants. Whichever branch lands second adds that check. This is the way of `organisms/kind-filter.ts` on `claude/filter-choices`.
+Angular calls `ngOnChanges` as soon as the frame has its new view, before anything of the answer is drawn. An effect would run too late: by then the page has removed what stands in its own `@if` inside the section. The frame acts only if the focus is then on something that goes: the button, or anything in the section when the section is not ready any more. While it stays ready, the content looks after its own focus. After the drawing it moves the focus only if that is on the body. So whoever moved the focus in between keeps it. The Register page of open branches checks for the body as well, so there it moves once. The page of relations on `claude/5-graph-view` does not check: there it goes on to the page's heading, as that branch wants. Whichever branch lands second adds that check. This is the way of `organisms/kind-filter.ts` on `claude/filter-choices`.
 
 Not chosen: a repair in each page, as on the Register page, for some fifteen sections. A shared function for frame and Kind filter: the filter is on another open branch and sends the focus to its select.
 
@@ -63,7 +63,7 @@ Not chosen: "Load more" inside the frame, the first prototype. A frame hides its
 | `paged-list.ts` | `loadMore()` after a failure marks the view of the later page as refreshing instead of replacing it; no second request meanwhile. `lastPageStart()` gives the index of the first item of the latest later page, and `null` once the list is read anew |
 | `later-page.ts` | new, as above |
 | `focus-part.ts` | new: puts the focus on a part of the page, with a name |
-| Frame | the effect; `readAgainLabel`, the words on the button of a refused section |
+| Frame | `ngOnChanges`; `readAgainLabel`, the words on the button of a refused section |
 | Tables of artefacts | `linkIn(row)` gives the first link in a row. By row, not by link: on `claude/readable-links` an artefact can be without one |
 | Pages of a pack and of an activation | use `app-later-page` and tell it which row is new |
 
@@ -97,6 +97,7 @@ web-ui/src/app/features/charter/
 │   ├── artifact-table.ts, effective-table.ts, index.ts
 ├── pages/
 │   ├── pack.page.ts, activation.page.ts
+│   ├── connection-focus.spec.ts            # new
 │   └── later-page.spec.ts                  # new
 └── state/
     ├── paged-list.ts
