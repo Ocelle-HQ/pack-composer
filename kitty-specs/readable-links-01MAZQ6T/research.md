@@ -46,8 +46,24 @@ Each kind the filters offer was chosen once. The pack page offers the rows with 
 
 - **Same cause, repaired here (FR-004)**: on the pack page, the five kinds without the link. `KindRow.yaml`: "a kind no list serves has no link".
 - **No fault**: on the activation page, `anti_pattern` and `step_enhancement` are accepted. There the link says nothing, because it is the link of a pack's list.
-- **Another cause, reported**: `glossary_context` has the link. The filters send the row's `kind`, while Charter's filter takes the row's `artifactKind`, here `glossary`. It is the only row where the two differ.
+- **Another cause, repaired as its own commit (FR-006)**: `glossary_context` has the link. The filters send the row's `kind`, while Charter's filter takes the row's `artifactKind`, here `glossary` (`KindRow.yaml`: "the value the pack artifact list's ?kind= filter takes"; for the activation's list the contract does not say it, and the measurement does). It is the only row where the two differ. Asked for `glossary`, both lists answer 200. The orchestrator took it in on the question of scope.
+- **Another cause, reported and not repaired**: the State filter of the activation page offers the names Charter's `summary` counts. `active`, `inactive` and `excluded` answer 200; `required`, `locked` and `skipped` are refused with `400`, "not one of active, inactive or excluded". They are counts and no states. The open filter change edits those lines and still offers them.
+- The chosen kind lives in a signal of the page. It is in no address and in no storage, so the changed value meets no older one.
 
 ## R5 The fixtures differ from Charter
 
 The items and kinds have no `_links`; `lifecycle` says `artifact: false`, Charter says true; no kind without a list and no item without a link is there. A page that ignores `_links` therefore passes every test.
+
+A difference that stays: the stand-in refuses the read of an anti-pattern as `artifact_not_found`, Charter as `kind_not_found`. Both are a 404, and another mission is changing that function.
+
+## R6 Reviews of the spec and the plan
+
+| Finding | Severity | Outcome |
+|---|---|---|
+| A third item in `FIXTURES.effective` breaks four tests of the open filter change, which counts the rows it builds from that list | blocker | folded: the port's answer adds the item |
+| A change to the port's read of one artefact may collide with the mission on the page of a mission type | should fix | folded: not changed |
+| At rest a link and a plain name look the same | should fix | folded: links in this list are underlined at rest (FR-007), the orchestrator's answer |
+| The glossary repair goes beyond the report | nit | taken in by the orchestrator, as a commit that can be taken out |
+| The State filter offers three choices Charter refuses | should fix | another cause: reported |
+| The pack's name in the same row is a link without an underline at rest | nit | said in the assumptions |
+| The one member added is that of a kind, not of an item | nit | said in the pull request text |
