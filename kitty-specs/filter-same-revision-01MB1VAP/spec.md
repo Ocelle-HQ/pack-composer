@@ -1,0 +1,124 @@
+# Mission Specification: One revision after a filter
+
+**Mission Branch**: `claude/mission-filter-same-revision`
+**Created**: 2026-12-29
+**Status**: Draft
+**Input**: After a filter, a list can be newer than the page around it. The orchestrator's brief replaces the discovery interview: it states the bug, its cause, the expected behaviour, the limits and the proof wanted. Issue: #82.
+
+## Intent Summary
+
+- **Actor**: a person who looks at a pack or an activation and narrows its list with a filter.
+- **Trigger**: they choose another kind (on an activation also another state) after somebody changed what the page shows.
+- **Outcome**: the new list is shown, the page says that it and the rest of the page may not belong together, and one button reads everything again.
+- **Rule that always holds**: the page never shows a list beside facts of another revision without saying so, and never says so because something else changed.
+
+## Terms
+
+- **Facts**: what the page shows around the list. For a pack: name, version, revision, presets and document. For an activation: revision, governance fingerprint, summary, packs, presets, tensions, skipped and document.
+- **Revision**: Charter's mark of the content of one pack, or of the stored document of one activation.
+- **Governance fingerprint**: Charter's mark of the packs that one activation builds on, with what they depend on.
+- **Source fingerprint**: Charter's mark of all packs that it holds. It also changes when a pack changes that the page does not show.
+
+## User Scenarios & Testing
+
+### User Story 1 - The pack was replaced before I filtered (Priority: P1)
+
+A person has the page of a pack open. A colleague replaces the pack. The person chooses a kind in the filter. The list shows the artefacts of that kind in the new revision. Above it still stand the version and revision of the old one, and now also a note: the pack may have changed, and the list and the rest of the page may be of different revisions. They press "Read again" beside it. Facts and list are read again, both show the new revision, and the note is gone.
+
+**Why this priority**: today the page shows new rows below an old revision without a word. The person takes the rows for those of the revision above them.
+
+**Independent Test**: open a pack, replace it in Charter, choose a kind, read the note, press the button.
+
+**Acceptance Scenarios**:
+
+1. **Given** the pack was replaced, **When** a kind is chosen, **Then** the rows of the new revision are shown, the facts stay, and the note with its button stands between them.
+2. **Given** the same, **When** the new list is empty, **Then** the note stands there too.
+3. **Given** the note, **When** its button is pressed, **Then** facts, presets, document and list are read again, all show one revision, and the note goes.
+4. **Given** the note, **When** another kind is chosen, **Then** the note stays.
+5. **Given** a list of one page and one of several, **When** the pack was replaced and a kind is chosen, **Then** the same happens for both.
+
+### User Story 2 - The activation or its packs changed before I filtered (Priority: P1)
+
+The same on the page of an activation, with the filters for kind and state. The person may have ticked other packs and not saved them yet. Filtering does not touch that choice.
+
+**Why this priority**: the same false picture, on the page from which people write.
+
+**Independent Test**: open an activation, tick another pack without saving, change the activation in Charter, choose a kind or a state.
+
+**Acceptance Scenarios**:
+
+1. **Given** the activation was changed, **When** a kind or a state is chosen, **Then** the new rows are shown, the facts stay, and the note with its button stands above.
+2. **Given** a pack that the activation builds on was replaced, and the activation itself was not changed, **When** a filter is chosen, **Then** the same.
+3. **Given** a choice of packs that is not saved, **When** a filter is chosen after a change, **Then** the choice is still there, nothing but the list was read, and a write still names the revision that the facts show.
+4. **Given** the note, **When** its button is pressed, **Then** the whole page is read again as by "Read again" at its top, and the note goes.
+
+### User Story 3 - Nothing of this changed (Priority: P1)
+
+A person filters while nothing changed, or while a colleague changes a pack that the page does not show. The page says nothing.
+
+**Why this priority**: a note that is often wrong is soon ignored.
+
+**Independent Test**: open a pack and an activation, change another pack in Charter, use the filters.
+
+**Acceptance Scenarios**:
+
+1. **Given** nothing changed, **When** a filter is chosen, **Then** Charter is asked for the list only, and nothing is said.
+2. **Given** another pack changed, **When** a filter is chosen, **Then** nothing is said.
+
+### Edge Cases
+
+- Charter does not answer, or refuses, when the page finds out whether the pack changed: the rows are shown and the note stands there. It says "may", which is true.
+- The pack is replaced again while the page reads after a press: the note stays or comes back. Nothing is read again without a press.
+- The pack is replaced between the reads that a page makes when it opens: the same note.
+- The pack is replaced and put back: it is the same revision, so nothing is said.
+- The facts could not be read, or cannot be read after the press: the page says why in their place, as today. There are no facts to compare, so there is no note.
+- The list cannot be read after a filter: the page says why in its place, as today. The note stays as it was.
+- Another pack or activation is opened on the same page: nothing of the note comes along.
+- After a write, "Read again", or a list that starts over, facts and list are read one after the other: nothing is said for the time in between.
+- The source fingerprint is missing. The contract promises it. Then the revision alone decides, with one request for each list.
+- The packs stored in the activation were changed, and the person presses "Read again" with a choice of packs that is not saved: the choice starts anew from what is stored, as by the button at the top today.
+
+## Requirements
+
+### Functional Requirements
+
+| ID | Title | User Story | Priority | Status | Delivery | No-op passable? |
+|----|-------|------------|----------|--------|----------|-----------------|
+| FR-001 | Say it for a pack | As a person, I want to be told when a filtered list and the facts of a pack may be of different revisions. | High | Open | [fix] | no |
+| FR-002 | Say it for an activation | As a person, I want to be told the same on an activation, when it or one of its packs changed. | High | Open | [fix] | no |
+| FR-003 | One button | As a person, I want one button there that reads facts and list again. | High | Open | [fix] | no |
+| FR-004 | No false word | As a person, I want to read nothing of this when neither what I look at nor its packs changed. | High | Open | [ratchet] | yes, paired with FR-001 and FR-002 |
+| FR-005 | Nothing by itself | As a person, I want a filter to leave the facts, my choice of packs and the revision that a write names as they are. | High | Open | [ratchet] | yes, paired with FR-002 |
+| FR-006 | Focus stays | As a person with a keyboard, I want the focus to stay on the filter, and to go to the facts when the button I pressed is gone. | High | Open | [fix] | no |
+
+### Non-Functional Requirements
+
+| ID | Title | Requirement | Category | Priority | Status |
+|----|-------|-------------|----------|----------|--------|
+| NFR-001 | Red first | 100% of the tests for FR-001, FR-002, FR-003 and FR-006 fail on the unfixed code on the assertion they are about. Tests that pass there are guards, each proved by a break. | Quality | High | Open |
+| NFR-002 | Few requests | 0 further requests for an activation. For a pack 0 while the source fingerprint is the same, otherwise at most 1 for each list begun, and 0 that repeat by themselves. | Performance | High | Open |
+| NFR-003 | Existing tests | 0 tests skipped, weakened or deleted. | Reliability | High | Open |
+| NFR-004 | Works with the open changes | Merged with the open branches, 0 tests fail that do not fail without this branch. | Compatibility | High | Open |
+| NFR-005 | Accessible | axe finds 0 new violations with the note on screen, in light and dark; the note is said once to screen readers each time it comes. | Accessibility | High | Open |
+
+### Constraints
+
+| ID | Title | Constraint | Category | Priority | Status |
+|----|-------|------------|----------|----------|--------|
+| C-001 | One way for both | The pages of a pack and of an activation behave the same and share the note. | Technical | High | Open |
+| C-002 | Marks are Charter's | Only marks that Charter gives are compared. Rows are not. | Product | High | Open |
+| C-003 | Documentation follows | `docs/architecture.md` changes in the same commit. | Documentation | High | Open |
+| C-004 | No new dependency | None is added. | Technical | High | Open |
+
+## Success Criteria
+
+### Measurable Outcomes
+
+- **SC-001**: After a change and a filter, in 0 cases do list and facts of different revisions stand on a page without the note. Today they always do. — [fix] · no-op passable: no
+- **SC-002**: 1 press brings list and facts to one revision, unless Charter changes again meanwhile. — [fix] · no-op passable: no
+- **SC-003**: After changes elsewhere only, the note is shown 0 times. — [ratchet] · no-op passable: yes, paired with SC-001
+
+## Assumptions
+
+- Two reads with the same source fingerprint saw the same files of every pack. The contract says so.
+- The governance fingerprint of a list does not depend on its filters. The contract defines it by the packs alone.
