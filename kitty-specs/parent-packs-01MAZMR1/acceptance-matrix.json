@@ -18,11 +18,11 @@
       "criterion_id": "FR-002",
       "description": "Verify FR-002 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "registration-list.spec.ts (state): 'reaches what a pack builds on, each once and in the order of the index'; 'does not look behind a pack that is left alone'; 'goes by descriptor id, whatever name stands beside it'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:14:57.610108+00:00",
+      "notes": "Whether following depends_on may stay is for the Architect to say; it is one function, `followed`"
     },
     {
       "criterion_id": "FR-003",
