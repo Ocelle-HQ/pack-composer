@@ -12,6 +12,7 @@ import {
   NOT_IN_FORCE,
   affectsActivation,
   agreeLabel,
+  askingAgainMayHelp,
   counted,
   forceSentence,
   isTaken,
@@ -297,7 +298,7 @@ interface Row {
               <span class="text-muted-foreground">{{ force() }}</span>
             </nav>
           } @else if (r) {
-            <button hlmBtn size="sm" type="button" (click)="showMissing.emit()">Show what is still missing</button>
+            <button hlmBtn size="sm" [variant]="mayHelp() ? 'default' : 'outline'" type="button" (click)="showMissing.emit()">Show what is still missing</button>
           } @else if (l && !left()) {
             <button hlmBtn size="sm" type="button" [disabled]="!!reason" [attr.aria-describedby]="reason ? 'reg-list-reason' : null" (click)="agree.emit()">{{ agreeText() }}</button>
             @if (alone(); as name) {
@@ -439,6 +440,11 @@ export class RegistrationListView {
 
   protected readonly affected = computed(() => this.notices().some((n) => affectsActivation(n.notices)));
 
+  /** Whether asking for the same packs again may help. */
+  protected readonly mayHelp = computed(() => {
+    const [list, run] = [this.list(), this.run()];
+    return !!list && !!run && askingAgainMayHelp(list, run);
+  });
   /** What the run did to what is in force. */
   protected readonly force = computed(() => {
     const run = this.run();

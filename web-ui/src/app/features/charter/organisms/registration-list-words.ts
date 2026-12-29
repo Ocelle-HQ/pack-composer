@@ -207,30 +207,42 @@ export function noAnswerReason({ agreed: { name }, inHand }: RunPack): string {
   }
 }
 
+/** Whether another pack holds the id of the pack in hand, as the list already said. */
+function inHandIsTaken(list: RegistrationList, run: RegistrationRun): boolean {
+  const entry = list.entries.find((e) => e.key === packInHand(run).agreed.key);
+  return !!entry && isTaken(entry);
+}
+
+/** Whether the same list can fare better when it is agreed to again; false where Charter refused for a reason that asking does not change. */
+export function askingAgainMayHelp(list: RegistrationList, run: RegistrationRun): boolean {
+  const problem = problemOf(packInHand(run));
+  if (run.end !== 'refused' || !problem) return true;
+  if (problem.status === 412) return !inHandIsTaken(list, run);
+  return !!problem.retryable || problem.status === 503;
+}
+
 /** What the person can do after a run that ended early, and whether asking again can help. */
 function nextStep(list: RegistrationList, run: RegistrationRun): string {
   if (run.end === 'noAnswer') return 'Show what is still missing to read again what Charter holds.';
   const goOn = 'To go on, look at what is still missing and agree again.';
   const pack = packInHand(run);
   const problem = problemOf(pack);
-  if (run.end !== 'refused' || !problem) return goOn;
   const { name, precondition } = pack.agreed;
-  if (problem.status === 412) {
-    const entry = list.entries.find((e) => e.key === pack.agreed.key);
-    if (entry && isTaken(entry)) return takenId(name);
-    return 'ifMatch' in precondition
-      ? `${name} was changed in Charter after the list was made, and was not replaced. ${goOn}`
-      : `${name} was registered after the list was made, and was not replaced. ${goOn}`;
+  if (askingAgainMayHelp(list, run)) {
+    if (run.end !== 'refused' || problem?.status !== 412) return goOn;
+    const what = 'ifMatch' in precondition ? 'changed in Charter' : 'registered';
+    return `${name} was ${what} after the list was made, and was not replaced. ${goOn}`;
   }
-  const says = (code: string) => [problem, ...(problem.violations ?? [])].some((p) => p.code === code);
+  if (problem?.status === 412) return takenId(name);
+  const says = (code: string) => [problem, ...(problem?.violations ?? [])].some((p) => p?.code === code);
   if (says('pack_dependency_out_of_range')) {
-    return 'Held packs are left as they are: asking again gives the same list while the pack Charter names is held. The README says what remains, under "Running locally".';
+    return 'Held packs are left as they are, also the one Charter names: asking again helps only once that one has changed. The README says what remains, under "Running locally".';
   }
   const inNoIndex = list.entries.filter((e) => e.action.kind === 'none' && e.askedBy.some((a) => a.name === name)).map((e) => e.name ?? e.key);
   if (says('pack_dependency_unknown') && inNoIndex.length) {
-    return `${name} builds on ${namesOf(inNoIndex)}, which this index does not have: asking again gives the same refusal until Charter holds ${itOrThem(inNoIndex)}.`;
+    return `${name} builds on ${namesOf(inNoIndex)}, which ${inNoIndex.length === 1 ? 'is' : 'are'} not in this index; asking again does not add ${itOrThem(inNoIndex)}.`;
   }
-  return goOn;
+  return 'Asking again helps only once what Charter names below has changed.';
 }
 
 export function runLead(list: RegistrationList, run: RegistrationRun, stopAsked: boolean, own: string | null = null, toSend: string | null = null): string {

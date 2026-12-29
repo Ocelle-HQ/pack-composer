@@ -348,7 +348,7 @@ describe('RegistrationPage, with the packs a pack builds on', () => {
       expect(p.said).toEqual([
         started,
         'foundation is registered, 1 of 6.',
-        'Charter refused testing, 2 of 6: Pack source refused. 1 of 6 packs registered, 4 not sent. To go on, look at what is still missing and agree again.',
+        'Charter refused testing, 2 of 6: Pack source refused. 1 of 6 packs registered, 4 not sent. Asking again helps only once what Charter names below has changed.',
       ]);
     });
 

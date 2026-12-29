@@ -307,7 +307,7 @@ describe('RegistrationListView, in a run', () => {
   it("shows Charter's refusal of the request as it came, and puts no word of the page in a badge", () => {
     const v = render({ list, run: runOf(list, 2, 'refused', refused(DIGEST, '5'), 'refused', false) });
     expect(v.heading()).toBe('Stopped at refactoring: 2 of 5 packs registered');
-    expect(v.lead()).toBe(`${STAY} ${NOT_SENT} ${FORCE} ${GO_ON}`);
+    expect(v.lead()).toBe(`${STAY} ${NOT_SENT} ${FORCE} Asking again helps only once what Charter names below has changed.`);
     expect(v.last()).toEqual(['left as it is', 'succeeded created', 'succeeded created', 'refused reason below', 'not sent', 'not sent']);
     expect(v.badges()).toEqual(['registered', 'succeeded', 'succeeded']);
     expect(v.text()).toContain('Charter refused refactoring: Pack source refused');
@@ -315,6 +315,16 @@ describe('RegistrationListView, in a run', () => {
     expect(v.text()).toContain('Charter asked to wait 5 seconds');
     expect(v.buttons()).toEqual(['Show what is still missing', 'Close']);
     expect(v.links()).toContain('testing-v0.4.0.tar.gz');
+  });
+
+  it('makes looking at what is still missing the main button only where asking again may help', () => {
+    const main = (result: Result<PackRegistrationStatus>) => {
+      TestBed.resetTestingModule();
+      const button = render({ list, run: runOf(list, 1, 'refused', result, 'refused', false) }).button('Show what is still missing');
+      return button.classList.contains('bg-primary');
+    };
+    expect(main(refused({ ...DIGEST, retryable: true }))).toBe(true);
+    expect(main(refused(DIGEST))).toBe(false);
   });
 
   it('shows the state Charter gives a registration it refused later', () => {
@@ -365,7 +375,7 @@ describe('RegistrationListView, in a run', () => {
       [held('foundation')],
       'testing',
       answered('refused', { problem: { title: 'Several faults', status: 422, violations: [outOfRange] } }),
-      'Held packs are left as they are: asking again gives the same list while the pack Charter names is held. The README says what remains, under "Running locally".',
+      'Held packs are left as they are, also the one Charter names: asking again helps only once that one has changed. The README says what remains, under "Running locally".',
     ],
   ];
   for (const [what, holds, name, result, next] of nexts) {
