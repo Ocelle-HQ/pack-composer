@@ -11,6 +11,18 @@
       "title": "A change made while the page is reading again leaves the old state on screen",
       "verdict": "in-mission",
       "wp": "WP01"
+    },
+    "#53": {
+      "evidence_ref": "",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Try again gives no sign that Pack Composer is asking again",
+      "verdict": "in-mission",
+      "wp": "WP02"
     }
   },
   "schema_version": 1
