@@ -53,8 +53,8 @@
     "WP02": {
       "actor": "claude",
       "agent": "claude",
-      "agent_profile": "frontend-freddy",
-      "agent_profile_version": "1.0",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
       "lane": "for_review",
@@ -62,7 +62,8 @@
       "last_transition_at": "2026-12-29T01:53:11.887240+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "261 web tests pass, build without warnings. Index table 1432 px before, 1248 px after, in a 1248 px container."
+        "261 web tests pass, build without warnings. Index table 1432 px before, 1248 px after, in a 1248 px container.",
+        "Findings 1 to 3 of review 1 fixed (f431d9b, eefdd25, c2a5e93); 264 web tests pass. state/held-match.ts is new, taken out of registration.state.ts."
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
