@@ -18,10 +18,10 @@
       "criterion_id": "FR-002",
       "description": "It stays while the activation is being read, and when it cannot be read",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "web-ui/src/app/features/charter/pages/stale-notice.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T21:41:59.717131+00:00",
       "notes": "Red proof or break: see red-proof.md"
     },
     {
