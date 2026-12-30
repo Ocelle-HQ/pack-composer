@@ -41,8 +41,8 @@ No violations.
 | `effective-table.ts` | link when the item links `meta` or `effective-artifact` | `meta` alone: with rc.10 no name would be a link |
 | `artifact-body.ts` | the body is the member the kind names (`agent_profile` → `agentProfile`), as the contract defines the envelope. Members beside it that the page does not know are shown after it, under "Also in Charter's answer", without those the page's header shows (the standing). The page's title comes from the same member (`artifact.page.ts`, `titleOf`). So a further new member breaks nothing. `completeness` is known: a word other than `complete` is said in one line above the body: "Charter calls this answer partial, not complete." | showing `complete` on every page: it says nothing. Only adding `completeness` to the members that are no body: the next new member would break every page again |
 | `charter.models.ts` | `completeness` on the envelope; the pinned version | |
-| `README.md`, `docs/architecture.md` | version, jar and tag; the rule for an item's two reads; the sentence on links | |
-| Fixture port | items link `meta`, and `effective-artifact` only where 0.2.0 does; the envelope and the offering carry `completeness`; the versions | |
+| `README.md`, `docs/architecture.md` | version, jar and tag; the rule for an item's two reads and the rule for the body, both in the bullet "No list of kinds that decides…", which no open branch touches; the sentence on links | |
+| Fixture port | items link `meta`, and `effective-artifact` only where 0.2.0 does; the envelope and the offering carry `completeness`; a pack's artefact answers its body under the member its kind names, not `directive` for every kind; the versions. Three open branches add a mission type's body to the same method: on a conflict keep theirs, use the named member for the rest and add `completeness` | |
 
 Why a `404` without a code is taken for "not served": the contract gives every `404` of the service's own reads a code. Both releases answer an address they do not have with `{"title": "Not Found", "status": 404}`. `artifact_not_found` and `activation_not_found` are answers about the item and end the matter.
 
@@ -68,6 +68,7 @@ Charter's interface is Charter's; Pack Composer publishes none, so there is no `
 ```
 README.md
 docs/architecture.md
+web-ui/src/app/app.spec.ts                   # states the old version; changed
 web-ui/src/app/features/charter/
 ├── data-access/charter-http.adapter.ts
 ├── data-access/charter.models.ts

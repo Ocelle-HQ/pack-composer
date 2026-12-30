@@ -36,6 +36,7 @@ execution_mode: code_change
 owned_files:
 - README.md
 - docs/architecture.md
+- web-ui/src/app/app.spec.ts
 - web-ui/src/app/features/charter/data-access/charter-http.adapter.ts
 - web-ui/src/app/features/charter/data-access/charter-port.ts
 - web-ui/src/app/features/charter/data-access/charter.models.ts
@@ -81,10 +82,10 @@ Guards, each proved by a break: an asset with 0.2.0 (`kind_not_found`, then its 
 
 Then `pages/item-page.spec.ts`: the page of an item over the real adapter and the same sort of `FETCH`.
 
-- Red: a directive with 0.2.0 shows state, reason and pack, and its text from the pack. A mission type with 0.2.0 shows its state and its steps from its own read. Without `offering:read`, the standing is shown, and `403 scope_missing` for the text.
+- Red: a directive with 0.2.0 shows state, reason and pack, and its text from the pack. A mission type with 0.2.0 shows its state and the text of its steps, read at its own address; the bodies carry `completeness`, so the layout of the steps is T003's to prove. Without `offering:read`, the standing is shown, and `403 scope_missing` for the text.
 - Guard: a directive with rc.10 shows the same rows.
 
-Then the adapter, the comment in `charter-port.ts`, and in `docs/architecture.md` one rule in "Rules the code keeps".
+Then the adapter, the comment in `charter-port.ts`, and in `docs/architecture.md` a sentence in the bullet "No list of kinds that decides…": no open branch touches it.
 
 Commit: `fix(web-ui): read how an item stands where Charter 0.2.0 answers it`.
 
@@ -98,15 +99,17 @@ Commit: `fix(web-ui): link an item when Charter says how it stands`.
 
 ### T003 - Completeness (FR-005, FR-006, FR-008)
 
-`organisms/artifact-body.spec.ts`. Red: a mission type and a directive with `completeness: complete` render exactly as without it (compare the elements' HTML); an agent profile's effective read shows its profile under "Agent profile" and its lineage after it, without the standing the header shows, and names no "Completeness"; a member nobody knows is shown after the body of a directive and of a mission type, whose heading, layout and page title stay, also when it stands before the body; `partial` with `diagnostics` says "Charter calls this answer partial, not complete." above the body and shows the diagnostics; a mission type with another word keeps its layout and says the word. Guards: without the member nothing is said; an answer whose kind names no member is shown whole.
+`organisms/artifact-body.spec.ts`. Red: a mission type and a directive with `completeness: complete` render exactly as without it (compare the elements' HTML); an agent profile's effective read shows its profile under "Agent profile" and its lineage after it, without the standing the header shows, and names no "Completeness"; a member nobody knows is shown after the body of a directive and of a mission type, whose heading, layout and page title stay, also when it stands before the body; `partial` with `diagnostics` says "Charter calls this answer partial, not complete." above the body and shows the diagnostics; a mission type with another word keeps its layout and says the word. In `item-page.spec.ts`, red too: the page of a mission type with 0.2.0 lays its steps out, and a directive's text stands under "Directive". Guards: without the member nothing is said; an answer whose kind names no member is shown whole.
 
-Then `artifact-body.ts`, the member in `charter.models.ts`, `completeness` in the fixture port.
+Then `artifact-body.ts`, where `bodyMemberOf` is the one place of the rule; `titleOf` in `artifact.page.ts` keeps its name and signature and takes `bodyMemberOf` from `../organisms`. The member in `charter.models.ts`. The fixture port's `packArtifact` answers its body under the member the kind names, with `completeness`; today it says `directive` for every kind. One rule in `docs/architecture.md`, in the same bullet as T001's.
 
 Commit: `fix(web-ui): lay out an item also when its answer says it is complete`.
 
 ### T004 - The version (FR-007, FR-008)
 
 `pages/connection-version.spec.ts`. Red: with the service description of 0.2.0 the contract is "as this interface expects", and there is no "Worktree". Guard: with rc.10's, it says for which version the interface was written, and shows the worktree.
+
+`src/app/app.spec.ts` names the version the fixtures answer, so it states the old one and changes with them; `red-proof.md` says so.
 
 Then the constant and its comments, the fixture's versions, README: the release, the jar, the checksums' tag, the version of the interface.
 
