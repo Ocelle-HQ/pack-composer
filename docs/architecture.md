@@ -34,6 +34,9 @@ flowchart TB
 | `features/charter/data-access/` | The contract types, the `Result` type, the `CharterPort` abstraction and its HTTP adapter | — |
 | `features/charter/state/` | Feature-local state on signals: provided by the page that uses it, plus the connection context | the port |
 | `features/charter/organisms/` | Domain organisms: the offering table, the picture of the packs, the list of what is in force, the relations of one artefact, artefact body, effective table, problem view, reports. Inputs in, outputs out, no injected services | `ui/`; types only (never values) from `data-access/` and `state/` |
+| `features/charter/state/` | Feature-local state on signals: one injectable per page, provided by that page, plus the connection context, plus the draft, provided by its area | the port |
+| `features/charter/draft/` | Pure functions on the files of a draft: archive, change of a text. No Angular, no port | nothing; `state/` may use it, organisms its types only |
+| `features/charter/organisms/` | Domain organisms: the offering table, artefact body, effective table, problem view, reports. Inputs in, outputs out, no injected services | `ui/`; types only (never values) from `data-access/` and `state/` |
 | `features/charter/pages/` | Pages: read route parameters, connect organisms to feature state | organisms, state |
 | `features/charter/testing/` | A fixture adapter of the port, for tests and for work without a running Charter; `src/main.fixture.ts` starts the app with it, and production code never imports it | the port |
 | `features/charter/testing/` | A fixture adapter of the port, for tests and for work without a running Charter; lists and runs for the tests | the port; `state/`, whose functions make those lists and runs |
@@ -141,6 +144,10 @@ Rules the code keeps:
   Charter holds then. While a list or a run is shown the page speaks through one polite announcer, and everything else
   in it is silent.
 - **Feature boundaries.** The Charter feature owns its port and state. Pages communicate through the URL. There is no
+- **A draft outlives a change of page.** Its state is provided by the route of the drafts area, not by a page, so that it
+  is still there when the person comes back. It is the only such state besides the connection.
+- **Feature boundaries.** The Charter feature owns its port and state. Pages communicate through the URL. The pages of the
+  drafts area also share the draft. There is no
   global store and no event bus.
 - **Relations are Charter's edges.** The relations page reads Charter's graph of an activation once per visit. For a
   chosen artefact or step it shows every edge that starts or ends there, under Charter's own word. It joins nothing over
@@ -209,4 +216,7 @@ Charter's.
   it builds on is gone. It can only be deleted. The page asks for Charter's list, which reads no pack, and the delete
   names the revision that the list gave and the confirmation showed: the one write to an activation that does not name
   an entity tag the page read. Without a revision nothing is deleted, and the page says so. `If-Match: *` is never sent.
+- No pack-source repository. A pack can be changed here as a **draft**: unsaved state of the page, in one browser tab,
+  never in the host, in browser storage or in Charter. The person can save it as a file. Where a pack has a repository,
+  that stays its source, and the saved file is meant to go there.
 - No shared component package, federation or composition host yet: one Angular application, with feature folders.
