@@ -39,6 +39,17 @@ export function viewOf<T>(result: Result<T> | undefined, isEmpty?: (data: T) => 
   }
 }
 
+/** Whether both could not be read, and a person is told the same of why. */
+export function failedAlike(a: CharterView<unknown>, b: CharterView<unknown>): boolean {
+  return (a.status === 'refused' || a.status === 'unavailable') && whatIsSaid(a) === whatIsSaid(b);
+}
+
+/** What a failure says, to compare two: without the problem's type and address, and with a reason only from the host, because the frame shows no other. */
+function whatIsSaid({ status, source, reason, problem }: CharterView<unknown>): string {
+  const { type: _type, instance: _instance, ...words } = problem ?? {};
+  return JSON.stringify([status, source, source === 'host' ? reason : null, words]);
+}
+
 export interface CharterResource<T> {
   readonly view: Signal<CharterView<T>>;
   /** How often `reload()` was called. A view that is neither loading nor refreshing answers the last call. */
