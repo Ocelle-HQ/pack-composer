@@ -10,6 +10,7 @@ import {
   OfferingTable,
   PackChooser,
   PresetApply,
+  RefusedClosures,
   SkippedReportView,
   TensionsReportView,
   WriteOutcomeView,
@@ -25,6 +26,7 @@ import { ActivationState, type ActivationIntent } from '../state';
     ConfirmDialog,
     PackChooser,
     PresetApply,
+    RefusedClosures,
     WriteOutcomeView,
     EffectiveTable,
     OfferingTable,
@@ -157,15 +159,27 @@ import { ActivationState, type ActivationIntent } from '../state';
             <p class="text-muted-foreground mb-2 text-xs">
               Changing these replaces the activation's document with the same document over other packs. It needs a token with activation:compose.
             </p>
-            <app-charter-view-frame [view]="state.offering.view()" (retry)="state.offering.reload()">
-              <app-pack-chooser
-                [packs]="state.offering.view().data?.packs ?? []"
-                [initial]="state.rootPackIds()"
-                legend="Build on"
-                submitLabel="Save packs"
-                [disabled]="!state.canWrite()"
-                (choose)="act({ type: 'setPacks', packIds: $event })"
-              />
+            <app-charter-view-frame
+              [view]="state.offering.view()"
+              emptyMessage="Charter holds no packs to build on yet."
+              refusedContext="Charter refused to read the offering"
+              (retry)="state.offering.reload()"
+            >
+              @if (state.offering.view().data; as offering) {
+                @if (offering.refusedClosures?.length) {
+                  <app-refused-closures class="mb-4" [headingLevel]="3" [closures]="offering.refusedClosures!" />
+                }
+                @if (offering.packs.length) {
+                  <app-pack-chooser
+                    [packs]="offering.packs"
+                    [initial]="state.rootPackIds()"
+                    legend="Build on"
+                    submitLabel="Save packs"
+                    [disabled]="!state.canWrite()"
+                    (choose)="act({ type: 'setPacks', packIds: $event })"
+                  />
+                }
+              }
             </app-charter-view-frame>
           </section>
         }

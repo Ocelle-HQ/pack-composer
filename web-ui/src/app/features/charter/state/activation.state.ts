@@ -48,7 +48,11 @@ export class ActivationState {
   });
   readonly kinds = charterResource({ params: () => true, load: () => this.port.kinds() });
   /** The offering, to choose the activation's packs from. */
-  readonly offering = charterResource({ params: () => true, load: () => this.port.offering() });
+  readonly offering = charterResource({
+    params: () => true,
+    load: () => this.port.offering(),
+    isEmpty: (o) => o.packs.length === 0 && !o.refusedClosures?.length,
+  });
 
   readonly effective = pagedList<{ id: string; kind: string; state: string }, EffectiveArtifact, EffectiveArtifactPage>({
     params: () => {
