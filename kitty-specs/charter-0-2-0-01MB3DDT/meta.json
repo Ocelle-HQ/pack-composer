@@ -29,6 +29,7 @@
   "purpose_context": "Charter 0.2.0 moved the read that says whether an item is in force, and added a member to its answers. With it, most items of an activation can no longer be opened and a mission type loses its layout. This mission follows what Charter 0.2.0 says, and keeps the earlier release candidate working.",
   "purpose_tldr": "Pack Composer shows the same things with the released Charter 0.2.0 as with the release candidate it was written for.",
   "slug": "charter-0-2-0-01MB3DDT",
+  "status_phase": "1",
   "target_branch": "claude/mission-charter-0-2-0",
   "topology": "single_branch",
   "topology_source": "explicit"
