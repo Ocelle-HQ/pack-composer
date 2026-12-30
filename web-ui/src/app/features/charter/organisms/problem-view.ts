@@ -11,7 +11,7 @@ import type { Problem } from '../data-access/charter.models';
  */
 @Component({
   selector: 'app-problem-view',
-  host: { class: 'block', role: 'alert' },
+  host: { class: 'block', '[attr.role]': "quiet() ? null : 'alert'" },
   template: `
     @let p = problem();
     <div class="border-destructive/40 bg-destructive/5 flex flex-col gap-3 rounded-md border p-4">
@@ -42,9 +42,9 @@ import type { Problem } from '../data-access/charter.models';
             <tbody>
               @for (v of p.violations; track $index) {
                 <tr class="border-border border-t align-top">
-                  <td class="py-1 pr-3 font-mono">{{ v.pointer || '(whole body)' }}</td>
-                  <td class="py-1 pr-3 font-mono">{{ v.code }}</td>
-                  <td class="py-1">{{ v.detail }}</td>
+                  <td class="py-1 pr-3 font-mono break-all">{{ v.pointer || '(whole body)' }}</td>
+                  <td class="py-1 pr-3 font-mono break-all">{{ v.code }}</td>
+                  <td class="py-1 wrap-anywhere">{{ v.detail }}</td>
                 </tr>
               }
             </tbody>
@@ -83,6 +83,8 @@ export class ProblemView {
   readonly context = input<string | null>(null);
   /** How long Charter asked to wait: whole seconds or an HTTP date, as sent. */
   readonly retryAfter = input<string>();
+  /** Set where the page tells of the refusal in a sentence of its own: then it is no alert. */
+  readonly quiet = input(false);
 
   protected readonly heading = computed(() => {
     const ctx = this.context();
