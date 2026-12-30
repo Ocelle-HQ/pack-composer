@@ -99,7 +99,7 @@ The host reads:
 | `PACK_COMPOSER_PORT` | `4310` | The port the host listens on. |
 | `PACK_COMPOSER_HOST` | `127.0.0.1` | The loopback address the host listens on (`127.0.0.1`, `::1` or `localhost`). |
 | `PACK_COMPOSER_STATIC` | `web-ui/dist/web-ui/browser` | The built web UI to serve. |
-| `OPEN_PACKS_RELEASE` | the latest release | The Open Packs release whose registration index the Register page lists, such as `v0.3.0`. |
+| `OPEN_PACKS_RELEASE` | the latest release | The Open Packs release whose registration index the Register page lists, such as `v0.6.0`. With `service-v0.1.0-rc.10`, use `v0.4.0`. |
 | `OPEN_PACKS_INDEX_URL` | — | An https URL of a registration index, instead of a release. |
 | `OPEN_PACKS_INDEX_FILE` | — | A local registration index file, for example one built from an unreleased Open Packs commit. |
 | `OPEN_PACKS_ASSET_BASE_URL` | the index's release | Where the archives the index names are published. |
