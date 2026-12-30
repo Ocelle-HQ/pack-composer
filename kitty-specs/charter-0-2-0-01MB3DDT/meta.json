@@ -1,6 +1,8 @@
 {
+  "accept_commit": "155897495bd755b6b972e57482e8f9515540927d",
   "acceptance_history": [
     {
+      "accept_commit": "155897495bd755b6b972e57482e8f9515540927d",
       "acceptance_mode": "pr",
       "accepted_at": "2026-12-30T12:50:53.823452+00:00",
       "accepted_by": "claude",
