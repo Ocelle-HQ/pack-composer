@@ -28,13 +28,13 @@ import type {
 } from '../data-access/charter.models';
 import { ok, refused, type Result } from '../data-access/result';
 
-/** Fixtures shaped like the answers of a running Charter 0.2.0-rc.10. */
+/** Fixtures shaped like the answers of a running Charter 0.2.0. */
 export const FIXTURES = {
   host: { charterUrl: 'http://127.0.0.1:18080', tokenConfigured: true, tokenSource: 'CHARTER_TOKEN_FILE' } as HostInfo,
   info: {
-    serviceVersion: '0.1.0-rc.10',
-    contractVersion: '0.2.0-rc.10',
-    packsContractVersion: '0.1.0-rc.5',
+    serviceVersion: '0.2.0',
+    contractVersion: '0.2.0',
+    packsContractVersion: '0.2.0',
     packSchemaVersions: [{ schema: 'pack-descriptor', schemaVersion: '2.0' }],
   } as ServiceInfo,
   offering: {

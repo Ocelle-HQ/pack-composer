@@ -49,7 +49,8 @@ What it does today:
 - Read access to GitHub Packages for `@open-kitty/design`, the Open Kitty design tokens and typefaces: a GitHub token
   with `read:packages` in your user `~/.npmrc` as `//npm.pkg.github.com/:_authToken=<token>`, together with
   `@open-kitty:registry=https://npm.pkg.github.com`.
-- A running Charter service, `service-v0.1.0-rc.10` or the release this interface names on its connection page.
+- A running Charter service: release `v0.2.0`, the version this interface names on its connection page. It also works
+  with `service-v0.1.0-rc.10`; the connection page then says that this interface was written for `0.2.0`.
   Running Charter needs Java 25; Charter's guide
   [Run the service](https://github.com/open-kitty/spec-kitty-charter/blob/main/docs/guides/run-the-service.md)
   covers getting it, its token and its packs.
@@ -62,7 +63,7 @@ From a working directory of your choice, with the jar and its checksum checked a
 
 ```bash
 (umask 077 && openssl rand -hex 32 > charter.token)
-CHARTER_TOKEN="$(cat charter.token)" java -jar spec-kitty-charter-service-0.1.0-rc.10.jar \
+CHARTER_TOKEN="$(cat charter.token)" java -jar spec-kitty-charter-service-0.2.0.jar \
   --configRootLocation="$PWD/charter" --server.port=18080
 ```
 
