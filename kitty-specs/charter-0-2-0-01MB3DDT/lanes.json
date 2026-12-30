@@ -8,7 +8,8 @@
     {
       "lane_id": "lane-planning",
       "wp_ids": [
-        "WP01"
+        "WP01",
+        "WP02"
       ],
       "write_scope": [
         "README.md",
@@ -22,6 +23,7 @@
         "web-ui/src/app/features/charter/organisms/artifact-body.ts",
         "web-ui/src/app/features/charter/organisms/effective-table.spec.ts",
         "web-ui/src/app/features/charter/organisms/effective-table.ts",
+        "web-ui/src/app/features/charter/organisms/mission-type-definition.ts",
         "web-ui/src/app/features/charter/pages/artifact.page.ts",
         "web-ui/src/app/features/charter/pages/connection-version.spec.ts",
         "web-ui/src/app/features/charter/pages/item-page.spec.ts",
@@ -32,7 +34,7 @@
       "parallel_group": 0
     }
   ],
-  "computed_at": "2026-12-30T12:17:10.925647+00:00",
+  "computed_at": "2026-12-30T12:39:40.981124+00:00",
   "computed_from": "dependency_graph+ownership",
   "planning_artifact_wps": [],
   "planning_commit_sha": "05570281678f66da177640c9457c80e30075cb44"
