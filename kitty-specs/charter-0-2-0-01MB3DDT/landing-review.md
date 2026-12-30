@@ -10,7 +10,9 @@ A fresh reviewer read the five product commits and the record as a maintainer wo
 
 The reviewer also ran the tests and the build at each of the five commits, and reverted the last one: it leaves the tree of the fourth.
 
-Older, and left alone: the empty rows of a mission type with rc.10 and of an asset (`claude/mission-type-page` repairs them); `suggestion`, `satisfiedBy` and other facts of a standing that no page shows; the example `v0.3.0` for `OPEN_PACKS_RELEASE` in README, a release from before the pack schema that 0.2.0 asks for; the name of the theme button and the contrast in the light list.
+Older, and left alone: the empty rows of a mission type with rc.10 and of an asset (`claude/mission-type-page` repairs them); `suggestion`, `satisfiedBy` and other facts of a standing that no page shows; the name of the theme button and the contrast in the light list.
+
+The reviewer also found that README's example `v0.3.0` for `OPEN_PACKS_RELEASE` is a release 0.2.0 refuses. The operator asked for that repair in this mission: `research/readme-run.md` shows it before and after.
 
 ## Merged with the open branches
 
