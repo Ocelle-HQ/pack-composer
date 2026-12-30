@@ -1,5 +1,5 @@
 import { Component, effect, inject, input, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 
@@ -31,6 +31,7 @@ import { ActivationState, type ActivationIntent } from '../state';
     SkippedReportView,
     StructuredValue,
     TensionsReportView,
+    RouterLink,
     HlmButtonImports,
     HlmTabsImports,
   ],
@@ -50,6 +51,7 @@ import { ActivationState, type ActivationIntent } from '../state';
         }
       </div>
       <div class="flex gap-2">
+        <a hlmBtn variant="outline" size="sm" [routerLink]="['/activations', activationId(), 'relations']">Relations</a>
         <button hlmBtn variant="outline" size="sm" type="button" (click)="state.reloadAll()">Read again</button>
         <button hlmBtn variant="destructive" size="sm" type="button" [disabled]="!state.canWrite()" (click)="confirmDelete.set(true)">Delete</button>
       </div>

@@ -21,12 +21,16 @@ What it does today:
 
 - **Connect**: which Charter answers, its service and contract versions, and whether the host holds a token.
 - **Browse the offering**: the packs Charter holds, in its order, with their registration state and dependencies, and
-  the pack closures Charter refuses.
+  the pack closures Charter refuses. The packs can also be shown as a picture of which pack depends on which. A chosen
+  pack names the dependencies it declares and the packs that declare it.
 - **Browse a pack**: its artefacts by kind (directives, tactics, agent profiles, skills, mission types and the rest),
   its presets and its document; an artefact's body and references; a mission type's steps and lifecycle, in the order
   Charter gives them.
 - **Inspect activations**: the effective set, with each artefact's state, reason, pack, requirement, policy and
   enforcement; the activation's packs, tensions, skipped report and stored document.
+- **Follow relations**: for each artefact or mission step in force, what points at it and what it points at, with
+  Charter's word for each relation. Tensions come with their reason and with what reconciles them, as far as Charter
+  names it. Start from an activation, from an artefact, or from a list that is searched by id or by a directive's title.
 - **Administer activations**: create one over packs from the offering; change the packs it builds on; select,
   unselect, exclude and reactivate artefacts; apply a pack's preset (with Charter's `force` and `replace` options);
   delete it. Every write names the revision the page read (`If-Match`). A stale revision is refused by Charter and
@@ -137,7 +141,8 @@ Start the host as above, then run `npm start` in `web-ui`. The development serve
 forwards `/api/charter` and `/host` to the host on port 4310.
 
 Tests: `npm test` in `web-ui` (Vitest) and `npm test` in `host` (Node's test runner). `npm run test:a11y` in `web-ui`
-checks every page and tab with axe in a browser, in light and dark, without a Charter;
+checks every page and tab with axe in a browser, in light and dark, without a Charter, and more closely the relations
+and the picture of the packs;
 [docs/architecture.md](docs/architecture.md) says what it covers.
 
 ## Notes
@@ -148,6 +153,8 @@ checks every page and tab with axe in a browser, in light and dark, without a Ch
 
 ## Licence
 
-Everything in this repository is [MIT](LICENSE) except the README banner (`.github/assets/readme-banner.png`). Its
-illustration is © the Open Kitty contributors, all rights reserved, for Open Kitty's own repositories and site, with no
-reuse licence. The shield in it is the Open Kitty shield, by the Open Kitty contributors, CC BY 4.0.
+Everything in this repository is [MIT](LICENSE) except two things. The icons of the kinds are from Lucide and Feather;
+[web-ui/THIRD-PARTY-NOTICES.md](web-ui/THIRD-PARTY-NOTICES.md) holds their licences. The other is the README banner
+(`.github/assets/readme-banner.png`). Its illustration is © the Open Kitty contributors, all rights reserved, for Open
+Kitty's own repositories and site, with no reuse licence. The shield in it is the Open Kitty shield, by the Open Kitty
+contributors, CC BY 4.0.
