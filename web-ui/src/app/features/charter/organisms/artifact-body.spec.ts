@@ -25,7 +25,7 @@ const LIFECYCLE = {
   ],
   transitions: [
     { from: 'planned', to: 'doing', event: 'claim', guards: [guard('step_enhancement', 'flow-gate', 'gate')], actions: [] },
-    { from: 'doing', to: 'done', event: 'next', guards: [guard('lifecycle', 'flow-base', 'wp'), guard('mission_type', 'flow-base', 'flow')], actions: [] },
+    { from: 'doing', to: 'done', event: 'next', guards: [guard('lifecycle', 'flow-base', 'wp'), { ...guard('mission_type', 'flow-base', 'flow'), blocking: false, config: '{"carrier":"notes.yaml"}' }], actions: [] },
     { from: 'planned', to: 'dropped', event: 'drop', guards: [], actions: [] },
   ],
 };
@@ -78,6 +78,7 @@ describe('The body of an item', () => {
     const text = el.querySelector('[aria-labelledby="mt-lifecycle-heading"]')?.textContent?.replace(/\s+/g, ' ');
     // A state with its outcome, and an edge with its guard and where that comes from.
     expect(text).toMatch(/Id ?done ?Title ?Done ?Terminal ?true ?Outcome ?complete/);
+    expect(text).toContain('notes.yaml');
     expect(text).toMatch(/From ?planned ?To ?doing ?Event ?claim ?Guards ?Guard ?review-ready.*?Kind ?step_enhancement ?Pack ?flow-gate ?Id ?gate/);
   });
 
@@ -85,11 +86,6 @@ describe('The body of an item', () => {
     const el = render(MISSION_TYPE);
     expect(headingsOf(el)).not.toContain('Lifecycle');
     expect(el.textContent).toContain("Charter's answer names no lifecycle for this mission type.");
-  });
-
-  it('gives the page its title, or its name where the kind has no title', () => {
-    expect(titleOf(DIRECTIVE)).toBe('Guard the gate');
-    expect(titleOf(PROFILE)).toBe('Java Jenny');
   });
 
   it('comes first, and what the kind does not name follows it', () => {
@@ -151,5 +147,10 @@ describe('The body of an item', () => {
     expect(headingsOf(el)).toEqual(['Content']);
     expect(el.textContent).toContain('Mind the gap.');
     expect(el.textContent).toContain('Platform 9');
+  });
+
+  it('gives the page its title, or its name where the kind has no title', () => {
+    expect(titleOf(DIRECTIVE)).toBe('Guard the gate');
+    expect(titleOf(PROFILE)).toBe('Java Jenny');
   });
 });
