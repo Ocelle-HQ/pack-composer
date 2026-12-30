@@ -1,8 +1,8 @@
-# Red proof of WP01
+# Red proof
 
 Each test was run on the unfixed code of its commit, or, for a guard, on the repaired code with one break. The messages are copied from the runs; `…` is the runner's own shortening. Where it hides the difference, that follows after the arrow (`+` received too much, `-` missing).
 
-At each of the four commits the whole web suite and the build pass, without a budget warning: 114, 115, 129 and 131 tests. The base has 101. The 20 host tests pass at the end.
+At each of the four commits the whole web suite and the build pass, without a budget warning: 114, 115, 129 and 131 tests. The base has 101. With the two commits of WP02 it is 133 and 135. The 20 host tests pass at the end.
 
 ## 1. How an item stands: `data-access/effective-standing.spec.ts`, `pages/item-page.spec.ts`
 
@@ -88,3 +88,26 @@ Unfixed: the constant names 0.2.0-rc.10.
 `app.spec.ts` stated the old version: "renders the shell with its navigation and the connection page" expects the header to name the version the stand-in answers. The stand-in now answers as 0.2.0, so the test names that. Before the change: `expected ' Pack Composer ConnectionOfferingActi…' to contain 'Charter 0.2.0-rc.10'`.
 
 Three other places name rc.10 in a value of their own and need no change: `charter-http.adapter.spec.ts` and two lines of `host/test/host.test.mjs`. They prove that the version is passed on, whatever it is.
+
+## 5. The lifecycle (WP02): `organisms/artifact-body.spec.ts`
+
+Unfixed: `artifact-body.ts` and `mission-type-definition.ts` as WP01 left them. The test data has the members and values that the contract's scenario `effective-mission-type-definition` at v0.2.0 gives.
+
+| Test | Message |
+|---|---|
+| has the lifecycle a mission type references laid out once, below its steps | `expected [ …(2) ] to deeply equal [ …(3) ]` → `- "Lifecycle"` |
+
+| Guard | Break | Message |
+|---|---|---|
+| says that Charter names no lifecycle when a mission type references none | the section is always there | `expected [ …(3) ] to not include 'Lifecycle'` |
+
+## 6. What the review of WP01 found unheld (WP02)
+
+The code was right, so each is proved by a break.
+
+| Test | Break | Message |
+|---|---|---|
+| renders the shell with its navigation and the connection page (`app.spec.ts`) | the stand-in answers `0.2.0-rc.10` | `expected ' Pack Composer ConnectionOfferingActi…' to match /Charter 0\.2\.0(?![-.\d])/` |
+| page in its pack: has the title and the body of the kind that was asked for from the stand-in, … (`item-page.spec.ts`) | the stand-in's body is `directive` for every kind | `expected 'generic-agent' to be 'Architectural Integrity'` |
+| the same | the stand-in leaves `completeness` out | `expected { kind: 'ok', data: { …(4) }, …(2) } to match object { data: { completeness: 'complete' } }` |
+| gives the page its title, or its name where the kind has no title (`artifact-body.spec.ts`) | the title is never taken from `name` | `expected null to be 'Java Jenny'` |

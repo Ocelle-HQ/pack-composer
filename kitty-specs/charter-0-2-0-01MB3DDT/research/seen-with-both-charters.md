@@ -12,7 +12,9 @@ The whole list of one activation on `general-purpose` was loaded, each name comp
 | 0.2.0, finished | 451 | 306 | 306 | 11 of 11 |
 | rc.10, finished | 445 | 300 | 300 | 10 of 10 (its packs have no skill) |
 
-An asset is in no list; by its address it opens with both. With 0.2.0 an item is read in one request, and a second one for its body where the activation answers one. With rc.10 one more request is refused first.
+An asset is in no list; by its address it opens with both. With 0.2.0 it takes one request to read how an item stands (two for an asset) and one for its body, from the activation or from the pack. With rc.10 one more request is refused first.
+
+An item that is not there is named: a missing directive, an activation that is not stored and a missing asset end in Charter's `artifact_not_found` or `activation_not_found` with both. Unchanged, 0.2.0's answer was a bare "Not Found" for the first two.
 
 With a token that holds `activation:read` alone, both show how a directive, a glossary and an asset stand and say `403 scope_missing` for the text; a mission type and a profile are shown whole.
 
@@ -27,9 +29,13 @@ axe on eight pages, light and dark, with 0.2.0: no new violation. "page-has-head
 | Page overflow in px | before | finished |
 |---|---|---|
 | at 320 px, every page | 266 | 266 |
-| text at 200%, a mission type | 890 | 602 |
+| text at 200%, a mission type | 890 | 333 |
 | text at 200%, every other page | 0 | 0 |
 
-The 266 px are the top bar's. The 602 px are the work package lifecycle that the packs of `v0.6.0` add to a mission type: the page does not find it by its name and shows it as deeply nested lists. With rc.10 and `v0.4.0`, which has none, the finished page has 0. That is the fault reported apart.
+The 266 px are the top bar's. The 333 px are the work package lifecycle that the packs of `v0.6.0` add to a mission type. Its guards stand five levels deep in the generic display, whose columns keep a least width. With rc.10 and `v0.4.0`, which has none, the finished page has 0. That is reported apart.
 
 Pictures before and after are in `design/`; the list shows the kind `directive`.
+
+## The lifecycle
+
+`software-dev` of the pack `foundation`, in the pack and under the activation, with 0.2.0: the lifecycle stands under "Lifecycle" with its nine states and every edge with its guards and their source, and nowhere else. "Charter's answer names no lifecycle" is not said. With rc.10 and its packs, which have none, it is said.
