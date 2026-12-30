@@ -92,3 +92,9 @@ web-ui/src/app/features/charter/
 - **Affected surfaces**: the files above
 - **Sequencing/depends-on**: none
 - **Risks**: an unanswered read taken for "not served"; a refusal about the item hidden by the second read; a changed fixture that breaks a spec of an open branch.
+
+## Added after the first package: the lifecycle (FR-009) and the review's five points
+
+- **Relevant requirements**: FR-009; FR-005, FR-007 and FR-008 for the review's points
+- `mission-type-definition.ts` and `artifact-body.ts` read `workPackageLifecycle`. What stands inside it goes on through the generic display, which shows every member by its own name. The members of a step that the component reads (`id`, `title`, `onDemand`, `transitions` with `event`, `to` and `guards`) were compared with the schemas at both tags: they are right.
+- One commit of its own, on top of the four. The review's points are test and wording changes to those four, and are folded into them on the branch that is handed over.

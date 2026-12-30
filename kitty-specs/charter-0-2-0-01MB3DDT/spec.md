@@ -98,6 +98,7 @@ A person connects to Charter 0.2.0. The connection page says that it is the vers
 | FR-006 | Say when an answer is not whole | As a person, I want to be told on an item's page when Charter calls its answer other than complete. | Medium | Open | [fix] | no |
 | FR-007 | Name the version | As a person, I want the connection page and README to name Charter 0.2.0. | Medium | Open | [fix] | no |
 | FR-008 | The stand-in answers as 0.2.0 | As a developer, I want the fixtures to follow the examples of the contract at v0.2.0, so that a page that ignores them fails its tests. | Medium | Open | [fix] | no |
+| FR-009 | Show the lifecycle | As a person, I want the lifecycle a mission type references shown under its heading, read from the member the contract names (`workPackageLifecycle`), and "names no lifecycle" said only when Charter answers none, so that nothing of a mission type of the 0.2.0 packs is lost. | High | Open | [fix] | no |
 
 ### Non-Functional Requirements
 
@@ -135,5 +136,5 @@ A person connects to Charter 0.2.0. The connection page says that it is the vers
 - A pack that Charter 0.2.0 leaves out of the offering because it cannot read it is shown on the offering page. The other pages that need it are repaired on open branches: claude/explorer-fixes (new activation), claude/refused-roots (packs of an activation), claude/18-registration-display (registration). Nothing of it is repeated here.
 - What an own read does not say is shown as an empty or a "no" row today: a mission type with rc.10, an asset with both. It stays so here; the open branch claude/mission-type-page repairs both.
 - FR-006 can be seen on one page only, an item in its pack. The contract says that answers under an activation are only ever complete today and may be partial in a later version. The views of an activation do not look at the member; that is a limit, told to the orchestrator.
-- The mission type's own lifecycle is not found by its page, with either version, because the page asks for a member of another name. That fault is older than 0.2.0 and is reported apart.
+- The page of a mission type asked for a lifecycle under a name that neither version's contract has. The fault is older than 0.2.0, but only the packs of 0.2.0 carry a lifecycle. It was added after the first package (FR-009), as a commit of its own that can be left out alone. What the page never showed of a step (`workPackageMoves`, `completesWhen`) is a new display and stays out.
 - Until the three branches named above are in, 0.2.0 is worse than rc.10 where a pack cannot be read: their pages leave it out without a word.
