@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { AppBreadcrumb } from '../../../ui';
@@ -68,11 +68,26 @@ export class NewActivationPage {
   protected readonly state = inject(NewActivationState);
   private readonly router = inject(Router);
   protected readonly activationId = signal('');
+  /** The activation Charter created, until the page goes to it. */
+  private readonly created = signal<string | null>(null);
+
+  constructor() {
+    // The effect ends with the page, so nobody is taken from another one. While
+    // another page is loading it waits, and goes on only if that one never came.
+    effect(() => {
+      const id = this.created();
+      if (id === null || this.router.currentNavigation()) return;
+      this.created.set(null);
+      this.state.busy.set(false);
+      void this.router.navigate(['/activations', id]);
+    });
+  }
 
   protected async create(packIds: string[]): Promise<void> {
     const result = await this.state.create(this.activationId(), packIds);
-    if (result.kind === 'ok') {
-      await this.router.navigate(['/activations', result.data.activationId]);
-    }
+    if (result.kind !== 'ok') return;
+    this.created.set(result.data.activationId);
+    // Until the page goes on, nothing says that it exists, so no second one can be created.
+    this.state.busy.set(true);
   }
 }

@@ -249,6 +249,11 @@ export class ActivationPage {
 
   constructor() {
     effect(() => this.state.select(this.activationId()));
+    // A confirmation is for the activation it was opened for.
+    effect(() => {
+      this.activationId();
+      this.confirmDelete.set(false);
+    });
     effect(() => {
       const target = this.deleteTarget();
       if (target && target.activationId !== this.state.unreadId()) this.confirmDelete.set(false);
@@ -263,17 +268,22 @@ export class ActivationPage {
   protected async deleteConfirmed(): Promise<void> {
     const target = this.deleteTarget();
     if (!target) return this.act({ type: 'delete' });
-    await this.leaveIfDeleted(await this.state.deleteListed(target));
+    await this.leaveIfDeleted(this.state.deleteListed(target));
   }
 
   protected async act(intent: ActivationIntent): Promise<void> {
-    await this.leaveIfDeleted(await this.state.perform(intent));
+    await this.leaveIfDeleted(this.state.perform(intent));
   }
 
-  private async leaveIfDeleted(outcome: ActivationOutcome | null): Promise<void> {
-    if (outcome?.kind === 'changed' && outcome.deleted) {
-      await this.router.navigate(['/activations']);
-    }
+  /**
+   * Goes to the list after a done delete, unless the person has gone on to another activation or is on their way to
+   * another page. The address says so before the state does, which follows when the page is drawn.
+   */
+  private async leaveIfDeleted(answer: Promise<ActivationOutcome | null>): Promise<void> {
+    const id = this.activationId();
+    const outcome = await answer;
+    if (outcome?.kind !== 'changed' || !outcome.deleted) return;
+    if (id === this.activationId() && !this.router.currentNavigation()) await this.router.navigate(['/activations']);
   }
 
   protected rereadAfterStale(): void {

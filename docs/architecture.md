@@ -97,7 +97,10 @@ Rules the code keeps:
   person reads the page again, the packs on offer are read too. A choice that is not saved stays, also when a read
   fails; only when the stored packs changed does it start again from them, and the page says so. A write names the
   entity tag the page last read (`If-Match`; a create under a chosen id sends `If-None-Match: *`). After a write the
-  page reads again; a `412` is reported as stale and never retried. The page offers select or unselect, exclude or
+  page reads again what it may have changed; a `412` is reported as stale and never retried. An answer is told only on
+  the page of the activation it is about, and only that one is read again. If the page shows another activation by
+  then, it keeps the answer until it shows the right one again; once the page is left, the answer is lost. A done
+  delete or create leads only a person who is still there to the next page. The page offers select or unselect, exclude or
   reactivate, by what the stored document lists; it does not predict whether Charter will allow it.
 - **Registration names a precondition too.** The page reads the offering, then each pack it lists and the pack each
   refused closure starts from (the offering names a held pack whose closure Charter refuses only there; an entry
