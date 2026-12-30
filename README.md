@@ -49,7 +49,9 @@ What it does today:
 - Read access to GitHub Packages for `@open-kitty/design`, the Open Kitty design tokens and typefaces: a GitHub token
   with `read:packages` in your user `~/.npmrc` as `//npm.pkg.github.com/:_authToken=<token>`, together with
   `@open-kitty:registry=https://npm.pkg.github.com`.
-- A running Charter service, `service-v0.1.0-rc.10` or the release this interface names on its connection page.
+- A running Charter service: release `v0.2.0`, the version this interface names on its connection page. It also works
+  with `service-v0.1.0-rc.10` and the packs of Open Packs `v0.4.0`; the connection page then says that this interface
+  was written for `0.2.0`.
   Running Charter needs Java 25; Charter's guide
   [Run the service](https://github.com/open-kitty/spec-kitty-charter/blob/main/docs/guides/run-the-service.md)
   covers getting it, its token and its packs.
@@ -62,7 +64,7 @@ From a working directory of your choice, with the jar and its checksum checked a
 
 ```bash
 (umask 077 && openssl rand -hex 32 > charter.token)
-CHARTER_TOKEN="$(cat charter.token)" java -jar spec-kitty-charter-service-0.1.0-rc.10.jar \
+CHARTER_TOKEN="$(cat charter.token)" java -jar spec-kitty-charter-service-0.2.0.jar \
   --configRootLocation="$PWD/charter" --server.port=18080
 ```
 
@@ -97,7 +99,7 @@ The host reads:
 | `PACK_COMPOSER_PORT` | `4310` | The port the host listens on. |
 | `PACK_COMPOSER_HOST` | `127.0.0.1` | The loopback address the host listens on (`127.0.0.1`, `::1` or `localhost`). |
 | `PACK_COMPOSER_STATIC` | `web-ui/dist/web-ui/browser` | The built web UI to serve. |
-| `OPEN_PACKS_RELEASE` | the latest release | The Open Packs release whose registration index the Register page lists, such as `v0.3.0`. |
+| `OPEN_PACKS_RELEASE` | the latest release | The Open Packs release whose registration index the Register page lists, such as `v0.6.0`. With `service-v0.1.0-rc.10`, use `v0.4.0`. |
 | `OPEN_PACKS_INDEX_URL` | — | An https URL of a registration index, instead of a release. |
 | `OPEN_PACKS_INDEX_FILE` | — | A local registration index file, for example one built from an unreleased Open Packs commit. |
 | `OPEN_PACKS_ASSET_BASE_URL` | the index's release | Where the archives the index names are published. |

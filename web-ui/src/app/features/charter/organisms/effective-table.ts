@@ -13,6 +13,10 @@ export type ArtifactIntent = { type: 'select' | 'unselect' | 'exclude' | 'reacti
  * in force (state), why (reason), the pack it comes from, whether it is
  * required, its policy and its enforcement. Provenance is Charter's.
  *
+ * An artefact's name is a link, underlined at rest, only when Charter's answer
+ * for it links how it stands under the activation (`meta`) or its read there
+ * (`effective-artifact`); otherwise it is plain text.
+ *
  * When editable, each row offers to select or unselect, and to exclude or
  * reactivate, by what the stored document lists; whether the write is allowed
  * is Charter's to say.
@@ -45,10 +49,14 @@ export type ArtifactIntent = { type: 'select' | 'unselect' | 'exclude' | 'reacti
             <tr hlmTr>
               <td hlmTd class="font-mono text-xs">{{ a.kind }}</td>
               <td hlmTd>
-                <a
-                  [routerLink]="['/activations', activationId(), a.kind, a.artifactId]"
-                  class="font-mono text-sm underline-offset-4 hover:underline"
-                >{{ a.artifactId }}</a>
+                @if (a._links?.['meta'] || a._links?.['effective-artifact']) {
+                  <a
+                    [routerLink]="['/activations', activationId(), a.kind, a.artifactId]"
+                    class="font-mono text-sm underline underline-offset-4"
+                  >{{ a.artifactId }}</a>
+                } @else {
+                  <span class="font-mono text-sm">{{ a.artifactId }}</span>
+                }
               </td>
               <td hlmTd>
                 <a [routerLink]="['/packs', a.packId]" class="font-mono text-xs underline-offset-4 hover:underline">{{ a.packId }}</a>
