@@ -17,7 +17,7 @@ Three places take something of rc.10 for granted: the address of an item's stand
 **Project Type**: web
 **Performance Goals**: no further request with 0.2.0, except for an asset; one more per item page with rc.10
 **Constraints**: small edits beside lines that open branches change; new tests in files whose names no open branch uses
-**Scale/Scope**: 6 product files, 2 documents, 4 new spec files
+**Scale/Scope**: 7 product files, 2 documents, 4 new spec files
 
 ## Charter Check
 
@@ -36,10 +36,10 @@ No violations.
 
 | Part | Change | Not chosen |
 |---|---|---|
-| `charter-http.adapter.ts`, `effectiveArtifact` | ask `…/meta`. When it is refused with `404` and no code, or with `kind_not_found`, ask the item's own address, as today. When that is refused without a code too, give back the refusal that has one | the version of `GET /info`: C-001, and it says nothing of assets. A list of the kinds with an own read: C-001. Reading the item's row in the list for its links: the list has pages and no filter by id. A second method of the port: the state would then know Charter's addresses |
+| `charter-http.adapter.ts`, `effectiveArtifact` | ask `…/meta`. When it is refused with `404` and no code, or with `kind_not_found`, ask the item's own address, as today. Its refusal is given back, unless it is a `404` without a code as well: then the first | the version of `GET /info`: C-001, and it says nothing of assets. A list of the kinds with an own read: C-001. Reading the item's row in the list for its links: the list has pages and no filter by id. A second method of the port: the state would then know Charter's addresses |
 | `state/activation.state.ts`, the body | unchanged: own read for agent profile, skill and mission type, else the pack's | following the `effective-artifact` link for glossary and routing catalog too: their pages would change with rc.10; listed in the inventory |
 | `effective-table.ts` | link when the item links `meta` or `effective-artifact` | `meta` alone: with rc.10 no name would be a link |
-| `artifact-body.ts` | `completeness` is one of the members that are no body, in the detection and in what is shown. A word other than `complete` is said in one line above the body: "Charter calls this answer partial, not complete." | showing `complete` on every page: it says nothing. Finding the body by the kind's name: the page of an agent profile would change with rc.10 |
+| `artifact-body.ts` | the body is the member the kind names (`agent_profile` → `agentProfile`), as the contract defines the envelope. Members beside it that the page does not know are shown after it, under "Also in Charter's answer", without those the page's header shows (the standing). The page's title comes from the same member (`artifact.page.ts`, `titleOf`). So a further new member breaks nothing. `completeness` is known: a word other than `complete` is said in one line above the body: "Charter calls this answer partial, not complete." | showing `complete` on every page: it says nothing. Only adding `completeness` to the members that are no body: the next new member would break every page again |
 | `charter.models.ts` | `completeness` on the envelope; the pinned version | |
 | `README.md`, `docs/architecture.md` | version, jar and tag; the rule for an item's two reads; the sentence on links | |
 | Fixture port | items link `meta`, and `effective-artifact` only where 0.2.0 does; the envelope and the offering carry `completeness`; the versions | |
@@ -76,6 +76,7 @@ web-ui/src/app/features/charter/
 ├── organisms/artifact-body.spec.ts          # new
 ├── organisms/effective-table.ts
 ├── organisms/effective-table.spec.ts        # states the old link; changed
+├── pages/artifact.page.ts
 ├── pages/item-page.spec.ts                  # new
 ├── pages/connection-version.spec.ts         # new
 └── testing/fixture-charter-port.ts

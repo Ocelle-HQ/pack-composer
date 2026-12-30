@@ -35,8 +35,8 @@ A person follows a directive in an activation. They see whether it is in force a
 2. **Given** Charter 0.2.0, **When** a mission type in an activation is opened, **Then** its state, reason, required and policy are shown, with its steps as they are in force under the activation.
 3. **Given** Charter 0.2.0, which has no standing for an asset, **When** an asset is opened, **Then** what its own read answers is shown, as before.
 4. **Given** Charter rc.10, which has no `/meta`, **When** an item is opened, **Then** what its own read answers is shown, as before.
-5. **Given** an item that no pack holds, or an activation that is not stored, **When** it is opened, **Then** Charter's refusal is shown with its code, and no second read is made.
-6. **Given** a kind Charter has no read for, **When** its address is opened, **Then** the refusal shown is the one that carries Charter's code, with either version.
+5. **Given** an item that no pack holds, or an activation that is not stored, **When** it is opened, **Then** Charter's refusal that names it is shown: with 0.2.0 and a kind with a standing after one read, with rc.10 and for an asset after two.
+6. **Given** a kind Charter has no read for, **When** its address is opened, **Then** Charter's `kind_not_found` is shown, with either version.
 7. **Given** a token without `offering:read`, **When** a directive is opened, **Then** its standing is shown, and for the text Charter's refusal, which names the scope.
 
 ### User Story 2 - A name is a link when its item can be opened (Priority: P1)
@@ -54,9 +54,9 @@ A person looks through what is in force. The names of directives, tactics and th
 
 ### User Story 3 - An item's text looks as it did (Priority: P1)
 
-A person opens a mission type and sees its steps and its lifecycle laid out. They open a directive and see it under its own heading.
+A person opens a mission type and sees its steps laid out. They open a directive and see it under its own heading.
 
-**Why this priority**: with 0.2.0 every page of an item loses its layout, in packs as well.
+**Why this priority**: with 0.2.0 every page of an item in its pack, and most under an activation, lose heading or layout.
 
 **Independent Test**: show the same body with and without `completeness: complete`; the pages are alike.
 
@@ -64,6 +64,8 @@ A person opens a mission type and sees its steps and its lifecycle laid out. The
 
 1. **Given** an answer with `completeness: complete`, **When** the item is shown, **Then** heading, layout and content are those of the same answer without the member.
 2. **Given** an answer whose completeness is another word, **When** the item is shown, **Then** the page says above the body, with Charter's word, that the answer is not complete, and everything Charter did answer is shown, its diagnostics among it.
+3. **Given** an answer with a member nobody knows yet, wherever it stands, **When** the item is shown, **Then** the page's title and the body's heading and layout stay, and the new member is shown after the body.
+4. **Given** an answer without the member that its kind names, **When** the item is shown, **Then** all of the answer is shown.
 
 ### User Story 4 - The interface names the version it is for (Priority: P2)
 
@@ -90,9 +92,9 @@ A person connects to Charter 0.2.0. The connection page says that it is the vers
 |----|-------|------------|----------|--------|----------|-----------------|
 | FR-001 | Read the standing | As a person, I want an item's page to show its standing as Charter 0.2.0 answers it at `/meta`, so that every item can be opened. | High | Open | [fix] | no |
 | FR-002 | Fall back to the own read | As a person, I want the item's own read asked when, and only when, Charter answers that it serves no such standing (`404` without a code, or `kind_not_found`), so that assets and rc.10 keep working. | High | Open | [fix] | no |
-| FR-003 | Show the refusal that says more | As a person, I want the refusal with Charter's code when both reads are refused. | Medium | Open | [fix] | no |
+| FR-003 | Show the refusal that says more | As a person, I want the own read's refusal when both reads are refused, unless that read is not served either (`404` without a code): then the first one. | Medium | Open | [fix] | no |
 | FR-004 | Link what can be opened | As a person, I want a name to be a link when its item links `meta` or `effective-artifact`, and only then. | High | Open | [fix] | no |
-| FR-005 | Completeness is no body | As a person, I want an item laid out by its kind, whether or not the answer carries its completeness. | High | Open | [fix] | no |
+| FR-005 | The kind names the body | As a person, I want an item laid out by its kind, whatever else the answer carries: the contract says that the kind names the one member that is the body. What else Charter answers is shown after it, except what the page's header shows already. | High | Open | [fix] | no |
 | FR-006 | Say when an answer is not whole | As a person, I want to be told on an item's page when Charter calls its answer other than complete. | Medium | Open | [fix] | no |
 | FR-007 | Name the version | As a person, I want the connection page and README to name Charter 0.2.0. | Medium | Open | [fix] | no |
 | FR-008 | The stand-in answers as 0.2.0 | As a developer, I want the fixtures to follow the examples of the contract at v0.2.0, so that a page that ignores them fails its tests. | Medium | Open | [fix] | no |
@@ -123,12 +125,15 @@ A person connects to Charter 0.2.0. The connection page says that it is the vers
 
 - **SC-001**: With 0.2.0, 11 of the 11 kinds with a standing can be opened under an activation (5 today), and the asset as before. — [fix] · no-op passable: no
 - **SC-002**: With 0.2.0, every name in an activation's list whose item Charter can show is a link, and none of the others. — [fix] · no-op passable: no
-- **SC-003**: With 0.2.0, a mission type shows its steps and lifecycle in its pack and under an activation (0 of 2 today). — [fix] · no-op passable: no
-- **SC-004**: With rc.10, the pages of an item show what they show today. — [ratchet] · no-op passable: yes, paired with SC-001
+- **SC-003**: With 0.2.0, a mission type shows its steps laid out in its pack and under an activation (0 of 2 today). — [fix] · no-op passable: no
+- **SC-004**: With rc.10, the pages of an item show everything they show today; where an answer holds more than the body (an agent profile, a skill), the body now has its own heading and the rest follows. — [ratchet] · no-op passable: yes, paired with SC-001
 
 ## Assumptions
 
 - rc.10 keeps working beside 0.2.0, because the same rule serves both. Asked in the inventory, question 1; one more request per item page with rc.10 is the price.
 - Without `offering:read` a person sees what they see today (question 2).
 - A pack that Charter 0.2.0 leaves out of the offering because it cannot read it is shown on the offering page. The other pages that need it are repaired on open branches: claude/explorer-fixes (new activation), claude/refused-roots (packs of an activation), claude/18-registration-display (registration). Nothing of it is repeated here.
-- With rc.10 a mission type's empty rows stay as they are; the open branch claude/mission-type-page repairs them.
+- What an own read does not say is shown as an empty or a "no" row today: a mission type with rc.10, an asset with both. It stays so here; the open branch claude/mission-type-page repairs both.
+- FR-006 can be seen on one page only, an item in its pack. The contract says that answers under an activation are only ever complete today and may be partial in a later version. The views of an activation do not look at the member; that is a limit, told to the orchestrator.
+- The mission type's own lifecycle is not found by its page, with either version, because the page asks for a member of another name. That fault is older than 0.2.0 and is reported apart.
+- Until the three branches named above are in, 0.2.0 is worse than rc.10 where a pack cannot be read: their pages leave it out without a word.
