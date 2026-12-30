@@ -1,7 +1,7 @@
 {
-  "event_count": 6,
-  "last_event_id": "01MB3FB19QD09B8M19XT15QHYX",
-  "materialized_at": "2026-12-30T12:38:28.919498+00:00",
+  "event_count": 7,
+  "last_event_id": "01MB3FD6PEDAPNJGC5JNDT90HP",
+  "materialized_at": "2026-12-30T12:39:39.983004+00:00",
   "mission_number": "",
   "mission_slug": "charter-0-2-0-01MB3DDT",
   "mission_type": "software-dev",
@@ -15,7 +15,7 @@
     "for_review": 0,
     "in_progress": 0,
     "in_review": 0,
-    "planned": 0
+    "planned": 1
   },
   "work_packages": {
     "WP01": {
@@ -50,6 +50,13 @@
         "T004": "done",
         "T005": "done"
       }
+    },
+    "WP02": {
+      "actor": "finalize-tasks",
+      "force_count": 0,
+      "lane": "planned",
+      "last_event_id": "01MB3FD6PEDAPNJGC5JNDT90HP",
+      "last_transition_at": "2026-12-30T12:39:39.983004+00:00"
     }
   }
 }
