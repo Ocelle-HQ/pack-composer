@@ -20,13 +20,13 @@ import { PackState } from '../state';
     }
     <app-charter-view-frame [view]="state.pack.view()" refusedContext="Charter refused to read this pack" (retry)="state.pack.reload()">
       @if (state.pack.view().data; as pack) {
-        <header class="flex flex-col gap-2">
+        <header class="flex flex-col gap-2 wrap-anywhere">
           <div class="flex flex-wrap items-baseline gap-3">
             <h1 class="font-mono text-2xl font-semibold tracking-tight">{{ pack.packId }}</h1>
             <span class="font-mono text-sm">{{ pack.version }}</span>
             <app-tone-badge [label]="pack.registrationState" [tone]="tone(pack.registrationState)" />
           </div>
-          <dl class="text-muted-foreground grid grid-cols-[max-content_1fr] gap-x-4 gap-y-0.5 text-xs">
+          <dl class="text-muted-foreground fact-list gap-y-0.5 text-xs">
             <dt>Name</dt><dd class="font-mono">{{ pack.name }}</dd>
             <dt>Descriptor pack id</dt><dd class="font-mono">{{ pack.descriptorPackId }}</dd>
             <dt>Revision</dt><dd class="font-mono break-all">{{ pack.revision }}</dd>

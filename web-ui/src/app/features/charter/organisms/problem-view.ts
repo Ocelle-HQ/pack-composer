@@ -14,7 +14,7 @@ import type { Problem } from '../data-access/charter.models';
   host: { class: 'block', '[attr.role]': "quiet() ? null : 'alert'" },
   template: `
     @let p = problem();
-    <div class="border-destructive/40 bg-destructive/5 flex flex-col gap-3 rounded-md border p-4">
+    <div class="border-destructive/40 bg-destructive/5 flex flex-col gap-3 rounded-md border p-4 wrap-anywhere">
       <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2 class="text-destructive text-sm font-semibold">{{ heading() }}</h2>
         <span class="text-muted-foreground font-mono text-xs">{{ p.status }}{{ p.code ? ' ' + p.code : '' }}</span>
@@ -75,6 +75,43 @@ import type { Problem } from '../data-access/charter.models';
         <p class="text-muted-foreground text-xs">Answered by the local host, not by Charter.</p>
       }
     </div>
+  `,
+  // Three columns of long codes need room. On a narrower page each violation is a block: pointer, code and detail
+  // below each other, each under its name. Screen readers take the names from the header row, which is out of sight.
+  styles: `
+    table {
+      overflow-wrap: break-word;
+    }
+    @container (width < 56rem) {
+      table,
+      tbody,
+      tr,
+      td {
+        display: block;
+        overflow-wrap: anywhere;
+      }
+      thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      td::before {
+        display: block;
+        color: var(--muted-foreground);
+        font-family: var(--font-sans);
+      }
+      td:nth-child(1)::before {
+        content: 'Pointer' / '';
+      }
+      td:nth-child(2)::before {
+        content: 'Code' / '';
+      }
+      td:nth-child(3)::before {
+        content: 'Detail' / '';
+      }
+    }
   `,
 })
 export class ProblemView {
