@@ -1,7 +1,7 @@
 {
-  "event_count": 10,
-  "last_event_id": "01MB3FM3HN26F5T8K5TSHQPQZ1",
-  "materialized_at": "2026-12-30T12:43:26.133969+00:00",
+  "event_count": 11,
+  "last_event_id": "01MB3FX4ZR64XHTBZP3J1X91SS",
+  "materialized_at": "2026-12-30T12:48:22.520835+00:00",
   "mission_number": "",
   "mission_slug": "charter-0-2-0-01MB3DDT",
   "mission_type": "software-dev",
@@ -12,9 +12,9 @@
     "canceled": 0,
     "claimed": 0,
     "done": 0,
-    "for_review": 1,
+    "for_review": 0,
     "in_progress": 0,
-    "in_review": 0,
+    "in_review": 1,
     "planned": 0
   },
   "work_packages": {
@@ -54,21 +54,21 @@
     "WP02": {
       "actor": "claude",
       "agent": "claude",
-      "agent_profile": "frontend-freddy",
+      "agent_profile": "reviewer-renata",
       "agent_profile_version": "1.0",
       "force_count": 0,
       "implementer_of_record": "claude",
-      "lane": "for_review",
-      "last_event_id": "01MB3FM3HN26F5T8K5TSHQPQZ1",
-      "last_transition_at": "2026-12-30T12:43:26.133969+00:00",
+      "lane": "in_review",
+      "last_event_id": "01MB3FX4ZR64XHTBZP3J1X91SS",
+      "last_transition_at": "2026-12-30T12:48:22.520835+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "9d1fcdab the lifecycle, 0fa8f010 the review's five points; 135 web tests, 20 host tests, build"
       ],
       "provider": "__resolved_provider_absent__",
-      "role": "implementer",
-      "shell_pid": 24391,
-      "shell_pid_created_at": "1798634406.07",
+      "role": "reviewer",
+      "shell_pid": 6976,
+      "shell_pid_created_at": "1798634899.56",
       "subtasks": {
         "T006": "done",
         "T007": "done"
