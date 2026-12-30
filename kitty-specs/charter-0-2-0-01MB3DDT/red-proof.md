@@ -2,7 +2,7 @@
 
 Each test was run on the unfixed code of its commit, or, for a guard, on the repaired code with one break. The messages are copied from the runs; `…` is the runner's own shortening. Where it hides the difference, that follows after the arrow (`+` received too much, `-` missing).
 
-At each of the four commits the whole web suite and the build pass, without a budget warning: 114, 115, 129 and 131 tests. The base has 101. With the two commits of WP02 it is 133 and 135. The 20 host tests pass at the end.
+At each of the four commits the whole web suite and the build pass, without a budget warning: 114, 115, 129 and 131 tests. The base has 101. With the two commits of WP02 it is 133 and 135. On the branch that is handed over, where the points of the reviews are folded into the commits they belong to and the lifecycle comes last, it is 114, 115, 131, 133 and 135. The 20 host tests pass at the end.
 
 ## 1. How an item stands: `data-access/effective-standing.spec.ts`, `pages/item-page.spec.ts`
 
