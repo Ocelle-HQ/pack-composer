@@ -11,6 +11,9 @@ requirement_refs:
 - FR-006
 - FR-007
 - FR-008
+planning_base_branch: claude/mission-charter-0-2-0
+merge_target_branch: claude/mission-charter-0-2-0
+branch_strategy: Planning artifacts for this mission were generated on claude/mission-charter-0-2-0. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into claude/mission-charter-0-2-0 unless the human explicitly redirects the landing branch.
 subtasks:
 - T001
 - T002
