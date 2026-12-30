@@ -2,7 +2,7 @@
   "mission_slug": "charter-0-2-0-01MB3DDT",
   "mission_number": "",
   "mission_type": "software-dev",
-  "overall_verdict": "pass",
+  "overall_verdict": "pending",
   "criteria": [
     {
       "criterion_id": "FR-001",
@@ -83,6 +83,16 @@
       "verified_by": "claude",
       "verified_at": "2026-12-30T12:49:52.086095+00:00",
       "notes": "Red proof or break: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "The lifecycle a mission type references is shown under its heading",
+      "proof_type": "automated_test",
+      "evidence": null,
+      "pass_fail": "pending",
+      "verified_by": null,
+      "verified_at": null,
+      "notes": ""
     }
   ],
   "negative_invariants": []

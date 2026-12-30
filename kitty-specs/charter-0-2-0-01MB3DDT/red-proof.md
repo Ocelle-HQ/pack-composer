@@ -107,7 +107,7 @@ The code was right, so each is proved by a break.
 
 | Test | Break | Message |
 |---|---|---|
-| renders the shell with its navigation and the connection page (`app.spec.ts`) | the stand-in answers `0.2.0-rc.10` | `expected ' Pack Composer ConnectionOfferingActi…' to match /Charter 0\.2\.0(?![-.\d])/` |
+| renders the shell with its navigation and the connection page (`app.spec.ts`) | the stand-in answers `0.2.0-rc.10` as its contract version | `expected ' Pack Composer ConnectionOfferingActi…' to match /Charter 0\.2\.0(?![-.\d])/` |
 | page in its pack: has the title and the body of the kind that was asked for from the stand-in, … (`item-page.spec.ts`) | the stand-in's body is `directive` for every kind | `expected 'generic-agent' to be 'Architectural Integrity'` |
 | the same | the stand-in leaves `completeness` out | `expected { kind: 'ok', data: { …(4) }, …(2) } to match object { data: { completeness: 'complete' } }` |
 | gives the page its title, or its name where the kind has no title (`artifact-body.spec.ts`) | the title is never taken from `name` | `expected null to be 'Java Jenny'` |
