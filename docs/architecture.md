@@ -99,7 +99,7 @@ Charter's.
 - No registry, activation store or conflict resolution of its own.
 - No multi-user authorisation: the host is for one local operator. Per-user authority is Charter's to decide.
 - No list of kinds that decides which names are links or what a Kind filter offers. An artefact's name in an
-  activation's list is a link only when Charter's answer for it carries the link to read it; the page it opens is Pack
+  activation's list is a link only when Charter's answer for it links `meta` or `effective-artifact`; the page it opens is Pack
   Composer's own. A pack's Kind filter offers only the kinds whose list Charter links. Both Kind filters show and send
   a kind's `artifactKind`, the word Charter's lists take, not its `kind`. How an item stands under an activation is
   read at its `/meta`; only when Charter answers that it serves none there (a `404` without a code, or

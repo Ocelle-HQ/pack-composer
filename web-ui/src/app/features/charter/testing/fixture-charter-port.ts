@@ -65,8 +65,8 @@ export const FIXTURES = {
     summary: { active: 1, inactive: 1 },
     pageInfo: { hasNextPage: true, nextPageCursor: 'c1', pageSize: 2 },
     items: [
-      { kind: 'directive', artifactId: 'DIRECTIVE_001', packId: 'foundation', state: 'active', reason: 'selected', required: false, policy: 'open', enforcement: 'required', _links: { 'effective-artifact': { href: '/api/v1/activations/my-project/artifacts/directive/DIRECTIVE_001' }, artifact: { href: '/api/v1/packs/foundation/artifacts/directive/DIRECTIVE_001' } } },
-      { kind: 'agent_profile', artifactId: 'generic-agent', packId: 'foundation', state: 'active', reason: 'locked', required: true, policy: 'locked', _links: { 'effective-artifact': { href: '/api/v1/activations/my-project/artifacts/agent_profile/generic-agent' }, artifact: { href: '/api/v1/packs/foundation/artifacts/agent_profile/generic-agent' } } },
+      { kind: 'directive', artifactId: 'DIRECTIVE_001', packId: 'foundation', state: 'active', reason: 'selected', required: false, policy: 'open', enforcement: 'required', _links: { meta: { href: '/api/v1/activations/my-project/artifacts/directive/DIRECTIVE_001/meta' }, artifact: { href: '/api/v1/packs/foundation/artifacts/directive/DIRECTIVE_001' } } },
+      { kind: 'agent_profile', artifactId: 'generic-agent', packId: 'foundation', state: 'active', reason: 'locked', required: true, policy: 'locked', _links: { meta: { href: '/api/v1/activations/my-project/artifacts/agent_profile/generic-agent/meta' }, 'effective-artifact': { href: '/api/v1/activations/my-project/artifacts/agent_profile/generic-agent' }, artifact: { href: '/api/v1/packs/foundation/artifacts/agent_profile/generic-agent' } } },
     ],
   } as EffectiveArtifactPage,
 };

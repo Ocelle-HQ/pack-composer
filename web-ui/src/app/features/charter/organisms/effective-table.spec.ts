@@ -12,7 +12,7 @@ import { EffectiveTable, type ArtifactIntent } from './effective-table';
 const DIRECTIVE: EffectiveArtifact = {
   kind: 'directive', artifactId: 'DIRECTIVE_001', packId: 'foundation', state: 'active', required: false, policy: 'open', reason: 'selected',
   _links: {
-    'effective-artifact': { href: '/api/v1/activations/my-project/artifacts/directive/DIRECTIVE_001' },
+    meta: { href: '/api/v1/activations/my-project/artifacts/directive/DIRECTIVE_001/meta' },
     artifact: { href: '/api/v1/packs/foundation/artifacts/directive/DIRECTIVE_001' },
   },
 };
@@ -51,7 +51,7 @@ describe('EffectiveTable, the name of an item', () => {
     expect(linksIn(row)).toEqual([{ text: 'architecture', href: '/packs/architecture' }]);
   });
 
-  // No kind of today's Charter answers so: it gives both links or none.
+  // No kind of today's Charter answers so: it links how the item stands beside the read in the pack, or nothing.
   it('is plain text when the links hold only the read in the pack', () => {
     const { artifact } = DIRECTIVE._links!;
     const [row] = rowsOf(render([{ ...DIRECTIVE, _links: { artifact } }]).nativeElement);
@@ -74,6 +74,13 @@ describe('EffectiveTable, the name of an item', () => {
 
   it("leads to Pack Composer's own page, not to Charter's address", () => {
     const [row] = rowsOf(render([DIRECTIVE]).nativeElement);
+    expect(linksIn(row)[0]).toEqual({ text: 'DIRECTIVE_001', href: '/activations/my-project/directive/DIRECTIVE_001' });
+  });
+
+  it('is a link when Charter links the read of the item instead of how it stands', () => {
+    const { artifact } = DIRECTIVE._links!;
+    const _links = { 'effective-artifact': { href: '/api/v1/activations/my-project/artifacts/directive/DIRECTIVE_001' }, artifact };
+    const [row] = rowsOf(render([{ ...DIRECTIVE, _links }]).nativeElement);
     expect(linksIn(row)[0]).toEqual({ text: 'DIRECTIVE_001', href: '/activations/my-project/directive/DIRECTIVE_001' });
   });
 
@@ -124,7 +131,7 @@ describe('ActivationPage, the list of what is in force', () => {
 
     const rows = rowsOf((fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('app-effective-table')!);
     const linked = items.filter((_, i) => linksIn(rows[i]).some((l) => l.text === items[i].artifactId));
-    const readable = items.filter((i) => i._links?.['effective-artifact']);
+    const readable = items.filter((i) => i._links?.['meta'] || i._links?.['effective-artifact']);
     expect(rows).toHaveLength(items.length);
     expect(linked.map((i) => i.artifactId)).toEqual(readable.map((i) => i.artifactId));
     expect(readable.length).toBeGreaterThan(0);
