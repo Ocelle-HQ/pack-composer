@@ -1,7 +1,7 @@
 import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
-import { ToneBadge } from '../../../ui';
+import { HoldFocus, ToneBadge } from '../../../ui';
 import type { OfferingPack } from '../data-access/charter.models';
 
 interface Choice {
@@ -28,7 +28,7 @@ function choosesJust({ ticks }: Choice, packIds: string[]): boolean {
  */
 @Component({
   selector: 'app-pack-chooser',
-  imports: [HlmButtonImports, ToneBadge],
+  imports: [HlmButtonImports, HoldFocus, ToneBadge],
   host: { class: 'block' },
   template: `
     <fieldset class="flex flex-col gap-1" [disabled]="disabled()">
@@ -49,7 +49,7 @@ function choosesJust({ ticks }: Choice, packIds: string[]): boolean {
       }
     </fieldset>
     <div class="mt-3 flex flex-wrap items-center gap-2">
-      <button hlmBtn size="sm" type="button" [disabled]="disabled() || !changed()" (click)="choose.emit(ordered())">{{ submitLabel() }}</button>
+      <button hlmBtn size="sm" type="button" [appHoldFocus]="disabled() || !changed()" (pressed)="choose.emit(ordered())">{{ submitLabel() }}</button>
       @if (changed()) {
         <span class="text-muted-foreground text-xs">{{ ordered().length }} pack(s) chosen</span>
       }

@@ -1,13 +1,14 @@
-import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
+import { Injectable, computed, inject, linkedSignal, signal, untracked } from '@angular/core';
 
 import { CharterPort } from '../data-access/charter-port';
 import type { EffectiveArtifact, EffectiveArtifactPage } from '../data-access/charter.models';
 import type { PresetList } from '../data-access/charter.models';
 import { ok, type Result } from '../data-access/result';
 import { DestroyRef } from '@angular/core';
-import type { ActivationList, Problem } from '../data-access/charter.models';
+import type { Activation, ActivationList, Problem } from '../data-access/charter.models';
 import { deleteAtRevision, performIntent, type ActivationIntent, type ActivationOutcome, type WriteOutcome } from './activation-editor';
 import { charterResource } from './charter-view';
+import type { CharterResource, CharterView } from './charter-view';
 import { pagedList } from './paged-list';
 
 /** The activations Charter stores. */
@@ -91,15 +92,29 @@ export class ActivationState {
     return chosen === '' || named.includes(chosen) ? named : [...named, chosen];
   });
 
-  /** The presets of each pack of the activation's closure, as Charter lists them. */
-  readonly presets = charterResource({
-    params: () => {
-      const packs = this.packs.view().data?.packs;
-      return packs ? packs.map((p) => p.packId) : undefined;
-    },
+  /** The packs of the closure; the same ids read again are the same packs. */
+  private readonly closureIds = computed(() => this.packs.view().data?.packs.map((p) => p.packId), {
+    equal: (a, b) => a === b || (!!a && !!b && a.length === b.length && a.every((id, i) => id === b[i])),
+  });
+  /** Why the packs could not be read, if so; such a view holds no data. */
+  private readonly packsFailure = computed(() => {
+    const view = this.packs.view();
+    return view.status === 'refused' || view.status === 'unavailable' ? (view as CharterView<never>) : null;
+  });
+  private readonly presetsOfPacks = charterResource({
+    params: () => this.closureIds(),
     load: (packIds) => this.loadPresets(packIds),
     isEmpty: (groups) => groups.every((g) => g.result.kind === 'ok' && g.result.data.items.length === 0),
   });
+  /**
+   * The presets of each pack of the activation's closure, as Charter lists them.
+   * Without the packs there are none to ask for: then it is what kept the packs
+   * from being read, and reading again starts with the packs.
+   */
+  readonly presets = {
+    view: computed(() => this.packsFailure() ?? this.presetsOfPacks.view()),
+    reload: () => (this.packsFailure() ? this.packs : this.presetsOfPacks).reload(),
+  };
 
   /** The intention in flight for each activation the page has shown. */
   private readonly inFlight = signal<ReadonlyMap<string, string>>(new Map());
@@ -109,10 +124,19 @@ export class ActivationState {
   readonly busy = computed(() => this.inFlight().get(this.activationId() ?? '') ?? null);
   /** How the last write to this activation ended. */
   readonly outcome = signal<ActivationOutcome | null>(null);
+  /** How often the activation and the list had been reloaded when that was told. */
+  private readonly toldAt = signal({ activation: 0, list: 0 });
 
   /** The tag the next write names: the one the activation was last read with. */
   readonly etag = computed(() => this.activation.view().etag ?? null);
-  readonly canWrite = computed(() => this.etag() !== null && this.busy() === null);
+  /** What the page showed when the last write was answered, if that write may have changed it. */
+  private readonly outdated = signal<Activation | ActivationList | undefined>(undefined);
+  /** Not while Charter is asked, nor while the page still shows what the write was made from: the next one would name an old revision. */
+  private readonly free = computed(() => {
+    const shown = [this.activation.view(), this.list.view()];
+    return this.busy() === null && !shown.some((v) => v.refreshing && v.data && v.data === this.outdated());
+  });
+  readonly canWrite = computed(() => this.etag() !== null && this.free());
 
   /** The packs the stored document builds on, in its order. */
   readonly rootPackIds = linkedSignal<{ id?: string; read?: string[] }, string[]>({
@@ -147,12 +171,25 @@ export class ActivationState {
     const listed = this.listed();
     return id !== undefined && listed?.held && listed.revision !== null ? { activationId: id, revision: listed.revision } : null;
   });
-  readonly canDelete = computed(() => this.canWrite() || (this.listedTarget() !== null && this.busy() === null));
+  readonly canDelete = computed(() => this.canWrite() || (this.listedTarget() !== null && this.free()));
+
+  /**
+   * Whether the outcome is a stale write and what that was made from has been
+   * read again: asked for after the outcome was told, and answered. After a
+   * delete at the revision of Charter's list, the list counts as well.
+   */
+  readonly staleReread = computed(() => {
+    const outcome = this.outcome();
+    if (outcome?.kind !== 'refused' || !outcome.stale) return false;
+    const { activation, list } = this.toldAt();
+    if (readSince(this.activation, activation)) return true;
+    return !!outcome.fromList && !this.activation.view().refreshing && readSince(this.list, list);
+  });
 
   /** Shows an activation, with the answer that came for it while another one was shown. */
   select(activationId: string): void {
     if (activationId !== this.activationId()) {
-      this.outcome.set(this.untold.get(activationId) ?? null);
+      this.tell(this.untold.get(activationId) ?? null);
       this.untold.delete(activationId);
     }
     this.activationId.set(activationId);
@@ -167,14 +204,14 @@ export class ActivationState {
     const id = this.activationId();
     const etag = this.etag();
     const config = this.activation.view().data?.config;
-    if (!id || !etag || !config || this.busy() !== null) return null;
+    if (!id || !etag || !config || !this.free()) return null;
     const label = intent.type;
     this.setInFlight(id, label);
     try {
       const outcome = await performIntent(this.port, id, etag, config, intent);
       if (this.keepIfLeft(id, outcome)) return null;
-      this.outcome.set(outcome);
-      if (mayHaveChanged(outcome)) this.reloadActivation();
+      this.tell(outcome);
+      if (mayHaveChanged(outcome)) this.readAfterWrite(this.activation.view().data);
       return outcome;
     } finally {
       this.setInFlight(id, null);
@@ -187,17 +224,27 @@ export class ActivationState {
    * not the unread activation in hand is not deleted.
    */
   async deleteListed(target: ListedTarget): Promise<ActivationOutcome | null> {
-    if (target.activationId !== this.unreadId() || this.busy() !== null) return null;
+    if (target.activationId !== this.unreadId() || !this.free()) return null;
     this.setInFlight(target.activationId, 'delete');
     try {
       const outcome = await deleteAtRevision(this.port, target.activationId, target.revision);
       if (this.keepIfLeft(target.activationId, outcome)) return null;
-      this.outcome.set(outcome);
-      if (mayHaveChanged(outcome)) this.reloadAll();
+      this.tell(outcome);
+      if (mayHaveChanged(outcome)) this.readAfterWrite(this.list.view().data);
       return outcome;
     } finally {
       this.setInFlight(target.activationId, null);
     }
+  }
+
+  private tell(outcome: ActivationOutcome | null): void {
+    this.toldAt.set(untracked(() => ({ activation: this.activation.reloads(), list: this.list.reloads() })));
+    this.outcome.set(outcome);
+  }
+
+  private readAfterWrite(from: Activation | ActivationList | undefined): void {
+    this.outdated.set(from);
+    this.reloadActivation();
   }
 
   private setInFlight(activationId: string, label: string | null): void {
@@ -275,6 +322,12 @@ export function mayHaveChanged(outcome: WriteOutcome): boolean {
  */
 function isUnserved(problem: Problem): boolean {
   return problem.status === 500 || problem.status === 422;
+}
+
+/** Whether a read that was asked for after that many calls of `reload()` has brought data. */
+function readSince(resource: CharterResource<unknown>, reloads: number): boolean {
+  const view = resource.view();
+  return resource.reloads() > reloads && !view.refreshing && view.data !== undefined;
 }
 
 function findListed(list: ActivationList, activationId: string): ListedActivation {

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "mission_slug": "stale-notice-goes-01MB1THB",
+  "mission_id": "01MB1THB9ZE5438XEASQBCP434",
+  "mission_branch": "claude/mission-stale-notice-goes",
+  "target_branch": "claude/mission-stale-notice-goes",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "docs/architecture.md",
+        "web-ui/src/app/features/charter/pages/activation.page.ts",
+        "web-ui/src/app/features/charter/pages/stale-notice.spec.ts",
+        "web-ui/src/app/features/charter/state/activation.state.ts",
+        "web-ui/src/app/features/charter/state/charter-view.ts"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-29T21:19:46.780730+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "587f930102285cd00293e1d3cf20ecd4c6d57a53"
+}

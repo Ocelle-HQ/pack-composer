@@ -78,8 +78,11 @@ import { ProblemView } from './problem-view';
       }
       @case ('unavailable') {
         @if (o.kind === 'unavailable') {
-          <div class="border-destructive/40 bg-destructive/5 rounded-md border p-3 text-sm" role="alert">
-            {{ o.label }}: Charter could not be reached, so it is not known whether the write happened. Read the activation again before deciding. ({{ o.reason }})
+          <div class="flex flex-col gap-2">
+            <div class="border-destructive/40 bg-destructive/5 rounded-md border p-3 text-sm" role="alert">
+              {{ o.label }}: Charter could not be reached, so it is not known whether the write happened. Read the activation again before deciding. ({{ o.reason }})
+            </div>
+            <button type="button" class="text-muted-foreground self-start text-xs underline" (click)="dismiss.emit()">Dismiss</button>
           </div>
         }
       }

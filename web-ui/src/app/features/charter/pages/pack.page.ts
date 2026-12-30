@@ -1,15 +1,14 @@
-import { Component, effect, inject, input } from '@angular/core';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { Component, effect, inject, input, viewChild } from '@angular/core';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 
 import { AppBreadcrumb, StructuredValue, ToneBadge } from '../../../ui';
-import { ArtifactTable, CharterViewFrame, KindFilter, PresetList, toneOf } from '../organisms';
+import { ArtifactTable, CharterViewFrame, KindFilter, LaterPage, PresetList, toneOf } from '../organisms';
 import { PackState } from '../state';
 
 /** One pack: its record, artefacts by kind, presets and document. */
 @Component({
   selector: 'app-pack-page',
-  imports: [AppBreadcrumb, ArtifactTable, CharterViewFrame, KindFilter, PresetList, StructuredValue, ToneBadge, HlmButtonImports, HlmTabsImports],
+  imports: [AppBreadcrumb, ArtifactTable, CharterViewFrame, KindFilter, LaterPage, PresetList, StructuredValue, ToneBadge, HlmTabsImports],
   providers: [PackState],
   host: { class: 'flex flex-col gap-4' },
   template: `
@@ -58,14 +57,12 @@ import { PackState } from '../state';
           } @else {
             <p class="text-muted-foreground text-sm">Charter has listed nothing so far, and has more.</p>
           }
-          @if (state.artifacts.moreView(); as more) {
-            <app-charter-view-frame class="mt-2" [view]="more" (retry)="state.artifacts.loadMore()" />
-          }
-          @if (state.artifacts.hasMore()) {
-            <button hlmBtn variant="outline" size="sm" type="button" class="mt-2 self-start" (click)="state.artifacts.loadMore()">
-              Load more
-            </button>
-          }
+          <app-later-page
+            [view]="state.artifacts.moreView()"
+            [hasMore]="state.artifacts.hasMore()"
+            [firstNew]="firstNew"
+            (more)="state.artifacts.loadMore()"
+          />
         </app-charter-view-frame>
       </div>
 
@@ -96,6 +93,9 @@ export class PackPage {
   readonly packId = input.required<string>();
   protected readonly state = inject(PackState);
   protected tone = toneOf;
+
+  private readonly table = viewChild(ArtifactTable);
+  protected readonly firstNew = () => this.table()?.linkIn(this.state.artifacts.lastPageStart());
 
   constructor() {
     effect(() => this.state.select(this.packId()));

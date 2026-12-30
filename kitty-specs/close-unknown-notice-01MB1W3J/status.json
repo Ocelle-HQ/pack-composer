@@ -1,0 +1,53 @@
+{
+  "event_count": 7,
+  "last_event_id": "01MB1Y5GC1BX3MDEQ1TH23AFN7",
+  "materialized_at": "2026-12-29T22:19:07.521223+00:00",
+  "mission_number": "5",
+  "mission_slug": "close-unknown-notice-01MB1W3J",
+  "mission_type": "software-dev",
+  "schema_version": 2,
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 1,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "reviewer-renata",
+      "agent_profile_version": "1.0",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB1Y5GC1BX3MDEQ1TH23AFN7",
+      "last_transition_at": "2026-12-29T22:19:07.521223+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "The fix is in one commit with its tests; red-proof.md holds the proof.",
+        "Review passed: same Dismiss as at a refused change, never closes by itself, focus goes to the chosen tab. Without the button the 4 new tests fail; 315 web UI and 20 host tests, the build and 80 browser checks pass; axe unchanged. Files outside owned files are the mission's own record. Anti-pattern checklist: 1-6 PASS, 7 N/A, 8 PASS."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "kitty-specs/close-unknown-notice-01MB1W3J/tasks/WP01-the-unknown-outcome-can-be-closed/review-cycle-1.md",
+        "reference": "review-cycle://close-unknown-notice-01MB1W3J/WP01-the-unknown-outcome-can-be-closed/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 15829,
+      "shell_pid_created_at": "1798581186.45",
+      "subtasks": {
+        "T001": "done",
+        "T002": "done",
+        "T003": "done"
+      }
+    }
+  }
+}
