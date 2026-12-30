@@ -53,7 +53,7 @@
     },
     "WP02": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": "claude::reviewer-renata",
       "agent_profile": "reviewer-renata",
       "agent_profile_version": "1.0",
       "force_count": 0,
@@ -63,7 +63,8 @@
       "last_transition_at": "2026-12-30T12:48:59.715734+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "9d1fcdab the lifecycle, 0fa8f010 the review's five points; 135 web tests, 20 host tests, build"
+        "9d1fcdab the lifecycle, 0fa8f010 the review's five points; 135 web tests, 20 host tests, build",
+        "Approved. The lifecycle test fails without each of the two edits, on the right assertion; every guard fails under its break. Suites pass at both commits: 133 and 135 web tests, 20 host tests; the build passes. Seen with both released Charters, in the pack and under the activation. No blocking defect. To correct at hand-over: the test data of the second edge lacks the config and the blocking: false that the contract's scenario gives; Open Packs v0.5.0, not v0.6.0, is the first with a lifecycle; reverting the lifecycle commit under the test commit conflicts in artifact-body.spec.ts, so it goes last."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
