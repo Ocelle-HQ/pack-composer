@@ -19,7 +19,7 @@ B3 is not in the brief and not in the maintainer's comment. It touches more page
 
 | # | What Charter 0.2.0 changed | What a person sees | Where |
 |---|---|---|---|
-| S1 | A pack whose content cannot be read no longer refuses the whole offering (`500 pack_unreadable`). Charter answers `200`, `partial`, serves the other packs and names the broken one in `refusedClosures`. | Offering page: better by itself, the refused pack is shown. New activation: the choice of packs misses the broken pack **without a word**; before, the page said why. If no other pack is held it says "Charter holds no packs", which is untrue. | New activation: `new-activation.page.ts`, `new-activation.state.ts` (main). An activation's Packs tab: done in claude/refused-roots. Registration: done in claude/18-registration-display, which reads `refusedClosures`; on main the broken pack looks unheld, a registration is sent as "create only" and Charter refuses it with `412`, so nothing is replaced unseen. |
+| S1 | A pack whose content cannot be read no longer refuses the whole offering (`500 pack_unreadable`). Charter answers `200`, `partial`, serves the other packs and names the broken one in `refusedClosures`. | Offering page: better by itself, the refused pack is shown. New activation: the choice of packs misses the broken pack **without a word**; before, the page said why. If no other pack is held it says "Charter holds no packs", which is untrue. | New activation: `new-activation.page.ts`, `new-activation.state.ts` (main); done in claude/explorer-fixes. An activation's Packs tab: done in claude/refused-roots. Registration: done in claude/18-registration-display, which reads `refusedClosures`; on main the broken pack looks unheld, a registration is sent as "create only" and Charter refuses it with `412`, so nothing is replaced unseen. |
 | S2 | `GET /info` has no `worktree`, no answer has the header `Charter-Worktree`. | The row "Worktree" is absent. It was optional in the code. | `connection.page.ts`; `host/src/server.mjs` passes the header on when it is there |
 | S3 | The version is `0.2.0`, for service and both contracts. | The connection page warns "this interface was written for 0.2.0-rc.10". | `PINNED_CONTRACT_VERSION`, README |
 | S4 | A mission type has a `meta` read with state, reason, policy, required, revision. | With B1 repaired, its page shows them. Today the rows are empty or say "no", with rc.10 and with 0.2.0. | B1; the empty rows with rc.10 are repaired by claude/mission-type-page |
@@ -51,16 +51,15 @@ B3 is not in the brief and not in the maintainer's comment. It touches more page
 1. B1: ask for `meta`; where Charter does not serve it, ask the item's own read (an asset with 0.2.0, everything with rc.10).
 2. B2: a name is a link when its item links `meta` or `effective-artifact`.
 3. B3: `completeness` is not part of the body. `complete` is not shown; anything else is said above the body, because a part is missing.
-4. S1: the page for a new activation shows the packs Charter refuses, as the offering does.
-5. S3: the version, README, `docs/architecture.md`, fixtures as 0.2.0 answers.
+4. S3: the version, README, `docs/architecture.md`, fixtures as 0.2.0 answers.
 
-B4 stays out: its code is not on this base. A tried patch for it lies in the research folder.
+S1 needs nothing here: every page that it touches is repaired on an open branch. B4 stays out: its code is not on this base. A tried patch for it lies in the research folder.
 
 ## Questions
 
 1. **Must rc.10 keep working?** Recommended: yes. One rule serves both ("ask `meta`, else the item's own read"), and assets need the second half with 0.2.0 anyway. The cost is one extra request per item page with rc.10. The connection page then warns on rc.10 that the interface was written for 0.2.0.
 2. **What does a person see when the token lacks `offering:read`?** Recommended: what they see today. State, reason and pack are shown, and below them Charter's refusal, which names the missing scope.
-3. **Take S1 for the new activation page in?** Recommended: yes. With rc.10 the person was told why; with 0.2.0 they would not be.
+3. **S1 on the page for a new activation?** Withdrawn: claude/explorer-fixes holds that repair already. With 0.2.0 it matters more than with rc.10.
 4. **B4, the graph view?** Recommended: a small change in claude/5-graph-view when this branch is in, with the patch from here. Not in this mission.
 
 ## Possible with 0.2.0, not proposed

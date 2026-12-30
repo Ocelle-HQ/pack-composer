@@ -8,8 +8,8 @@
 ## Intent Summary
 
 - **Actor**: a person who inspects packs and activations in Pack Composer, with a Charter 0.2.0 behind it.
-- **Trigger**: they open an activation, an item of it, an item of a pack, or the page for a new activation.
-- **Outcome**: they see what they saw with rc.10, and where Charter now says more about the same thing (a mission type's state, a pack left out), they see that.
+- **Trigger**: they open an activation, an item of it, or an item of a pack.
+- **Outcome**: they see what they saw with rc.10, and where Charter now says more about the same thing (a mission type's state), they see that.
 - **Rule that always holds**: Charter's answer says what can be read, how an item stands, and whether an answer is whole. Pack Composer predicts none of it from the version or the kind.
 
 ## Terms
@@ -65,21 +65,7 @@ A person opens a mission type and sees its steps and its lifecycle laid out. The
 1. **Given** an answer with `completeness: complete`, **When** the item is shown, **Then** heading, layout and content are those of the same answer without the member.
 2. **Given** an answer whose completeness is another word, **When** the item is shown, **Then** the page says above the body, with Charter's word, that the answer is not complete, and everything Charter did answer is shown, its diagnostics among it.
 
-### User Story 4 - A pack Charter refuses is not left out in silence (Priority: P2)
-
-A person creates an activation while Charter holds a pack it cannot read. They choose from the other packs, and see which pack Charter refuses and why.
-
-**Why this priority**: with rc.10 the page said why nothing could be chosen. With 0.2.0 the pack would be missing without a word. It is a rare state.
-
-**Independent Test**: answer the offering with a refused closure, with and without other packs.
-
-**Acceptance Scenarios**:
-
-1. **Given** an offering with packs and a refused closure, **When** the page for a new activation is shown, **Then** the refused closure is shown as on the offering page, and the packs can be chosen.
-2. **Given** an offering with a refused closure and no pack, **When** the page is shown, **Then** the refused closure is shown, nothing says that Charter holds no packs, and no choice is offered.
-3. **Given** an offering without refused closures, **When** the page is shown, **Then** it is as before.
-
-### User Story 5 - The interface names the version it is for (Priority: P2)
+### User Story 4 - The interface names the version it is for (Priority: P2)
 
 A person connects to Charter 0.2.0. The connection page says that it is the version this interface expects, and README tells how to start it.
 
@@ -108,9 +94,8 @@ A person connects to Charter 0.2.0. The connection page says that it is the vers
 | FR-004 | Link what can be opened | As a person, I want a name to be a link when its item links `meta` or `effective-artifact`, and only then. | High | Open | [fix] | no |
 | FR-005 | Completeness is no body | As a person, I want an item laid out by its kind, whether or not the answer carries its completeness. | High | Open | [fix] | no |
 | FR-006 | Say when an answer is not whole | As a person, I want to be told on an item's page when Charter calls its answer other than complete. | Medium | Open | [fix] | no |
-| FR-007 | Show refused packs when creating | As a person who creates an activation, I want to see the packs Charter refuses, and not to be told that it holds none. | Medium | Open | [fix] | no |
-| FR-008 | Name the version | As a person, I want the connection page and README to name Charter 0.2.0. | Medium | Open | [fix] | no |
-| FR-009 | The stand-in answers as 0.2.0 | As a developer, I want the fixtures to follow the examples of the contract at v0.2.0, so that a page that ignores them fails its tests. | Medium | Open | [fix] | no |
+| FR-007 | Name the version | As a person, I want the connection page and README to name Charter 0.2.0. | Medium | Open | [fix] | no |
+| FR-008 | The stand-in answers as 0.2.0 | As a developer, I want the fixtures to follow the examples of the contract at v0.2.0, so that a page that ignores them fails its tests. | Medium | Open | [fix] | no |
 
 ### Non-Functional Requirements
 
@@ -145,5 +130,5 @@ A person connects to Charter 0.2.0. The connection page says that it is the vers
 
 - rc.10 keeps working beside 0.2.0, because the same rule serves both. Asked in the inventory, question 1; one more request per item page with rc.10 is the price.
 - Without `offering:read` a person sees what they see today (question 2).
-- The refused packs on the page for a new activation belong here (question 3). The commit can be taken out alone.
+- A pack that Charter 0.2.0 leaves out of the offering because it cannot read it is shown on the offering page. The other pages that need it are repaired on open branches: claude/explorer-fixes (new activation), claude/refused-roots (packs of an activation), claude/18-registration-display (registration). Nothing of it is repeated here.
 - With rc.10 a mission type's empty rows stay as they are; the open branch claude/mission-type-page repairs them.
