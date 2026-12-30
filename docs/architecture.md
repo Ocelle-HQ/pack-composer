@@ -78,6 +78,15 @@ Rules the code keeps:
   the descriptor ids are read out of Charter's sentence (`state/unheld-packs.ts`) and used for two things: each is
   labelled with the index's name, and, when the person asks for the list, those in the index are the packs it opens
   with. Nothing is sent from them without agreement to the list.
+- **A filter shows what the list asks for.** The states to filter by are the names in Charter's summary that are
+  states: `active`, `inactive` and `excluded`. The summary counts more than states, and Charter refuses to list by the
+  rest. The three names come from `EffectiveArtifactState` in Charter's contract and stand in
+  `state/activation.state.ts`, because no read answers them as data. A chosen state stays in the filter, without a
+  count, when a later summary leaves it out or cannot be read, until the person chooses another state or every state.
+- **A filter says when its choices could not be read.** The Kind filters of a pack and of an activation say when the
+  kinds are being read, and when they could not be read: Charter's refusal, or the reason, with a button to ask again.
+  The list never waits for the kinds. The page of an activation reads unread kinds again whenever it reads again; kinds
+  it has are not read twice.
 - **Writes are intentions.** `state/activation-editor.ts` holds the intent table: each intention (select, unselect,
   exclude, reactivate, apply a preset, set the packs, delete) maps to exactly one Charter operation. On the Packs
   tab, the pack closures Charter refuses stand above the packs to choose from; a pack the activation builds on that has

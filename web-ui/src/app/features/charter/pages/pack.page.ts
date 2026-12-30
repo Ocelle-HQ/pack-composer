@@ -3,13 +3,13 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 
 import { AppBreadcrumb, StructuredValue, ToneBadge } from '../../../ui';
-import { ArtifactTable, CharterViewFrame, PresetList, toneOf } from '../organisms';
+import { ArtifactTable, CharterViewFrame, KindFilter, PresetList, toneOf } from '../organisms';
 import { PackState } from '../state';
 
 /** One pack: its record, artefacts by kind, presets and document. */
 @Component({
   selector: 'app-pack-page',
-  imports: [AppBreadcrumb, ArtifactTable, CharterViewFrame, PresetList, StructuredValue, ToneBadge, HlmButtonImports, HlmTabsImports],
+  imports: [AppBreadcrumb, ArtifactTable, CharterViewFrame, KindFilter, PresetList, StructuredValue, ToneBadge, HlmButtonImports, HlmTabsImports],
   providers: [PackState],
   host: { class: 'flex flex-col gap-4' },
   template: `
@@ -46,19 +46,7 @@ import { PackState } from '../state';
       </hlm-tabs-list>
 
       <div hlmTabsContent="artifacts" class="mt-4 flex flex-col gap-3">
-        <label class="flex items-center gap-2 text-sm">
-          <span>Kind</span>
-          <select
-            class="border-input bg-background rounded-md border px-2 py-1 text-sm"
-            [value]="state.kind()"
-            (change)="state.kind.set($any($event.target).value)"
-          >
-            <option value="">every kind</option>
-            @for (k of state.artifactKinds(); track k) {
-              <option [value]="k" [selected]="k === state.kind()">{{ k }}</option>
-            }
-          </select>
-        </label>
+        <app-kind-filter [view]="state.kinds.view()" [names]="state.artifactKinds()" [(kind)]="state.kind" (retry)="state.kinds.reload()" />
         <app-charter-view-frame
           [view]="state.artifacts.view()"
           [emptyMessage]="state.kind() ? 'This pack holds no ' + state.kind() + '.' : 'This pack holds no artefacts.'"
