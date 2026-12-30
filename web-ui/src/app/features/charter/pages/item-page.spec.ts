@@ -3,6 +3,9 @@ import { provideRouter } from '@angular/router';
 import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 
 import { FETCH, provideCharterHttp } from '../data-access/charter-http.adapter';
+import { CharterPort } from '../data-access/charter-port';
+import { FixtureCharterPort } from '../testing';
+import { ArtifactPage } from './artifact.page';
 import { EffectiveArtifactPage } from './effective-artifact.page';
 
 const ITEMS = '/api/charter/activations/a-1/artifacts';
@@ -78,6 +81,22 @@ describe('The page of an item under an activation', () => {
     expect(page.querySelector('app-artifact-body')?.textContent).toContain('Choose the method');
   });
 
+  it('lays out the steps of a mission type, and shows a directive under its own heading', async () => {
+    const mission = await open('mission_type', 'research', {
+      [`${ITEMS}/mission_type/research/meta`]: standing('mission_type', 'research'),
+      [`${ITEMS}/mission_type/research`]: RESEARCH,
+    });
+    const steps = Array.from(mission.querySelectorAll('app-mission-type-definition ol > li'));
+    expect(steps.map((li) => li.textContent?.replace(/\s+/g, ' ').trim())).toEqual(['1questionAsk the question', '2methodologyChoose the method']);
+
+    TestBed.resetTestingModule();
+    const directive = await open('directive', 'DIRECTIVE_010', {
+      [`${ITEMS}/directive/DIRECTIVE_010/meta`]: standing('directive', 'DIRECTIVE_010'),
+      [`${PACK}/directive/DIRECTIVE_010`]: DIRECTIVE_TEXT,
+    });
+    expect(directive.querySelector('app-artifact-body h2')?.textContent).toBe('Directive');
+  });
+
   it('still says how a directive stands when its text may not be read', async () => {
     const page = await open('directive', 'DIRECTIVE_010', {
       [`${ITEMS}/directive/DIRECTIVE_010/meta`]: standing('directive', 'DIRECTIVE_010'),
@@ -86,5 +105,21 @@ describe('The page of an item under an activation', () => {
     expect(rowsOf(page)).toMatchObject(STANDS);
     expect(page.textContent).toContain('scope_missing');
     expect(page.textContent).toContain('offering:read');
+  });
+});
+
+describe('The page of an item in its pack', () => {
+  it('has the title and the body of the kind that was asked for from the stand-in, which calls its answer complete', async () => {
+    const port = new FixtureCharterPort();
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provideSpartanHlm(), { provide: CharterPort, useValue: port }] });
+    const fixture = TestBed.createComponent(ArtifactPage);
+    for (const [k, v] of Object.entries({ packId: 'foundation', kind: 'agent_profile', artifactId: 'generic-agent' })) fixture.componentRef.setInput(k, v);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('h1')?.textContent?.trim()).toBe('Architectural Integrity');
+    expect(page.querySelector('app-artifact-body h2')?.textContent).toBe('Agent profile');
+    expect(await port.packArtifact('foundation', 'agent_profile', 'generic-agent')).toMatchObject({ data: { completeness: 'complete' } });
   });
 });
