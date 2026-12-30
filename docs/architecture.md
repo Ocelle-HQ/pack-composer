@@ -43,6 +43,11 @@ Rules the code keeps:
 - **A port never throws.** Every call returns `ok` (with the entity tag, when Charter answered one), `refused`
   (Charter's problem, unchanged) or `unavailable` (the host, Charter or the network could not answer). Unavailable is
   never shown as empty.
+- **A list Charter pages is empty only when Charter has no more.** While no page held an item but the last answer names
+  a next one, the page says that Charter has listed nothing so far and has more. Each further page is read only when
+  the person asks for it.
+- **What Charter could not read or refuses is not nothing.** The list of activations says how many could not be read,
+  and the offering and "New activation" show the pack closures Charter refuses, also when there is nothing else.
 - **Every view has five states**: loading, ready, empty, refused, unavailable. Reading the same thing again (after a
   write, or "Read again") keeps the previous answer on screen, marked as refreshing, until the new one is in; a read
   for something else starts from loading. An answer that cannot be read (cut off, not JSON) is unavailable, not empty.
@@ -74,10 +79,13 @@ Rules the code keeps:
   registration's heading, which is scrolled into view only for keyboard users.
 - **Registration is followed, not stored.** A registration answers `202` with a status; `state/registration.state.ts`
   follows it with an RxJS stream (one request, then one status read at a time, a second after each answer, until
-  `succeeded` or `refused`; a few unanswered reads in a row are tolerated; a new request cancels the old; the page says
-  when it stops following). Only the registration in hand is shown. The Open Packs index is read through the host
-  (`/host/open-packs-index`), which reads it from the configured release, URL or file on every request and keeps no
-  copy. The index is discovery only; Charter says what is registered.
+  `succeeded` or `refused`; a few unanswered reads in a row are tolerated; a new request cancels the old, also when the
+  page refuses to send it; the page says when it stops following). Only the registration in hand is shown. The Open
+  Packs index is read through the host (`/host/open-packs-index`), which reads it from the configured release, URL or
+  file on every request and keeps no copy. The index is discovery only; Charter says what is registered.
+- **A fixed path never takes the place of an id Charter gives.** An id fills one segment of the address. The page
+  that creates an activation is at `activations/-/new`, one segment further, so no id leads there; `activations/new` is
+  the activation called `new`.
 - **Feature boundaries.** The Charter feature owns its port and state. Pages communicate through the URL. There is no
   global store and no event bus.
 - **Every page and tab is checked with axe, in both themes,** once its data is shown. So are a write that is done or
