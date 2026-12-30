@@ -42,6 +42,7 @@ export const FIXTURES = {
       { packId: 'foundation', descriptorPackId: 'D-F', name: 'foundation', version: '4.0.0', level: 'built-in', dependsOn: [], registrationState: 'registered' },
       { packId: 'python', descriptorPackId: 'D-P', name: 'python', version: '3.1.0', level: 'org', dependsOn: [{ descriptorPackId: 'D-F', range: '>=4.0,<5' }], registrationState: 'modified' },
     ],
+    completeness: 'complete',
     refusedClosures: [],
   } as Offering,
   kinds: {
@@ -62,6 +63,7 @@ export const FIXTURES = {
     activationId: 'my-project',
     revision: 'sha256:aaa',
     governanceFingerprint: 'sha256:fff',
+    completeness: 'complete',
     summary: { active: 1, inactive: 1 },
     pageInfo: { hasNextPage: true, nextPageCursor: 'c1', pageSize: 2 },
     items: [
@@ -84,6 +86,9 @@ const EFFECTIVE_WITH_UNREADABLE: EffectiveArtifactPage = {
     { kind: 'anti_pattern', artifactId: 'anemic-domain-model', packId: 'architecture', state: 'inactive', reason: 'not_selected', required: false, policy: 'open' },
   ],
 };
+
+/** The member an envelope holds its body in, as Charter names it: `agent_profile` in `agentProfile`. */
+const memberOf = (kind: string) => kind.replace(/_(\w)/g, (_, c: string) => c.toUpperCase());
 
 type Answers = { [K in keyof CharterPort]?: CharterPort[K] extends (...args: never[]) => Promise<infer R> ? R : never };
 
@@ -135,7 +140,7 @@ export class FixtureCharterPort extends CharterPort {
     return this.answer<ArtifactPage>('packArtifacts', [packId, kind, pageCursor], ok({ items: [{ kind: 'directive', id: 'DIRECTIVE_001', title: 'Architectural Integrity' }] }));
   }
   override packArtifact(packId: string, kind: string, artifactId: string) {
-    return this.answer<ArtifactEnvelope>('packArtifact', [packId, kind, artifactId], ok({ kind, id: artifactId, packId, directive: { title: 'Architectural Integrity', intent: 'Keep boundaries.' } }));
+    return this.answer<ArtifactEnvelope>('packArtifact', [packId, kind, artifactId], ok({ kind, id: artifactId, packId, completeness: 'complete', [memberOf(kind)]: { title: 'Architectural Integrity', intent: 'Keep boundaries.' } }));
   }
   override artifactReferences(packId: string, kind: string, artifactId: string) {
     return this.answer<ReferenceList>('artifactReferences', [packId, kind, artifactId], ok({ items: [] }));

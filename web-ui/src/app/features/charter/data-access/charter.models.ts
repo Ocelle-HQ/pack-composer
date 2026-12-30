@@ -140,6 +140,8 @@ export interface ArtifactEnvelope {
   kind: string;
   id: string;
   packId: string;
+  /** Whether Charter could answer all of it: `complete`, or another word. 0.2.0-rc.10 says none. */
+  completeness?: string;
   _links?: Links;
   [member: string]: unknown;
 }
