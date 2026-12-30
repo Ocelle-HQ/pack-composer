@@ -4,7 +4,7 @@ In an empty directory: the jar of release `v0.2.0` and its checksum as Charter's
 
 | `OPEN_PACKS_RELEASE` | Hosts Charter may fetch from | What happened |
 |---|---|---|
-| `v0.3.0`, README's old example | `github.com`, `release-assets.githubusercontent.com`, `objects.githubusercontent.com` | The page lists 20 packs. `foundation` is refused: `422 validation_failed`, "The pack cannot be registered: 1 fault(s), the first at pack.yaml#/schema_version" |
+| `v0.3.0`, README's old example | `github.com`, `release-assets.githubusercontent.com`, `objects.githubusercontent.com` | The page lists 19 packs. `foundation` is refused: `422 validation_failed`, "The pack cannot be registered: 1 fault(s), the first at pack.yaml#/schema_version" |
 | `v0.6.0` | `github.com` alone | All eight packs are refused: `422 pack_source_refused`, `host_not_allowed` |
 | `v0.6.0`, the new example | `github.com`, `release-assets.githubusercontent.com` | `foundation`, `writing`, `testing`, `refactoring`, `architecture`, `analysis-research`, `planning-analysis` and `general-purpose` are registered and stand on the Offering page |
 | `v0.4.0` | the same two | `foundation` and `testing` are registered: 0.2.0 takes this release too |
