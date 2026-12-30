@@ -3,6 +3,9 @@ import { provideRouter } from '@angular/router';
 import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 
 import { FETCH, provideCharterHttp } from '../data-access/charter-http.adapter';
+import { CharterPort } from '../data-access/charter-port';
+import { FixtureCharterPort } from '../testing';
+import { ArtifactPage } from './artifact.page';
 import { EffectiveArtifactPage } from './effective-artifact.page';
 
 const ITEMS = '/api/charter/activations/a-1/artifacts';
@@ -102,5 +105,21 @@ describe('The page of an item under an activation', () => {
     expect(rowsOf(page)).toMatchObject(STANDS);
     expect(page.textContent).toContain('scope_missing');
     expect(page.textContent).toContain('offering:read');
+  });
+});
+
+describe('The page of an item in its pack', () => {
+  it('has the title and the body of the kind that was asked for from the stand-in, which calls its answer complete', async () => {
+    const port = new FixtureCharterPort();
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provideSpartanHlm(), { provide: CharterPort, useValue: port }] });
+    const fixture = TestBed.createComponent(ArtifactPage);
+    for (const [k, v] of Object.entries({ packId: 'foundation', kind: 'agent_profile', artifactId: 'generic-agent' })) fixture.componentRef.setInput(k, v);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('h1')?.textContent?.trim()).toBe('Architectural Integrity');
+    expect(page.querySelector('app-artifact-body h2')?.textContent).toBe('Agent profile');
+    expect(await port.packArtifact('foundation', 'agent_profile', 'generic-agent')).toMatchObject({ data: { completeness: 'complete' } });
   });
 });

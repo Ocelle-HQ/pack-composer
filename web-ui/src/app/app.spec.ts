@@ -52,6 +52,7 @@ describe('App', () => {
     const links = Array.from(el.querySelectorAll('nav[aria-label="Primary"] a')).map((a) => a.textContent?.trim());
     expect(links).toEqual(['Connection', 'Offering', 'Activations', 'Register']);
     expect(el.querySelector('button[aria-label="Theme selector"]')).toBeTruthy();
-    expect(el.textContent).toContain('Charter 0.2.0');
+    // A release candidate of it is another version.
+    expect(el.textContent).toMatch(/Charter 0\.2\.0(?![-.\d])/);
   });
 });

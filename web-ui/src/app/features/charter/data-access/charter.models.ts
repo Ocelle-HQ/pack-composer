@@ -132,9 +132,10 @@ export interface ArtifactPage {
 }
 
 /**
- * An artefact as Charter answers it: kind, id and pack, plus one member that
+ * An artefact as Charter answers it: kind, id and pack, plus the member that
  * holds the kind's own body (for example `directive`, `agentProfile` or
- * `missionType`). The interface renders that body as it comes.
+ * `missionType`). The interface renders that body as it comes. Other members
+ * may stand beside it, such as `governance` or `diagnostics`.
  */
 export interface ArtifactEnvelope {
   kind: string;

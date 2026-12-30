@@ -87,6 +87,11 @@ describe('The body of an item', () => {
     expect(el.textContent).toContain("Charter's answer names no lifecycle for this mission type.");
   });
 
+  it('gives the page its title, or its name where the kind has no title', () => {
+    expect(titleOf(DIRECTIVE)).toBe('Guard the gate');
+    expect(titleOf(PROFILE)).toBe('Java Jenny');
+  });
+
   it('comes first, and what the kind does not name follows it', () => {
     const el = render(PROFILE);
     expect(headingsOf(el)).toEqual(['Agent profile', 'Governance it links to', "Also in Charter's answer"]);

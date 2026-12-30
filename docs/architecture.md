@@ -106,6 +106,7 @@ Charter's.
   `kind_not_found`) does the HTTP adapter ask the item's own address. No kind and no version is named for it, and a
   refusal about the item, any other refusal or no answer is shown as it is. The body of an item is the member that its
   kind names (`agent_profile` names `agentProfile`), and only that rule finds it; whatever else Charter answers is shown
-  after it. An answer that Charter calls anything but `complete` says so above the body, in Charter's word.
+  after it, but for empty members and what the page's header shows. An answer that Charter calls anything but `complete`
+  says so above the body, in Charter's word.
 - No pack-source authoring.
 - No shared component package, federation or composition host yet: one Angular application, with feature folders.
