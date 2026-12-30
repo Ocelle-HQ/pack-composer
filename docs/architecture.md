@@ -61,6 +61,9 @@ Rules the code keeps:
   on it.
 - **No composition in the frontend.** The offering is shown in Charter's order; what is in force is read per
   activation from Charter. Dependencies are labelled by the names the same offering gives them, nothing more.
+- **A filter shows what the list asks for.** The states to filter by are those of Charter's summary. A chosen state
+  stays in the filter, without a count, when a later summary leaves it out or cannot be read, until the person chooses
+  another state or every state.
 - **Writes are intentions.** `state/activation-editor.ts` holds the intent table: each intention (select, unselect,
   exclude, reactivate, apply a preset, set the packs, delete) maps to exactly one Charter operation. A write names the
   entity tag the page last read (`If-Match`; a create under a chosen id sends `If-None-Match: *`). After a write the
@@ -104,7 +107,10 @@ Rules the code keeps:
 The host exists because Charter refuses every request a browser makes (an `Origin` or `Sec-Fetch-*` header), which is
 a deliberate security property of Charter. It is a transport adapter:
 
-- It **serves** the built web UI and **forwards** `/api/charter/*` to Charter's `/api/v1/*`.
+- It **serves** the built web UI and **forwards** `/api/charter/*` to Charter's `/api/v1/*`. The address of a pack, an
+  activation or an artefact of either gives the page, also when an id holds a dot or ends like a file name. Any other
+  address that ends like a file and has none is a 404, also one with an encoded slash or backslash. A new page whose
+  address holds an id needs its shape in `host/src/server.mjs`.
 - It **listens on loopback only**, and refuses a request whose `Host` header names anything but itself on loopback
   (DNS rebinding).
 - It **holds the token** and adds it to each forwarded request. The page never sees it.

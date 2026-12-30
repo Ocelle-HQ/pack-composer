@@ -108,8 +108,8 @@ import { ActivationState, type ActivationIntent } from '../state';
             <span>State</span>
             <select class="border-input bg-background rounded-md border px-2 py-1 text-sm" [value]="state.state()" (change)="state.state.set($any($event.target).value)">
               <option value="">every state</option>
-              @for (e of state.summaryEntries(); track e[0]) {
-                <option [value]="e[0]" [selected]="e[0] === state.state()">{{ e[0] }}</option>
+              @for (s of state.stateChoices(); track s) {
+                <option [value]="s" [selected]="s === state.state()">{{ s }}</option>
               }
             </select>
           </label>
