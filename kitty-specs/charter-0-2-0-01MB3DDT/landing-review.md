@@ -33,7 +33,7 @@ All of these together with this change, in a throwaway tree on `claude/readable-
 | `claude/refused-roots` | `211542f4` | no conflict |
 | `claude/filter-choices` | `788125b5` | no conflict |
 | `claude/delete-unreadable` | `62a703e5` | no conflict |
-| `claude/6-drafts-open-edit-save` | `29293a93` | no conflict |
+| `claude/6-drafts-open-edit-save` | `29293a93` | one conflict, in `docs/architecture.md`, as with the base already: keep both sides, but without this side's "No pack-source authoring" |
 | `claude/unlisted-roots` | `02eb68af` | no conflict |
 | `claude/narrow-top-bar` | `4030f36e` | no conflict |
 | `claude/enlarged-text` | `d1b0b4c1` | no conflict |
@@ -50,7 +50,7 @@ All of these together with this change, in a throwaway tree on `claude/readable-
 | Host tests | 39 of 39 pass | 39 of 39 pass |
 | Browser checks | 154 pass, 7 fail, 19 skipped | the same |
 
-The conflict of this change is in `testing/fixture-charter-port.ts`, in `packArtifact`: the mission type keeps the body that `claude/15-axe-checks` gives it, every other kind has its body under the member its kind names, and both have `completeness`. The conflicts among the other branches were there before; both sides were kept.
+The conflict that this change adds is in `testing/fixture-charter-port.ts`, in `packArtifact`: the mission type keeps the body that `claude/15-axe-checks` gives it, every other kind has its body under the member its kind names, and both have `completeness`. The conflicts among the other branches were there before; both sides were kept. In README and `docs/architecture.md` that was done without reading the result, so these two need a person when the branches are merged.
 
 The failures without this change belong to other branches. Four web tests need the patches in the record of `claude/load-more-after-change` (`research/16-test-gaps.patch`, `research/explorer-fixes.patch`). Three expect the old words after a stale refusal and need the test part of `research/pull-request-40.patch` from the record of `claude/register-stale-notice`. With these, all pass, with this change and its patches too. The seven browser checks are known: six over `activations/new`, where two branches disagree, and the relations on a narrow window with `claude/narrow-top-bar`.
 
