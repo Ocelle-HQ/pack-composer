@@ -1,14 +1,14 @@
-import { Component, effect, inject, input, viewChild } from '@angular/core';
+import { Component, ElementRef, effect, inject, input, viewChild } from '@angular/core';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 
 import { AppBreadcrumb, StructuredValue, ToneBadge } from '../../../ui';
-import { ArtifactTable, CharterViewFrame, KindFilter, LaterPage, PresetList, toneOf } from '../organisms';
+import { ArtifactTable, ChangedNote, CharterViewFrame, KindFilter, LaterPage, PresetList, toneOf } from '../organisms';
 import { PackState } from '../state';
 
 /** One pack: its record, artefacts by kind, presets and document. */
 @Component({
   selector: 'app-pack-page',
-  imports: [AppBreadcrumb, ArtifactTable, CharterViewFrame, KindFilter, LaterPage, PresetList, StructuredValue, ToneBadge, HlmTabsImports],
+  imports: [AppBreadcrumb, ArtifactTable, ChangedNote, CharterViewFrame, KindFilter, LaterPage, PresetList, StructuredValue, ToneBadge, HlmTabsImports],
   providers: [PackState],
   host: { class: 'flex flex-col gap-4' },
   template: `
@@ -46,11 +46,20 @@ import { PackState } from '../state';
 
       <div hlmTabsContent="artifacts" class="mt-4 flex flex-col gap-3">
         <app-kind-filter [view]="state.kinds.view()" [names]="state.artifactKinds()" [(kind)]="state.kind" (retry)="state.kinds.reload()" />
+        <app-changed-note
+          [show]="state.revisions.mayDiffer()"
+          [comparing]="state.revisions.comparing()"
+          what="This pack"
+          [list]="listFrame"
+          listName="Artefacts"
+          (again)="state.reloadAll()"
+        />
         <app-charter-view-frame
+          #list
           [view]="state.artifacts.view()"
           [emptyMessage]="state.kind() ? 'This pack holds no ' + state.kind() + '.' : 'This pack holds no artefacts.'"
           refusedContext="Charter refused to list the artefacts"
-          (retry)="state.artifacts.reload()"
+          (retry)="state.artifacts.retry()"
         >
           @if (state.artifacts.view().data?.length) {
             <app-artifact-table [packId]="packId()" [items]="state.artifacts.view().data ?? []" />
@@ -60,6 +69,7 @@ import { PackState } from '../state';
           <app-later-page
             [view]="state.artifacts.moreView()"
             [hasMore]="state.artifacts.hasMore()"
+            [startsOver]="state.artifacts.startsOver()"
             [firstNew]="firstNew"
             (more)="state.artifacts.loadMore()"
           />
@@ -94,6 +104,8 @@ export class PackPage {
   protected readonly state = inject(PackState);
   protected tone = toneOf;
 
+  private readonly list = viewChild.required<string, ElementRef<HTMLElement>>('list', { read: ElementRef });
+  protected readonly listFrame = () => this.list().nativeElement;
   private readonly table = viewChild(ArtifactTable);
   protected readonly firstNew = () => this.table()?.linkIn(this.state.artifacts.lastPageStart());
 

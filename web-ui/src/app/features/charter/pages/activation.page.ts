@@ -5,6 +5,7 @@ import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 
 import { AppBreadcrumb, ConfirmDialog, EmptyState, HoldFocus, StructuredValue } from '../../../ui';
 import {
+  ChangedNote,
   CharterViewFrame,
   EffectiveTable,
   KindFilter,
@@ -26,6 +27,7 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
   imports: [
     AppBreadcrumb,
     EmptyState,
+    ChangedNote,
     CharterViewFrame,
     ConfirmDialog,
     HoldFocus,
@@ -135,11 +137,20 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
             </select>
           </label>
         </app-kind-filter>
+        <app-changed-note
+          [show]="state.revisions.mayDiffer()"
+          [comparing]="state.revisions.comparing()"
+          what="This activation or one of its packs"
+          [list]="listFrame"
+          listName="Effective artefacts"
+          (again)="state.reloadAll()"
+        />
         <app-charter-view-frame
+          #list
           [view]="state.effective.view()"
           emptyMessage="Charter lists no artefact for this choice."
           refusedContext="Charter refused to read the effective set"
-          (retry)="state.effective.reload()"
+          (retry)="state.effective.retry()"
         >
           @if (state.effective.view().data?.length) {
             <app-effective-table
@@ -157,6 +168,8 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
           <app-later-page
             [view]="state.effective.moreView()"
             [hasMore]="state.effective.hasMore()"
+            [startsOver]="state.effective.startsOver()"
+            possibleReason="The activation or one of its packs may have changed."
             [firstNew]="firstNew"
             (more)="state.effective.loadMore()"
           />
@@ -250,6 +263,8 @@ export class ActivationPage {
   /** What the confirmation names when the activation was not read. Kept as shown, so that no other revision is sent. */
   protected readonly deleteTarget = signal<ListedTarget | null>(null);
 
+  private readonly list = viewChild.required<string, ElementRef<HTMLElement>>('list', { read: ElementRef });
+  protected readonly listFrame = () => this.list().nativeElement;
   private readonly table = viewChild(EffectiveTable);
   protected readonly firstNew = () => this.table()?.linkIn(this.state.effective.lastPageStart());
 

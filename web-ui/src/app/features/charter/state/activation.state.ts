@@ -9,6 +9,7 @@ import type { Activation, ActivationList, Problem } from '../data-access/charter
 import { deleteAtRevision, performIntent, type ActivationIntent, type ActivationOutcome, type WriteOutcome } from './activation-editor';
 import { charterResource } from './charter-view';
 import type { CharterResource, CharterView } from './charter-view';
+import { isReading, mayDiffer } from './may-differ';
 import { pagedList } from './paged-list';
 
 /** The activations Charter stores. */
@@ -68,12 +69,14 @@ export class ActivationState {
       const id = this.activationId();
       return id === undefined ? undefined : { id, kind: this.kind(), state: this.state() };
     },
-    load: (p, cursor) =>
+    load: (p, cursor, size) =>
       this.port.effectiveArtifacts(p.id, {
         kind: p.kind || undefined,
         state: p.state || undefined,
         pageCursor: cursor,
+        pageSize: size,
       }),
+    startedOver: () => this.reloadAround(),
   });
 
   readonly activatableKinds = computed(() =>
@@ -126,6 +129,22 @@ export class ActivationState {
   readonly outcome = signal<ActivationOutcome | null>(null);
   /** How often the activation and the list had been reloaded when that was told. */
   private readonly toldAt = signal({ activation: 0, list: 0 });
+
+  /**
+   * Whether the list and what a person goes by beside it may be of different
+   * revisions: the summary above it, and the document whose tag a write names.
+   */
+  readonly revisions = mayDiffer(this.activationId, () => {
+    const summary = this.summary.view();
+    const activation = this.activation.view();
+    // What a write changed is read again after its answer.
+    if (this.busy() !== null || [summary, activation, this.effective.view()].some(isReading)) return 'reading';
+    const page = this.effective.firstPage()?.data;
+    if (!page) return 'unknown';
+    if (summary.data && (summary.data.revision !== page.revision || summary.data.governanceFingerprint !== page.governanceFingerprint)) return 'differ';
+    if (activation.data && activation.data.revision !== page.revision) return 'differ';
+    return summary.data && activation.data ? 'same' : 'unknown';
+  });
 
   /** The tag the next write names: the one the activation was last read with. */
   readonly etag = computed(() => this.activation.view().etag ?? null);
@@ -280,13 +299,18 @@ export class ActivationState {
 
   /** Reads again what a write to the activation may have changed. */
   private reloadActivation(): void {
+    this.reloadAround();
+    this.effective.reload();
+  }
+
+  /** Reads again all but the list of what is in force. */
+  private reloadAround(): void {
     this.activation.reload();
     this.list.reload();
     this.packs.reload();
     this.tensions.reload();
     this.skipped.reload();
     this.summary.reload();
-    this.effective.reload();
     this.presets.reload();
     if (!this.kinds.view().data) this.kinds.reload();
   }

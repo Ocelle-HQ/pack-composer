@@ -10,6 +10,8 @@ export interface CharterView<T> {
   readonly status: ViewStatus;
   readonly data?: T;
   readonly etag?: string;
+  /** Charter's mark of all packs it held for this answer. */
+  readonly fingerprint?: string;
   /** Charter's (or the host's) problem, unchanged, when refused or unavailable. */
   readonly problem?: Problem;
   /** Why it is unavailable, and who could not answer. */
@@ -28,6 +30,7 @@ export function viewOf<T>(result: Result<T> | undefined, isEmpty?: (data: T) => 
         status: isEmpty?.(result.data) ? 'empty' : 'ready',
         data: result.data,
         etag: result.etag,
+        fingerprint: result.fingerprint,
       };
     case 'refused':
       return { status: 'refused', problem: result.problem };

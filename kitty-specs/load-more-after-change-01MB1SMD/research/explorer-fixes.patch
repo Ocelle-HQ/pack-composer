@@ -1,0 +1,13 @@
+diff --git a/web-ui/src/app/features/charter/state/paged-list-empty.spec.ts b/web-ui/src/app/features/charter/state/paged-list-empty.spec.ts
+index 7fb8005..f092a65 100644
+--- a/web-ui/src/app/features/charter/state/paged-list-empty.spec.ts
++++ b/web-ui/src/app/features/charter/state/paged-list-empty.spec.ts
+@@ -106,7 +106,7 @@ describe('Whether a paged list is empty', () => {
+     const { list, asked, answer } = setup();
+     await answer(rows([], 'c1'));
+     list.loadMore();
+-    await answer(refused({ title: 'Cursor expired', status: 400 }));
++    await answer(refused({ title: 'Stale input', status: 500, code: 'stale_input' }));
+     expect(list.view().status).toBe('ready');
+     expect(list.moreView()?.status).toBe('refused');
+     expect(list.hasMore()).toBe(true);

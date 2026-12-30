@@ -1,6 +1,7 @@
 export * from './activation-table';
 export * from './artifact-body';
 export * from './artifact-table';
+export * from './changed-note';
 export * from './charter-view-frame';
 export * from './effective-table';
 export * from './governance-reports';
