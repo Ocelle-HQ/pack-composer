@@ -1,5 +1,17 @@
 # Landing pass
 
+A fresh reviewer read the five product commits and the record as a maintainer would, and used the finished pages beside the unchanged ones with both released Charters: "land after folds". No finding was high or medium.
+
+| Finding | Severity | Outcome |
+|---|---|---|
+| README says that rc.10 works too, but the guide it links gives packs that need a later service | low | README names Open Packs `v0.4.0` for it |
+| A comment in `activation.state.ts` names rc.10 as the contract | low | it says what the list is for, without a version |
+| The spec does not say that the width at 320 px and at 200% is missed by this branch alone | low | said under Assumptions, with the branch that repairs it |
+
+The reviewer also ran the tests and the build at each of the five commits, and reverted the last one: it leaves the tree of the fourth.
+
+Older, and left alone: the empty rows of a mission type with rc.10 and of an asset (`claude/mission-type-page` repairs them); `suggestion`, `satisfiedBy` and other facts of a standing that no page shows; the example `v0.3.0` for `OPEN_PACKS_RELEASE` in README, a release from before the pack schema that 0.2.0 asks for; the name of the theme button and the contrast in the light list.
+
 ## Merged with the open branches
 
 All of these together with this change, in a throwaway tree on `claude/readable-links` (`d8ed2f3d`):
