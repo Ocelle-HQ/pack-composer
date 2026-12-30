@@ -3,7 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 
-import { AppBreadcrumb, ConfirmDialog, StructuredValue } from '../../../ui';
+import { AppBreadcrumb, ConfirmDialog, EmptyState, StructuredValue } from '../../../ui';
 import {
   CharterViewFrame,
   EffectiveTable,
@@ -24,6 +24,7 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
   selector: 'app-activation-page',
   imports: [
     AppBreadcrumb,
+    EmptyState,
     CharterViewFrame,
     ConfirmDialog,
     PackChooser,
@@ -166,36 +167,38 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
             <app-offering-table [packs]="state.packs.view().data?.packs ?? []" />
           </app-charter-view-frame>
         </section>
-        @if (state.activation.view().data) {
-          <section aria-labelledby="roots-heading">
-            <h2 id="roots-heading" class="mb-2 text-sm font-semibold">The packs it builds on</h2>
-            <p class="text-muted-foreground mb-2 text-xs">
-              Changing these replaces the activation's document with the same document over other packs. It needs a token with activation:compose.
-            </p>
+        <section aria-labelledby="roots-heading">
+          <h2 id="roots-heading" class="mb-2 text-sm font-semibold">The packs it builds on</h2>
+          <p class="text-muted-foreground mb-2 text-xs">
+            Changing these replaces the activation's document with the same document over other packs. It needs a token with activation:compose.
+          </p>
+          <!-- The chooser stays while there are stored packs, whatever a read answers: a failed read must not destroy it, and an unsaved choice with it. The frames only hide it. -->
+          <app-charter-view-frame [view]="state.activation.view()" refusedContext="Charter refused to read the activation" (retry)="state.activation.reload()">
             <app-charter-view-frame
-              [view]="state.offering.view()"
-              emptyMessage="Charter holds no packs to build on yet."
+              [view]="state.activation.view().refreshing ? { ...state.offering.view(), refreshing: false } : state.offering.view()"
               refusedContext="Charter refused to read the offering"
               (retry)="state.offering.reload()"
             >
               @if (state.offering.view().data; as offering) {
                 @if (offering.refusedClosures?.length) {
                   <app-refused-closures class="mb-4" [headingLevel]="3" [closures]="offering.refusedClosures!" />
-                }
-                @if (offering.packs.length) {
-                  <app-pack-chooser
-                    [packs]="offering.packs"
-                    [initial]="state.rootPackIds()"
-                    legend="Build on"
-                    submitLabel="Save packs"
-                    [disabled]="!state.canWrite()"
-                    (choose)="act({ type: 'setPacks', packIds: $event })"
-                  />
+                } @else if (!offering.packs.length) {
+                  <app-empty-state class="mb-4" message="Charter holds no packs to build on yet." />
                 }
               }
+              @if (state.offering.view().data?.packs?.length || state.rootPackIds().length) {
+                <app-pack-chooser
+                  [packs]="state.offering.view().data?.packs ?? []"
+                  [initial]="state.rootPackIds()"
+                  legend="Build on"
+                  submitLabel="Save packs"
+                  [disabled]="!state.canWrite() || !!state.activation.view().refreshing"
+                  (choose)="act({ type: 'setPacks', packIds: $event })"
+                />
+              }
             </app-charter-view-frame>
-          </section>
-        }
+          </app-charter-view-frame>
+        </section>
       </div>
 
       <div hlmTabsContent="presets" class="mt-4">

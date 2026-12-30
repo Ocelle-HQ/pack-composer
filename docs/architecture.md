@@ -91,9 +91,11 @@ Rules the code keeps:
   The list never waits for the kinds. The page of an activation reads unread kinds again whenever it reads again; kinds
   it has are not read twice.
 - **Writes are intentions.** `state/activation-editor.ts` holds the intent table: each intention (select, unselect,
-  exclude, reactivate, apply a preset, set the packs, delete) maps to exactly one Charter operation. On the Packs
-  tab, the pack closures Charter refuses stand above the packs to choose from; a pack the activation builds on that has
-  no box is kept by a save. A write names the
+  exclude, reactivate, apply a preset, set the packs, delete) maps to exactly one Charter operation. On the Packs tab,
+  the pack closures Charter refuses stand above the packs to choose from. Every pack the activation builds on has a box
+  there, also one the offering does not list: it is marked as such, and a save sends exactly what is ticked. When the
+  person reads the page again, the packs on offer are read too. A choice that is not saved stays, also when a read
+  fails; only when the stored packs changed does it start again from them, and the page says so. A write names the
   entity tag the page last read (`If-Match`; a create under a chosen id sends `If-None-Match: *`). After a write the
   page reads again; a `412` is reported as stale and never retried. The page offers select or unselect, exclude or
   reactivate, by what the stored document lists; it does not predict whether Charter will allow it.
