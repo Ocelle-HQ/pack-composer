@@ -1,0 +1,1546 @@
+{
+ "note": "Settings leave out the configuration root, which was new and empty for every run. The screenshot names are those of the original captures; run-a.png to run-d.png are the four kept here, cropped.",
+ "runs": [
+  {
+   "run": "A",
+   "service": "0.1.0-rc.10",
+   "openPacks": "v0.4.0",
+   "settings": [
+    "--server.port=18080",
+    "--charter.registration.enabled=true"
+   ],
+   "steps": [
+    {
+     "pack": "foundation",
+     "action": "preview",
+     "first": {
+      "method": "POST",
+      "path": "/api/charter/packs?dryRun=true",
+      "http": 503,
+      "body": {
+       "title": "Pack source unavailable",
+       "status": 503,
+       "code": "pack_source_unavailable",
+       "detail": "The https_archive source is switched off: set charter.pack-sources.https.enabled=true (env CHARTER_PACKSOURCES_HTTPS_ENABLED=true)."
+      },
+      "sent": {
+       "kind": "https_archive",
+       "packId": "foundation",
+       "url": "https://github.com/open-kitty/open-packs/releases/download/v0.4.0/foundation-v0.4.0.tar.gz",
+       "sha256": "bf33b982689ebc06e5881de06309de52415573b9fb8a5ec5478c3e98f31b66a8"
+      }
+     },
+     "last": {
+      "method": "POST",
+      "path": "/api/charter/packs?dryRun=true",
+      "http": 503,
+      "body": {
+       "title": "Pack source unavailable",
+       "status": 503,
+       "code": "pack_source_unavailable",
+       "detail": "The https_archive source is switched off: set charter.pack-sources.https.enabled=true (env CHARTER_PACKSOURCES_HTTPS_ENABLED=true)."
+      },
+      "sent": {
+       "kind": "https_archive",
+       "packId": "foundation",
+       "url": "https://github.com/open-kitty/open-packs/releases/download/v0.4.0/foundation-v0.4.0.tar.gz",
+       "sha256": "bf33b982689ebc06e5881de06309de52415573b9fb8a5ec5478c3e98f31b66a8"
+      }
+     },
+     "polls": 0,
+     "page": "Preview of foundation from https_archive https://github.com/open-kitty/open-packs/releases/download/v0.4.0/foundation-v0.4.0.tar.gz\ndry run: stores nothing\nCharter refused the request: Pack source unavailable\n503 pack_source_unavailable\n\nThe https_archive source is switched off: set charter.pack-sources.https.enabled=true (env CHARTER_PACKSOURCES_HTTPS_ENABLED=true).",
+     "screenshot": "A-foundation-preview.png"
+    },
+    {
+     "pack": "foundation",
+     "action": "register",
+     "first": {
+      "method": "POST",
+      "path": "/api/charter/packs",
+      "http": 503,
+      "body": {
+       "title": "Pack source unavailable",
+       "status": 503,
+       "code": "pack_source_unavailable",
+       "detail": "The https_archive source is switched off: set charter.pack-sources.https.enabled=true (env CHARTER_PACKSOURCES_HTTPS_ENABLED=true)."
+      },
+      "sent": {
+       "kind": "https_archive",
+       "packId": "foundation",
+       "url": "https://github.com/open-kitty/open-packs/releases/download/v0.4.0/foundation-v0.4.0.tar.gz",
+       "sha256": "bf33b982689ebc06e5881de06309de52415573b9fb8a5ec5478c3e98f31b66a8"
+      }
+     },
+     "last": {
+      "method": "POST",
+      "path": "/api/charter/packs",
+      "http": 503,
+      "body": {
+       "title": "Pack source unavailable",
+       "status": 503,
+       "code": "pack_source_unavailable",
+       "detail": "The https_archive source is switched off: set charter.pack-sources.https.enabled=true (env CHARTER_PACKSOURCES_HTTPS_ENABLED=true)."
+      },
+      "sent": {
+       "kind": "https_archive",
+       "packId": "foundation",
+       "url": "https://github.com/open-kitty/open-packs/releases/download/v0.4.0/foundation-v0.4.0.tar.gz",
+       "sha256": "bf33b982689ebc06e5881de06309de52415573b9fb8a5ec5478c3e98f31b66a8"
+      }
+     },
+     "polls": 0,
+     "page": "Registration of foundation from https_archive https://github.com/open-kitty/open-packs/releases/download/v0.4.0/foundation-v0.4.0.tar.gz\nCharter refused the request: Pack source unavailable\n503 pack_source_unavailable\n\nThe https_archive source is switched off: set charter.pack-sources.https.enabled=true (env CHARTER_PACKSOURCES_HTTPS_ENABLED=true).",
+     "screenshot": "A-foundation-register.png"
+    }
+   ],
+   "info": {
+    "serviceVersion": "0.1.0-rc.10",
+    "contractVersion": "0.2.0-rc.10",
+    "packsContractVersion": "0.1.0-rc.5"
+   },
+   "offeringBefore": [],
+   "browser": "Chromium 151.0.7922.34",
+   "offeringAfter": []
+  },
+  {
+   "run": "B",
+   "service": "0.1.0-rc.10",
+   "openPacks": "v0.4.0",
+   "settings": [
+    "--server.port=18080",
+    "--charter.registration.enabled=true",
+    "--charter.pack-sources.https.enabled=true",
+    "--charter.pack-sources.https.allowed-hosts=github.com"
+   ],
+   "steps": [
+    {
+     "pack": "foundation",
+     "action": "preview",
+     "first": {
+      "method": "POST",
+      "path": "/api/charter/packs?dryRun=true",
+      "http": 202,
+      "body": {
+       "registrationId": "01MAZKV5P7KCB2PZBAYT0KNVFX",
+       "state": "pending",
+       "packId": "foundation",
+       "acceptedAt": "2026-12-29T00:40:14.279373989Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZKV5P7KCB2PZBAYT0KNVFX"
+        }
+       }
+      },
+      "sent": {
+       "kind": "https_archive",
+       "packId": "foundation",
+       "url": "https://github.com/open-kitty/open-packs/releases/download/v0.4.0/foundation-v0.4.0.tar.gz",
+       "sha256": "bf33b982689ebc06e5881de06309de52415573b9fb8a5ec5478c3e98f31b66a8"
+      }
+     },
+     "last": {
+      "method": "GET",
+      "path": "/api/charter/pack-registrations/01MAZKV5P7KCB2PZBAYT0KNVFX",
+      "http": 200,
+      "body": {
+       "registrationId": "01MAZKV5P7KCB2PZBAYT0KNVFX",
+       "state": "refused",
+       "packId": "foundation",
+       "acceptedAt": "2026-12-29T00:40:14.279373989Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZKV5P7KCB2PZBAYT0KNVFX"
+        }
+       },
+       "finishedAt": "2026-12-29T00:40:15.218137696Z",
+       "problem": {
+        "title": "Pack source refused",
+        "status": 422,
+        "code": "pack_source_refused",
+        "detail": "host_not_allowed: The host is not on the allowlist of this kind of source."
+       }
+      }
+     },
+     "polls": 1,
+     "page": "Preview of foundation from https_archive https://github.com/open-kitty/open-packs/releases/download/v0.4.0/foundation-v0.4.0.tar.gz\ndry run: stores nothing\nrefused\nRegistration\n01MAZKV5P7KCB2PZBAYT0KNVFX\nAccepted\n2026-12-29T00:40:14.279373989Z\nFinished\n2026-12-29T00:40:15.218137696Z\nCharter refused the registration: Pack source refused\n422 pack_source_refused\n\nhost_not_allowed: The host is not on the allowlist of this kind of source.",
+     "screenshot": "B-foundation-preview.png"
+    },
+    {
+     "pack": "foundation",
+     "action": "register",
+     "first": {
+      "method": "POST",
+      "path": "/api/charter/packs",
+      "http": 202,
+      "body": {
+       "registrationId": "01MAZKV6TMG9SGJBV1N5DGGNNA",
+       "state": "pending",
+       "packId": "foundation",
+       "acceptedAt": "2026-12-29T00:40:15.444754571Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZKV6TMG9SGJBV1N5DGGNNA"
+        }
+       }
+      },
+      "sent": {
+       "kind": "https_archive",
+       "packId": "foundation",
+       "url": "https://github.com/open-kitty/open-packs/releases/download/v0.4.0/foundation-v0.4.0.tar.gz",
+       "sha256": "bf33b982689ebc06e5881de06309de52415573b9fb8a5ec5478c3e98f31b66a8"
+      }
+     },
+     "last": {
+      "method": "GET",
+      "path": "/api/charter/pack-registrations/01MAZKV6TMG9SGJBV1N5DGGNNA",
+      "http": 200,
+      "body": {
+       "registrationId": "01MAZKV6TMG9SGJBV1N5DGGNNA",
+       "state": "refused",
+       "packId": "foundation",
+       "acceptedAt": "2026-12-29T00:40:15.444754571Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZKV6TMG9SGJBV1N5DGGNNA"
+        }
+       },
+       "finishedAt": "2026-12-29T00:40:15.54666336Z",
+       "problem": {
+        "title": "Pack source refused",
+        "status": 422,
+        "code": "pack_source_refused",
+        "detail": "host_not_allowed: The host is not on the allowlist of this kind of source."
+       }
+      }
+     },
+     "polls": 1,
+     "page": "Registration of foundation from https_archive https://github.com/open-kitty/open-packs/releases/download/v0.4.0/foundation-v0.4.0.tar.gz\nrefused\nRegistration\n01MAZKV6TMG9SGJBV1N5DGGNNA\nAccepted\n2026-12-29T00:40:15.444754571Z\nFinished\n2026-12-29T00:40:15.54666336Z\nCharter refused the registration: Pack source refused\n422 pack_source_refused\n\nhost_not_allowed: The host is not on the allowlist of this kind of source.",
+     "screenshot": "B-foundation-register.png"
+    }
+   ],
+   "info": {
+    "serviceVersion": "0.1.0-rc.10",
+    "contractVersion": "0.2.0-rc.10",
+    "packsContractVersion": "0.1.0-rc.5"
+   },
+   "offeringBefore": [],
+   "browser": "Chromium 151.0.7922.34",
+   "offeringAfter": []
+  },
+  {
+   "run": "C",
+   "service": "0.1.0-rc.10",
+   "openPacks": "v0.4.0",
+   "settings": [
+    "--server.port=18080",
+    "--charter.registration.enabled=true",
+    "--charter.pack-sources.https.enabled=true",
+    "--charter.pack-sources.https.allowed-hosts=release-assets.githubusercontent.com"
+   ],
+   "steps": [
+    {
+     "pack": "foundation",
+     "action": "preview",
+     "first": {
+      "method": "POST",
+      "path": "/api/charter/packs?dryRun=true",
+      "http": 202,
+      "body": {
+       "registrationId": "01MAZKVBX03D5TDXE5S163T9ZP",
+       "state": "pending",
+       "packId": "foundation",
+       "acceptedAt": "2026-12-29T00:40:20.640850564Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZKVBX03D5TDXE5S163T9ZP"
+        }
+       }
+      },
+      "sent": {
+       "kind": "https_archive",
+       "packId": "foundation",
+       "url": "https://github.com/open-kitty/open-packs/releases/download/v0.4.0/foundation-v0.4.0.tar.gz",
+       "sha256": "bf33b982689ebc06e5881de06309de52415573b9fb8a5ec5478c3e98f31b66a8"
+      }
+     },
+     "last": {
+      "method": "GET",
+      "path": "/api/charter/pack-registrations/01MAZKVBX03D5TDXE5S163T9ZP",
+      "http": 200,
+      "body": {
+       "registrationId": "01MAZKVBX03D5TDXE5S163T9ZP",
+       "state": "refused",
+       "packId": "foundation",
+       "acceptedAt": "2026-12-29T00:40:20.640850564Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZKVBX03D5TDXE5S163T9ZP"
+        }
+       },
+       "finishedAt": "2026-12-29T00:40:20.643676042Z",
+       "problem": {
+        "title": "Pack source refused",
+        "status": 422,
+        "code": "pack_source_refused",
+        "detail": "host_not_allowed: The host is not on the allowlist of this kind of source."
+       }
+      }
+     },
+     "polls": 1,
+     "page": "Preview of foundation from https_archive https://github.com/open-kitty/open-packs/releases/download/v0.4.0/foundation-v0.4.0.tar.gz\ndry run: stores nothing\nrefused\nRegistration\n01MAZKVBX03D5TDXE5S163T9ZP\nAccepted\n2026-12-29T00:40:20.640850564Z\nFinished\n2026-12-29T00:40:20.643676042Z\nCharter refused the registration: Pack source refused\n422 pack_source_refused\n\nhost_not_allowed: The host is not on the allowlist of this kind of source.",
+     "screenshot": "C-foundation-preview.png"
+    },
+    {
+     "pack": "foundation",
+     "action": "register",
+     "first": {
+      "method": "POST",
+      "path": "/api/charter/packs",
+      "http": 202,
+      "body": {
+       "registrationId": "01MAZKVD8DCQN8XM6NTTZAYGD2",
+       "state": "pending",
+       "packId": "foundation",
+       "acceptedAt": "2026-12-29T00:40:22.029726848Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZKVD8DCQN8XM6NTTZAYGD2"
+        }
+       }
+      },
+      "sent": {
+       "kind": "https_archive",
+       "packId": "foundation",
+       "url": "https://github.com/open-kitty/open-packs/releases/download/v0.4.0/foundation-v0.4.0.tar.gz",
+       "sha256": "bf33b982689ebc06e5881de06309de52415573b9fb8a5ec5478c3e98f31b66a8"
+      }
+     },
+     "last": {
+      "method": "GET",
+      "path": "/api/charter/pack-registrations/01MAZKVD8DCQN8XM6NTTZAYGD2",
+      "http": 200,
+      "body": {
+       "registrationId": "01MAZKVD8DCQN8XM6NTTZAYGD2",
+       "state": "refused",
+       "packId": "foundation",
+       "acceptedAt": "2026-12-29T00:40:22.029726848Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZKVD8DCQN8XM6NTTZAYGD2"
+        }
+       },
+       "finishedAt": "2026-12-29T00:40:22.03099587Z",
+       "problem": {
+        "title": "Pack source refused",
+        "status": 422,
+        "code": "pack_source_refused",
+        "detail": "host_not_allowed: The host is not on the allowlist of this kind of source."
+       }
+      }
+     },
+     "polls": 1,
+     "page": "Registration of foundation from https_archive https://github.com/open-kitty/open-packs/releases/download/v0.4.0/foundation-v0.4.0.tar.gz\nrefused\nRegistration\n01MAZKVD8DCQN8XM6NTTZAYGD2\nAccepted\n2026-12-29T00:40:22.029726848Z\nFinished\n2026-12-29T00:40:22.03099587Z\nCharter refused the registration: Pack source refused\n422 pack_source_refused\n\nhost_not_allowed: The host is not on the allowlist of this kind of source.",
+     "screenshot": "C-foundation-register.png"
+    }
+   ],
+   "info": {
+    "serviceVersion": "0.1.0-rc.10",
+    "contractVersion": "0.2.0-rc.10",
+    "packsContractVersion": "0.1.0-rc.5"
+   },
+   "offeringBefore": [],
+   "browser": "Chromium 151.0.7922.34",
+   "offeringAfter": []
+  },
+  {
+   "run": "D",
+   "service": "0.1.0-rc.10",
+   "openPacks": "v0.4.0",
+   "settings": [
+    "--server.port=18080",
+    "--charter.registration.enabled=true",
+    "--charter.pack-sources.https.enabled=true",
+    "--charter.pack-sources.https.allowed-hosts=github.com,release-assets.githubusercontent.com"
+   ],
+   "steps": [
+    {
+     "pack": "foundation",
+     "action": "preview",
+     "first": {
+      "method": "POST",
+      "path": "/api/charter/packs?dryRun=true",
+      "http": 202,
+      "body": {
+       "registrationId": "01MAZKVJCEEXGPG6XWKK2Q4DFV",
+       "state": "pending",
+       "packId": "foundation",
+       "acceptedAt": "2026-12-29T00:40:27.278452048Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZKVJCEEXGPG6XWKK2Q4DFV"
+        }
+       }
+      },
+      "sent": {
+       "kind": "https_archive",
+       "packId": "foundation",
+       "url": "https://github.com/open-kitty/open-packs/releases/download/v0.4.0/foundation-v0.4.0.tar.gz",
+       "sha256": "bf33b982689ebc06e5881de06309de52415573b9fb8a5ec5478c3e98f31b66a8"
+      }
+     },
+     "last": {
+      "method": "GET",
+      "path": "/api/charter/pack-registrations/01MAZKVJCEEXGPG6XWKK2Q4DFV",
+      "http": 200,
+      "body": {
+       "registrationId": "01MAZKVJCEEXGPG6XWKK2Q4DFV",
+       "state": "succeeded",
+       "packId": "foundation",
+       "acceptedAt": "2026-12-29T00:40:27.278452048Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZKVJCEEXGPG6XWKK2Q4DFV"
+        }
+       },
+       "finishedAt": "2026-12-29T00:40:28.490502758Z",
+       "result": {
+        "packId": "foundation",
+        "descriptorPackId": "01M75HSYR9S9KPA372PHGT0EX3",
+        "name": "foundation",
+        "version": "4.0.0",
+        "revision": "sha256:b67f857c955244523052e8f34de4c5a703803fb9613dd30d0ca653a3e788a32c",
+        "registrationState": "registered",
+        "_links": {
+         "self": {
+          "href": "/api/v1/packs/foundation"
+         },
+         "artifacts": {
+          "href": "/api/v1/packs/foundation/artifacts{?kind}",
+          "templated": true
+         },
+         "doc": {
+          "href": "/api/v1/packs/foundation/doc"
+         },
+         "presets": {
+          "href": "/api/v1/packs/foundation/presets"
+         }
+        },
+        "diagnostics": [
+         {
+          "code": "file_not_held",
+          "detail": "agent_profiles/README.md: not held (Author aid: Markdown that no files rule models (#451). Not pack content: not held, not served, not refused.)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/README.md: not held (Orientation notes on the pack's mission types. Not pack content.)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/plan/README.md: not held (Orientation notes beside the mission type they describe. Not pack content.)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/plan/templates/.gitkeep: not held (Hidden files under a mission type's templates/ are not pack content and not templates (#194).)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/plan/templates/README.md: not held (Orientation notes beside the mission templates they describe. Not pack content and not templates.)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/research/README.md: not held (Orientation notes beside the mission type they describe. Not pack content.)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/research/templates/README.md: not held (Orientation notes beside the mission templates they describe. Not pack content and not templates.)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/research/templates/research/README.md: not held (Orientation notes beside the mission templates they describe. Not pack content and not templates.)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/software-dev/README.md: not held (Orientation notes beside the mission type they describe. Not pack content.)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/software-dev/templates/README.md: not held (Orientation notes beside the mission templates they describe. Not pack content and not templates.)"
+         }
+        ],
+        "dryRun": true,
+        "notices": {
+         "activationsAffected": [],
+         "floorAdded": [],
+         "floorRemoved": [],
+         "locksAdded": [
+          {
+           "kind": "agent_profile",
+           "artifactId": "generic-agent"
+          }
+         ],
+         "locksRemoved": [],
+         "packsAwaitingUpgrade": []
+        },
+        "outcome": "created",
+        "registeredRevision": "sha256:b67f857c955244523052e8f34de4c5a703803fb9613dd30d0ca653a3e788a32c",
+        "source": {
+         "kind": "https_archive",
+         "url": "https://github.com/open-kitty/open-packs/releases/download/v0.4.0/foundation-v0.4.0.tar.gz"
+        }
+       }
+      }
+     },
+     "polls": 2,
+     "page": "Preview of foundation from https_archive https://github.com/open-kitty/open-packs/releases/download/v0.4.0/foundation-v0.4.0.tar.gz\ndry run: stores nothing\nsucceeded\nRegistration\n01MAZKVJCEEXGPG6XWKK2Q4DFV\nAccepted\n2026-12-29T00:40:27.278452048Z\nFinished\n2026-12-29T00:40:28.490502758Z\nOutcome\ncreated\nPack\nfoundation 4.0.0\nRegistration state\nregistered\nRevision\nsha256:b67f857c955244523052e8f34de4c5a703803fb9613dd30d0ca653a3e788a32c\nWHAT THIS CHANGES FOR FORCE\nLocks added\nKind\n\nagent_profile\n\nArtifact id\ngeneric-agent\nDiagnostics (10)",
+     "screenshot": "D-foundation-preview.png"
+    },
+    {
+     "pack": "foundation",
+     "action": "register",
+     "first": {
+      "method": "POST",
+      "path": "/api/charter/packs",
+      "http": 202,
+      "body": {
+       "registrationId": "01MAZKVMFMD2YGQ077JB05MMZY",
+       "state": "pending",
+       "packId": "foundation",
+       "acceptedAt": "2026-12-29T00:40:29.428254301Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZKVMFMD2YGQ077JB05MMZY"
+        }
+       }
+      },
+      "sent": {
+       "kind": "https_archive",
+       "packId": "foundation",
+       "url": "https://github.com/open-kitty/open-packs/releases/download/v0.4.0/foundation-v0.4.0.tar.gz",
+       "sha256": "bf33b982689ebc06e5881de06309de52415573b9fb8a5ec5478c3e98f31b66a8"
+      }
+     },
+     "last": {
+      "method": "GET",
+      "path": "/api/charter/pack-registrations/01MAZKVMFMD2YGQ077JB05MMZY",
+      "http": 200,
+      "body": {
+       "registrationId": "01MAZKVMFMD2YGQ077JB05MMZY",
+       "state": "succeeded",
+       "packId": "foundation",
+       "acceptedAt": "2026-12-29T00:40:29.428254301Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZKVMFMD2YGQ077JB05MMZY"
+        },
+        "pack": {
+         "href": "/api/v1/packs/foundation"
+        }
+       },
+       "finishedAt": "2026-12-29T00:40:30.230793457Z",
+       "result": {
+        "packId": "foundation",
+        "descriptorPackId": "01M75HSYR9S9KPA372PHGT0EX3",
+        "name": "foundation",
+        "version": "4.0.0",
+        "revision": "sha256:b67f857c955244523052e8f34de4c5a703803fb9613dd30d0ca653a3e788a32c",
+        "registrationState": "registered",
+        "_links": {
+         "self": {
+          "href": "/api/v1/packs/foundation"
+         },
+         "artifacts": {
+          "href": "/api/v1/packs/foundation/artifacts{?kind}",
+          "templated": true
+         },
+         "doc": {
+          "href": "/api/v1/packs/foundation/doc"
+         },
+         "presets": {
+          "href": "/api/v1/packs/foundation/presets"
+         }
+        },
+        "diagnostics": [
+         {
+          "code": "file_not_held",
+          "detail": "agent_profiles/README.md: not held (Author aid: Markdown that no files rule models (#451). Not pack content: not held, not served, not refused.)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/README.md: not held (Orientation notes on the pack's mission types. Not pack content.)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/plan/README.md: not held (Orientation notes beside the mission type they describe. Not pack content.)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/plan/templates/.gitkeep: not held (Hidden files under a mission type's templates/ are not pack content and not templates (#194).)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/plan/templates/README.md: not held (Orientation notes beside the mission templates they describe. Not pack content and not templates.)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/research/README.md: not held (Orientation notes beside the mission type they describe. Not pack content.)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/research/templates/README.md: not held (Orientation notes beside the mission templates they describe. Not pack content and not templates.)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/research/templates/research/README.md: not held (Orientation notes beside the mission templates they describe. Not pack content and not templates.)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/software-dev/README.md: not held (Orientation notes beside the mission type they describe. Not pack content.)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/software-dev/templates/README.md: not held (Orientation notes beside the mission templates they describe. Not pack content and not templates.)"
+         }
+        ],
+        "notices": {
+         "activationsAffected": [],
+         "floorAdded": [],
+         "floorRemoved": [],
+         "locksAdded": [
+          {
+           "kind": "agent_profile",
+           "artifactId": "generic-agent"
+          }
+         ],
+         "locksRemoved": [],
+         "packsAwaitingUpgrade": []
+        },
+        "outcome": "created",
+        "registeredRevision": "sha256:b67f857c955244523052e8f34de4c5a703803fb9613dd30d0ca653a3e788a32c",
+        "source": {
+         "kind": "https_archive",
+         "url": "https://github.com/open-kitty/open-packs/releases/download/v0.4.0/foundation-v0.4.0.tar.gz"
+        }
+       }
+      }
+     },
+     "polls": 1,
+     "page": "Registration of foundation from https_archive https://github.com/open-kitty/open-packs/releases/download/v0.4.0/foundation-v0.4.0.tar.gz\nsucceeded\nRegistration\n01MAZKVMFMD2YGQ077JB05MMZY\nAccepted\n2026-12-29T00:40:29.428254301Z\nFinished\n2026-12-29T00:40:30.230793457Z\nOutcome\ncreated\nPack\nfoundation 4.0.0\nRegistration state\nregistered\nRevision\nsha256:b67f857c955244523052e8f34de4c5a703803fb9613dd30d0ca653a3e788a32c\nWHAT THIS CHANGES FOR FORCE\nLocks added\nKind\n\nagent_profile\n\nArtifact id\ngeneric-agent\nDiagnostics (10)\nBrowse foundation\nCreate an activation with it\nRegistering puts nothing in force; an activation does.",
+     "screenshot": "D-foundation-register.png"
+    },
+    {
+     "pack": "testing",
+     "action": "preview",
+     "first": {
+      "method": "POST",
+      "path": "/api/charter/packs?dryRun=true",
+      "http": 202,
+      "body": {
+       "registrationId": "01MAZKVNR8JM4X2V543WKPBFGY",
+       "state": "pending",
+       "packId": "testing",
+       "acceptedAt": "2026-12-29T00:40:30.728239351Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZKVNR8JM4X2V543WKPBFGY"
+        }
+       }
+      },
+      "sent": {
+       "kind": "https_archive",
+       "packId": "testing",
+       "url": "https://github.com/open-kitty/open-packs/releases/download/v0.4.0/testing-v0.4.0.tar.gz",
+       "sha256": "b579e5575a1be241c77593e02e2f91ca563f540bcf2e9a980359ab2a0d4d3351"
+      }
+     },
+     "last": {
+      "method": "GET",
+      "path": "/api/charter/pack-registrations/01MAZKVNR8JM4X2V543WKPBFGY",
+      "http": 200,
+      "body": {
+       "registrationId": "01MAZKVNR8JM4X2V543WKPBFGY",
+       "state": "succeeded",
+       "packId": "testing",
+       "acceptedAt": "2026-12-29T00:40:30.728239351Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZKVNR8JM4X2V543WKPBFGY"
+        }
+       },
+       "finishedAt": "2026-12-29T00:40:31.316640134Z",
+       "result": {
+        "packId": "testing",
+        "descriptorPackId": "01M75PCTC6HS38NX8HJGT26VTP",
+        "name": "testing",
+        "version": "4.0.0",
+        "revision": "sha256:2913058001231f1cd93cab47dc9c958dbe722b997c5883469b8bc4ea65a48b94",
+        "registrationState": "registered",
+        "_links": {
+         "self": {
+          "href": "/api/v1/packs/testing"
+         },
+         "artifacts": {
+          "href": "/api/v1/packs/testing/artifacts{?kind}",
+          "templated": true
+         },
+         "doc": {
+          "href": "/api/v1/packs/testing/doc"
+         },
+         "presets": {
+          "href": "/api/v1/packs/testing/presets"
+         }
+        },
+        "diagnostics": [],
+        "dryRun": true,
+        "notices": {
+         "activationsAffected": [],
+         "floorAdded": [],
+         "floorRemoved": [],
+         "locksAdded": [
+          {
+           "kind": "agent_profile",
+           "artifactId": "generic-agent"
+          }
+         ],
+         "locksRemoved": [],
+         "packsAwaitingUpgrade": []
+        },
+        "outcome": "created",
+        "registeredRevision": "sha256:2913058001231f1cd93cab47dc9c958dbe722b997c5883469b8bc4ea65a48b94",
+        "source": {
+         "kind": "https_archive",
+         "url": "https://github.com/open-kitty/open-packs/releases/download/v0.4.0/testing-v0.4.0.tar.gz"
+        }
+       }
+      }
+     },
+     "polls": 1,
+     "page": "Preview of testing from https_archive https://github.com/open-kitty/open-packs/releases/download/v0.4.0/testing-v0.4.0.tar.gz\ndry run: stores nothing\nsucceeded\nRegistration\n01MAZKVNR8JM4X2V543WKPBFGY\nAccepted\n2026-12-29T00:40:30.728239351Z\nFinished\n2026-12-29T00:40:31.316640134Z\nOutcome\ncreated\nPack\ntesting 4.0.0\nRegistration state\nregistered\nRevision\nsha256:2913058001231f1cd93cab47dc9c958dbe722b997c5883469b8bc4ea65a48b94\nWHAT THIS CHANGES FOR FORCE\nLocks added\nKind\n\nagent_profile\n\nArtifact id\ngeneric-agent",
+     "screenshot": "D-testing-preview.png"
+    },
+    {
+     "pack": "testing",
+     "action": "register",
+     "first": {
+      "method": "POST",
+      "path": "/api/charter/packs",
+      "http": 202,
+      "body": {
+       "registrationId": "01MAZKVPVQ6ST6H0NBZ01Q234Z",
+       "state": "pending",
+       "packId": "testing",
+       "acceptedAt": "2026-12-29T00:40:31.863791422Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZKVPVQ6ST6H0NBZ01Q234Z"
+        }
+       }
+      },
+      "sent": {
+       "kind": "https_archive",
+       "packId": "testing",
+       "url": "https://github.com/open-kitty/open-packs/releases/download/v0.4.0/testing-v0.4.0.tar.gz",
+       "sha256": "b579e5575a1be241c77593e02e2f91ca563f540bcf2e9a980359ab2a0d4d3351"
+      }
+     },
+     "last": {
+      "method": "GET",
+      "path": "/api/charter/pack-registrations/01MAZKVPVQ6ST6H0NBZ01Q234Z",
+      "http": 200,
+      "body": {
+       "registrationId": "01MAZKVPVQ6ST6H0NBZ01Q234Z",
+       "state": "succeeded",
+       "packId": "testing",
+       "acceptedAt": "2026-12-29T00:40:31.863791422Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZKVPVQ6ST6H0NBZ01Q234Z"
+        },
+        "pack": {
+         "href": "/api/v1/packs/testing"
+        }
+       },
+       "finishedAt": "2026-12-29T00:40:32.303219879Z",
+       "result": {
+        "packId": "testing",
+        "descriptorPackId": "01M75PCTC6HS38NX8HJGT26VTP",
+        "name": "testing",
+        "version": "4.0.0",
+        "revision": "sha256:2913058001231f1cd93cab47dc9c958dbe722b997c5883469b8bc4ea65a48b94",
+        "registrationState": "registered",
+        "_links": {
+         "self": {
+          "href": "/api/v1/packs/testing"
+         },
+         "artifacts": {
+          "href": "/api/v1/packs/testing/artifacts{?kind}",
+          "templated": true
+         },
+         "doc": {
+          "href": "/api/v1/packs/testing/doc"
+         },
+         "presets": {
+          "href": "/api/v1/packs/testing/presets"
+         }
+        },
+        "diagnostics": [],
+        "notices": {
+         "activationsAffected": [],
+         "floorAdded": [],
+         "floorRemoved": [],
+         "locksAdded": [
+          {
+           "kind": "agent_profile",
+           "artifactId": "generic-agent"
+          }
+         ],
+         "locksRemoved": [],
+         "packsAwaitingUpgrade": []
+        },
+        "outcome": "created",
+        "registeredRevision": "sha256:2913058001231f1cd93cab47dc9c958dbe722b997c5883469b8bc4ea65a48b94",
+        "source": {
+         "kind": "https_archive",
+         "url": "https://github.com/open-kitty/open-packs/releases/download/v0.4.0/testing-v0.4.0.tar.gz"
+        }
+       }
+      }
+     },
+     "polls": 1,
+     "page": "Registration of testing from https_archive https://github.com/open-kitty/open-packs/releases/download/v0.4.0/testing-v0.4.0.tar.gz\nsucceeded\nRegistration\n01MAZKVPVQ6ST6H0NBZ01Q234Z\nAccepted\n2026-12-29T00:40:31.863791422Z\nFinished\n2026-12-29T00:40:32.303219879Z\nOutcome\ncreated\nPack\ntesting 4.0.0\nRegistration state\nregistered\nRevision\nsha256:2913058001231f1cd93cab47dc9c958dbe722b997c5883469b8bc4ea65a48b94\nWHAT THIS CHANGES FOR FORCE\nLocks added\nKind\n\nagent_profile\n\nArtifact id\ngeneric-agent\nBrowse testing\nCreate an activation with it\nRegistering puts nothing in force; an activation does.",
+     "screenshot": "D-testing-register.png"
+    }
+   ],
+   "info": {
+    "serviceVersion": "0.1.0-rc.10",
+    "contractVersion": "0.2.0-rc.10",
+    "packsContractVersion": "0.1.0-rc.5"
+   },
+   "offeringBefore": [],
+   "browser": "Chromium 151.0.7922.34",
+   "offeringAfter": [
+    [
+     "foundation",
+     "4.0.0",
+     "registered"
+    ],
+    [
+     "testing",
+     "4.0.0",
+     "registered"
+    ]
+   ]
+  },
+  {
+   "run": "E",
+   "service": "0.1.0-rc.13",
+   "openPacks": "v0.6.0",
+   "settings": [
+    "--server.port=18080",
+    "--charter.registration.enabled=true",
+    "--charter.pack-sources.https.enabled=true",
+    "--charter.pack-sources.https.allowed-hosts=github.com,release-assets.githubusercontent.com"
+   ],
+   "steps": [
+    {
+     "pack": "foundation",
+     "action": "preview",
+     "first": {
+      "method": "POST",
+      "path": "/api/charter/packs?dryRun=true",
+      "http": 202,
+      "body": {
+       "registrationId": "01MAZKWE9MHXMM7YC6MY7ESP6E",
+       "state": "pending",
+       "packId": "foundation",
+       "acceptedAt": "2026-12-29T00:40:55.860511514Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZKWE9MHXMM7YC6MY7ESP6E"
+        }
+       }
+      },
+      "sent": {
+       "kind": "https_archive",
+       "packId": "foundation",
+       "url": "https://github.com/open-kitty/open-packs/releases/download/v0.6.0/foundation-v0.6.0.tar.gz",
+       "sha256": "93e542a695f5535c8b01f498b3bc03c3bf7c80a8521a74e25bdabc1103592a10"
+      }
+     },
+     "last": {
+      "method": "GET",
+      "path": "/api/charter/pack-registrations/01MAZKWE9MHXMM7YC6MY7ESP6E",
+      "http": 200,
+      "body": {
+       "registrationId": "01MAZKWE9MHXMM7YC6MY7ESP6E",
+       "state": "succeeded",
+       "packId": "foundation",
+       "acceptedAt": "2026-12-29T00:40:55.860511514Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZKWE9MHXMM7YC6MY7ESP6E"
+        }
+       },
+       "finishedAt": "2026-12-29T00:40:57.270460606Z",
+       "result": {
+        "packId": "foundation",
+        "descriptorPackId": "01M75HSYR9S9KPA372PHGT0EX3",
+        "name": "foundation",
+        "version": "5.1.0",
+        "revision": "sha256:a7e36abfe3e3294adb61cb84ea103688d7a2b896974bba899f15d183600faae0",
+        "registrationState": "registered",
+        "_links": {
+         "self": {
+          "href": "/api/v1/packs/foundation"
+         },
+         "artifacts": {
+          "href": "/api/v1/packs/foundation/artifacts{?kind}",
+          "templated": true
+         },
+         "doc": {
+          "href": "/api/v1/packs/foundation/doc"
+         },
+         "presets": {
+          "href": "/api/v1/packs/foundation/presets"
+         }
+        },
+        "diagnostics": [
+         {
+          "code": "file_not_held",
+          "detail": "agent_profiles/README.md: not held (Author aid: Markdown that no files rule models (#451). Not pack content: not held, not served, not refused.)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/README.md: not held (Orientation notes on the pack's mission types. Not pack content.)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/plan/README.md: not held (Orientation notes beside the mission type they describe. Not pack content.)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/plan/templates/README.md: not held (Orientation notes beside the mission templates they describe. Not pack content and not templates.)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/software-dev/README.md: not held (Orientation notes beside the mission type they describe. Not pack content.)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/software-dev/templates/README.md: not held (Orientation notes beside the mission templates they describe. Not pack content and not templates.)"
+         }
+        ],
+        "dryRun": true,
+        "notices": {
+         "activationsAffected": [],
+         "floorAdded": [],
+         "floorRemoved": [],
+         "locksAdded": [
+          {
+           "kind": "agent_profile",
+           "artifactId": "generic-agent"
+          }
+         ],
+         "locksRemoved": [],
+         "packsAwaitingUpgrade": []
+        },
+        "outcome": "created",
+        "registeredRevision": "sha256:a7e36abfe3e3294adb61cb84ea103688d7a2b896974bba899f15d183600faae0",
+        "source": {
+         "kind": "https_archive",
+         "url": "https://github.com/open-kitty/open-packs/releases/download/v0.6.0/foundation-v0.6.0.tar.gz"
+        }
+       }
+      }
+     },
+     "polls": 2,
+     "page": "Preview of foundation from https_archive https://github.com/open-kitty/open-packs/releases/download/v0.6.0/foundation-v0.6.0.tar.gz\ndry run: stores nothing\nsucceeded\nRegistration\n01MAZKWE9MHXMM7YC6MY7ESP6E\nAccepted\n2026-12-29T00:40:55.860511514Z\nFinished\n2026-12-29T00:40:57.270460606Z\nOutcome\ncreated\nPack\nfoundation 5.1.0\nRegistration state\nregistered\nRevision\nsha256:a7e36abfe3e3294adb61cb84ea103688d7a2b896974bba899f15d183600faae0\nWHAT THIS CHANGES FOR FORCE\nLocks added\nKind\n\nagent_profile\n\nArtifact id\ngeneric-agent\nDiagnostics (6)",
+     "screenshot": "E-foundation-preview.png"
+    },
+    {
+     "pack": "foundation",
+     "action": "register",
+     "first": {
+      "method": "POST",
+      "path": "/api/charter/packs",
+      "http": 202,
+      "body": {
+       "registrationId": "01MAZKWGCAJGYMCY346KZDVY7S",
+       "state": "pending",
+       "packId": "foundation",
+       "acceptedAt": "2026-12-29T00:40:57.994108321Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZKWGCAJGYMCY346KZDVY7S"
+        }
+       }
+      },
+      "sent": {
+       "kind": "https_archive",
+       "packId": "foundation",
+       "url": "https://github.com/open-kitty/open-packs/releases/download/v0.6.0/foundation-v0.6.0.tar.gz",
+       "sha256": "93e542a695f5535c8b01f498b3bc03c3bf7c80a8521a74e25bdabc1103592a10"
+      }
+     },
+     "last": {
+      "method": "GET",
+      "path": "/api/charter/pack-registrations/01MAZKWGCAJGYMCY346KZDVY7S",
+      "http": 200,
+      "body": {
+       "registrationId": "01MAZKWGCAJGYMCY346KZDVY7S",
+       "state": "succeeded",
+       "packId": "foundation",
+       "acceptedAt": "2026-12-29T00:40:57.994108321Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZKWGCAJGYMCY346KZDVY7S"
+        },
+        "pack": {
+         "href": "/api/v1/packs/foundation"
+        }
+       },
+       "finishedAt": "2026-12-29T00:40:58.94752387Z",
+       "result": {
+        "packId": "foundation",
+        "descriptorPackId": "01M75HSYR9S9KPA372PHGT0EX3",
+        "name": "foundation",
+        "version": "5.1.0",
+        "revision": "sha256:a7e36abfe3e3294adb61cb84ea103688d7a2b896974bba899f15d183600faae0",
+        "registrationState": "registered",
+        "_links": {
+         "self": {
+          "href": "/api/v1/packs/foundation"
+         },
+         "artifacts": {
+          "href": "/api/v1/packs/foundation/artifacts{?kind}",
+          "templated": true
+         },
+         "doc": {
+          "href": "/api/v1/packs/foundation/doc"
+         },
+         "presets": {
+          "href": "/api/v1/packs/foundation/presets"
+         }
+        },
+        "diagnostics": [
+         {
+          "code": "file_not_held",
+          "detail": "agent_profiles/README.md: not held (Author aid: Markdown that no files rule models (#451). Not pack content: not held, not served, not refused.)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/README.md: not held (Orientation notes on the pack's mission types. Not pack content.)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/plan/README.md: not held (Orientation notes beside the mission type they describe. Not pack content.)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/plan/templates/README.md: not held (Orientation notes beside the mission templates they describe. Not pack content and not templates.)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/software-dev/README.md: not held (Orientation notes beside the mission type they describe. Not pack content.)"
+         },
+         {
+          "code": "file_not_held",
+          "detail": "missions/software-dev/templates/README.md: not held (Orientation notes beside the mission templates they describe. Not pack content and not templates.)"
+         }
+        ],
+        "notices": {
+         "activationsAffected": [],
+         "floorAdded": [],
+         "floorRemoved": [],
+         "locksAdded": [
+          {
+           "kind": "agent_profile",
+           "artifactId": "generic-agent"
+          }
+         ],
+         "locksRemoved": [],
+         "packsAwaitingUpgrade": []
+        },
+        "outcome": "created",
+        "registeredRevision": "sha256:a7e36abfe3e3294adb61cb84ea103688d7a2b896974bba899f15d183600faae0",
+        "source": {
+         "kind": "https_archive",
+         "url": "https://github.com/open-kitty/open-packs/releases/download/v0.6.0/foundation-v0.6.0.tar.gz"
+        }
+       }
+      }
+     },
+     "polls": 1,
+     "page": "Registration of foundation from https_archive https://github.com/open-kitty/open-packs/releases/download/v0.6.0/foundation-v0.6.0.tar.gz\nsucceeded\nRegistration\n01MAZKWGCAJGYMCY346KZDVY7S\nAccepted\n2026-12-29T00:40:57.994108321Z\nFinished\n2026-12-29T00:40:58.94752387Z\nOutcome\ncreated\nPack\nfoundation 5.1.0\nRegistration state\nregistered\nRevision\nsha256:a7e36abfe3e3294adb61cb84ea103688d7a2b896974bba899f15d183600faae0\nWHAT THIS CHANGES FOR FORCE\nLocks added\nKind\n\nagent_profile\n\nArtifact id\ngeneric-agent\nDiagnostics (6)\nBrowse foundation\nCreate an activation with it\nRegistering puts nothing in force; an activation does.",
+     "screenshot": "E-foundation-register.png"
+    },
+    {
+     "pack": "testing",
+     "action": "preview",
+     "first": {
+      "method": "POST",
+      "path": "/api/charter/packs?dryRun=true",
+      "http": 202,
+      "body": {
+       "registrationId": "01MAZKWHNEQKWCNZ95T051X3H6",
+       "state": "pending",
+       "packId": "testing",
+       "acceptedAt": "2026-12-29T00:40:59.310255643Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZKWHNEQKWCNZ95T051X3H6"
+        }
+       }
+      },
+      "sent": {
+       "kind": "https_archive",
+       "packId": "testing",
+       "url": "https://github.com/open-kitty/open-packs/releases/download/v0.6.0/testing-v0.6.0.tar.gz",
+       "sha256": "68a52388d202564bac4bbd70aa21c6321d4fe1fdf12983979dd147f310c8ab5d"
+      }
+     },
+     "last": {
+      "method": "GET",
+      "path": "/api/charter/pack-registrations/01MAZKWHNEQKWCNZ95T051X3H6",
+      "http": 200,
+      "body": {
+       "registrationId": "01MAZKWHNEQKWCNZ95T051X3H6",
+       "state": "succeeded",
+       "packId": "testing",
+       "acceptedAt": "2026-12-29T00:40:59.310255643Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZKWHNEQKWCNZ95T051X3H6"
+        }
+       },
+       "finishedAt": "2026-12-29T00:40:59.932945065Z",
+       "result": {
+        "packId": "testing",
+        "descriptorPackId": "01M75PCTC6HS38NX8HJGT26VTP",
+        "name": "testing",
+        "version": "5.1.0",
+        "revision": "sha256:50b460389fd3dfede93fe413ad0852887e1343223b79b6f1d3d4ea398228e170",
+        "registrationState": "registered",
+        "_links": {
+         "self": {
+          "href": "/api/v1/packs/testing"
+         },
+         "artifacts": {
+          "href": "/api/v1/packs/testing/artifacts{?kind}",
+          "templated": true
+         },
+         "doc": {
+          "href": "/api/v1/packs/testing/doc"
+         },
+         "presets": {
+          "href": "/api/v1/packs/testing/presets"
+         }
+        },
+        "diagnostics": [],
+        "dryRun": true,
+        "notices": {
+         "activationsAffected": [],
+         "floorAdded": [],
+         "floorRemoved": [],
+         "locksAdded": [
+          {
+           "kind": "agent_profile",
+           "artifactId": "generic-agent"
+          }
+         ],
+         "locksRemoved": [],
+         "packsAwaitingUpgrade": []
+        },
+        "outcome": "created",
+        "registeredRevision": "sha256:50b460389fd3dfede93fe413ad0852887e1343223b79b6f1d3d4ea398228e170",
+        "source": {
+         "kind": "https_archive",
+         "url": "https://github.com/open-kitty/open-packs/releases/download/v0.6.0/testing-v0.6.0.tar.gz"
+        }
+       }
+      }
+     },
+     "polls": 1,
+     "page": "Preview of testing from https_archive https://github.com/open-kitty/open-packs/releases/download/v0.6.0/testing-v0.6.0.tar.gz\ndry run: stores nothing\nsucceeded\nRegistration\n01MAZKWHNEQKWCNZ95T051X3H6\nAccepted\n2026-12-29T00:40:59.310255643Z\nFinished\n2026-12-29T00:40:59.932945065Z\nOutcome\ncreated\nPack\ntesting 5.1.0\nRegistration state\nregistered\nRevision\nsha256:50b460389fd3dfede93fe413ad0852887e1343223b79b6f1d3d4ea398228e170\nWHAT THIS CHANGES FOR FORCE\nLocks added\nKind\n\nagent_profile\n\nArtifact id\ngeneric-agent",
+     "screenshot": "E-testing-preview.png"
+    },
+    {
+     "pack": "testing",
+     "action": "register",
+     "first": {
+      "method": "POST",
+      "path": "/api/charter/packs",
+      "http": 202,
+      "body": {
+       "registrationId": "01MAZKWJRB37K4JYMEV76XSMT6",
+       "state": "pending",
+       "packId": "testing",
+       "acceptedAt": "2026-12-29T00:41:00.427695717Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZKWJRB37K4JYMEV76XSMT6"
+        }
+       }
+      },
+      "sent": {
+       "kind": "https_archive",
+       "packId": "testing",
+       "url": "https://github.com/open-kitty/open-packs/releases/download/v0.6.0/testing-v0.6.0.tar.gz",
+       "sha256": "68a52388d202564bac4bbd70aa21c6321d4fe1fdf12983979dd147f310c8ab5d"
+      }
+     },
+     "last": {
+      "method": "GET",
+      "path": "/api/charter/pack-registrations/01MAZKWJRB37K4JYMEV76XSMT6",
+      "http": 200,
+      "body": {
+       "registrationId": "01MAZKWJRB37K4JYMEV76XSMT6",
+       "state": "succeeded",
+       "packId": "testing",
+       "acceptedAt": "2026-12-29T00:41:00.427695717Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZKWJRB37K4JYMEV76XSMT6"
+        },
+        "pack": {
+         "href": "/api/v1/packs/testing"
+        }
+       },
+       "finishedAt": "2026-12-29T00:41:00.95661514Z",
+       "result": {
+        "packId": "testing",
+        "descriptorPackId": "01M75PCTC6HS38NX8HJGT26VTP",
+        "name": "testing",
+        "version": "5.1.0",
+        "revision": "sha256:50b460389fd3dfede93fe413ad0852887e1343223b79b6f1d3d4ea398228e170",
+        "registrationState": "registered",
+        "_links": {
+         "self": {
+          "href": "/api/v1/packs/testing"
+         },
+         "artifacts": {
+          "href": "/api/v1/packs/testing/artifacts{?kind}",
+          "templated": true
+         },
+         "doc": {
+          "href": "/api/v1/packs/testing/doc"
+         },
+         "presets": {
+          "href": "/api/v1/packs/testing/presets"
+         }
+        },
+        "diagnostics": [],
+        "notices": {
+         "activationsAffected": [],
+         "floorAdded": [],
+         "floorRemoved": [],
+         "locksAdded": [
+          {
+           "kind": "agent_profile",
+           "artifactId": "generic-agent"
+          }
+         ],
+         "locksRemoved": [],
+         "packsAwaitingUpgrade": []
+        },
+        "outcome": "created",
+        "registeredRevision": "sha256:50b460389fd3dfede93fe413ad0852887e1343223b79b6f1d3d4ea398228e170",
+        "source": {
+         "kind": "https_archive",
+         "url": "https://github.com/open-kitty/open-packs/releases/download/v0.6.0/testing-v0.6.0.tar.gz"
+        }
+       }
+      }
+     },
+     "polls": 1,
+     "page": "Registration of testing from https_archive https://github.com/open-kitty/open-packs/releases/download/v0.6.0/testing-v0.6.0.tar.gz\nsucceeded\nRegistration\n01MAZKWJRB37K4JYMEV76XSMT6\nAccepted\n2026-12-29T00:41:00.427695717Z\nFinished\n2026-12-29T00:41:00.95661514Z\nOutcome\ncreated\nPack\ntesting 5.1.0\nRegistration state\nregistered\nRevision\nsha256:50b460389fd3dfede93fe413ad0852887e1343223b79b6f1d3d4ea398228e170\nWHAT THIS CHANGES FOR FORCE\nLocks added\nKind\n\nagent_profile\n\nArtifact id\ngeneric-agent\nBrowse testing\nCreate an activation with it\nRegistering puts nothing in force; an activation does.",
+     "screenshot": "E-testing-register.png"
+    }
+   ],
+   "info": {
+    "serviceVersion": "0.1.0-rc.13",
+    "contractVersion": "0.2.0-rc.13",
+    "packsContractVersion": "0.1.0-rc.8"
+   },
+   "offeringBefore": [],
+   "browser": "Chromium 151.0.7922.34",
+   "offeringAfter": [
+    [
+     "foundation",
+     "5.1.0",
+     "registered"
+    ],
+    [
+     "testing",
+     "5.1.0",
+     "registered"
+    ]
+   ]
+  },
+  {
+   "run": "F",
+   "service": "0.1.0-rc.10",
+   "openPacks": "v0.6.0",
+   "settings": [
+    "--server.port=18080",
+    "--charter.registration.enabled=true",
+    "--charter.pack-sources.https.enabled=true",
+    "--charter.pack-sources.https.allowed-hosts=github.com,release-assets.githubusercontent.com"
+   ],
+   "steps": [
+    {
+     "pack": "foundation",
+     "action": "preview",
+     "first": {
+      "method": "POST",
+      "path": "/api/charter/packs?dryRun=true",
+      "http": 202,
+      "body": {
+       "registrationId": "01MAZM5AKSYP7STH2HA20FD5EF",
+       "state": "pending",
+       "packId": "foundation",
+       "acceptedAt": "2026-12-29T00:45:47.001162286Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZM5AKSYP7STH2HA20FD5EF"
+        }
+       }
+      },
+      "sent": {
+       "kind": "https_archive",
+       "packId": "foundation",
+       "url": "https://github.com/open-kitty/open-packs/releases/download/v0.6.0/foundation-v0.6.0.tar.gz",
+       "sha256": "93e542a695f5535c8b01f498b3bc03c3bf7c80a8521a74e25bdabc1103592a10"
+      }
+     },
+     "last": {
+      "method": "GET",
+      "path": "/api/charter/pack-registrations/01MAZM5AKSYP7STH2HA20FD5EF",
+      "http": 200,
+      "body": {
+       "registrationId": "01MAZM5AKSYP7STH2HA20FD5EF",
+       "state": "refused",
+       "packId": "foundation",
+       "acceptedAt": "2026-12-29T00:45:47.001162286Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZM5AKSYP7STH2HA20FD5EF"
+        }
+       },
+       "finishedAt": "2026-12-29T00:45:48.053244003Z",
+       "problem": {
+        "title": "Validation failed",
+        "status": 422,
+        "code": "validation_failed",
+        "detail": "The pack cannot be registered: 8 fault(s), the first at guards/review-independent.guard.yaml#/implemented_by.",
+        "violations": [
+         {
+          "pointer": "guards/review-independent.guard.yaml#/implemented_by",
+          "code": "artifact_schema_error",
+          "detail": "guards/review-independent.guard.yaml: 'implemented_by' does not match its pattern"
+         },
+         {
+          "pointer": "lifecycles/work-package.lifecycle.yaml#/transitions/6",
+          "code": "artifact_schema_error",
+          "detail": "lifecycles/work-package.lifecycle.yaml: unknown key 'on_transition'"
+         },
+         {
+          "pointer": "lifecycles/work-package.lifecycle.yaml#/transitions/7",
+          "code": "artifact_schema_error",
+          "detail": "lifecycles/work-package.lifecycle.yaml: unknown key 'authority'"
+         },
+         {
+          "pointer": "lifecycles/work-package.lifecycle.yaml#/transitions/9",
+          "code": "artifact_schema_error",
+          "detail": "lifecycles/work-package.lifecycle.yaml: unknown key 'authority'"
+         },
+         {
+          "pointer": "lifecycles/work-package.lifecycle.yaml#/transitions/10",
+          "code": "artifact_schema_error",
+          "detail": "lifecycles/work-package.lifecycle.yaml: unknown key 'authority'"
+         },
+         {
+          "pointer": "lifecycles/work-package.lifecycle.yaml#/transitions/11",
+          "code": "artifact_schema_error",
+          "detail": "lifecycles/work-package.lifecycle.yaml: unknown key 'authority'"
+         },
+         {
+          "pointer": "lifecycles/work-package.lifecycle.yaml#/transitions/13",
+          "code": "artifact_schema_error",
+          "detail": "lifecycles/work-package.lifecycle.yaml: unknown key 'authority'"
+         },
+         {
+          "pointer": "missions/software-dev/software-dev.mission-type.yaml",
+          "code": "artifact_schema_error",
+          "detail": "missions/software-dev/software-dev.mission-type.yaml: lifecycle 'work-package', its work_package_lifecycle, which the pack does not hold"
+         }
+        ]
+       }
+      }
+     },
+     "polls": 2,
+     "page": "Preview of foundation from https_archive https://github.com/open-kitty/open-packs/releases/download/v0.6.0/foundation-v0.6.0.tar.gz\ndry run: stores nothing\nrefused\nRegistration\n01MAZM5AKSYP7STH2HA20FD5EF\nAccepted\n2026-12-29T00:45:47.001162286Z\nFinished\n2026-12-29T00:45:48.053244003Z\nCharter refused the registration: Validation failed\n422 validation_failed\n\nThe pack cannot be registered: 8 fault(s), the first at guards/review-independent.guard.yaml#/implemented_by.\n\nVIOLATIONS\nPointer\tCode\tDetail\nguards/review-independent.guard.yaml#/implemented_by\tartifact_schema_error\tguards/review-independent.guard.yaml: 'implemented_by' does not match its pattern\nlifecycles/work-package.lifecycle.yaml#/transitions/6\tartifact_schema_error\tlifecycles/work-package.lifecycle.yaml: unknown key 'on_transition'\nlifecycles/work-package.lifecycle.yaml#/transitions/7\tartifact_schema_error\tlifecycles/work-package.lifecycle.yaml: unknown key 'authority'\nlifecycles/work-package.lifecycle.yaml#/transitions/9\tartifact_schema_error\tlifecycles/work-package.lifecycle.yaml: unknown key 'authority'\nlifecycles/work-package.lifecycle.yaml#/transitions/10\tartifact_schema_error\tlifecycles/work-package.lifecycle.yaml: unknown key 'authority'\nlifecycles/work-package.lifecycle.yaml#/transitions/11\tartifact_schema_error\tlifecycles/work-package.lifecycle.yaml: unknown key 'authority'\nlifecycles/work-package.lifecycle.yaml#/transitions/13\tartifact_schema_error\tlifecycles/work-package.lifecycle.yaml: unknown key 'authority'\nmissions/software-dev/software-dev.mission-type.yaml\tartifact_schema_error\tmissions/software-dev/software-dev.mission-type.yaml: lifecycle 'work-package', its work_package_lifecycle, which the pack does not hold",
+     "screenshot": "F-foundation-preview.png"
+    },
+    {
+     "pack": "foundation",
+     "action": "register",
+     "first": {
+      "method": "POST",
+      "path": "/api/charter/packs",
+      "http": 202,
+      "body": {
+       "registrationId": "01MAZM5CPV50CJHFMMYGA6KR2H",
+       "state": "pending",
+       "packId": "foundation",
+       "acceptedAt": "2026-12-29T00:45:49.147997013Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZM5CPV50CJHFMMYGA6KR2H"
+        }
+       }
+      },
+      "sent": {
+       "kind": "https_archive",
+       "packId": "foundation",
+       "url": "https://github.com/open-kitty/open-packs/releases/download/v0.6.0/foundation-v0.6.0.tar.gz",
+       "sha256": "93e542a695f5535c8b01f498b3bc03c3bf7c80a8521a74e25bdabc1103592a10"
+      }
+     },
+     "last": {
+      "method": "GET",
+      "path": "/api/charter/pack-registrations/01MAZM5CPV50CJHFMMYGA6KR2H",
+      "http": 200,
+      "body": {
+       "registrationId": "01MAZM5CPV50CJHFMMYGA6KR2H",
+       "state": "refused",
+       "packId": "foundation",
+       "acceptedAt": "2026-12-29T00:45:49.147997013Z",
+       "_links": {
+        "self": {
+         "href": "/api/v1/pack-registrations/01MAZM5CPV50CJHFMMYGA6KR2H"
+        }
+       },
+       "finishedAt": "2026-12-29T00:45:49.705134645Z",
+       "problem": {
+        "title": "Validation failed",
+        "status": 422,
+        "code": "validation_failed",
+        "detail": "The pack cannot be registered: 8 fault(s), the first at guards/review-independent.guard.yaml#/implemented_by.",
+        "violations": [
+         {
+          "pointer": "guards/review-independent.guard.yaml#/implemented_by",
+          "code": "artifact_schema_error",
+          "detail": "guards/review-independent.guard.yaml: 'implemented_by' does not match its pattern"
+         },
+         {
+          "pointer": "lifecycles/work-package.lifecycle.yaml#/transitions/6",
+          "code": "artifact_schema_error",
+          "detail": "lifecycles/work-package.lifecycle.yaml: unknown key 'on_transition'"
+         },
+         {
+          "pointer": "lifecycles/work-package.lifecycle.yaml#/transitions/7",
+          "code": "artifact_schema_error",
+          "detail": "lifecycles/work-package.lifecycle.yaml: unknown key 'authority'"
+         },
+         {
+          "pointer": "lifecycles/work-package.lifecycle.yaml#/transitions/9",
+          "code": "artifact_schema_error",
+          "detail": "lifecycles/work-package.lifecycle.yaml: unknown key 'authority'"
+         },
+         {
+          "pointer": "lifecycles/work-package.lifecycle.yaml#/transitions/10",
+          "code": "artifact_schema_error",
+          "detail": "lifecycles/work-package.lifecycle.yaml: unknown key 'authority'"
+         },
+         {
+          "pointer": "lifecycles/work-package.lifecycle.yaml#/transitions/11",
+          "code": "artifact_schema_error",
+          "detail": "lifecycles/work-package.lifecycle.yaml: unknown key 'authority'"
+         },
+         {
+          "pointer": "lifecycles/work-package.lifecycle.yaml#/transitions/13",
+          "code": "artifact_schema_error",
+          "detail": "lifecycles/work-package.lifecycle.yaml: unknown key 'authority'"
+         },
+         {
+          "pointer": "missions/software-dev/software-dev.mission-type.yaml",
+          "code": "artifact_schema_error",
+          "detail": "missions/software-dev/software-dev.mission-type.yaml: lifecycle 'work-package', its work_package_lifecycle, which the pack does not hold"
+         }
+        ]
+       }
+      }
+     },
+     "polls": 1,
+     "page": "Registration of foundation from https_archive https://github.com/open-kitty/open-packs/releases/download/v0.6.0/foundation-v0.6.0.tar.gz\nrefused\nRegistration\n01MAZM5CPV50CJHFMMYGA6KR2H\nAccepted\n2026-12-29T00:45:49.147997013Z\nFinished\n2026-12-29T00:45:49.705134645Z\nCharter refused the registration: Validation failed\n422 validation_failed\n\nThe pack cannot be registered: 8 fault(s), the first at guards/review-independent.guard.yaml#/implemented_by.\n\nVIOLATIONS\nPointer\tCode\tDetail\nguards/review-independent.guard.yaml#/implemented_by\tartifact_schema_error\tguards/review-independent.guard.yaml: 'implemented_by' does not match its pattern\nlifecycles/work-package.lifecycle.yaml#/transitions/6\tartifact_schema_error\tlifecycles/work-package.lifecycle.yaml: unknown key 'on_transition'\nlifecycles/work-package.lifecycle.yaml#/transitions/7\tartifact_schema_error\tlifecycles/work-package.lifecycle.yaml: unknown key 'authority'\nlifecycles/work-package.lifecycle.yaml#/transitions/9\tartifact_schema_error\tlifecycles/work-package.lifecycle.yaml: unknown key 'authority'\nlifecycles/work-package.lifecycle.yaml#/transitions/10\tartifact_schema_error\tlifecycles/work-package.lifecycle.yaml: unknown key 'authority'\nlifecycles/work-package.lifecycle.yaml#/transitions/11\tartifact_schema_error\tlifecycles/work-package.lifecycle.yaml: unknown key 'authority'\nlifecycles/work-package.lifecycle.yaml#/transitions/13\tartifact_schema_error\tlifecycles/work-package.lifecycle.yaml: unknown key 'authority'\nmissions/software-dev/software-dev.mission-type.yaml\tartifact_schema_error\tmissions/software-dev/software-dev.mission-type.yaml: lifecycle 'work-package', its work_package_lifecycle, which the pack does not hold",
+     "screenshot": "F-foundation-register.png"
+    }
+   ],
+   "info": {
+    "serviceVersion": "0.1.0-rc.10",
+    "contractVersion": "0.2.0-rc.10",
+    "packsContractVersion": "0.1.0-rc.5"
+   },
+   "offeringBefore": [],
+   "browser": "Chromium 151.0.7922.34",
+   "offeringAfter": []
+  }
+ ],
+ "controls": [
+  {
+   "control": "B",
+   "allowed": "github.com",
+   "asset": "foundation-v0.4.0.tar.gz",
+   "state": "refused",
+   "problem": {
+    "title": "Pack source refused",
+    "status": 422,
+    "code": "pack_source_refused",
+    "detail": "host_not_allowed: The host is not on the allowlist of this kind of source."
+   },
+   "acceptedAt": "2026-12-29T00:41:04.283260378Z",
+   "finishedAt": "2026-12-29T00:41:04.576354138Z"
+  },
+  {
+   "control": "B",
+   "allowed": "github.com",
+   "asset": "no-such-asset.tar.gz",
+   "state": "refused",
+   "problem": {
+    "title": "Bad Gateway",
+    "status": 502,
+    "detail": "The source could not be read: the upstream failed."
+   },
+   "acceptedAt": "2026-12-29T00:41:04.805723152Z",
+   "finishedAt": "2026-12-29T00:41:05.11794893Z"
+  },
+  {
+   "control": "C",
+   "allowed": "release-assets.githubusercontent.com",
+   "asset": "foundation-v0.4.0.tar.gz",
+   "state": "refused",
+   "problem": {
+    "title": "Pack source refused",
+    "status": 422,
+    "code": "pack_source_refused",
+    "detail": "host_not_allowed: The host is not on the allowlist of this kind of source."
+   },
+   "acceptedAt": "2026-12-29T00:41:07.520859162Z",
+   "finishedAt": "2026-12-29T00:41:07.523414028Z"
+  },
+  {
+   "control": "C",
+   "allowed": "release-assets.githubusercontent.com",
+   "asset": "no-such-asset.tar.gz",
+   "state": "refused",
+   "problem": {
+    "title": "Pack source refused",
+    "status": 422,
+    "code": "pack_source_refused",
+    "detail": "host_not_allowed: The host is not on the allowlist of this kind of source."
+   },
+   "acceptedAt": "2026-12-29T00:41:07.787313374Z",
+   "finishedAt": "2026-12-29T00:41:07.788702313Z"
+  }
+ ]
+}
