@@ -13,6 +13,7 @@
       "write_scope": [
         "README.md",
         "docs/architecture.md",
+        "web-ui/src/app/app.spec.ts",
         "web-ui/src/app/features/charter/data-access/charter-http.adapter.ts",
         "web-ui/src/app/features/charter/data-access/charter-port.ts",
         "web-ui/src/app/features/charter/data-access/charter.models.ts",
@@ -31,8 +32,8 @@
       "parallel_group": 0
     }
   ],
-  "computed_at": "2026-12-30T12:13:55.624396+00:00",
+  "computed_at": "2026-12-30T12:17:10.925647+00:00",
   "computed_from": "dependency_graph+ownership",
   "planning_artifact_wps": [],
-  "planning_commit_sha": "89fb0b777a8f90b153706c3c5b5b45fd102c6649"
+  "planning_commit_sha": "05570281678f66da177640c9457c80e30075cb44"
 }
