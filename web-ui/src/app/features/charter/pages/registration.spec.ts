@@ -343,6 +343,12 @@ describe('RegistrationPage', () => {
     };
     fixture.detectChanges();
     await update();
+    // The page's own read after the refusal fails: only then is there a button.
+    const read = port.offering.bind(port);
+    port.offering = async () => {
+      await read();
+      return unavailable('charter', 'blip');
+    };
     el.querySelector<HTMLButtonElement>('[aria-label="Replace held foundation"]')!.click();
     await update();
     const before = reads(port, 'offering');
@@ -561,8 +567,8 @@ describe('RegistrationPage, on what Charter holds', () => {
   ] as const;
 
   /** A port whose offering answers what `next.answer` holds (null: the fixture's), after `next.gate`. */
-  function scripted(first: Awaited<ReturnType<CharterPort['offering']>> | null) {
-    const port = new FixtureCharterPort();
+  function scripted(first: Awaited<ReturnType<CharterPort['offering']>> | null, answers: ConstructorParameters<typeof FixtureCharterPort>[0] = {}) {
+    const port = new FixtureCharterPort(answers);
     const read = port.offering.bind(port);
     const next = { answer: first, gate: Promise.resolve() };
     port.offering = async () => {
@@ -758,6 +764,192 @@ describe('RegistrationPage, on what Charter holds', () => {
       expect(p.again()).toBeDefined();
     });
   }
+
+  describe('after a registration was refused because the pack changed (412)', () => {
+    const CHANGED = 'What Charter holds under this id changed since this page read it. Nothing was registered.';
+    const ASKS = `${CHANGED} Read what Charter holds, then decide.`;
+    const READ =
+      'What Charter holds under this id had changed, and nothing was registered. This page has read it again since: check what it shows now, then decide.';
+    type Offering = Parameters<typeof scripted>[0];
+    const stale = refused({ title: 'Precondition Failed', status: 412, detail: 'foundation is not at that revision' });
+    const none = ok({ packs: [] });
+
+    /**
+     * A page whose registration of foundation was refused, by default its
+     * replacement, as it is at another revision now. The read that follows is
+     * held back, then gives `answer`.
+     */
+    async function refusedAsStale(answer: Offering, { first = null as Offering, press = 'Replace held foundation', registerFromSource = stale as Awaited<ReturnType<CharterPort['registerFromSource']>> } = {}) {
+      const { port, next } = scripted(first, { registerFromSource });
+      const read = port.pack.bind(port);
+      const stored: { revision: string | null } = { revision: 'sha256:p' };
+      port.pack = async (id: string) => {
+        const r = await read(id);
+        if (r.kind !== 'ok') return r;
+        return stored.revision ? ok({ ...r.data, revision: stored.revision }) : refused({ title: 'Pack unreadable', status: 500 });
+      };
+      const p = await page(port);
+      stored.revision = 'sha256:q';
+      next.answer = answer;
+      const release = hold(next);
+      const send = async (name: string) => {
+        p.el.querySelector<HTMLButtonElement>(`[aria-label="${name}"]`)!.click();
+        await p.update();
+        return port.calls.filter((c) => c.method === 'registerFromSource').at(-1)?.args[2];
+      };
+      await send(press);
+      const notice = () => Array.from(p.el.querySelectorAll('app-registration-status [role="alert"]')).find((a) => /nothing was registered/i.test(a.textContent ?? ''));
+      return {
+        p,
+        port,
+        next,
+        stored,
+        send,
+        answer: async (letGo = release) => {
+          letGo();
+          await p.update();
+        },
+        words: () => notice()?.querySelector('span')?.textContent?.trim(),
+        button: () => notice()?.querySelector<HTMLButtonElement>('button') ?? null,
+        heading: () => p.el.querySelector<HTMLElement>('#reg-status-heading'),
+      };
+    }
+
+    /** The same page once that read has failed, its button focused and pressed; the next read is held back. */
+    async function askedAgain(then: Offering) {
+      const s = await refusedAsStale(unavailable('charter', 'blip'));
+      await s.answer();
+      s.next.answer = then;
+      const release = hold(s.next);
+      s.button()!.focus();
+      s.button()!.click();
+      await s.p.update();
+      return { ...s, answer: () => s.answer(release) };
+    }
+
+    it('asks for nothing while the page reads by itself', async () => {
+      const s = await refusedAsStale(null);
+      expect(s.words()).toBe(CHANGED);
+      expect(s.button()).toBeNull();
+      expect(s.p.statusLines()).toBe(1);
+    });
+
+    it('says that the page has read again once it has, beside the refusal', async () => {
+      const s = await refusedAsStale(null);
+      await s.answer();
+      expect(s.words()).toBe(READ);
+      expect(s.button()).toBeNull();
+      expect(s.p.text()).toContain('foundation is not at that revision');
+      expect(await s.send('Replace held foundation')).toEqual({ ifMatch: '"sha256:q"' });
+    });
+
+    it('says so too when Charter refused after it had accepted', async () => {
+      const s = await refusedAsStale(null, {
+        registerFromSource: ok({ registrationId: 'R1', state: 'refused', packId: 'foundation', acceptedAt: 't', problem: { title: 'Refused', status: 412 } }),
+      });
+      expect(s.words()).toBe(CHANGED);
+      await s.answer();
+      expect(s.words()).toBe(READ);
+    });
+
+    it('says so too when somebody registered the pack that this page did not know of', async () => {
+      const s = await refusedAsStale(null, { first: none, press: 'Register foundation' });
+      expect(s.words()).toBe(CHANGED);
+      await s.answer();
+      expect(s.words()).toBe(READ);
+      expect(await s.send('Replace held foundation')).toEqual({ ifMatch: '"sha256:q"' });
+    });
+
+    it('says so too after a preview', async () => {
+      const s = await refusedAsStale(null, { press: 'Preview foundation' });
+      await s.answer();
+      expect(s.words()).toBe(READ);
+    });
+
+    const unlisted = [
+      ['Charter no longer holds', null, 'Replace held foundation', none],
+      ['the offering does not name', none, 'Register foundation', ok({ packs: [], refusedClosures: [{ code: 'closure_refused' }] })],
+    ] as const;
+    for (const [what, first, press, answer] of unlisted) {
+      it(`counts a pack that ${what} as read`, async () => {
+        const s = await refusedAsStale(answer as Offering, { first, press });
+        await s.answer();
+        expect(s.p.el.querySelector('app-index-table tbody tr')?.textContent).toContain('not held');
+        expect(s.words()).toBe(READ);
+      });
+    }
+
+    for (const [what, answer] of failures) {
+      it(`asks for it, with its button, when the read is ${what}`, async () => {
+        const s = await refusedAsStale(answer);
+        await s.answer();
+        expect(s.words()).toBe(ASKS);
+        expect(s.button()?.textContent?.trim()).toBe('Read it again');
+      });
+    }
+
+    it('asks for it when the pack alone could not be read, until it can be', async () => {
+      const s = await refusedAsStale(null);
+      s.stored.revision = null;
+      await s.answer();
+      expect(s.words()).toBe(ASKS);
+      s.stored.revision = 'sha256:q';
+      s.button()!.click();
+      await s.p.update();
+      expect(s.words()).toBe(READ);
+    });
+
+    for (const [what, answer] of failures) {
+      it(`keeps the words, the button and the focus until Charter answers, and when the next read is ${what}`, async () => {
+        const s = await askedAgain(answer);
+        const button = s.button();
+        expect(s.words()).toBe(ASKS);
+        expect(document.activeElement).toBe(button);
+        await s.answer();
+        expect(s.words()).toBe(ASKS);
+        expect(s.button()).toBe(button);
+        expect(document.activeElement).toBe(button);
+      });
+    }
+
+    it("focuses the registration's heading, without scrolling, when the button goes", async () => {
+      const s = await askedAgain(null);
+      const focus = vi.spyOn(s.heading()!, 'focus');
+      await s.answer();
+      expect(s.words()).toBe(READ);
+      expect(s.button()).toBeNull();
+      expect(document.activeElement).toBe(s.heading());
+      expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    });
+
+    it('leaves focus where the person put it meanwhile', async () => {
+      const s = await askedAgain(null);
+      const tab = s.p.el.querySelector<HTMLButtonElement>('hlm-tabs button')!;
+      tab.focus();
+      await s.answer();
+      expect(document.activeElement).toBe(tab);
+    });
+
+    it('stops asking when the other button of the page read it', async () => {
+      const s = await refusedAsStale(unavailable('charter', 'blip'));
+      await s.answer();
+      s.next.answer = null;
+      const others = Array.from(s.p.el.querySelectorAll<HTMLButtonElement>('button')).filter((b) => b.textContent?.trim() === 'Read it again' && b !== s.button());
+      expect(others).toHaveLength(1);
+      others[0].focus();
+      others[0].click();
+      await s.p.update();
+      expect(s.words()).toBe(READ);
+      expect(document.activeElement).toBe(s.p.heading());
+    });
+
+    it('has no such notice after another refusal', async () => {
+      const s = await refusedAsStale(null, { registerFromSource: refused({ title: 'Conflict', status: 409 }) });
+      await s.answer();
+      expect(s.p.text()).toContain('Charter refused the request');
+      expect(s.words()).toBeUndefined();
+    });
+  });
 });
 
 describe('RegistrationPage, on a pack whose closure Charter refuses', () => {

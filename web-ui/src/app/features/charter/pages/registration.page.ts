@@ -80,7 +80,7 @@ function ignoreSecondClick(event: MouseEvent): void {
     }
     <div aria-live="polite">
       @if (state.stage() === 'single') {
-        <app-registration-status [inHand]="state.inHand()!" (reread)="state.reread()">
+        <app-registration-status [inHand]="state.inHand()!" [afterStale]="state.afterStale()" (reread)="readAgain(toStatus)">
           @if (state.unheld().length) {
             <app-unheld-packs
               [own]="state.inHand()!.packId"
@@ -215,7 +215,7 @@ export class RegistrationPage {
   }
 
   private readonly toHeading: MoveFocus = (options) => this.heading().nativeElement.focus(options);
-  private readonly toStatus: MoveFocus = (options) => this.status()?.focusHeading(options);
+  protected readonly toStatus: MoveFocus = (options) => this.status()?.focusHeading(options);
   private readonly toPanel: MoveFocus = (options) => this.panel()?.focusHeading(options);
 
   /** Whether focus is nowhere. Some browsers clear a disabled button's focus only at the next frame. */
@@ -242,8 +242,8 @@ export class RegistrationPage {
     );
   }
 
-  protected readAgain(): void {
-    this.asked = this.toHeading;
+  protected readAgain(move: MoveFocus = this.toHeading): void {
+    this.asked = move;
     this.state.reread();
   }
 
