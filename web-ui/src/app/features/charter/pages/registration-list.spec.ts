@@ -291,8 +291,8 @@ describe('RegistrationPage, with the packs a pack builds on', () => {
       await p.press(p.button('Ask Charter for event-driven alone'));
       const status = p.el.querySelector('app-registration-status');
       expect(p.sent()).toEqual([request('event-driven', CREATE)]);
-      expect(text(status)).toContain('What Charter holds under this id changed since this page read it. Nothing was registered.');
-      expect(Array.from(status!.querySelectorAll('button')).map(text)).toEqual(['Read it again']);
+      expect(text(status)).toContain('What Charter holds under this id had changed, and nothing was registered. This page has read it again since: check what it shows now, then decide.');
+      expect(Array.from(status!.querySelectorAll('button')).map(text)).toEqual([]);
       expect(Array.from(p.rowButton('event-driven').closest('tr')!.querySelectorAll('button')).map(text)).toEqual(['Preview']);
     });
   });

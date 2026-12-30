@@ -328,7 +328,7 @@ describe('RegistrationPage', () => {
       const row = await firstRow(holding(held, { registerFromSource: refused({ title: 'Precondition Failed', status: 412 }) }));
       await row.click(press);
       const says = await row.page();
-      expect(says).toContain('What Charter holds under this id changed since this page read it. Nothing was registered.');
+      expect(says).toContain('What Charter holds under this id had changed, and nothing was registered. This page has read it again since: check what it shows now, then decide.');
       expect(says).not.toContain("Charter's copy of this pack");
     });
   }
