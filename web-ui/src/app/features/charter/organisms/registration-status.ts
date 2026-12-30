@@ -1,4 +1,4 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, ElementRef, computed, input, output, viewChild } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { RouterLink } from '@angular/router';
 
@@ -20,7 +20,7 @@ import { toneOf } from './tones';
     @let h = inHand();
     <section class="border-border flex flex-col gap-3 rounded-md border p-4" aria-labelledby="reg-status-heading">
       <div class="flex flex-wrap items-center gap-2">
-        <h2 id="reg-status-heading" class="text-sm font-semibold">{{ h.label }}</h2>
+        <h2 #heading id="reg-status-heading" tabindex="-1" class="text-sm font-semibold">{{ h.label }}</h2>
         @if (h.dryRun) {
           <app-tone-badge label="dry run: stores nothing" tone="neutral" />
         }
@@ -89,11 +89,15 @@ import { toneOf } from './tones';
       }
 
       @if (h.result?.kind === 'refused') {
-        <app-problem-view [problem]="refusal()!" context="Charter refused the request" />
+        <app-problem-view [problem]="refusal()!.problem" [retryAfter]="refusal()!.retryAfter" context="Charter refused the request" />
       }
       @if (h.result?.kind === 'unavailable') {
         <p class="text-destructive text-sm" role="alert">
-          Charter could not be reached; it is not known how the registration stands. Read the offering before trying again.
+          @if (h.unsent) {
+            {{ h.result.reason }}
+          } @else {
+            Charter could not be reached; it is not known how the registration stands. Read the offering before trying again.
+          }
         </p>
       }
     </section>
@@ -102,6 +106,7 @@ import { toneOf } from './tones';
 export class RegistrationStatusView {
   readonly inHand = input.required<RegistrationInHand>();
   readonly reread = output<void>();
+  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
   protected tone = toneOf;
   protected blank = isBlank;
   protected readonly status = computed(() => {
@@ -110,6 +115,10 @@ export class RegistrationStatusView {
   });
   protected readonly refusal = computed(() => {
     const r = this.inHand().result;
-    return r?.kind === 'refused' ? r.problem : null;
+    return r?.kind === 'refused' ? r : null;
   });
+
+  focusHeading(options: FocusOptions): void {
+    this.heading().nativeElement.focus(options);
+  }
 }
