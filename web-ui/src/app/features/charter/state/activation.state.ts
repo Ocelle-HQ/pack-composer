@@ -140,7 +140,7 @@ export class ActivationState {
   }
 }
 
-/** The kinds with a literal effective read that carries a body (charter API 0.2.0-rc.10). */
+/** The kinds whose body is read under the activation. Every other body is read from its pack. */
 const EFFECTIVE_BODY_KINDS = new Set(['agent_profile', 'skill', 'mission_type']);
 
 /**

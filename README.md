@@ -50,7 +50,8 @@ What it does today:
   with `read:packages` in your user `~/.npmrc` as `//npm.pkg.github.com/:_authToken=<token>`, together with
   `@open-kitty:registry=https://npm.pkg.github.com`.
 - A running Charter service: release `v0.2.0`, the version this interface names on its connection page. It also works
-  with `service-v0.1.0-rc.10`; the connection page then says that this interface was written for `0.2.0`.
+  with `service-v0.1.0-rc.10` and the packs of Open Packs `v0.4.0`; the connection page then says that this interface
+  was written for `0.2.0`.
   Running Charter needs Java 25; Charter's guide
   [Run the service](https://github.com/open-kitty/spec-kitty-charter/blob/main/docs/guides/run-the-service.md)
   covers getting it, its token and its packs.
