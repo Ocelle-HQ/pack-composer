@@ -85,8 +85,8 @@ export class ArtifactBody {
     const body = this.body();
     if (!body) return membersBut(this.envelope(), (k) => ENVELOPE_MEMBERS.has(k));
     if (this.kind() !== 'mission_type') return body;
-    const { steps, lifecycle, ...others } = body;
-    void steps; void lifecycle;
+    const { steps, workPackageLifecycle, ...others } = body;
+    void steps; void workPackageLifecycle;
     return others;
   });
   /** What Charter answers beside the body, without what the page's header shows. */
