@@ -1,160 +1,149 @@
-# Mission Specification: [MISSION NAME]
-<!-- Replace [MISSION NAME] with the confirmed friendly title generated during /spec-kitty.specify. -->
+# Mission Specification: Work with Charter 0.2.0
 
-**Mission Branch**: `[###-mission-name]`  
-**Created**: [DATE]  
-**Status**: Draft  
-**Input**: User description: "$ARGUMENTS"
+**Mission Branch**: `claude/mission-charter-0-2-0`
+**Created**: 2026-12-30
+**Status**: Ready
+**Input**: The orchestrator's brief: make Pack Composer work with Charter 0.2.0, so that nothing that works with 0.2.0-rc.10 is lost. No issue is open for it. The brief replaces the discovery interview. [research/inventory.md](research/inventory.md) compares both contracts and both running services.
 
-## User Scenarios & Testing *(mandatory)*
+## Intent Summary
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
-  
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+- **Actor**: a person who inspects packs and activations in Pack Composer, with a Charter 0.2.0 behind it.
+- **Trigger**: they open an activation, an item of it, an item of a pack, or the page for a new activation.
+- **Outcome**: they see what they saw with rc.10, and where Charter now says more about the same thing (a mission type's state, a pack left out), they see that.
+- **Rule that always holds**: Charter's answer says what can be read, how an item stands, and whether an answer is whole. Pack Composer predicts none of it from the version or the kind.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+## Terms
 
-[Describe this user journey in plain language]
+- **Item**: one artefact in the list of an activation.
+- **Standing**: how Charter says an item stands under an activation: state, reason, pack, required, policy. Charter 0.2.0 answers it at the item's address with `/meta` and links it as `meta`.
+- **Own read**: the read of an item under an activation without `/meta`. With rc.10 it answers the standing of every item. With 0.2.0 only six kinds have one: agent profile, mission type, asset, skill, glossary, routing catalog.
+- **Completeness**: Charter's word for whether an answer that it puts together is whole: `complete` or `partial`.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+## User Scenarios & Testing
 
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+### User Story 1 - Open any item of an activation (Priority: P1)
 
-**Acceptance Scenarios**:
+A person follows a directive in an activation. They see whether it is in force and why, from which pack, and its text.
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+**Why this priority**: with 0.2.0 the pages of six kinds, 276 of 451 items of an ordinary activation, say "Not Found".
 
----
-
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: answer as each of the two Charters does and open an item of each kind.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** Charter 0.2.0, **When** an item of a kind with a standing is opened, **Then** its standing is shown as `/meta` answers it, and its text below.
+2. **Given** Charter 0.2.0, **When** a mission type in an activation is opened, **Then** its state, reason, required and policy are shown, with its steps as they are in force under the activation.
+3. **Given** Charter 0.2.0, which has no standing for an asset, **When** an asset is opened, **Then** what its own read answers is shown, as before.
+4. **Given** Charter rc.10, which has no `/meta`, **When** an item is opened, **Then** what its own read answers is shown, as before.
+5. **Given** an item that no pack holds, or an activation that is not stored, **When** it is opened, **Then** Charter's refusal is shown with its code, and no second read is made.
+6. **Given** a kind Charter has no read for, **When** its address is opened, **Then** the refusal shown is the one that carries Charter's code, with either version.
+7. **Given** a token without `offering:read`, **When** a directive is opened, **Then** its standing is shown, and for the text Charter's refusal, which names the scope.
 
----
+### User Story 2 - A name is a link when its item can be opened (Priority: P1)
 
-### User Story 3 - [Brief Title] (Priority: P3)
+A person looks through what is in force. The names of directives, tactics and the like are links again.
 
-[Describe this user journey in plain language]
+**Why this priority**: without the link nobody finds the page of story 1.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: show a list with items that link `meta`, both, `effective-artifact` alone, `artifact` alone, or nothing.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** an item that links `meta` or `effective-artifact`, **When** the list is shown, **Then** its name is a link to Pack Composer's page of it.
+2. **Given** an item that links neither, **When** the list is shown, **Then** its name is plain text.
 
----
+### User Story 3 - An item's text looks as it did (Priority: P1)
 
-[Add more user stories as needed, each with an assigned priority]
+A person opens a mission type and sees its steps and its lifecycle laid out. They open a directive and see it under its own heading.
+
+**Why this priority**: with 0.2.0 every page of an item loses its layout, in packs as well.
+
+**Independent Test**: show the same body with and without `completeness: complete`; the pages are alike.
+
+**Acceptance Scenarios**:
+
+1. **Given** an answer with `completeness: complete`, **When** the item is shown, **Then** heading, layout and content are those of the same answer without the member.
+2. **Given** an answer whose completeness is another word, **When** the item is shown, **Then** the page says above the body, with Charter's word, that the answer is not complete, and everything Charter did answer is shown, its diagnostics among it.
+
+### User Story 4 - A pack Charter refuses is not left out in silence (Priority: P2)
+
+A person creates an activation while Charter holds a pack it cannot read. They choose from the other packs, and see which pack Charter refuses and why.
+
+**Why this priority**: with rc.10 the page said why nothing could be chosen. With 0.2.0 the pack would be missing without a word. It is a rare state.
+
+**Independent Test**: answer the offering with a refused closure, with and without other packs.
+
+**Acceptance Scenarios**:
+
+1. **Given** an offering with packs and a refused closure, **When** the page for a new activation is shown, **Then** the refused closure is shown as on the offering page, and the packs can be chosen.
+2. **Given** an offering with a refused closure and no pack, **When** the page is shown, **Then** the refused closure is shown, nothing says that Charter holds no packs, and no choice is offered.
+3. **Given** an offering without refused closures, **When** the page is shown, **Then** it is as before.
+
+### User Story 5 - The interface names the version it is for (Priority: P2)
+
+A person connects to Charter 0.2.0. The connection page says that it is the version this interface expects, and README tells how to start it.
+
+**Independent Test**: answer the service description of 0.2.0 and of rc.10 and compare the word beside the version.
+
+**Acceptance Scenarios**:
+
+1. **Given** Charter 0.2.0, **When** the connection page is shown, **Then** the contract is "as this interface expects" and there is no row "Worktree".
+2. **Given** Charter rc.10, **When** it is shown, **Then** the page says that this interface was written for 0.2.0, and its worktree is shown.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
+- Charter or the host does not answer `/meta`: the page says so, and no second read is made. Unavailable is not "not served".
+- `/meta` is refused with 403, 500 or another status: Charter's refusal is shown; no second read.
+- The first read says "not served" and the second goes unanswered: the page is unavailable.
 
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
-
-## Requirements *(mandatory)*
-
-<!--
-  ACTION REQUIRED:
-  1) Keep requirement types separated (Functional / Non-Functional / Constraints)
-  2) Use unique IDs per type (FR-###, NFR-###, C-###, and SC-### for success
-     criteria). An ID is the kind, a hyphen, digits, and optionally one
-     lowercase letter for a sub-requirement (FR-###a). Digit width is part of
-     the ID. To cite an ID that another mission owns, write
-     <mission-slug>#<ID>; it is never counted as this mission's own.
-     setup-plan refuses a malformed ID in a declared position (first table
-     cell, heading, list-item lead or bold lead).
-  3) Keep Status populated for every row
-  4) Non-functional requirements must include measurable thresholds
-  5) Delivery label + no-op mark on every FR row and success criterion (summary of
-     tactic `acceptance-criteria-non-vacuity`): `[build]`/`[ratchet]`/`[folded]`
-     delivery, `yes`/`no` no-op passable.
-  6) The label set and the three non-vacuity rules (same-fixture positive control,
-     half-by-half proof for compound fixes, production-path non-vacuity) are defined
-     once, in tactic `acceptance-criteria-non-vacuity` -- fetch it with
-     `spec-kitty charter context --include tactic:acceptance-criteria-non-vacuity`.
-     Do not redefine the labels here; this comment only points to that tactic.
-  7) A label never goes inside or before the ID cell, and never inline on an FR
-     bullet/heading -- it is a trailing column (or success-criterion suffix) only.
-
-  Filled example (summary of tactic acceptance-criteria-non-vacuity; `FR-EXAMPLE`
-  does not match the requirement-ID grammar, so it declares no requirement
-  id; it stays inside this comment because setup-plan refuses a malformed
-  declared ID):
-
-  | FR-EXAMPLE | Refuses malformed input | As an operator, I want malformed input rejected so that downstream state stays consistent. | High | Open | [ratchet] | yes — paired with the well-formed-input row on the same fixture |
--->
+## Requirements
 
 ### Functional Requirements
 
 | ID | Title | User Story | Priority | Status | Delivery | No-op passable? |
 |----|-------|------------|----------|--------|----------|-----------------|
-| FR-001 | [Short title] | As a [role], I want [goal] so that [benefit]. | High | Open | [build/ratchet/folded] | [yes/no] |
-| FR-002 | [Short title] | As a [role], I want [goal] so that [benefit]. | Medium | Open | [build/ratchet/folded] | [yes/no] |
-| FR-003 | [Short title] | As a [role], I want [goal] so that [benefit]. | Low | Open | [build/ratchet/folded] | [yes/no] |
+| FR-001 | Read the standing | As a person, I want an item's page to show its standing as Charter 0.2.0 answers it at `/meta`, so that every item can be opened. | High | Open | [fix] | no |
+| FR-002 | Fall back to the own read | As a person, I want the item's own read asked when, and only when, Charter answers that it serves no such standing (`404` without a code, or `kind_not_found`), so that assets and rc.10 keep working. | High | Open | [fix] | no |
+| FR-003 | Show the refusal that says more | As a person, I want the refusal with Charter's code when both reads are refused. | Medium | Open | [fix] | no |
+| FR-004 | Link what can be opened | As a person, I want a name to be a link when its item links `meta` or `effective-artifact`, and only then. | High | Open | [fix] | no |
+| FR-005 | Completeness is no body | As a person, I want an item laid out by its kind, whether or not the answer carries its completeness. | High | Open | [fix] | no |
+| FR-006 | Say when an answer is not whole | As a person, I want to be told on an item's page when Charter calls its answer other than complete. | Medium | Open | [fix] | no |
+| FR-007 | Show refused packs when creating | As a person who creates an activation, I want to see the packs Charter refuses, and not to be told that it holds none. | Medium | Open | [fix] | no |
+| FR-008 | Name the version | As a person, I want the connection page and README to name Charter 0.2.0. | Medium | Open | [fix] | no |
+| FR-009 | The stand-in answers as 0.2.0 | As a developer, I want the fixtures to follow the examples of the contract at v0.2.0, so that a page that ignores them fails its tests. | Medium | Open | [fix] | no |
 
 ### Non-Functional Requirements
 
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
-| NFR-001 | [Short title] | [Measurable threshold, e.g., p95 latency under 300ms] | Performance | High | Open |
-| NFR-002 | [Short title] | [Measurable threshold] | Security | High | Open |
-| NFR-003 | [Short title] | [Measurable threshold] | Reliability | Medium | Open |
+| NFR-001 | Red first | 100% of the tests of a defect fail on the unfixed code on the assertion they are about. Guards are listed and each is proved by a break. | Quality | High | Open |
+| NFR-002 | Suites pass | All 101 web UI tests and all 20 host tests pass. A test changes only where it states the old contract, and red-proof.md says why. | Reliability | High | Open |
+| NFR-003 | Seen with both Charters | In Chromium against the released 0.2.0 and rc.10, one item of each kind opens, with 0 refusals for a kind that Charter serves. | Quality | High | Open |
+| NFR-004 | Accessible | axe finds 0 new violations on every page that changes, in light and dark, and nothing is cut off at 320 px or with text at 200%. | Accessibility | High | Open |
+| NFR-005 | Merges with the open changes | The branch is merged with every open branch; each conflict is named with its resolution, and every test that fails on the merged tree is explained. | Compatibility | High | Open |
 
 ### Constraints
 
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
-| C-001 | [Short title] | [Required boundary or limitation] | Technical | High | Open |
-| C-002 | [Short title] | [Required boundary or limitation] | Business | Medium | Open |
-| C-003 | [Short title] | [Required boundary or limitation] | Regulatory | Medium | Open |
+| C-001 | No version switch, no list of kinds | The code asks Charter and follows its answer. It branches neither on the version nor on a new list of kinds. | Product | High | Open |
+| C-002 | Reads only | No write changes, and the host changes in nothing. | Scope | High | Open |
+| C-003 | No new features | What 0.2.0 makes possible beyond this is listed in the inventory and not built. | Scope | High | Open |
+| C-004 | Other branches stay theirs | Code that is only on an open branch is not taken in; the graph view's need is written down with a tried patch. | Scope | High | Open |
+| C-005 | Documentation follows | README and `docs/architecture.md` change in the commit that changes the behaviour. | Documentation | High | Open |
 
-### Key Entities *(include if the mission involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
-
-## Success Criteria *(mandatory)*
-
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
-  Give each one an SC-### ID in the bold-lead bullet shape below. Success
-  criteria are tracked, not gating: finalize-tasks reports which work
-  packages reference each one, but an unreferenced success criterion never
-  fails it. A work package may list SC-### IDs in its requirement_refs.
--->
+## Success Criteria
 
 ### Measurable Outcomes
 
-<!-- ACTION REQUIRED: append a delivery label + no-op mark to every success criterion,
-     same as the FR table above -- "— [build/ratchet/folded] · no-op passable: [yes/no]". -->
+- **SC-001**: With 0.2.0, 11 of the 11 kinds with a standing can be opened under an activation (5 today), and the asset as before. — [fix] · no-op passable: no
+- **SC-002**: With 0.2.0, every name in an activation's list whose item Charter can show is a link, and none of the others. — [fix] · no-op passable: no
+- **SC-003**: With 0.2.0, a mission type shows its steps and lifecycle in its pack and under an activation (0 of 2 today). — [fix] · no-op passable: no
+- **SC-004**: With rc.10, the pages of an item show what they show today. — [ratchet] · no-op passable: yes, paired with SC-001
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"] — [build/ratchet/folded] · no-op passable: [yes/no]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"] — [build/ratchet/folded] · no-op passable: [yes/no]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"] — [build/ratchet/folded] · no-op passable: [yes/no]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"] — [build/ratchet/folded] · no-op passable: [yes/no]
+## Assumptions
+
+- rc.10 keeps working beside 0.2.0, because the same rule serves both. Asked in the inventory, question 1; one more request per item page with rc.10 is the price.
+- Without `offering:read` a person sees what they see today (question 2).
+- The refused packs on the page for a new activation belong here (question 3). The commit can be taken out alone.
+- With rc.10 a mission type's empty rows stay as they are; the open branch claude/mission-type-page repairs them.
