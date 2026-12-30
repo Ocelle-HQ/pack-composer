@@ -32,7 +32,7 @@ axe on eight pages, light and dark, with 0.2.0: no new violation. "page-has-head
 | text at 200%, a mission type | 890 | 333 |
 | text at 200%, every other page | 0 | 0 |
 
-The 266 px are the top bar's. The 333 px are the work package lifecycle that the packs of `v0.6.0` add to a mission type. Its guards stand five levels deep in the generic display, whose columns keep a least width. With rc.10 and `v0.4.0`, which has none, the finished page has 0. That is reported apart.
+The 266 px are the top bar's. The 333 px are the work package lifecycle that the packs of `v0.6.0` add to a mission type. Its guards stand five levels deep in the generic display, whose columns keep a least width. With rc.10 and `v0.4.0`, which has none, the finished page has 0. `claude/enlarged-text` repairs it: merged with that branch alone, the page has 0 at 200% and at 320 px.
 
 Pictures before and after are in `design/`; the list shows the kind `directive`.
 
