@@ -346,12 +346,17 @@ export class ActivationState {
 
 /**
  * The states the list can be asked for: `EffectiveArtifactState` in Charter's
- * contract (charter API 0.2.0-rc.10). They stand here because no read answers
+ * contract (charter API 0.3.0). They stand here because no read answers
  * them as data, and the summary counts more than states.
  */
 const LIST_STATES = new Set(['active', 'inactive', 'excluded']);
 
-/** The kinds with a literal effective read that carries a body (charter API 0.2.0-rc.10). */
+/**
+ * The kinds whose body is read under the activation (charter API 0.3.0). For
+ * an agent profile and a mission type it can differ there from the pack's. A
+ * skill, a glossary and a routing catalog are answered as their pack declares
+ * them; only the skill is read here.
+ */
 const EFFECTIVE_BODY_KINDS = new Set(['agent_profile', 'skill', 'mission_type']);
 
 /**
