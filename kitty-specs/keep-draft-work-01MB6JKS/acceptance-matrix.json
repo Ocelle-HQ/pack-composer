@@ -66,13 +66,13 @@
     },
     {
       "criterion_id": "FR-007",
-      "description": "Verify FR-007 is satisfied",
+      "description": "No word for Charter",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "web-ui/src/app/features/charter/pages/drafts.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T18:30:47.016656+00:00",
+      "notes": "Red proof: see red-proof.md."
     },
     {
       "criterion_id": "FR-008",
