@@ -47,8 +47,10 @@ What it does today:
   pack adopts it nowhere; an activation does. Removing packs is not offered.
 - **Change a pack as a draft**: open a pack's archive (`.tar.gz`) from a file, read and change its files as text, and save
   the result as an archive again. Only what was changed differs; `pack-manifest.yaml` is left out once anything did,
-  because its checksums may no longer fit. A draft lives in one browser tab and nowhere else: closing or reloading the tab
-  loses what was not saved. Nothing of it is sent to Charter.
+  because its checksums no longer fit. Dates, owners and permissions are not kept, only whether a file can be executed.
+  A draft lives in one browser tab and nowhere else. The page cannot see whether the browser kept a file, so a draft
+  counts as saved only once you say that you have it; until then the browser asks before the tab closes. Nothing of a
+  draft is sent to Charter, so Charter does not check it before you upload the file on the Register page.
 - **Understand refusals and unavailability**: every refusal is Charter's problem, rendered as it came (code, detail,
   violations by pointer, packs named), with how long Charter asks to wait when it says so on a refused write. A Charter
   that cannot be reached is shown as unavailable, never as empty.

@@ -4,8 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { DraftBar } from '../organisms/draft-bar';
 import { DraftFileList } from '../organisms/draft-file-list';
 import { DraftTextField } from '../organisms/draft-text-field';
-import { DraftState } from '../state/draft.state';
-import { DISCARD } from './drafts.page';
+import { DISCARD, DraftState } from '../state/draft.state';
 
 /** The files of the draft, one of them open as text. */
 @Component({
@@ -18,11 +17,13 @@ import { DISCARD } from './drafts.page';
         [draft]="draft"
         [changed]="state.changed()"
         [unsaved]="state.unsaved()"
+        [doubt]="state.doubt()"
         [busy]="state.busy() !== null"
         [news]="state.news()"
         [notSaved]="state.notSaved()"
         [telling]="state.telling()"
         (hidden)="state.telling.set(false)"
+        (confirmed)="state.confirmFile()"
         (save)="state.handOver()"
         (discard)="discard()"
       />
@@ -69,7 +70,7 @@ import { DISCARD } from './drafts.page';
             @if (f.isManifest) {
               <p class="text-sm">
                 It lists the checksums of the pack's files and is not written by hand.
-                {{ state.withoutManifest() ? 'Files have changed, so it is left out when you save: Charter refuses a pack whose manifest does not fit.' : 'It is kept as long as you change nothing, and left out after that.' }}
+                {{ state.withoutManifest() ? 'Files have changed, so it no longer fits and is left out when you save.' : 'It is kept as long as you change nothing, and left out after that.' }}
               </p>
             } @else if (f.changed) {
               <p class="text-muted-foreground text-sm">Changed since you opened it.</p>
@@ -114,8 +115,6 @@ export class DraftContentPage {
 
   /** The draft whose heading had the focus last; another can take its place while this page is open. */
   private arrivedAt: number | null = null;
-  /** Set by the selection field, which keeps the focus: it may change with every arrow key. */
-  private stay = false;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.state.news.set(''));
@@ -126,9 +125,8 @@ export class DraftContentPage {
         if (this.arrivedAt !== nth) {
           this.bar()?.focusHeading();
           this.none()?.nativeElement.focus();
-        } else if (!this.stay) this.focusFile();
+        } else this.focusFile();
         this.arrivedAt = nth;
-        this.stay = false;
       });
     });
   }
@@ -138,9 +136,8 @@ export class DraftContentPage {
   }
 
   protected choose(path: string): void {
-    this.stay = true;
-    // Replaced, so that Back does not step through every file an arrow key passed.
-    void this.router.navigate(['/drafts/content'], { queryParams: { file: path }, replaceUrl: true });
+    if (path === this.shown()?.path) this.focusFile();
+    else void this.router.navigate(['/drafts/content'], { queryParams: { file: path } });
   }
 
   /** The page it leads to does it, so that this one never shows a draft that is gone. */

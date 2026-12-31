@@ -64,15 +64,16 @@ describe('readArchive', () => {
     expect(await reasonFor(packed.subarray(0, packed.length - 20))).toContain('cannot be unpacked');
     const damaged = packed.slice();
     damaged[packed.length - 6] ^= 0xff;
-    expect(await reasonFor(damaged)).toContain('cannot be unpacked');
+    // Browsers refuse a gzip in several parts just as they refuse a damaged one; Node, where this runs, reads it.
+    expect(await reasonFor(damaged)).toBe('It cannot be unpacked. It may be damaged, cut off, or packed in several parts, which this page does not open.');
   });
 
   it('stops unpacking at the limit, whatever the packed size says', async () => {
-    expect(await reasonFor(await gzipped(new Uint8Array(MAX_BYTES + 1)))).toBe('It holds more than 32 MiB when unpacked.');
+    expect(await reasonFor(await gzipped(new Uint8Array(MAX_BYTES + 1)))).toBe('It holds more than 32 MiB when unpacked, the most this page opens.');
     // Of a larger one only the beginning is unpacked: all at once would fill the memory before anything can be counted.
     const bomb = await gzipped(new Uint8Array(6 * MAX_BYTES));
     const given = vi.spyOn(WritableStreamDefaultWriter.prototype, 'write');
-    expect(await reasonFor(bomb)).toBe('It holds more than 32 MiB when unpacked.');
+    expect(await reasonFor(bomb)).toBe('It holds more than 32 MiB when unpacked, the most this page opens.');
     const taken = given.mock.calls.reduce((sum, [part]) => sum + (part as Uint8Array).length, 0);
     given.mockRestore();
     expect(taken).toBeGreaterThan(0);
@@ -82,7 +83,7 @@ describe('readArchive', () => {
   it('does not read a file that is too large', async () => {
     const arrayBuffer = vi.fn();
     const answer = await readArchive({ size: MAX_BYTES + 1, arrayBuffer });
-    expect(answer).toEqual({ ok: false, problems: [{ entry: null, reason: 'It is larger than 32 MiB.' }] });
+    expect(answer).toEqual({ ok: false, problems: [{ entry: null, reason: 'It is larger than 32 MiB, the most this page opens.' }] });
     expect(arrayBuffer).not.toHaveBeenCalled();
   });
 });

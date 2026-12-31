@@ -12,7 +12,7 @@ export interface DraftFile {
   readonly executable: boolean;
 }
 
-/** What was last handed to the browser as a file. */
+/** A file that was handed to the browser. What became of it is not known here. */
 export interface HandedOver {
   /** The time of day, as the page says it. */
   readonly at: string;
@@ -29,7 +29,10 @@ export interface Draft {
   readonly emptyFolders: readonly string[];
   readonly beside: readonly string[];
   readonly files: readonly DraftFile[];
+  /** The last file handed to the browser. */
   readonly handedOver: HandedOver | null;
+  /** The last of them that the person said they have. */
+  readonly confirmed: HandedOver | null;
 }
 
 export interface FileGroup {
@@ -47,6 +50,7 @@ export function draftOf(from: string, archive: PackArchive): Draft {
       .map(([path, { bytes, executable }]) => ({ path, opened: bytes, now: bytes, executable }))
       .sort((a, b) => byCodePoint(a.path, b.path)),
     handedOver: null,
+    confirmed: null,
   };
 }
 
@@ -59,13 +63,27 @@ export function changedFiles(draft: Draft): readonly DraftFile[] {
   return draft.files.filter(isChanged);
 }
 
-/** The files that differ from what the person has as a file: what was last handed over, or else what was opened. */
+/** The files that differ from what the person has as a file: what they last said they have, or else what was opened. */
 export function unsavedFiles(draft: Draft): readonly DraftFile[] {
-  const saved = draft.handedOver?.contents;
-  return draft.files.filter((file) => !sameBytes(file.now, saved?.get(file.path) ?? file.opened));
+  return changedSince(draft, draft.confirmed);
 }
 
-/** The manifest goes once anything has changed: Charter refuses a pack whose manifest does not fit. */
+/** The files that differ from what a file handed over holds; without one, from what was opened. */
+export function changedSince(draft: Draft, file: HandedOver | null): readonly DraftFile[] {
+  return draft.files.filter(({ path, now, opened }) => !sameBytes(now, file?.contents.get(path) ?? opened));
+}
+
+/**
+ * The last file handed to the browser, while it matters whether the person has it: it holds
+ * changes that they have in no other file, and they have not said that they have this one.
+ */
+export function fileInDoubt({ files, handedOver, confirmed }: Draft): HandedOver | null {
+  if (!handedOver || handedOver === confirmed) return null;
+  const news = files.some(({ path, opened }) => !sameBytes(handedOver.contents.get(path) ?? opened, confirmed?.contents.get(path) ?? opened));
+  return news ? handedOver : null;
+}
+
+/** The manifest goes once anything has changed, because its checksums no longer fit. */
 export function leavesOutManifest(draft: Draft): boolean {
   return draft.files.some((file) => file.path === MANIFEST) && changedFiles(draft).length > 0;
 }
@@ -106,50 +124,18 @@ export function withText(draft: Draft, path: string, typed: string): Draft {
   };
 }
 
-const PACK = 'Pack';
-const RELATIONS = 'Relations';
-const OTHER = 'Other files';
-/** The part of a file name that says what is in it, with the kind it belongs to in Charter's words. */
-const KINDS: Readonly<Record<string, string>> = {
-  agent: 'agent_profile',
-  'anti-pattern': 'anti_pattern',
-  asset: 'asset',
-  directive: 'directive',
-  glossary: 'glossary',
-  guard: 'guard',
-  guide: 'toolguide',
-  lifecycle: 'lifecycle',
-  'mission-type': 'mission_type',
-  paradigm: 'paradigm',
-  preset: 'preset',
-  procedure: 'procedure',
-  'routing-catalog': 'routing_catalog',
-  skill: 'skill',
-  'step-enhancement': 'step_enhancement',
-  styleguide: 'styleguide',
-  tactic: 'tactic',
-  toolguide: 'toolguide',
-};
+const TOP = 'Top of the pack';
 
-/** The files by what their names say. This is the page's own grouping, not Charter's. */
+/** The files by the folder of the pack they are in, those in no folder first. */
 export function groupsOf(files: readonly DraftFile[]): readonly FileGroup[] {
   const groups = new Map<string, DraftFile[]>();
   for (const file of files) {
-    const name = groupOf(file.path);
-    const group = groups.get(name);
+    const folder = file.path.includes('/') ? file.path.split('/')[0] : '';
+    const group = groups.get(folder);
     if (group) group.push(file);
-    else groups.set(name, [file]);
+    else groups.set(folder, [file]);
   }
-  const rank = (name: string) => ({ [PACK]: 0, [RELATIONS]: 2, [OTHER]: 3 })[name] ?? 1;
-  return [...groups].map(([name, inIt]) => ({ name, files: inIt })).sort((a, b) => rank(a.name) - rank(b.name) || byCodePoint(a.name, b.name));
-}
-
-function groupOf(path: string): string {
-  const name = path.split('/').at(-1)!;
-  const kind = /\.([a-z-]+)\.(?:yaml|yml|md)$/.exec(name)?.[1];
-  if (kind && Object.hasOwn(KINDS, kind)) return KINDS[kind];
-  if (kind === 'graph' || path.startsWith('drg/')) return RELATIONS;
-  return path.includes('/') ? OTHER : PACK;
+  return [...groups].sort(([a], [b]) => byCodePoint(a, b)).map(([folder, inIt]) => ({ name: folder || TOP, files: inIt }));
 }
 
 function decodeText(bytes: Uint8Array): string | null {

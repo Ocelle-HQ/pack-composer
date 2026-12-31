@@ -4,7 +4,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 import { ConfirmDialog } from '../../../ui';
 import type { Draft } from '../draft/draft-files';
-import type { NotSaved } from '../state/draft.state';
+import type { Doubt, NotSaved } from '../state/draft.state';
 
 /**
  * Which draft this is, that it is only in this tab, how much of it is in no
@@ -44,19 +44,31 @@ import type { NotSaved } from '../state/draft.state';
         <h2 id="draft-handed-over" class="font-semibold">
           <span class="font-mono break-all">{{ h.name }}</span> was handed to the browser at {{ h.at }}
         </h2>
-        <p class="mt-1">This page cannot see whether the browser kept it. Look for it among your downloads before you close the tab.</p>
+        <p class="mt-1">
+          This page cannot see whether the browser kept it, so look for it among your downloads.
+          @if (unconfirmed()) {
+            Until you say that you have it, the changes in it count as not saved. What you change from now on is not in it.
+          }
+        </p>
+        <p class="mt-2">Dates, owners and permissions of the files are not in it, only whether a file can be executed.</p>
         @if (h.withoutManifest) {
           <p class="mt-2">
-            <span class="font-mono">pack-manifest.yaml</span> is not in it. It lists checksums of the pack's files, and Charter
-            refuses a pack whose files do not match them. If you unpack the file over the pack's repository, delete it there too.
+            <span class="font-mono">pack-manifest.yaml</span> is not in it. It lists checksums of the pack's files, and they no
+            longer fit. If you unpack the file over the pack's repository, delete it there too.
           </p>
         }
         <p class="mt-2">
           Next, put the files in the pack's repository, or upload the file on the
-          <a class="underline underline-offset-4" routerLink="/register">Register page</a> under "A pack of your own". Registering
-          replaces the whole pack that Charter holds. Changes made to it in Charter would be gone.
+          <a class="underline underline-offset-4" routerLink="/register">Register page</a> under "A pack of your own". This page does
+          not have Charter check the draft; "Preview" there does, without registering anything. If Charter holds this pack, registering
+          replaces all of it, also what was changed in Charter since.
         </p>
-        <button hlmBtn size="xs" variant="outline" type="button" class="mt-3" (click)="hide()">Hide this</button>
+        <div class="mt-3 flex flex-wrap gap-2">
+          @if (unconfirmed()) {
+            <button hlmBtn size="xs" type="button" (click)="have()">I have the file</button>
+          }
+          <button hlmBtn size="xs" variant="outline" type="button" (click)="hide()">Hide this</button>
+        </div>
       </section>
     }
 
@@ -77,6 +89,8 @@ export class DraftBar {
   readonly changed = input.required<number>();
   /** How many files differ from what the person has as a file. */
   readonly unsaved = input.required<number>();
+  /** The last file handed over, while it matters whether the person has it. */
+  readonly doubt = input<Doubt | null>(null);
   readonly busy = input(false);
   /** What to announce. The page has no other announcer. */
   readonly news = input('');
@@ -87,20 +101,29 @@ export class DraftBar {
   readonly save = output<void>();
   readonly discard = output<void>();
   readonly hidden = output<void>();
+  /** The person has the file that was handed over. */
+  readonly confirmed = output<void>();
 
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
   protected readonly asking = signal(false);
-  private readonly handedOver = computed(() => this.draft().handedOver);
-  protected readonly told = computed(() => (this.telling() ? this.handedOver() : null));
+  protected readonly told = computed(() => (this.telling() ? this.draft().handedOver : null));
+  /** Whether the person can still say something that counts. */
+  protected readonly unconfirmed = computed(() => this.unsaved() > 0 && this.doubt() !== null);
 
   protected readonly standing = computed(() => {
-    const at = this.handedOver()?.at;
     const [changed, unsaved] = [this.changed(), this.unsaved()];
-    if (!at) return changed ? `${files(changed)} changed since you opened it.` : 'Nothing is changed yet.';
-    const since = `since the browser was handed the file at ${at}`;
-    return unsaved ? `${files(unsaved)} changed ${since}, ${changed} since you opened it.` : `Nothing changed ${since}.`;
+    const { confirmed } = this.draft();
+    if (confirmed) {
+      const its = `the file of ${confirmed.at}`;
+      return unsaved ? `${files(unsaved)} changed since ${its} that you have, ${changed} since you opened it. ${this.doubtful()}` : `You have all of it in ${its}.`;
+    }
+    return changed ? `${files(changed)} changed since you opened it. ${this.doubtful()}` : 'Nothing is changed yet.';
   });
-  protected readonly loss = computed(() => lossOf(this.draft(), this.unsaved()));
+  private readonly doubtful = computed(() => {
+    const doubt = this.doubt();
+    return doubt ? `You have not said that you have the file of ${doubt.at}. ${laterThan(doubt)}` : '';
+  });
+  protected readonly loss = computed(() => lossOf(this.draft(), this.unsaved(), this.doubt()));
 
   focusHeading(): void {
     this.heading().nativeElement.focus();
@@ -110,13 +133,25 @@ export class DraftBar {
     this.hidden.emit();
     this.focusHeading();
   }
+
+  protected have(): void {
+    this.confirmed.emit();
+    this.focusHeading();
+  }
 }
 
 /** What is lost if a draft is discarded now. */
-export function lossOf(draft: Draft, unsaved: number): string {
-  if (unsaved) return `${files(unsaved)} changed and not saved. ${unsaved === 1 ? 'That change' : 'These changes'} will be gone.`;
-  const at = draft.handedOver?.at;
-  return at ? `The browser was handed all of it at ${at}. Make sure that you have the file.` : 'You have changed nothing in it.';
+export function lossOf(draft: Draft, unsaved: number, doubt: Doubt | null): string {
+  if (unsaved) {
+    const handed = doubt ? `The browser was handed a file at ${doubt.at}, but you have not said that you have it. ${laterThan(doubt)}` : '';
+    return `${files(unsaved)} changed and not saved. ${handed}${unsaved === 1 ? 'That change' : 'These changes'} will be gone.`;
+  }
+  return draft.confirmed ? `You said that you have all of it in the file of ${draft.confirmed.at}.` : 'You have changed nothing in it.';
+}
+
+/** Of this the page is sure, whatever became of the file. */
+function laterThan({ later }: Doubt): string {
+  return later ? `Later changes in ${files(later)} are not in it. ` : '';
 }
 
 function files(count: number): string {

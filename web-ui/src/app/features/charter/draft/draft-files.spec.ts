@@ -76,13 +76,6 @@ describe('a draft', () => {
     expect(saved.get('pack.yaml')?.executable).toBe(false);
   });
 
-  it('compares with what was last handed over, not with what was opened', async () => {
-    const changed = change(await draft(), NAMES, 'Names', 'Good names');
-    const saved: Draft = { ...changed, handedOver: { at: '09:05:07', name: 'x', withoutManifest: true, contents: new Map(changed.files.map((f) => [f.path, f.now])) } };
-    expect(unsavedFiles(saved)).toEqual([]);
-    expect(paths(unsavedFiles(change(saved, NAMES, 'Good names', 'Names')))).toEqual([NAMES]);
-  });
-
   it('does not edit the manifest or a file that is not text', async () => {
     const d = await draft({ 'latin.txt': 'plain' });
     const latin = { ...fileOf(d, 'latin.txt'), now: new Uint8Array([0xe9]), opened: new Uint8Array([0xe9]) };
@@ -102,15 +95,15 @@ describe('a draft', () => {
     expect(savedName({ ...d, from: 'rules.TGZ' })).toBe('rules-draft.tar.gz');
   });
 
-  it('groups files by what their names say, the pack first and the unknown last', async () => {
-    const d = await draft({ 'a.constructor.yaml': '', 'agent_profiles/sam.agent.yaml': '', 'toolguides/x.guide.md': '' });
+  it('groups files by the folder of the pack they are in, those in none first', async () => {
+    const d = await draft({ 'a.constructor.yaml': '', '.github/ci.yml': '', 'missions/one/steps/plan.md': '' });
     expect(groupsOf(d.files).map((g) => [g.name, paths(g.files)])).toEqual([
-      ['Pack', ['README.md', 'a.constructor.yaml', MANIFEST, 'pack.yaml']],
-      ['agent_profile', ['agent_profiles/sam.agent.yaml']],
-      ['styleguide', [NAMES]],
-      ['toolguide', ['toolguides/x.guide.md']],
-      ['Relations', ['drg/fragment.yaml']],
-      ['Other files', ['assets/logo.bin', 'assets/scan.py']],
+      ['Top of the pack', ['README.md', 'a.constructor.yaml', MANIFEST, 'pack.yaml']],
+      ['.github', ['.github/ci.yml']],
+      ['assets', ['assets/logo.bin', 'assets/scan.py']],
+      ['drg', ['drg/fragment.yaml']],
+      ['missions', ['missions/one/steps/plan.md']],
+      ['styleguides', [NAMES]],
     ]);
   });
 });

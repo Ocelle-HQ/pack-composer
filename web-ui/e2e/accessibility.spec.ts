@@ -336,7 +336,14 @@ test('no accessibility error in a draft, changed and saved', async ({ page }) =>
   const field = page.getByRole('textbox', { name: /pack\.yaml/ });
   await field.fill('name: other');
   await button(page, 'Save as a file').click();
-  await expectReady(page, [field, button(page, 'Hide this')]);
+  await expectReady(page, [field, button(page, 'I have the file'), button(page, 'Hide this')]);
+  expect(await scan(page)).toEqual([]);
+  // Here the list of files gives way to a selection field.
+  await page.setViewportSize({ width: 320, height: 720 });
+  await expectReady(page, [page.getByRole('combobox', { name: 'File', exact: true }), button(page, 'Show')]);
+  expect(await scan(page)).toEqual([]);
+  await button(page, 'I have the file').click();
+  await expectReady(page, [page.getByText(/You have all of it in the file of/)]);
   expect(await scan(page)).toEqual([]);
 });
 

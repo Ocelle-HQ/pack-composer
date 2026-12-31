@@ -4,10 +4,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 import { ConfirmDialog } from '../../../ui';
 import { DraftBar, lossOf } from '../organisms/draft-bar';
-import { DraftState } from '../state/draft.state';
-
-/** Goes with a navigation to this page, to discard the draft on arrival. */
-export const DISCARD = 'discard the draft';
+import { DISCARD, DraftState } from '../state/draft.state';
 
 /** How many refused entries are named one by one. */
 const NAMED = 10;
@@ -24,11 +21,13 @@ const NAMED = 10;
           [draft]="draft"
           [changed]="state.changed()"
           [unsaved]="state.unsaved()"
+          [doubt]="state.doubt()"
           [busy]="state.busy() !== null"
           [news]="state.news()"
           [notSaved]="state.notSaved()"
           [telling]="state.telling()"
           (hidden)="state.telling.set(false)"
+          (confirmed)="state.confirmFile()"
           (save)="state.handOver()"
           (discard)="discard()"
         />
@@ -112,7 +111,7 @@ export class DraftsPage {
   protected readonly next = signal<File | null>(null);
   protected readonly loss = computed(() => {
     const draft = this.state.draft();
-    return draft ? lossOf(draft, this.state.unsaved()) : '';
+    return draft ? lossOf(draft, this.state.unsaved(), this.state.doubt()) : '';
   });
 
   constructor() {

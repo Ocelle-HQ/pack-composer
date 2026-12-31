@@ -74,7 +74,7 @@ describe('DraftState', () => {
     expect(state.draft()!.handedOver?.withoutManifest).toBe(false);
   });
 
-  it('has the browser ask before closing only while something is not saved', async () => {
+  it('has the browser ask before closing until the person has what they changed as a file', async () => {
     downloads();
     expect(asks()).toBe(false);
     await state.open(await archive());
@@ -85,11 +85,36 @@ describe('DraftState', () => {
     expect(asks()).toBe(false);
     editNames('Names', 'Good names');
     await state.handOver();
+    // The browser may have dropped it: a cancelled dialog looks the same from here.
+    expect(asks()).toBe(true);
+    state.confirmFile();
     expect(asks()).toBe(false);
-    editNames('Good', 'Better');
+    // The file the person has is not the one that was opened any more.
+    editNames('Good names', 'Names');
     expect(asks()).toBe(true);
     state.discard();
     expect(asks()).toBe(false);
+  });
+
+  it('takes the word of the person only for what was handed over', async () => {
+    downloads();
+    await state.open(await archive());
+    state.confirmFile();
+    editNames('Names', 'Good names');
+    expect(state.unsaved()).toBe(1);
+    await state.handOver();
+    state.edit('README.md', 'more');
+    state.confirmFile();
+    state.confirmFile();
+    expect(state.unsaved()).toBe(1);
+    await state.handOver();
+    // Of the second file nothing is known; the first is still there.
+    expect(state.unsaved()).toBe(1);
+    state.edit('README.md', TEAM_RULES['README.md']);
+    expect(state.unsaved()).toBe(0);
+    state.edit('README.md', 'more');
+    state.confirmFile();
+    expect(state.unsaved()).toBe(0);
   });
 
   it('counts what is typed while the draft is packed as not saved', async () => {
@@ -100,6 +125,7 @@ describe('DraftState', () => {
     editNames('Good', 'Better');
     await packing;
     expect((await filesIn(handed[0].blob))[NAMES]).toContain('Good names');
+    state.confirmFile();
     expect(state.unsaved()).toBe(1);
   });
 
@@ -138,6 +164,17 @@ describe('DraftState', () => {
     state.discard();
     expect(await opening).toBe(false);
     expect(state.draft()).toBeNull();
+  });
+
+  it('replaces a draft of which the person only said, while the archive was read, that they have the file', async () => {
+    downloads();
+    await state.open(await archive());
+    editNames('Names', 'Good names');
+    await state.handOver();
+    const opening = state.open(await archive('other.tar.gz'));
+    state.confirmFile();
+    expect(await opening).toBe(true);
+    expect(state.draft()!.from).toBe('other.tar.gz');
   });
 
   it('does one thing at a time', async () => {
@@ -218,7 +255,7 @@ describe('DraftState', () => {
     state.edit('README.md', 'x'.repeat(MAX_BYTES));
     await state.handOver();
     expect(handed).toEqual([]);
-    expect(state.notSaved()!.reason).toBe('It would hold more than 32 MiB when unpacked, which neither this page nor Charter opens.');
+    expect(state.notSaved()!.reason).toBe('It would hold more than 32 MiB when unpacked, and this page could not open it again.');
     expect(state.unsaved()).toBe(1);
   }, 30_000);
 

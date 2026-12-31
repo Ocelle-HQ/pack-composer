@@ -1,6 +1,6 @@
 import { concat, readTar, writeTar, type ArchiveProblem, type PackFile, type PackFiles } from './tar';
 
-/** Charter's own limit, packed and unpacked, taken over as a safety limit for this browser. */
+/** This page's own limit, packed and unpacked: a small archive could otherwise fill the memory of the browser. */
 export const MAX_BYTES = 32 * 1024 * 1024;
 
 const AT_ONCE = 16 * 1024;
@@ -25,15 +25,15 @@ export type WrittenArchive = { readonly ok: true; readonly bytes: Uint8Array<Arr
 /** Opens a `.tar.gz` of a pack: whole, or not at all. */
 export async function readArchive(file: Pick<Blob, 'size' | 'arrayBuffer'>): Promise<OpenedArchive> {
   const refuse = (reason: string): OpenedArchive => ({ ok: false, problems: [{ entry: null, reason }] });
-  if (file.size > MAX_BYTES) return refuse('It is larger than 32 MiB.');
+  if (file.size > MAX_BYTES) return refuse('It is larger than 32 MiB, the most this page opens.');
   const content = await file.arrayBuffer().catch(() => null);
   if (!content) return refuse('The browser could not read it. It may have been moved or changed since you chose it.');
   const packed = new Uint8Array(content);
   if (packed[0] === 0x50 && packed[1] === 0x4b) return refuse('It is a zip. This page opens .tar.gz only.');
   if (packed[0] !== 0x1f || packed[1] !== 0x8b) return refuse('It is not a .tar.gz.');
   const tar = await gunzip(packed);
-  if (tar === 'too large') return refuse('It holds more than 32 MiB when unpacked.');
-  if (tar === 'damaged') return refuse('It cannot be unpacked. It may be damaged or cut off.');
+  if (tar === 'too large') return refuse('It holds more than 32 MiB when unpacked, the most this page opens.');
+  if (tar === 'damaged') return refuse('It cannot be unpacked. It may be damaged, cut off, or packed in several parts, which this page does not open.');
   const read = readTar(tar);
   if (!read.ok) return read;
   if (!read.files.size) return refuse('There is no file in it.');
@@ -44,10 +44,10 @@ export async function readArchive(file: Pick<Blob, 'size' | 'arrayBuffer'>): Pro
 export async function writeArchive(files: PackFiles, topFolder: string): Promise<WrittenArchive> {
   const placed = topFolder ? new Map([...files].map(([path, file]) => [`${topFolder}/${path}`, file])) : files;
   const tar = writeTar(placed);
-  if (tar.length > MAX_BYTES) return { ok: false, reason: 'It would hold more than 32 MiB when unpacked, which neither this page nor Charter opens.' };
+  if (tar.length > MAX_BYTES) return { ok: false, reason: 'It would hold more than 32 MiB when unpacked, and this page could not open it again.' };
   const packed = await through(new CompressionStream('gzip'), tar, Infinity);
   if (typeof packed === 'string') throw new Error(`Packing failed: ${packed}`);
-  if (packed.length > MAX_BYTES) return { ok: false, reason: 'It would be larger than 32 MiB, which neither this page nor Charter opens.' };
+  if (packed.length > MAX_BYTES) return { ok: false, reason: 'It would be larger than 32 MiB, and this page could not open it again.' };
   return { ok: true, bytes: packed };
 }
 

@@ -1,26 +1,30 @@
 import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 import type { ListedGroup } from '../state/draft.state';
 
-/** Every file of a draft, in groups by file name; on a narrow window one selection field. */
+/** Every file of a draft, in groups by folder; on a narrow window one selection field. */
 @Component({
   selector: 'app-draft-file-list',
-  imports: [RouterLink],
+  imports: [HlmButtonImports, RouterLink],
   host: { class: 'block min-w-0' },
   template: `
-    <label class="flex flex-col gap-1 text-sm md:hidden">
-      <span class="font-medium">File</span>
-      <select class="border-input bg-background w-full min-w-0 rounded-md border px-2 py-1.5 font-mono text-sm" (change)="choose.emit(value($event))">
-        @for (g of shown(); track g.name) {
-          <optgroup [label]="g.name">
-            @for (f of g.files; track f.path) {
-              <option [value]="f.path" [selected]="f.path === current()">{{ f.path }}{{ f.word ? ' (' + f.word + ')' : '' }}</option>
-            }
-          </optgroup>
-        }
-      </select>
-    </label>
+    <div class="flex items-end gap-2 text-sm md:hidden">
+      <label class="flex min-w-0 flex-1 flex-col gap-1">
+        <span class="font-medium">File</span>
+        <select #field class="border-input bg-background w-full min-w-0 rounded-md border px-2 py-1.5 font-mono text-sm">
+          @for (g of shown(); track g.name) {
+            <optgroup [label]="g.name">
+              @for (f of g.files; track f.path) {
+                <option [value]="f.path" [selected]="f.path === current()">{{ f.path }}{{ f.word ? ' (' + f.word + ')' : '' }}</option>
+              }
+            </optgroup>
+          }
+        </select>
+      </label>
+      <button hlmBtn size="sm" variant="outline" type="button" (click)="choose.emit(field.value)">Show</button>
+    </div>
 
     <nav aria-label="Files of the draft" class="hidden flex-col gap-3 md:flex">
       @for (g of shown(); track g.name) {
@@ -47,15 +51,12 @@ import type { ListedGroup } from '../state/draft.state';
         </div>
       }
     </nav>
-    <p class="text-muted-foreground mt-3 text-xs">
-      Grouped by file name. The grouping is this page's own; what Charter makes of a file it says when the pack is registered.
-    </p>
   `,
 })
 export class DraftFileList {
   readonly groups = input.required<readonly ListedGroup[]>();
   readonly current = input<string | null>(null);
-  /** A file chosen in the selection field; the list has links. */
+  /** The file to show, chosen in the selection field; the list has links. */
   readonly choose = output<string>();
   /** The link of the current file, which leads nowhere new: a way to it past the rest of the list. */
   readonly again = output<void>();
@@ -65,10 +66,6 @@ export class DraftFileList {
     this.groups().map((g) => ({ ...g, shorten: new Set(g.files.map((f) => nameOf(f.path))).size === g.files.length })),
   );
   protected readonly nameOf = nameOf;
-
-  protected value(event: Event): string {
-    return (event.target as HTMLSelectElement).value;
-  }
 }
 
 function nameOf(path: string): string {

@@ -1,5 +1,5 @@
 import { joined, rawEntry, rawTar, type RawEntry } from '../testing/archives';
-import { MAX_ENTRIES, MAX_PATH, readTar, writeTar, type PackFiles } from './tar';
+import { MAX_ENTRIES, MAX_PATH, paxRecords, readTar, writeTar, type PackFiles } from './tar';
 
 const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
 const file = (content: string, executable = false) => ({ bytes: new TextEncoder().encode(content), executable });
@@ -64,24 +64,41 @@ describe('readTar', () => {
   it('refuses a path that is too long at once, and says only how it starts', () => {
     const deep = `${'a/'.repeat(MAX_PATH / 2)}b`;
     expect(refusals({ name: 'x', type: 'L', text: deep }, { name: 'p/a' })).toEqual([
-      { entry: `${deep.slice(0, 60)}…`, reason: 'Its path is longer than 4,096 characters.' },
+      { entry: `${deep.slice(0, 60)}…`, reason: 'Its path is longer than 4,096 characters, the most this page opens.' },
     ]);
     expect(refusals({ name: 'x', type: 'L', text: deep.slice(2) }, { name: 'p/a' })).toEqual([]);
   });
 
-  it('does not take longer for each entry the deeper its path is or the larger a header for all', () => {
-    const took = (tar: Uint8Array) => {
-      const since = performance.now();
-      expect(readTar(tar).ok).toBe(true);
-      return performance.now() - since;
-    };
-    const deep = Array.from({ length: 300 }, (_, i) => [{ name: 'x', type: 'L', text: `p/${i}/${'a/'.repeat(2000)}b` }, { name: 'x' }]).flat();
-    const records = Array.from({ length: 20_000 }, (_, i) => `13 k${10_000 + i}=ab\n`).join('');
-    const many = Array.from({ length: 300 }, (_, i) => ({ name: `p/${i}` }));
-    // A quarter of a second and hardly any time; with all parents listed, or all records copied for each entry, 10 and 3.5 seconds.
-    expect(took(rawTar(...deep))).toBeLessThan(4000);
-    expect(took(rawTar({ name: 'x', type: 'g', text: records }, ...many))).toBeLessThan(1500);
-  }, 30_000);
+  it('keeps one place for each file, however deep its path is', () => {
+    const files = 20;
+    const deep = Array.from({ length: files }, (_, i) => [{ name: 'x', type: 'L', text: `p/${i}/${'a/'.repeat(2000)}b` }, { name: 'x' }]).flat();
+    const tar = rawTar(...deep);
+    const kept = [vi.spyOn(Map.prototype, 'set'), vi.spyOn(Set.prototype, 'add')];
+    const read = readTar(tar);
+    const times = kept.reduce((sum, spy) => sum + spy.mock.calls.length, 0);
+    vi.restoreAllMocks();
+    expect(read.ok).toBe(true);
+    // Every folder of every path would be 40,000, and an archive of a few kilobytes would hold the browser for minutes.
+    expect(times).toBeLessThan(10 * files);
+  });
+
+  it('gives no path to a pattern that would look for its end from every slash', () => {
+    // One header gives all entries the same path, so a small archive could take minutes where the engine does not notice.
+    const path = `a${'/'.repeat(4000)}b`;
+    const record = `path=${path}\n`;
+    const replaced = vi.spyOn(RegExp.prototype, Symbol.replace);
+    const found = refusals({ name: 'x', type: 'g', text: `${record.length + 5} ${record}` }, { name: 'x', type: '5' });
+    const texts = replaced.mock.calls.map(([text]) => text);
+    vi.restoreAllMocks();
+    expect(found.map((p) => p.entry)).toEqual([path]);
+    expect(texts.length).toBeGreaterThan(0);
+    expect(texts).not.toContain(path);
+  });
+
+  it('keeps of an extra header only what it uses, because it is copied for each entry', () => {
+    const records = Array.from({ length: 1000 }, (_, i) => `11 k${1000 + i}=a\n`).join('');
+    expect(paxRecords(new TextEncoder().encode(`${records}12 path=p/b\n`))).toEqual({ path: 'p/b' });
+  });
 
   it('names the folders with nothing in them', () => {
     const folder = (name: string) => ({ name, type: '5' });
@@ -104,8 +121,8 @@ describe('readTar', () => {
     };
     expect(readTar(many(MAX_ENTRIES)).ok).toBe(true);
     expect(readTar(joined(extra, rawEntry({ name: 'p/', type: '5' }), many(MAX_ENTRIES - 1))).ok).toBe(true);
-    expect(readTar(many(MAX_ENTRIES + 1))).toEqual({ ok: false, problems: [{ entry: null, reason: 'It holds more than 10,000 entries.' }] });
-  });
+    expect(readTar(many(MAX_ENTRIES + 1))).toEqual({ ok: false, problems: [{ entry: null, reason: 'It holds more than 10,000 entries, the most this page opens.' }] });
+  }, 30_000);
 
   it('refuses an archive that is cut off, before an entry, inside one and at its end', () => {
     const whole = rawTar({ name: 'p/a', text: 'abc' });
