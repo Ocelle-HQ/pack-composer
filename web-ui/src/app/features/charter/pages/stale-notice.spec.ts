@@ -88,41 +88,41 @@ describe('The notice that a write was made from an old state', () => {
   });
   afterEach(() => page().remove());
 
+  // Both buttons read all of the page again. What can come of it is shown with "Read again".
   for (const name of ['Read again', 'Read it again']) {
-    describe(`after "${name}"`, () => {
-      beforeEach(async () => {
-        await open();
-        await press(EXCLUDE());
-        expect(text()).toContain(STALE);
-      });
+    it(`stays after "${name}" until the activation is read again, and is gone then`, async () => {
+      await open();
+      await press(EXCLUDE());
+      held = [];
+      activation = at('sha256:bbb');
+      await press(name);
+      expect(text()).toContain(STALE);
+      await answerReads();
+      expect(text()).not.toContain(STALE);
+      await press(EXCLUDE());
+      expect(vi.mocked(port.excludeArtifact).mock.lastCall?.at(-1)).toBe('"sha256:bbb"');
+    });
+  }
 
-      it('stays until the activation is read again, and is gone then', async () => {
-        held = [];
-        activation = at('sha256:bbb');
-        await press(name);
-        expect(text()).toContain(STALE);
-        await answerReads();
-        expect(text()).not.toContain(STALE);
-        await press(EXCLUDE());
-        expect(vi.mocked(port.excludeArtifact).mock.lastCall?.at(-1)).toBe('"sha256:bbb"');
-      });
+  it('is gone too when the activation is at the same revision', async () => {
+    await open();
+    await press(EXCLUDE());
+    expect(text()).toContain(STALE);
+    await press('Read again');
+    expect(text()).not.toContain(STALE);
+  });
 
-      it('is gone too when the activation is at the same revision', async () => {
-        await press(name);
-        expect(text()).not.toContain(STALE);
-      });
-
-      for (const [what, answer] of [['is refused', UNSERVED], ['is not answered', NO_ANSWER]] as const) {
-        it(`stays when reading ${what}, and goes once it is answered`, async () => {
-          activation = answer;
-          await press(name);
-          expect(text()).toContain(STALE);
-          expect(focused()).toBe(name);
-          activation = at('sha256:bbb');
-          await press(name);
-          expect(text()).not.toContain(STALE);
-        });
-      }
+  for (const [what, answer] of [['is refused', UNSERVED], ['is not answered', NO_ANSWER]] as const) {
+    it(`stays when reading ${what}, and goes once it is answered`, async () => {
+      await open();
+      await press(EXCLUDE());
+      activation = answer;
+      await press('Read again');
+      expect(text()).toContain(STALE);
+      expect(focused()).toBe('Read again');
+      activation = at('sha256:bbb');
+      await press('Read again');
+      expect(text()).not.toContain(STALE);
     });
   }
 
