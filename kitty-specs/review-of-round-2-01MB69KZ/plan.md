@@ -51,7 +51,7 @@ Not chosen: remember which revision the rest of the page is of, and compare each
 
 ### Which revision a list is of (89, 93)
 
-The check of later pages and the note share the read of the pack for a first page, and keep a rule each. A list goes on only when the revision of its first page is proved, by the fingerprint, or without any fingerprint by the read at once. The note also takes the same revision before and after the page for enough, because a false note costs more there than a missed one: it would come when another pack changes both before and after the page.
+The check of later pages and the note share the read of the pack for a first page, and keep a rule each. A list goes on only when the revision of its first page is proved, by the fingerprint, or without any fingerprint by the read at once. A later page is taken when the pack read after it has that revision, as before: proof for it too would stop the list also when only another pack changed. The note also takes the same revision before and after the page for enough, because a false note costs more there than a missed one: it would come when another pack changes both before and after the page.
 
 One helper for both was planned, built and taken back. It let a list go on when the revision was the same before and after its first page. That is no proof: the pack can have been replaced and put back around that page, and the list then mixes two revisions. The first review of the work showed it.
 
@@ -82,6 +82,7 @@ For each join: a list of breaks of the product code, each run against the old te
 
 ## Known limits
 
+- When a pack is replaced before a later page is read, and put back before the question that follows, its list mixes two revisions and nothing says so. That is so since 89, whose text names it.
 - After a filter, a pack that is replaced and put back around the one read of the list is not noticed by the note, as before: the facts and the pack agree again. The list stops at the next page.
 - After a list started over, one more press brings the rest of the page up to date.
 - The role of the table is stated twice, by the element and by an attribute, because the browser drops the first when the element is shown as a block.
