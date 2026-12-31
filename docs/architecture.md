@@ -200,12 +200,8 @@ A person reads something again with "Read again" or a button in a section; the p
 - **A refusal is not the end.** A refused section can be read again from where it stands, as an unavailable one can.
 - **The facts at the top of an activation say why they are missing.** Its revision, governance fingerprint and counts
   are one read. When it fails, the reason stands there, with a button for that read alone. When the activation could not
-  be read for the same reason, the Document section gives it, and the top only points there. Where the reason belongs is
-  known only once both reads are answered. Until then the top keeps what is still true: facts that are there stay, and
-  once their own read has failed they carry the note that Charter is being read again; a reason that stands there stays,
-  or gives way at once to a new one; the words that point to the Document section stay while it says the same. Otherwise
-  the top says "Loading". Facts whose own read has not failed have no note when they are read again, because it would
-  move the whole page.
+  be read for the same reason, the Document section gives it, and the top only points there. That is known once both
+  reads are answered; until then, what is still true stays, and otherwise the top says "Loading".
 - **Presets need the packs.** They are read for the packs of an activation. When those could not be read, the presets
   show why, and reading them again starts with the packs.
 
