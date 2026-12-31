@@ -23,6 +23,12 @@ const PAGES = [
   '/activations/my-project/relations?artifact=directive/NOT_LISTED',
   '/packs?view=picture&pack=python',
 ];
+/** What a page of the relations must show, so that what is measured is the state its address stands for. */
+const SHOWS: Record<string, string> = {
+  '/activations/titles-refused/relations': 'Read titles again',
+  '/activations/moved/relations?node=directive:DIRECTIVE_001': 'Charter changed between the answers on this page',
+  '/activations/my-project/relations?artifact=directive/NOT_LISTED': 'Back to the artefact',
+};
 const LISTS = ['/', '/packs/foundation', '/activations/my-project', '/activations/my-project/directive/DIRECTIVE_001', '/activations/my-project/relations'];
 const WIDTHS = [320, 360, 390, 480, 560, 640, 768, 1024, 1280];
 const LONG = 'a_name_of_forty_characters_without_space';
@@ -100,6 +106,7 @@ const brokenWords = (page: Page, where = 'main button') =>
 for (const [font, url] of PAGES.flatMap((url) => [['', url], [' in a wide font', url]])) {
   test(`with text at 200%${font} nothing widens ${url}`, async ({ page }) => {
     await open(page, url);
+    if (SHOWS[url]) await expect(page.getByText(SHOWS[url])).toBeVisible();
     if (font) await widen(page);
     await enlarge(page, 200);
     const tabs = page.getByRole('tab');
@@ -209,6 +216,7 @@ test('with text at 200% the words on the card of a node stay inside it', async (
     ['agent_profile:generic-agent', true],
   ] as const) {
     await open(page, `/activations/my-project/relations?node=${node}`);
+    await expect(page.locator('app-node-card').getByRole('link', { name: /^Open / })).toBeVisible();
     if (wide) await widen(page);
     await enlarge(page, 200);
     await page.setViewportSize({ width: 320, height: 800 });
