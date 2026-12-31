@@ -1,0 +1,79 @@
+{
+  "mission_slug": "filter-same-revision-01MB1VAP",
+  "mission_number": "",
+  "mission_type": "software-dev",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "A pack's page says when a filtered list, or one read at the first load, may not match the facts above it",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/filter-after-change.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T22:26:53.318874+00:00",
+      "notes": "Red proof or break: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "An activation's page says the same when the activation or one of its packs changed",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/filter-after-change.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T22:26:56.496719+00:00",
+      "notes": "Red proof or break: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "One button in the note reads the facts, the list and all else on the page again",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/filter-after-change.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T22:26:59.663151+00:00",
+      "notes": "Red proof or break: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "While Charter answers, nothing is said after a filter when neither the pack or activation shown nor its packs changed",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/filter-after-change.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T22:27:02.936951+00:00",
+      "notes": "Red proof or break: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "A filter reads the list alone: the facts, an unsaved choice of packs and the revision that a write names stay",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/filter-after-change.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T22:27:06.057033+00:00",
+      "notes": "Red proof or break: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "The focus stays on the filter when the note comes",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/filter-after-change.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T22:27:09.227187+00:00",
+      "notes": "Red proof or break: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "The focus stays on the button while the note stays, and goes to the list when it goes, unless it was put elsewhere",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/filter-after-change.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T22:27:12.449527+00:00",
+      "notes": "Red proof or break: see red-proof.md"
+    }
+  ],
+  "negative_invariants": []
+}

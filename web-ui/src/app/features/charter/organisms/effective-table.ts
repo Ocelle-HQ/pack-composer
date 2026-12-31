@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, ElementRef, input, output, viewChildren } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 
@@ -12,6 +12,10 @@ export type ArtifactIntent = { type: 'select' | 'unselect' | 'exclude' | 'reacti
  * The artefacts of an activation and what Charter says of each: whether it is
  * in force (state), why (reason), the pack it comes from, whether it is
  * required, its policy and its enforcement. Provenance is Charter's.
+ *
+ * An artefact's name is a link, underlined at rest, only when Charter's answer
+ * for it carries the link to read it under the activation; otherwise it is
+ * plain text.
  *
  * When editable, each row offers to select or unselect, and to exclude or
  * reactivate, by what the stored document lists; whether the write is allowed
@@ -42,13 +46,17 @@ export type ArtifactIntent = { type: 'select' | 'unselect' | 'exclude' | 'reacti
         </thead>
         <tbody hlmTBody>
           @for (a of items(); track a.kind + '/' + a.artifactId) {
-            <tr hlmTr>
+            <tr #row hlmTr>
               <td hlmTd class="font-mono text-xs">{{ a.kind }}</td>
               <td hlmTd>
-                <a
-                  [routerLink]="['/activations', activationId(), a.kind, a.artifactId]"
-                  class="font-mono text-sm underline-offset-4 hover:underline"
-                >{{ a.artifactId }}</a>
+                @if (a._links?.['effective-artifact']) {
+                  <a
+                    [routerLink]="['/activations', activationId(), a.kind, a.artifactId]"
+                    class="font-mono text-sm underline underline-offset-4"
+                  >{{ a.artifactId }}</a>
+                } @else {
+                  <span class="font-mono text-sm">{{ a.artifactId }}</span>
+                }
               </td>
               <td hlmTd>
                 <a [routerLink]="['/packs', a.packId]" class="font-mono text-xs underline-offset-4 hover:underline">{{ a.packId }}</a>
@@ -93,4 +101,11 @@ export class EffectiveTable {
   protected tone = toneOf;
   protected readonly actionClass =
     'border-border hover:bg-muted focus-visible:ring-ring ml-1 rounded-md border px-2 py-0.5 text-xs outline-none focus-visible:ring-2 disabled:opacity-50';
+
+  private readonly rows = viewChildren<ElementRef<HTMLElement>>('row');
+
+  /** The first link in a row, by the row's index. */
+  linkIn(row: number | null): HTMLElement | undefined {
+    return (row === null ? undefined : this.rows()[row])?.nativeElement.querySelector('a') ?? undefined;
+  }
 }
