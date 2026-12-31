@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "mission_slug": "enlarged-text-01MB1K83",
+  "mission_id": "01MB1K83QXZJ8GYNAV5HRB3KNP",
+  "mission_branch": "claude/mission-enlarged-text",
+  "target_branch": "claude/mission-enlarged-text",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "web-ui/src/app/features/charter/organisms/governance-reports.ts",
+        "web-ui/src/app/features/charter/organisms/pack-chooser.ts",
+        "web-ui/src/app/features/charter/organisms/preset-list.ts",
+        "web-ui/src/app/features/charter/organisms/problem-view.ts",
+        "web-ui/src/app/features/charter/organisms/reference-list.ts",
+        "web-ui/src/app/features/charter/organisms/registration-form.ts",
+        "web-ui/src/app/features/charter/organisms/registration-status.ts",
+        "web-ui/src/app/features/charter/organisms/write-outcome.ts",
+        "web-ui/src/app/features/charter/pages/activation.page.ts",
+        "web-ui/src/app/features/charter/pages/artifact.page.ts",
+        "web-ui/src/app/features/charter/pages/connection.page.ts",
+        "web-ui/src/app/features/charter/pages/effective-artifact.page.ts",
+        "web-ui/src/app/features/charter/pages/pack.page.ts",
+        "web-ui/src/app/ui/breadcrumb.ts",
+        "web-ui/src/app/ui/structured-value.ts",
+        "web-ui/src/styles.css"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-29T19:35:25.032929+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "51b2a5587f75f24693c669eb192a1cb3e7dbf661"
+}

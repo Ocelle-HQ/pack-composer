@@ -1,6 +1,7 @@
 import { Component, input, output, signal } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
+import { HoldFocus } from '../../../ui';
 import type { PresetList as PresetListModel } from '../data-access/charter.models';
 import type { Result } from '../data-access/result';
 import { PresetList } from './preset-list';
@@ -19,7 +20,7 @@ export interface PresetApplication {
  */
 @Component({
   selector: 'app-preset-apply',
-  imports: [HlmButtonImports, PresetList, ProblemView],
+  imports: [HlmButtonImports, HoldFocus, PresetList, ProblemView],
   host: { class: 'flex flex-col gap-4' },
   template: `
     <div class="border-border flex flex-wrap gap-4 rounded-md border p-3 text-sm">
@@ -34,14 +35,14 @@ export interface PresetApplication {
     </div>
     @for (g of groups(); track g.packId) {
       <section [attr.aria-label]="'Presets of ' + g.packId">
-        <h3 class="mb-2 font-mono text-sm font-semibold">{{ g.packId }}</h3>
+        <h2 class="mb-2 font-mono text-sm font-semibold">{{ g.packId }}</h2>
         @switch (g.result.kind) {
           @case ('ok') {
             @if (g.result.kind === 'ok' && g.result.data.items.length) {
               <app-preset-list [presets]="g.result.data.items" />
               <div class="mt-2 flex flex-wrap gap-2">
                 @for (p of g.result.data.items; track p.id) {
-                  <button hlmBtn size="sm" variant="outline" type="button" [disabled]="disabled()" (click)="apply.emit({ presetId: p.id, force: force(), replace: replace() })">
+                  <button hlmBtn size="sm" variant="outline" type="button" [appHoldFocus]="disabled()" (pressed)="apply.emit({ presetId: p.id, force: force(), replace: replace() })">
                     Apply {{ p.id }}
                   </button>
                 }

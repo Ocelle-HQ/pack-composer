@@ -1,0 +1,39 @@
+{
+  "accept_commit": "ada605cc0499fc1fdaf60c5541f94fc8169c4ce1",
+  "acceptance_history": [
+    {
+      "accept_commit": "ada605cc0499fc1fdaf60c5541f94fc8169c4ce1",
+      "acceptance_mode": "pr",
+      "accepted_at": "2026-12-29T20:56:45.683318+00:00",
+      "accepted_by": "system",
+      "accepted_from_commit": "e6a51c3fe26bd96935dd8ed804715f0226f5a1ec",
+      "path_conventions_waived": {
+        "reason": "This project keeps its code and tests in web-ui/ and host/; its approved Spec Kitty configuration is shared with open branches and is not changed here."
+      }
+    }
+  ],
+  "acceptance_mode": "pr",
+  "accepted_at": "2026-12-29T20:56:45.683318+00:00",
+  "accepted_by": "system",
+  "accepted_from_commit": "e6a51c3fe26bd96935dd8ed804715f0226f5a1ec",
+  "baseline_merge_commit": "c847c21384135d71c2f1499fe5dd9db154b035ae",
+  "contracts": "none",
+  "contracts_rationale": "No interface to Charter or the host changes.",
+  "created_at": "2026-12-29T19:12:46.154947+00:00",
+  "flattened": false,
+  "friendly_name": "The answer to a change stays with its activation",
+  "merged_at": "2026-12-29T20:57:02.662000+00:00",
+  "merged_commit": "c847c21384135d71c2f1499fe5dd9db154b035ae",
+  "mid8": "01MB1KG8",
+  "mission_id": "01MB1KG8FJQEPBEETYQXVXVD4T",
+  "mission_number": 2,
+  "mission_slug": "late-answers-01MB1KG8",
+  "mission_type": "software-dev",
+  "purpose_context": "When a person goes from one activation to another while Charter has not answered a change yet, Pack Composer shows the answer on the page of the other activation, and after a delete it takes the person away from it. This mission ties each answer to its own activation and keeps it until the person is there again.",
+  "purpose_tldr": "The answer to a change is told on the page of the activation it is about, and nowhere else.",
+  "slug": "late-answers-01MB1KG8",
+  "status_phase": "1",
+  "target_branch": "claude/mission-late-answers",
+  "topology": "single_branch",
+  "topology_source": "explicit"
+}

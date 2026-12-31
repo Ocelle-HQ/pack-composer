@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "mission_slug": "summary-says-why-01MB1VW0",
+  "mission_id": "01MB1VW07JA1S3DFJNH9VSTNZJ",
+  "mission_branch": "claude/mission-summary-says-why",
+  "target_branch": "claude/mission-summary-says-why",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "docs/architecture.md",
+        "web-ui/src/app/features/charter/pages/activation-facts.spec.ts",
+        "web-ui/src/app/features/charter/pages/activation.page.ts",
+        "web-ui/src/app/features/charter/state/activation.state.ts",
+        "web-ui/src/app/features/charter/state/charter-view.ts"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-29T22:01:11.564676+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "fec6e25a9efdee174e7c515eadfe32573c08a4ff"
+}

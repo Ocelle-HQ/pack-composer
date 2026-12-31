@@ -62,13 +62,13 @@ export function toNode(value: unknown, depth = 0): Node {
 @Component({
   selector: 'app-structured-value',
   imports: [MarkdownContent, NgTemplateOutlet],
-  host: { class: 'block' },
+  host: { class: 'block wrap-anywhere' },
   template: `
     <ng-template #render let-node>
       @switch (node.type) {
         @case ('text') {
           @if (node.markdown) {
-            <app-markdown-content class="text-sm" [markdown]="node.value" />
+            <app-markdown-content class="text-sm wrap-break-word" [markdown]="node.value" />
           } @else {
             <span class="text-sm">{{ node.value }}</span>
           }
@@ -94,7 +94,7 @@ export function toNode(value: unknown, depth = 0): Node {
           }
         }
         @case ('record') {
-          <dl class="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-[minmax(8rem,max-content)_1fr]">
+          <dl class="grid grid-cols-1 gap-x-4 gap-y-2 @min-[40rem]:grid-cols-[minmax(8rem,max-content)_1fr]">
             @for (entry of node.entries; track entry.key) {
               <dt class="text-muted-foreground text-sm font-medium">{{ entry.label }}</dt>
               <dd class="min-w-0">

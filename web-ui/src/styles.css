@@ -4,6 +4,8 @@
 @import 'tailwindcss/utilities.css';
 
 @import '@spartan-ng/brain/hlm-tailwind-preset.css';
+/* Hides the element screen readers are spoken to through. */
+@import '@angular/cdk/a11y-prebuilt.css';
 
 @import './neutral-theme.css';
 /* The Open Kitty look. Remove this line for the neutral theme. */
@@ -22,10 +24,32 @@
 }
 
 @layer base {
+  /* Room for the top bar, which is 3.5rem high where it stays (layout/app-shell.ts), so that it covers no focus. */
+  html {
+    scroll-padding-top: 4rem;
+  }
   * {
     @apply border-border outline-ring/50;
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+/*
+ * A dl of facts: name and value side by side, or the value below its name where the page is narrower than
+ * 20rem. At the normal text size that is less than 320px, so it is for enlarged text, which rem follows here.
+ */
+@utility fact-list {
+  display: grid;
+  column-gap: --spacing(4);
+  overflow-wrap: anywhere;
+  @container (width >= 20rem) {
+    grid-template-columns: max-content 1fr;
+  }
+  @container (width < 20rem) {
+    > dd:not(:last-child) {
+      margin-bottom: --spacing(1.5);
+    }
   }
 }

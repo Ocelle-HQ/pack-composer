@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "mission_slug": "filter-choices-01MB1GXH",
+  "mission_id": "01MB1GXH2MRYN21YH9T0QWC6CC",
+  "mission_branch": "claude/mission-filter-choices",
+  "target_branch": "claude/mission-filter-choices",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "docs/architecture.md",
+        "web-ui/src/app/features/charter/organisms/index.ts",
+        "web-ui/src/app/features/charter/organisms/kind-filter.ts",
+        "web-ui/src/app/features/charter/pages/activation.page.ts",
+        "web-ui/src/app/features/charter/pages/kind-filter.spec.ts",
+        "web-ui/src/app/features/charter/pages/pack.page.ts",
+        "web-ui/src/app/features/charter/pages/state-filter-choices.spec.ts",
+        "web-ui/src/app/features/charter/state/activation.state.ts"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-29T18:33:51.457477+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "ebc087e0cf3eef6dbde057ae91bf450d8332b8ee"
+}

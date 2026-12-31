@@ -20,7 +20,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
       <ng-icon name="lucideCircleAlert" class="text-3xl" aria-hidden="true" />
       <p class="text-sm font-medium">{{ message() }}</p>
       @if (showRetry()) {
-        <button type="button" hlmBtn variant="outline" size="sm" (click)="retry.emit()">
+        <button type="button" hlmBtn variant="outline" size="sm" class="aria-disabled:opacity-60" [attr.aria-disabled]="unavailable() ? 'true' : null" (click)="retry.emit()">
           <ng-icon name="lucideRefreshCw" aria-hidden="true" />
           {{ retryLabel() }}
         </button>
@@ -32,6 +32,8 @@ export class ErrorState {
   readonly message = input.required<string>();
   readonly showRetry = input(true);
   readonly retryLabel = input('Retry');
+  /** Whether a press does nothing now. The button says so and stays, because a disabled one would lose the focus. */
+  readonly unavailable = input(false);
 
   readonly retry = output<void>();
 }

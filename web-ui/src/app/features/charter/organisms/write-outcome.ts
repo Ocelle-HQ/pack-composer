@@ -2,7 +2,7 @@ import { Component, computed, input, output } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 import { StructuredValue, labelOf } from '../../../ui';
-import type { WriteOutcome } from '../state/activation-editor';
+import type { ActivationOutcome } from '../state/activation-editor';
 import { ProblemView } from './problem-view';
 
 /**
@@ -18,9 +18,9 @@ import { ProblemView } from './problem-view';
     @let o = outcome();
     @switch (o.kind) {
       @case ('changed') {
-        <div class="flex flex-col gap-2 rounded-md border border-positive-border bg-positive-surface p-4">
+        <div class="flex flex-col gap-2 rounded-md border border-positive-border bg-positive-surface p-4 wrap-anywhere [&_button]:wrap-normal @max-[20rem]:*:first:flex-wrap">
           <div class="flex items-baseline justify-between gap-2">
-            <h3 class="text-sm font-semibold">{{ o.label }}: done</h3>
+            <h2 class="text-sm font-semibold">{{ o.label }}: done</h2>
             <button type="button" class="text-muted-foreground text-xs underline" (click)="dismiss.emit()">Dismiss</button>
           </div>
           @if (o.kind === 'changed' && o.change; as c) {
@@ -63,19 +63,26 @@ import { ProblemView } from './problem-view';
           <div class="flex flex-col gap-2">
             @if (o.stale) {
               <div class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-caution-border bg-caution-surface p-3 text-sm" role="alert">
-                <span>The activation changed since this page read it. Nothing was written. Read it again, then decide.</span>
+                @if (o.fromList) {
+                  <span>The activation is no longer at the revision Charter's list gave. Nothing was deleted. Read it again, then decide.</span>
+                } @else {
+                  <span>The activation changed since this page read it. Nothing was written. Read it again, then decide.</span>
+                }
                 <button hlmBtn size="sm" type="button" (click)="reread.emit()">Read it again</button>
               </div>
             }
-            <app-problem-view [problem]="o.problem" [context]="o.label + ' was refused'" />
+            <app-problem-view [problem]="o.problem" [retryAfter]="o.retryAfter" [context]="o.label + ' was refused'" />
             <button type="button" class="text-muted-foreground self-start text-xs underline" (click)="dismiss.emit()">Dismiss</button>
           </div>
         }
       }
       @case ('unavailable') {
         @if (o.kind === 'unavailable') {
-          <div class="border-destructive/40 bg-destructive/5 rounded-md border p-3 text-sm" role="alert">
-            {{ o.label }}: Charter could not be reached, so it is not known whether the write happened. Read the activation again before deciding. ({{ o.reason }})
+          <div class="flex flex-col gap-2">
+            <div class="border-destructive/40 bg-destructive/5 rounded-md border p-3 text-sm" role="alert">
+              {{ o.label }}: Charter could not be reached, so it is not known whether the write happened. Read the activation again before deciding. ({{ o.reason }})
+            </div>
+            <button type="button" class="text-muted-foreground self-start text-xs underline" (click)="dismiss.emit()">Dismiss</button>
           </div>
         }
       }
@@ -83,7 +90,7 @@ import { ProblemView } from './problem-view';
   `,
 })
 export class WriteOutcomeView {
-  readonly outcome = input.required<WriteOutcome>();
+  readonly outcome = input.required<ActivationOutcome>();
   readonly reread = output<void>();
   readonly dismiss = output<void>();
 

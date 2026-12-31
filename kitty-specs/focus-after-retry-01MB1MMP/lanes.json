@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "mission_slug": "focus-after-retry-01MB1MMP",
+  "mission_id": "01MB1MMPMTNZYQ5VVDWZV2ERY5",
+  "mission_branch": "claude/mission-focus-after-retry",
+  "target_branch": "claude/mission-focus-after-retry",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "docs/architecture.md",
+        "web-ui/src/app/features/charter/organisms/artifact-table.ts",
+        "web-ui/src/app/features/charter/organisms/charter-view-frame-focus.spec.ts",
+        "web-ui/src/app/features/charter/organisms/charter-view-frame.ts",
+        "web-ui/src/app/features/charter/organisms/effective-table.ts",
+        "web-ui/src/app/features/charter/organisms/focus-part.ts",
+        "web-ui/src/app/features/charter/organisms/index.ts",
+        "web-ui/src/app/features/charter/organisms/later-page.ts",
+        "web-ui/src/app/features/charter/pages/activation.page.ts",
+        "web-ui/src/app/features/charter/pages/later-page.spec.ts",
+        "web-ui/src/app/features/charter/pages/pack.page.ts",
+        "web-ui/src/app/features/charter/state/paged-list-again.spec.ts",
+        "web-ui/src/app/features/charter/state/paged-list.ts"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-29T19:59:18.444434+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "866d6288013e08d29e57118c1ca3cbfbdd60028a"
+}

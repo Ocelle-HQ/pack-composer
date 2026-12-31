@@ -14,13 +14,13 @@ import type { SkippedReport, TensionsReport } from '../data-access/charter.model
     }
     @if (report().tensions.length) {
       <section aria-labelledby="tensions-heading">
-        <h3 id="tensions-heading" class="mb-2 text-sm font-semibold">Tensions ({{ report().tensions.length }})</h3>
+        <h2 id="tensions-heading" class="mb-2 text-sm font-semibold">Tensions ({{ report().tensions.length }})</h2>
         <app-structured-value [value]="report().tensions" />
       </section>
     }
     @if (report().findings.length) {
       <section aria-labelledby="findings-heading">
-        <h3 id="findings-heading" class="mb-2 text-sm font-semibold">Findings ({{ report().findings.length }})</h3>
+        <h2 id="findings-heading" class="mb-2 text-sm font-semibold">Findings ({{ report().findings.length }})</h2>
         <app-structured-value [value]="report().findings" />
       </section>
     }
@@ -42,7 +42,7 @@ export class TensionsReportView {
     <ul class="flex flex-col gap-2" role="list">
       @for (b of buckets(); track b.key) {
         <li class="border-border rounded-md border p-3">
-          <div class="flex items-baseline justify-between gap-2">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-2">
             <span class="text-sm font-medium">{{ b.label }}</span>
             <span class="text-muted-foreground font-mono text-xs">{{ b.key }} · {{ b.items.length }}</span>
           </div>

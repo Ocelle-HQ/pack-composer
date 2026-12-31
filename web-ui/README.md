@@ -8,7 +8,12 @@ npm ci
 npm run build      # into dist/web-ui/browser, which the host serves
 npm start          # development server on http://localhost:4200/, forwarding to the host on port 4310
 npm test -- --watch=false
+npm run test:a11y  # in a browser: axe on every page and tab, the focus, narrow windows; no Charter
 ```
+
+Run `npx playwright install chromium` before the first `npm run test:a11y`, and again after a Playwright update. Install
+with npm 11.16.0 or newer: older versions ignore `allowScripts` in `package.json`, the list of install scripts that are
+approved or denied.
 
 ## Theme
 
