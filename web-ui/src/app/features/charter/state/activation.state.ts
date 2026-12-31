@@ -64,7 +64,7 @@ export class ActivationState {
   });
 
   readonly activatableKinds = computed(() =>
-    (this.kinds.view().data?.kinds ?? []).filter((k) => k.activatable).map((k) => k.kind),
+    (this.kinds.view().data?.kinds ?? []).filter((k) => k.activatable).map((k) => k.artifactKind ?? k.kind),
   );
   /** The states Charter's summary counts, in its order. */
   readonly summaryEntries = computed(() => Object.entries(this.summary.view().data?.summary ?? {}));

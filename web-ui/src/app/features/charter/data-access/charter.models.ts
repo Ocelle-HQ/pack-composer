@@ -94,7 +94,9 @@ export interface KindEntry {
   artifact: boolean;
   activatable: boolean;
   plural?: string;
+  /** The word Charter's lists take and show for the kind; not always the kind's own. */
   artifactKind?: string;
+  _links?: Links;
 }
 
 export interface KindTaxonomy {

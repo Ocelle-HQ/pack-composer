@@ -46,10 +46,11 @@ export const FIXTURES = {
   } as Offering,
   kinds: {
     kinds: [
-      { kind: 'directive', artifact: true, activatable: true },
-      { kind: 'agent_profile', artifact: true, activatable: true },
-      { kind: 'mission_type', artifact: true, activatable: true },
-      { kind: 'lifecycle', artifact: false, activatable: false },
+      { kind: 'directive', artifact: true, activatable: true, artifactKind: 'directive', _links: { artifacts: { href: '/api/v1/packs/{packId}/artifacts?kind=directive', templated: true } } },
+      { kind: 'agent_profile', artifact: true, activatable: true, artifactKind: 'agent_profile', _links: { artifacts: { href: '/api/v1/packs/{packId}/artifacts?kind=agent_profile', templated: true } } },
+      { kind: 'anti_pattern', artifact: true, activatable: true, artifactKind: 'anti_pattern', _links: {} },
+      { kind: 'mission_type', artifact: true, activatable: true, artifactKind: 'mission_type', _links: { artifacts: { href: '/api/v1/packs/{packId}/artifacts?kind=mission_type', templated: true } } },
+      { kind: 'lifecycle', artifact: true, activatable: false, artifactKind: 'lifecycle', _links: {} },
     ],
   } as KindTaxonomy,
   activation: {
@@ -71,8 +72,8 @@ export const FIXTURES = {
     summary: { active: 1, inactive: 1 },
     pageInfo: { hasNextPage: true, nextPageCursor: 'c1', pageSize: 2 },
     items: [
-      { kind: 'directive', artifactId: 'DIRECTIVE_001', packId: 'foundation', state: 'active', reason: 'selected', required: false, policy: 'open', enforcement: 'required' },
-      { kind: 'agent_profile', artifactId: 'generic-agent', packId: 'foundation', state: 'active', reason: 'locked', required: true, policy: 'locked' },
+      { kind: 'directive', artifactId: 'DIRECTIVE_001', packId: 'foundation', state: 'active', reason: 'selected', required: false, policy: 'open', enforcement: 'required', _links: { 'effective-artifact': { href: '/api/v1/activations/my-project/artifacts/directive/DIRECTIVE_001' }, artifact: { href: '/api/v1/packs/foundation/artifacts/directive/DIRECTIVE_001' } } },
+      { kind: 'agent_profile', artifactId: 'generic-agent', packId: 'foundation', state: 'active', reason: 'locked', required: true, policy: 'locked', _links: { 'effective-artifact': { href: '/api/v1/activations/my-project/artifacts/agent_profile/generic-agent' }, artifact: { href: '/api/v1/packs/foundation/artifacts/agent_profile/generic-agent' } } },
     ],
   } as EffectiveArtifactPage,
   presets: {
@@ -105,6 +106,20 @@ export const FIXTURES = {
       transitions: [{ from: 'planned', to: 'in_review', event: 'submitted' }],
     },
   },
+};
+
+/**
+ * The effective list with, as its last item, one Charter serves no read of: it carries no `_links`.
+ * Kept apart, because specs build on the items of `FIXTURES.effective` and count them.
+ */
+const EFFECTIVE_WITH_UNREADABLE: EffectiveArtifactPage = {
+  ...FIXTURES.effective,
+  summary: { active: 2, inactive: 1 },
+  pageInfo: { hasNextPage: true, nextPageCursor: 'c1', pageSize: 3 },
+  items: [
+    ...FIXTURES.effective.items,
+    { kind: 'anti_pattern', artifactId: 'anemic-domain-model', packId: 'architecture', state: 'inactive', reason: 'not_selected', required: false, policy: 'open' },
+  ],
 };
 
 type Answers = { [K in keyof CharterPort]?: CharterPort[K] extends (...args: never[]) => Promise<infer R> ? R : never };
@@ -187,7 +202,7 @@ export class FixtureCharterPort extends CharterPort {
     return this.answer<ActivationPackList>('activationPacks', [activationId], ok({ packs: [FIXTURES.offering.packs[0]] }));
   }
   override effectiveArtifacts(activationId: string, query: EffectiveQuery = {}) {
-    return this.answer<EffectiveArtifactPage>('effectiveArtifacts', [activationId, query], ok(FIXTURES.effective));
+    return this.answer<EffectiveArtifactPage>('effectiveArtifacts', [activationId, query], ok(EFFECTIVE_WITH_UNREADABLE));
   }
   override effectiveArtifact(activationId: string, kind: string, artifactId: string) {
     if (kind === 'mission_type') {
