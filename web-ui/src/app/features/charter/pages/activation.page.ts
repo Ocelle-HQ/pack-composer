@@ -1,4 +1,4 @@
-import { Component, ElementRef, Injector, afterNextRender, effect, inject, input, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, Injector, effect, inject, input, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
@@ -18,6 +18,7 @@ import {
   TensionsReportView,
   UnreadActivation,
   WriteOutcomeView,
+  handFocusOn,
 } from '../organisms';
 import { ActivationState, type ActivationIntent, type ActivationOutcome, type ListedTarget } from '../state';
 
@@ -315,15 +316,9 @@ export class ActivationPage {
 
   /** The button pressed goes with the notice. Its focus goes to the chosen tab, the first control below. */
   protected closeNotice(): void {
-    const { activeElement: pressed, body } = this.host.ownerDocument;
+    handFocusOn(this.host, this.injector, 'read', (_, lost) => {
+      if (lost) this.host.querySelector<HTMLElement>('[role=tab][aria-selected=true]')?.focus({ preventScroll: true });
+    });
     this.state.outcome.set(null);
-    if (pressed === body) return;
-    afterNextRender(
-      () => {
-        if (this.host.ownerDocument.activeElement !== body) return;
-        this.host.querySelector<HTMLElement>('[role=tab][aria-selected=true]')?.focus({ preventScroll: true });
-      },
-      { injector: this.injector },
-    );
   }
 }
