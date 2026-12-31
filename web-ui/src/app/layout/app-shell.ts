@@ -6,10 +6,11 @@ import { ConnectionState } from '../features/charter/state/connection.state';
 import { ThemeSelector } from './theme-selector';
 
 const NAV_LINK =
-  'text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring rounded-md px-2 py-1.5 text-sm font-medium outline-none focus-visible:ring-2 @min-[46rem]:px-3';
+  'text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring rounded-md px-2 py-1.5 text-sm font-medium outline-none focus-visible:ring-2 @min-[50rem]:px-3';
 
-// From 46rem the bar is one row and stays: the longest status needs 45.2rem, and a 768px window with a scrollbar
-// has 47rem. Below, it wraps and scrolls away. Change every 46rem together, and scroll-padding-top in styles.css
+// From 47rem the bar is one row and stays, also in a 768px window with a scrollbar: the longest status needs 46.7rem
+// with tight links, and 49.2rem with the room they have from 50rem on. Below, it wraps and scrolls away.
+// Change every 47rem together, and scroll-padding-top in styles.css
 // with the height (h-14). Measured with @container, because its rem follows enlarged text.
 @Component({
   selector: 'app-shell',
@@ -18,8 +19,8 @@ const NAV_LINK =
     class: '@container flex min-h-dvh flex-col bg-background text-foreground',
   },
   template: `
-    <header class="border-border bg-background top-0 z-40 w-full border-b @min-[46rem]:sticky">
-      <div class="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2 @min-[46rem]:h-14 @min-[46rem]:flex-nowrap">
+    <header class="border-border bg-background top-0 z-40 w-full border-b @min-[47rem]:sticky">
+      <div class="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2 @min-[47rem]:h-14 @min-[47rem]:flex-nowrap">
         <a
           routerLink="/"
           class="text-foreground focus-visible:ring-ring rounded-md text-base font-semibold tracking-tight outline-none focus-visible:ring-2"
@@ -27,7 +28,7 @@ const NAV_LINK =
           Pack Composer
         </a>
 
-        <nav aria-label="Primary" class="-mx-2 flex flex-auto flex-wrap items-center gap-1 @min-[46rem]:mx-0 @min-[46rem]:flex-nowrap">
+        <nav aria-label="Primary" class="-mx-2 flex flex-auto flex-wrap items-center gap-1 @min-[47rem]:mx-0 @min-[47rem]:flex-nowrap">
           <a routerLink="/" routerLinkActive="bg-muted text-foreground" [routerLinkActiveOptions]="{ exact: true }" [class]="navLink">Connection</a>
           <a routerLink="/packs" routerLinkActive="bg-muted text-foreground" [class]="navLink">Offering</a>
           <a routerLink="/activations" routerLinkActive="bg-muted text-foreground" [class]="navLink">Activations</a>
