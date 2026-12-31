@@ -1,5 +1,6 @@
-import { DOCUMENT, Injectable, computed, effect, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 
+import { BrowserTab } from '../data-access/browser-tab';
 import { readArchive, writeArchive } from '../draft/archive';
 import {
   MANIFEST,
@@ -17,6 +18,9 @@ import {
 } from '../draft/draft-files';
 import type { ArchiveProblem } from '../draft/tar';
 import { clock } from '../draft/clock';
+
+/** Goes with a navigation to the first page of the drafts, to discard the draft on arrival. */
+export const DISCARD = 'discard the draft';
 
 export interface RefusedArchive {
   readonly name: string;
@@ -67,7 +71,7 @@ const MAX_TEXT = 1024 * 1024;
  */
 @Injectable()
 export class DraftState {
-  private readonly window = inject(DOCUMENT).defaultView;
+  private readonly tab = inject(BrowserTab);
   private readonly held = signal<Draft | null>(null);
   /** Counts drafts, so that nothing of one, be it work begun or an undo, lands in another. */
   readonly nth = signal(0);
@@ -106,10 +110,7 @@ export class DraftState {
 
   constructor() {
     effect((onCleanup) => {
-      if (!this.hasUnsaved()) return;
-      const ask = (event: BeforeUnloadEvent) => event.preventDefault();
-      this.window?.addEventListener('beforeunload', ask);
-      onCleanup(() => this.window?.removeEventListener('beforeunload', ask));
+      if (this.hasUnsaved()) onCleanup(this.tab.askBeforeClosing());
     });
   }
 
@@ -155,7 +156,10 @@ export class DraftState {
     this.held.update((draft) => draft && withText(draft, path, text));
   }
 
-  /** Packs the draft and hands it to the browser as a file. What the browser does with it is not known here. */
+  /**
+   * Packs the draft and hands it to the browser as a file. What the browser does with it is not known here,
+   * so the draft stays unsaved until the person says that they have the file.
+   */
   async handOver(): Promise<void> {
     const draft = this.held();
     if (!draft || this.busy()) return;
@@ -167,7 +171,7 @@ export class DraftState {
       if (nth !== this.nth()) return;
       if (!packed.ok) return this.sayNotSaved(packed.reason);
       const name = savedName(draft);
-      this.download(name, packed.bytes);
+      this.tab.handOver(name, 'application/gzip', packed.bytes);
       const contents = new Map(draft.files.map((f) => [f.path, f.now]));
       const at = clock(new Date());
       this.held.update((now) => now && { ...now, handedOver: { at, name, contents, withoutManifest: leavesOutManifest(draft) } });
@@ -178,6 +182,15 @@ export class DraftState {
     } finally {
       this.busy.set(null);
     }
+  }
+
+  /** The person says that they have the file that was last handed over, as it was then. */
+  confirmFile(): void {
+    const file = this.held()?.handedOver;
+    if (!file) return;
+    this.held.update((draft) => draft && { ...draft, confirmed: file });
+    this.telling.set(false);
+    this.news.set(`Noted: you have ${file.name} of ${file.at}.`);
   }
 
   discard(): void {
@@ -197,22 +210,13 @@ export class DraftState {
   private sayNotSaved(reason: string): void {
     const at = clock(new Date());
     this.notSaved.set({ at, reason });
+    // What it tells of an earlier file could be taken for this one.
+    this.telling.set(false);
     this.news.set(`The draft was not saved at ${at}. ${reason}`);
   }
 
   private of<T>(look: (draft: Draft) => T, none: T): T {
     const draft = this.held();
     return draft ? look(draft) : none;
-  }
-
-  private download(name: string, bytes: Uint8Array<ArrayBuffer>): void {
-    const document = this.window!.document;
-    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/gzip' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = name;
-    link.click();
-    // Not at once: a browser may still be about to read it.
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
   }
 }

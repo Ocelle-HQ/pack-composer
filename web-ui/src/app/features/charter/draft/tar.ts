@@ -22,9 +22,8 @@ export type TarContents =
   | { readonly ok: true; readonly files: PackFiles; readonly emptyFolders: readonly string[] }
   | { readonly ok: false; readonly problems: readonly ArchiveProblem[] };
 
-/** Charter's own limit, taken over as a safety limit for this browser. */
+/** This page's own limits. Without them, a small archive could take the browser minutes to check. */
 export const MAX_ENTRIES = 10_000;
-/** Charter's own limit too. Without one, a few bytes could name a path that takes minutes to check. */
 export const MAX_PATH = 4096;
 
 const BLOCK = 512;
@@ -78,8 +77,8 @@ function readEntries(tar: Uint8Array): TarContents {
     const isExtra = type === 'L' || type === 'K' || type === 'x' || type === 'g';
     const pax: ExtraHeader = isExtra ? {} : { ...forAll, ...forNext };
     const name = isExtra ? textAt(header, 0, 100) : (pax.path ?? longName ?? nameOf(header));
-    if (!isExtra && ++entries > MAX_ENTRIES) throw new Unreadable(null, `It holds more than ${MAX_ENTRIES.toLocaleString('en')} entries.`);
-    if (name.length > MAX_PATH) throw new Unreadable(`${name.slice(0, 60)}…`, `Its path is longer than ${MAX_PATH.toLocaleString('en')} characters.`);
+    if (!isExtra && ++entries > MAX_ENTRIES) throw new Unreadable(null, `It holds more than ${MAX_ENTRIES.toLocaleString('en')} entries, the most this page opens.`);
+    if (name.length > MAX_PATH) throw new Unreadable(`${name.slice(0, 60)}…`, `Its path is longer than ${MAX_PATH.toLocaleString('en')} characters, the most this page opens.`);
     const size = pax.size !== undefined ? wholeNumber(pax.size, 10) : wholeNumber(textAt(header, 124, 12).trim() || '0', 8);
     if (size === null) throw new Unreadable(name, 'Its size cannot be read.');
     if (at + size > tar.length) throw new Unreadable(name, 'The archive ends inside it. It may be cut off.');
@@ -188,7 +187,8 @@ export function byCodePoint(a: string, b: string): number {
 function problemWithPath(path: string): string | null {
   if (path.startsWith('/')) return 'Its path does not start in the pack.';
   if (/(^|\/)\.\.(\/|$)/.test(path)) return 'Its path leads out of the pack.';
-  if (/[^A-Za-z0-9._/-]/.test(path)) return 'Its name has a character other than letters without accents, digits, ".", "_" and "-".';
+  // So that two names can be compared without regard to case, and each is written back as it was read.
+  if (/[^A-Za-z0-9._/-]/.test(path)) return 'Its name has a character this page does not open: it takes letters without accents, digits, ".", "_" and "-".';
   if (/(^|\/)\.?(\/|$)/.test(path)) return 'Its path cannot be read.';
   return null;
 }
@@ -207,7 +207,7 @@ interface ExtraHeader {
   sparse?: true;
 }
 
-function paxRecords(bytes: Uint8Array): ExtraHeader {
+export function paxRecords(bytes: Uint8Array): ExtraHeader {
   const records: ExtraHeader = {};
   let at = 0;
   while (at < bytes.length) {
