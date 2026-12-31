@@ -1,0 +1,40 @@
+{
+  "accept_commit": "8d321446311efd4917958f453bbad8045afe4042",
+  "acceptance_history": [
+    {
+      "accept_commit": "8d321446311efd4917958f453bbad8045afe4042",
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-29T22:31:42.326890+00:00",
+      "accepted_by": "system",
+      "accepted_from_commit": "f125cbdd899390284b98eef24d0a561718957cc6",
+      "path_conventions_waived": {
+        "reason": "The code is in web-ui/src and host/src, with the tests beside it."
+      }
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-29T22:31:42.326890+00:00",
+  "accepted_by": "system",
+  "accepted_from_commit": "f125cbdd899390284b98eef24d0a561718957cc6",
+  "baseline_merge_commit": "444d62378196e365535102aa5b4707c0a8fd561e",
+  "contracts": "none",
+  "contracts_rationale": "No interface to Charter or the host changes.",
+  "created_at": "2026-12-29T21:29:32.570114+00:00",
+  "flattened": false,
+  "friendly_name": "One revision after a filter",
+  "merged_at": "2026-12-29T22:31:56.017515+00:00",
+  "merged_commit": "444d62378196e365535102aa5b4707c0a8fd561e",
+  "mid8": "01MB1VAP",
+  "mission_id": "01MB1VAPEG5JAVH0YWAK86BGC3",
+  "mission_number": 6,
+  "mission_slug": "filter-same-revision-01MB1VAP",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "A filter reads the list anew and nothing else. When a pack or an activation was changed meanwhile, the list showed the new revision below the version, revision, presets and document of the old one, without a word. This mission makes the page notice that, say it and offer one button that reads everything again.",
+  "purpose_tldr": "After a filter, the facts of a pack or an activation and the list below them are of one revision, or the page says that they may not be and offers to read it all again.",
+  "slug": "filter-same-revision-01MB1VAP",
+  "status_phase": "1",
+  "target_branch": "claude/mission-filter-same-revision",
+  "topology": "single_branch",
+  "topology_source": "explicit"
+}

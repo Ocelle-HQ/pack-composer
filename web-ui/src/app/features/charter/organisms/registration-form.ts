@@ -1,4 +1,4 @@
-import { Component, computed, output, signal, input } from '@angular/core';
+import { Component, computed, linkedSignal, output, signal, input } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 import type { PackSource } from '../data-access/charter.models';
@@ -87,9 +87,20 @@ export function archiveContentType(fileName: string): string | null {
 
       @if (replacing(); as h) {
         <p class="rounded-md border border-caution-border bg-caution-surface p-2 text-sm">
-          Charter holds <span class="font-mono">{{ h.pack.packId }} {{ h.pack.version }}</span> ({{ h.pack.registrationState }}).
-          Registering replaces it whole, and only if it is still at revision
-          <span class="font-mono break-all">{{ h.revision ?? 'unknown' }}</span>.
+          Charter holds <span class="font-mono">{{ h.pack.packId }}{{ h.pack.version ? ' ' + h.pack.version : '' }}</span>{{ h.pack.registrationState ? ' (' + h.pack.registrationState + ')' : '' }}.
+          @if (h.refusedClosure) {
+            <span class="block break-words">Charter refuses its closure: {{ h.refusedClosure }}</span>
+          }
+          @if (h.revision) {
+            Registering replaces it whole, if Charter accepts your pack, and only if it is still at revision
+            <span class="font-mono break-all">{{ h.revision }}</span>.
+          } @else {
+            Its revision could not be read, so nothing would be sent.
+          }
+          @if (h.pack.descriptorPackId) {
+            The held pack has descriptor id <span class="font-mono break-all">{{ h.pack.descriptorPackId }}</span>
+            (<span class="font-mono">pack_id</span> in its pack.yaml). If your pack has a different one, it is not the same pack.
+          }
         </p>
       }
       <div class="flex gap-2">
@@ -120,7 +131,8 @@ export class RegistrationForm {
   protected readonly commit = signal('');
   protected readonly sha256 = signal('');
   protected readonly path = signal('');
-  protected readonly file = signal<File | null>(null);
+  /** Forgotten with a change of source: the file field is then made anew, and a browser makes it empty. */
+  protected readonly file = linkedSignal<Via, File | null>({ source: this.via, computation: () => null });
   protected readonly replacing = computed(() => this.held()?.get(this.packId().trim()) ?? null);
   protected readonly contentType = computed(() => {
     const f = this.file();

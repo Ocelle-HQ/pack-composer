@@ -13,7 +13,8 @@ export const CHARTER_ROUTES: Routes = [
   { path: 'register', title: 'Register packs', loadComponent: () => import('./pages/registration.page').then((m) => m.RegistrationPage) },
   { path: 'activations', title: 'Activations', loadComponent: () => import('./pages/activations.page').then((m) => m.ActivationsPage) },
   {
-    path: 'activations/new',
+    // No id leads here: after `activations`, an id fills one segment, and this path has two.
+    path: 'activations/-/new',
     title: 'New activation',
     loadComponent: () => import('./pages/new-activation.page').then((m) => m.NewActivationPage),
   },
