@@ -27,7 +27,7 @@ Written after the change they are about, and shown red by taking it back:
 | 93 | The note is there also when the facts could not be read | the note after a new start waits for the facts | expected '' to be 'This pack may have changed …' |
 | 93 | The note goes after "Read again" at the top and after a change by the person, once that is answered | the mark that the list started over is not taken away by reading again | the note is still there |
 
-Two more tests on 93 guard what is so already: the note stays when a read that was asked for before is answered after, and after another filter.
+Two more tests on 93 guard what is so already, each shown by a break: the note stays when a read that was asked for before is answered after, and it stays after another filter.
 
 ## Tests whose promise changed
 

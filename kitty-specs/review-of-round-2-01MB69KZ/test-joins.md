@@ -21,13 +21,13 @@ The part below a list is one component on two pages. All of what it does is test
 | focus only when lost | 8 | 4 |
 | nothing below the list takes the focus | 12 | 6 |
 | reason goes while read | 4 | 2 |
-| asked twice | 2 | 2 |
+| asked twice | 2 | 4 |
 | no aria-disabled | 2 | 2 |
 | first row wrong | 6 | 3 |
 | scrolls | 8 | 4 |
 | frame acts before | 21 | 11 |
 | row number kept on reading anew | 2 | 1 |
-| focus is not handed on | 24 | 14 |
+| focus is not handed on (again, it did not compile before) | 24 | 14 |
 
 ## 86: page-size.spec.ts moved
 
@@ -56,15 +56,15 @@ Its two tests are in `charter-http.adapter.spec.ts` now, with a third for a pack
 | the sentence is not said | 13 | 13 |
 | the adapter drops the fingerprint | 13 | 13 |
 
-## 93: filter-after-change.spec.ts, 75 tests to 64
+## 93: filter-after-change.spec.ts, 75 tests to 70
 
 The note is one component. What it does by itself is tested on one page: it leaves the focus where the person put it, and is not said again. What a page does for it is still tested on each. That it stands beside the word that the list does not go on is one test per page, because the tests of a list that starts over have the other half.
 
-| Break | Old tests that fail (of 75) | Joined tests that fail (of 64) |
+| Break | Old tests that fail (of 75) | Joined tests that fail (of 102) |
 |---|---|---|
 | activation: start over is not told | 1 | 1 |
 | pack: start over is not told | 3 | 3 |
-| activation: start over stays after Read again | 3 | 2 |
+| activation: start over stays after Read again | 3 | 4 |
 | pack: start over stays after Read again | 3 | 2 |
 | activation: start over comes along | 1 | 1 |
 | pack: start over comes along | 1 | 1 |
@@ -75,34 +75,37 @@ The note is one component. What it does by itself is tested on one page: it leav
 | activation: document not compared | 2 | 2 |
 | activation: said while a write is under way | 1 | 1 |
 | pack: revision before and after not used | 1 | 1 |
-| pack: moved fingerprint ignored | 3 | 3 |
+| pack: moved fingerprint ignored | 2 | 3 |
 | pack: same fingerprint not enough | 2 | 2 |
-| pack: always asked without fingerprints | 0 | 0 |
+| pack: always asked without fingerprints | 0 | 1 |
 | pack: a failed question says nothing | 1 | 1 |
-| pack: asked twice for a page | 1 | 1 |
-| note goes when something cannot be read | 15 | 12 |
+| pack: asked twice for a page | 1 | 2 |
+| note goes when something cannot be read | 15 | 14 |
 | note comes along to another one | 2 | 2 |
 | focus not given to the list | 5 | 4 |
 | focus taken from where it was put | 0 | 0 |
 | focus taken when it was outside | 19 | 14 |
 | pressed is not shown | 8 | 7 |
-| pressed stays | 8 | 8 |
+| pressed stays | 8 | 9 |
 | note: activation button not connected | 14 | 8 |
-| note: pack button not connected | 12 | 11 |
+| note: pack button not connected | 12 | 12 |
 | activation: list keeps its reading out of it | 4 | 3 |
+| pack: another filter ends the note after a start over | 0 | 1 |
+| activation: another filter ends the note after a start over | 0 | 1 |
+| pack: a list goes on when the revision was the same before and after | 0 | 1 |
 
-Two breaks pass both versions of this file. Other files catch them: "always asked without fingerprints" fails in pack-replaced and refused-section, "focus taken from where it was put" in later-page.
+Eleven tests went, and six came for what the reviews asked for. The numbers on the right count `pack-replaced.spec.ts` too. "Focus taken from where it was put" passes these files and fails in later-page. The last three breaks are from the reviews: none of these tests caught them before.
 
 The tests that changed because the behaviour did are in `red-proof.md`.
 
-## 90: focus-while-changing.spec.ts, 44 tests to 32
+## 90: focus-while-changing.spec.ts, 44 tests to 38
 
-That a button is there to press again after a refusal, and after no answer, was tested on seven buttons, and is on one. All seven use the same part, and that each does is still tested on each: it stays, and a second press sends nothing. The numbers on the right count `hold-focus.spec.ts` too, which has two tests more.
+That a button is there to press again after a refusal, and after no answer, was tested on seven buttons. The four in the list are told by one input, so it is tested on one of them, and on "Apply", "Save packs" and "Create activation", which each have a condition of their own. The first version left out these three as well; the review showed two breaks that got past it, the last two below. The numbers on the right count `hold-focus.spec.ts` too, which has three tests more.
 
-| Break | Old tests that fail (of 44) | Joined tests that fail (of 46) |
+| Break | Old tests that fail (of 44) | Joined tests that fail (of 53) |
 |---|---|---|
-| hold: does not enable | 0 | 1 |
-| hold: not held | 0 | 0 |
+| hold: does not enable | 0 | 2 |
+| hold: not held | 0 | 1 |
 | hold: stays enabled when not taken | 0 | 1 |
 | hold: stays held when not taken | 0 | 1 |
 | moved row: focus not given back | 1 | 1 |
@@ -111,16 +114,18 @@ That a button is there to press again after a refusal, and after no answer, was 
 | row gone: past the end | 1 | 1 |
 | table looks after the section | 0 | 0 |
 | notice: tab gets nothing | 4 | 4 |
-| focus taken although it was elsewhere | 21 | 16 |
-| focus given although nothing had it | 12 | 14 |
+| focus taken although it was elsewhere | 21 | 18 |
+| focus given although nothing had it | 12 | 12 |
 | disabled at once | 11 | 15 |
-| not said to be unavailable | 11 | 15 |
+| not said to be unavailable | 11 | 16 |
 | a second press goes through | 3 | 4 |
 | apply: plain disabled | 1 | 1 |
 | packs: plain disabled | 3 | 3 |
 | stays unavailable after a refusal | 1 | 1 |
+| Save packs is locked after a refusal | 1 | 1 |
+| Apply is locked after a refusal | 1 | 1 |
 
-"Not held" has a test since: the button is given the focus while another window has it. "The table looks after the section" passes the tests from before and after: in this case the table is asked first in either phase, and the phase says that it must be so.
+"The table looks after the section" passes the tests from before and after: in this case the table is asked first in either phase, and the phase says that it must be so.
 
 ## 91: stale-notice.spec.ts, 23 tests to 20
 
@@ -138,23 +143,10 @@ That a button is there to press again after a refusal, and after no answer, was 
 | list counts while the activation is read | 2 | 2 |
 | tab gets nothing | 1 | 1 |
 | the page hands on focus from anywhere | 0 | 0 |
-| list does not count | 3 | 3 |
+| list does not count (again, it did not compile before) | 3 | 3 |
 
-"The page hands on focus from anywhere" passes before and after the join. The code looks at the notice only, as it did before; no test shows a case in which that matters.
+The last but one passes before and after the join: when the focus is lost elsewhere on the page, the section that had it takes it first.
 
 ## In all
 
-| Link | Web UI tests before the review | after |
-|---|---|---|
-| 71 | 708 | 690 |
-| 86 | 736 | 718 |
-| 88 | 772 | 754 |
-| 89 | 810 | 788 |
-| 93 | 880 | 846 |
-| 90 | 937 | 893 |
-| 91 | 960 | 913 |
-| 92 | 964 | 917 |
-| 94 | 987 | 940 |
-| 77 | 987 | 940 |
-
-47 fewer, new ones counted. 39 host tests on every link. Browser checks: 108 from 71 to 93, 160 from 90 to 94, and 246 on 77, two of them new.
+The last link has 952 web UI tests now and had 987 before the review: 35 fewer, with the new ones counted.
