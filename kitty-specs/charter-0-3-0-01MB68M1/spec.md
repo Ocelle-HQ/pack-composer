@@ -27,23 +27,23 @@ A person opens an activation with Charter 0.3.0 behind Pack Composer, follows th
 
 1. **Given** Charter 0.3.0, **When** the list is shown, **Then** exactly the items whose answer links `meta` or `effective-artifact` are links.
 2. **Given** Charter 0.3.0, **When** an item of any of these kinds is opened, **Then** its standing is shown as `/meta` answers it, its text below, under its own heading; a mission type has its state, its steps and its lifecycle.
-3. **Given** Charter 0.2.0 or rc.10, **When** the same is done, **Then** the result is the same.
+3. **Given** Charter 0.2.0 or rc.10, **When** the same is done, **Then** every readable item is a link and opens with what that Charter answers. With rc.10 a mission type has no state, and a lifecycle only when Charter answers one.
 
 ### User Story 2 - Know which Charter it was tried with (Priority: P2)
 
 A person reads README, starts the Charter it names, registers packs from the index and sees them.
 
-**Independent Test**: run README's commands as written from an empty directory.
+**Independent Test**: follow README from an empty directory, with the jar from Charter's guide and a clone.
 
 **Acceptance Scenarios**:
 
-1. **Given** README's commands and an empty directory, **When** they are run in order, **Then** the packs of the index can be registered and stand on the offering.
+1. **Given** an empty directory, the jar README names and a clone, **When** README's steps are followed in order and packs of the index are registered on the Register page, **Then** they stand on the offering.
 2. **Given** Charter 0.3.0, **When** the connection page is shown, **Then** the contract is "as this interface expects"; with another version it says which one the interface was written for.
 
 ### Edge Cases
 
 - An item carries `title` only when a read asks for titles. Pack Composer does not ask, so no page changes.
-- An offering is `partial` exactly when it names refused closures. Every page that shows the offering shows those already, so the word is not said again.
+- An offering is `partial` exactly when it names refused closures. The offering page, "New activation" and the page of an activation show those, so the word is not said again. The Register page uses the offering only to compare the packs of the index, and says so where one of them is refused.
 
 ## Requirements
 
@@ -56,7 +56,7 @@ A person reads README, starts the Charter it names, registers packs from the ind
 | FR-003 | Lay out the body | As a person, I want the text of an item under its heading also when the answer says whether it is complete, so that it reads as before. | High | Open | [build] | no |
 | FR-004 | Name the version | As a person, I want the interface to name Charter 0.3.0 as the version it is for, so that I know what was tried. | High | Open | [build] | no |
 | FR-005 | Show the lifecycle | As a person, I want a mission type's lifecycle under "Lifecycle", so that I can read it. | Medium | Open | [build] | no |
-| FR-006 | README that works as written | As a person, I want README's commands to end with registered packs, so that I can start. | High | Open | [evidenced-by-run] | n-a |
+| FR-006 | README that works as written | As a person, I want README to name the Charter versions that were tried and its steps to end with registered packs, so that I can start. | High | Open | [evidenced-by-run] | n-a |
 | FR-007 | True documentation and comments | As a contributor, I want the documentation and the stand-in to say what 0.3.0 answers, such as a mission type with a state, so that I am not misled. | Medium | Open | [build] | no |
 
 ### Non-Functional Requirements
@@ -71,18 +71,19 @@ A person reads README, starts the Charter it names, registers packs from the ind
 
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
-| C-001 | No version switch | No code asks for a version or a list of kinds to decide where to read or what to link. | Technical | High | Open |
+| C-001 | No version switch | No code asks for a version or a kind to decide where a standing is read or what is a link. The list of kinds whose body is read under the activation (`EFFECTIVE_BODY_KINDS`) is older and stays. | Technical | High | Open |
 | C-002 | Project files | `.kittify/`, `.claude/`, `AGENTS.md`, `.gitattributes` and `.gitignore` stay exactly as on `main`. | Technical | High | Open |
 | C-003 | Relations | The graph's `completeness` and its links belong to the branch of the relations. | Scope | High | Open |
 
 ## Success Criteria
 
 - **SC-001**: With Charter 0.3.0 all 306 readable items of the list are links, and every kind opens without a refusal. - [evidenced-by-run] | no-op passable: n-a
-- **SC-002**: README's commands lead from an empty directory to registered packs. - [evidenced-by-run] | no-op passable: n-a
+- **SC-002**: README's steps lead from an empty directory, the jar and a clone to registered packs. - [evidenced-by-run] | no-op passable: n-a
 
 ## Out of Scope / Non-Goals
 
 - Titles in the list and the search by title, which 0.3.0 adds - a new feature, not a repair.
+- `completeness` of the list of an activation, of its packs, of Tensions and Skipped, and of an item's references. Charter answers these only `complete` today. Should a later version answer one `partial`, these pages would not say so.
 - Charter's MCP endpoint - not part of the contract this interface reads.
 
 ## Provenance

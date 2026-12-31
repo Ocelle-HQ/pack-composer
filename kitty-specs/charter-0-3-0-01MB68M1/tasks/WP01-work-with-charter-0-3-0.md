@@ -62,11 +62,11 @@ Run `spec-kitty agent profile show frontend-freddy` and work by it.
 
 ### T001 - The standing, the links and the body
 
-Three commits, from `5ebfbd82`, `1579a5e7` and `bdd7ff21` of `claude/charter-0-2-0`. Join the tests as the plan's table says. In the first commit the stand-in answers a mission type's standing at `effectiveArtifact`, and "What Charter answers a mission type" in `docs/architecture.md` says what 0.3.0 and what rc.10 answers.
+Three commits, from `5ebfbd82`, `1579a5e7` and `bdd7ff21` of `claude/charter-0-2-0`. Join the tests as the plan's table says. In the first commit the stand-in answers a mission type's standing at `effectiveArtifact`, and the rule "The page of an artefact under an activation shows only what Charter answered" in `docs/architecture.md` says what 0.3.0 and what rc.10 answers.
 
 ### T002 - The version
 
-`PINNED_CONTRACT_VERSION` is `0.3.0`; the stand-in and the tests take the constant. The e2e check of the connection page looks beside the term "Service". Comments that name rc.10 as the contract name 0.3.0; those that say what rc.10 answered stay. In `activation.state.ts` only when it makes no new conflict with an open branch.
+`PINNED_CONTRACT_VERSION` is `0.3.0`; the stand-in takes the constant, and one test names the version itself. README names the version and those that were tried. The e2e check of the connection page looks beside the term "Service". Comments that name rc.10 as the contract name 0.3.0; those that say what rc.10 answered stay. The comments on the kinds whose body is read under the activation say why these. In `activation.state.ts` they change when no open branch gets a new conflict.
 
 ### T003 - The lifecycle
 
@@ -74,7 +74,7 @@ From `a8d0d516`; the stand-in's mission type has its lifecycle under the contrac
 
 ### T004 - README and the host's message
 
-README starts `spec-kitty-charter-service-0.3.0.jar`, names Open Packs `v0.8.0` and says which older versions were tried. Run every command as written, from an empty directory, until packs stand on the offering.
+README's part on registration starts `spec-kitty-charter-service-0.3.0.jar` and names Open Packs `v0.8.0`, as does the host's message. Run every command as written, from an empty directory, until packs stand on the offering.
 
 ### T005 - Proof
 

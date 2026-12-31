@@ -32,9 +32,9 @@ web-ui/src/app/features/charter/{data-access,organisms,pages,state,testing}/
 
 ## Decisions
 
-1. **Commits**: the standing, the links, completeness, the version, the lifecycle, README. Each has its tests.
-2. **The version stands in one place.** The stand-in and the tests take `PINNED_CONTRACT_VERSION`, so the next release changes one line and the documentation.
-3. **The stand-in answers a mission type's standing at `effectiveArtifact`**, as 0.3.0 does. The page's own spec keeps rc.10's answer, which has none.
+1. **Commits**: the standing, the links, completeness, the version with README's lines on it, the lifecycle, README's part on Open Packs. Each has its tests.
+2. **The version stands in one place.** The stand-in and the shell's test take `PINNED_CONTRACT_VERSION`. One test names `0.3.0` itself, so that it fails when the constant is left behind.
+3. **The stand-in answers a mission type's standing at `effectiveArtifact`**, as 0.3.0 does, and refuses an unknown one with `artifact_not_found`; `effectiveBody` keeps `mission_type_not_found`. Two tests of `effective-artifact.page.spec.ts` that go by the stand-in state the old answers and change with it. The other tests there keep rc.10's answer, which has no standing.
 4. **The e2e check of the connection page looks beside the term "Service"**, because one number now stands there three times. That part of `15-axe-checks.patch` goes with the version, the stand-in's lifecycle with the lifecycle.
 5. **`graph-view.patch` is left out**: the branch of the relations takes it.
 
@@ -43,9 +43,11 @@ web-ui/src/app/features/charter/{data-access,organisms,pages,state,testing}/
 | Where | Before | After |
 |---|---|---|
 | The standing, over HTTP | 9 | 7: a refusal by `/meta` that ends it is one test, and the encoded names are held by the test of the second address |
-| The body | 18 | 10: one test for each guarantee instead of one for each kind or word |
+| The body | 16 | 10: heading and layout with and without `completeness`; the lifecycle; none; what follows the body; an empty rest; a member named like a standing; a member nobody knows, before and after the body, with the title; a word other than complete; no member of the kind's name; title or name |
 | The page of an item | 6 | 3: what the adapter's spec holds is not held again, and the stand-in is not tested |
 | The list | 1 | 0: the test of the anti-pattern holds it |
+| The connection page | 2 | 2, without the rows that this change does not touch |
+| Sum | 34 | 22 |
 
 ## Implementation Concern Map
 
