@@ -12,6 +12,8 @@ export interface Ok<T> {
   readonly data: T;
   /** The entity tag Charter answered, quotes included, when it answered one. */
   readonly etag?: string;
+  /** Charter's mark of the files of all its packs at the moment of the read, when it sent one. */
+  readonly fingerprint?: string;
   readonly status: number;
 }
 
@@ -20,6 +22,8 @@ export interface Refused {
   /** Charter's problem, unchanged. */
   readonly problem: Problem;
   readonly status: number;
+  /** Charter's `Retry-After`, as sent: whole seconds or an HTTP date. */
+  readonly retryAfter?: string;
 }
 
 export interface Unavailable {
@@ -31,8 +35,14 @@ export interface Unavailable {
   readonly problem?: Problem;
 }
 
-export const ok = <T>(data: T, status = 200, etag?: string): Ok<T> => ({ kind: 'ok', data, status, etag });
-export const refused = (problem: Problem): Refused => ({ kind: 'refused', problem, status: problem.status });
+export const ok = <T>(data: T, status = 200, etag?: string, fingerprint?: string): Ok<T> => ({
+  kind: 'ok',
+  data,
+  status,
+  etag,
+  fingerprint,
+});
+export const refused = (problem: Problem, retryAfter?: string): Refused => ({ kind: 'refused', problem, status: problem.status, retryAfter });
 export const unavailable = (source: Unavailable['source'], reason: string, problem?: Problem): Unavailable => ({
   kind: 'unavailable',
   source,

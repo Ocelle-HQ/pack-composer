@@ -1,0 +1,79 @@
+{
+  "mission_slug": "narrow-top-bar-01MB1GXC",
+  "mission_number": "",
+  "mission_type": "software-dev",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "At 320, 390 and 600 px nothing in the bar passes the window, with the longest status.",
+      "proof_type": "automated_test",
+      "evidence": "research/browser-checks.patch: e2e/top-bar.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude::implementer-ivan",
+      "verified_at": "2026-12-29T18:57:42.859828+00:00",
+      "notes": "Red on main and green with the change, in light and dark, in Chromium."
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "With text at 200% nothing in the bar passes a window of 320 to 1280 px.",
+      "proof_type": "automated_test",
+      "evidence": "research/browser-checks.patch: e2e/top-bar.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude::implementer-ivan",
+      "verified_at": "2026-12-29T18:57:45.561187+00:00",
+      "notes": "Red on main and green with the change, in light and dark, in Chromium."
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "On a narrow window the bar leaves with the page; where it stays it is one row.",
+      "proof_type": "automated_test",
+      "evidence": "research/browser-checks.patch: e2e/top-bar.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude::implementer-ivan",
+      "verified_at": "2026-12-29T18:57:48.262103+00:00",
+      "notes": "Red on main and green with the change, in light and dark, in Chromium."
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Tab order, names and the mark of the current page are as before, and the order on screen is the same.",
+      "proof_type": "automated_test",
+      "evidence": "research/browser-checks.patch: e2e/top-bar.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude::implementer-ivan",
+      "verified_at": "2026-12-29T18:57:50.879860+00:00",
+      "notes": "A guard: green before and after."
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "From 768 px at the normal text size the bar is one row of 57 px that stays, and the bar and the tabs look the same.",
+      "proof_type": "automated_test",
+      "evidence": "research/browser-checks.patch: e2e/top-bar.spec.ts; pictures compared, see research.md",
+      "pass_fail": "pass",
+      "verified_by": "claude::implementer-ivan",
+      "verified_at": "2026-12-29T18:57:53.503793+00:00",
+      "notes": "A guard: green before and after. Pictures of three pages are the same, pixel for pixel."
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "No focused element is under the bar in the low windows of User Story 2.",
+      "proof_type": "automated_test",
+      "evidence": "research/browser-checks.patch: e2e/top-bar.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude::implementer-ivan",
+      "verified_at": "2026-12-29T18:57:56.401194+00:00",
+      "notes": "Red on main and green with the change, in light and dark, in Chromium."
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "Every tab is inside the window from 320 px, also with text at 200%.",
+      "proof_type": "automated_test",
+      "evidence": "research/browser-checks.patch: e2e/tabs.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude::implementer-ivan",
+      "verified_at": "2026-12-29T18:57:59.245045+00:00",
+      "notes": "Red on main and green with the change, in light and dark, in Chromium."
+    }
+  ],
+  "negative_invariants": []
+}

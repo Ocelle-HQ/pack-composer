@@ -1,4 +1,4 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, ElementRef, computed, input, output, viewChild } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { RouterLink } from '@angular/router';
 
@@ -20,7 +20,7 @@ import { toneOf } from './tones';
     @let h = inHand();
     <section class="border-border flex flex-col gap-3 rounded-md border p-4" aria-labelledby="reg-status-heading">
       <div class="flex flex-wrap items-center gap-2">
-        <h2 id="reg-status-heading" class="text-sm font-semibold">{{ h.label }}</h2>
+        <h2 #heading id="reg-status-heading" tabindex="-1" class="text-sm font-semibold">{{ h.label }}</h2>
         @if (h.dryRun) {
           <app-tone-badge label="dry run: stores nothing" tone="neutral" />
         }
@@ -37,8 +37,18 @@ import { toneOf } from './tones';
       }
       @if (h.stale) {
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-caution-border bg-caution-surface p-3 text-sm" role="alert">
-          <span>Charter's copy of this pack changed since this page read it. Nothing was registered. Read what Charter holds, then decide.</span>
-          <button hlmBtn size="sm" type="button" (click)="reread.emit()">Read it again</button>
+          @switch (afterStale()) {
+            @case ('unread') {
+              <span>What Charter holds under this id changed since this page read it. Nothing was registered. Read what Charter holds, then decide.</span>
+              <button hlmBtn size="sm" type="button" (click)="reread.emit()">Read it again</button>
+            }
+            @case ('reading') {
+              <span>What Charter holds under this id changed since this page read it. Nothing was registered.</span>
+            }
+            @case ('read') {
+              <span>What Charter holds under this id had changed, and nothing was registered. This page has read it again since: check what it shows now, then decide.</span>
+            }
+          }
         </div>
       }
       @if (status(); as s) {
@@ -78,7 +88,7 @@ import { toneOf } from './tones';
           @if (s.state === 'succeeded' && !h.dryRun) {
             <nav aria-label="Next" class="flex flex-wrap gap-3 text-sm">
               <a class="underline-offset-4 hover:underline" [routerLink]="['/packs', r.packId]">Browse {{ r.packId }}</a>
-              <a class="underline-offset-4 hover:underline" routerLink="/activations/new">Create an activation with it</a>
+              <a class="underline-offset-4 hover:underline" routerLink="/activations/-/new">Create an activation with it</a>
               <span class="text-muted-foreground">Registering puts nothing in force; an activation does.</span>
             </nav>
           }
@@ -89,11 +99,15 @@ import { toneOf } from './tones';
       }
 
       @if (h.result?.kind === 'refused') {
-        <app-problem-view [problem]="refusal()!" context="Charter refused the request" />
+        <app-problem-view [problem]="refusal()!.problem" [retryAfter]="refusal()!.retryAfter" context="Charter refused the request" />
       }
       @if (h.result?.kind === 'unavailable') {
         <p class="text-destructive text-sm" role="alert">
-          Charter could not be reached; it is not known how the registration stands. Read the offering before trying again.
+          @if (h.unsent) {
+            {{ h.result.reason }}
+          } @else {
+            Charter could not be reached; it is not known how the registration stands. Read the offering before trying again.
+          }
         </p>
       }
     </section>
@@ -101,7 +115,10 @@ import { toneOf } from './tones';
 })
 export class RegistrationStatusView {
   readonly inHand = input.required<RegistrationInHand>();
+  /** How reading what Charter holds stands after a stale refusal: it is asked for only while unread. */
+  readonly afterStale = input.required<'unread' | 'reading' | 'read'>();
   readonly reread = output<void>();
+  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
   protected tone = toneOf;
   protected blank = isBlank;
   protected readonly status = computed(() => {
@@ -110,6 +127,10 @@ export class RegistrationStatusView {
   });
   protected readonly refusal = computed(() => {
     const r = this.inHand().result;
-    return r?.kind === 'refused' ? r.problem : null;
+    return r?.kind === 'refused' ? r : null;
   });
+
+  focusHeading(options: FocusOptions): void {
+    this.heading().nativeElement.focus(options);
+  }
 }

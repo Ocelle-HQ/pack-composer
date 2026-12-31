@@ -52,17 +52,18 @@ function escapeHtml(text: string): string {
     .replace(/'/g, '&#39;');
 }
 
-const markdownRendererObject: RendererObject = {
+/** The renderer for one text; `mark` goes in front of every class it writes. */
+const rendererWith = (mark: string): RendererObject => ({
   heading({ tokens, depth }: Tokens.Heading): string {
     const tag = Math.min(depth, 6);
     const cls = HEADING_CLASSES[depth] ?? hlmH4;
-    return `<h${tag} class="${cls}">${this.parser.parseInline(tokens)}</h${tag}>\n`;
+    return `<h${tag} class="${mark}${cls}">${this.parser.parseInline(tokens)}</h${tag}>\n`;
   },
   paragraph({ tokens }: Tokens.Paragraph): string {
-    return `<p class="${hlmP}">${this.parser.parseInline(tokens)}</p>\n`;
+    return `<p class="${mark}${hlmP}">${this.parser.parseInline(tokens)}</p>\n`;
   },
   blockquote({ tokens }: Tokens.Blockquote): string {
-    return `<blockquote class="${hlmBlockquote}">\n${this.parser.parse(tokens)}</blockquote>\n`;
+    return `<blockquote class="${mark}${hlmBlockquote}">\n${this.parser.parse(tokens)}</blockquote>\n`;
   },
   list(token: Tokens.List): string {
     const tag = token.ordered ? 'ol' : 'ul';
@@ -70,16 +71,25 @@ const markdownRendererObject: RendererObject = {
     const startAttr =
       token.ordered && token.start !== 1 && token.start !== '' ? ` start="${token.start}"` : '';
     const body = token.items.map((item) => this.listitem(item)).join('');
-    return `<${tag} class="${cls}"${startAttr}>\n${body}</${tag}>\n`;
+    return `<${tag} class="${mark}${cls}"${startAttr}>\n${body}</${tag}>\n`;
   },
   code({ text, lang, escaped }: Tokens.Code): string {
     const language = (lang || '').match(/\S*/)?.[0];
     const body = escaped ? text : escapeHtml(text);
     const langClass = language ? ` language-${escapeHtml(language)}` : '';
-    return `<pre class="${CODE_BLOCK_CLASS}"><code class="font-mono${langClass}">${body}</code></pre>\n`;
+    return `<pre class="${mark}${CODE_BLOCK_CLASS}"><code class="${mark}font-mono${langClass}">${body}</code></pre>\n`;
   },
   codespan({ text }: Tokens.Codespan): string {
-    return `<code class="${hlmCode}">${escapeHtml(text)}</code>`;
+    return `<code class="${mark}${hlmCode}">${escapeHtml(text)}</code>`;
+  },
+  // The sanitiser drops check boxes and images, so both are written as text.
+  checkbox({ checked }: Tokens.Checkbox): string {
+    return checked ? 'Done: ' : 'Not done: ';
+  },
+  image({ text, tokens }: Tokens.Image): string {
+    const alt = tokens ? this.parser.parseInline(tokens, this.parser.textRenderer) : text;
+    // `alt` is not escaped yet; the renderer's own `text` does that.
+    return this.text({ type: 'text', raw: alt, text: alt });
   },
   table(token: Tokens.Table): string {
     const headerCells = token.header.map((cell) => this.tablecell(cell)).join('');
@@ -87,7 +97,7 @@ const markdownRendererObject: RendererObject = {
       .map((row) => this.tablerow({ text: row.map((cell) => this.tablecell(cell)).join('') }))
       .join('');
     return (
-      `<table class="${TABLE_CLASSES.table}">\n<thead>\n` +
+      `<table class="${mark}${TABLE_CLASSES.table}">\n<thead>\n` +
       this.tablerow({ text: headerCells }) +
       `</thead>\n<tbody>\n${bodyRows}</tbody>\n</table>\n`
     );
@@ -99,16 +109,9 @@ const markdownRendererObject: RendererObject = {
     const tag = token.header ? 'th' : 'td';
     const cls = token.header ? TABLE_CLASSES.th : TABLE_CLASSES.td;
     const alignAttr = token.align ? ` align="${token.align}"` : '';
-    return `<${tag} class="${cls}"${alignAttr}>${this.parser.parseInline(token.tokens)}</${tag}>\n`;
+    return `<${tag} class="${mark}${cls}"${alignAttr}>${this.parser.parseInline(token.tokens)}</${tag}>\n`;
   },
-};
-
-/**
- * A fresh `Marked` instance (not the global `marked` singleton) so this
- * module's renderer overrides never leak into any other consumer of the
- * `marked` package elsewhere in the app.
- */
-const markdownRenderer = new Marked().use({ renderer: markdownRendererObject });
+});
 
 const SANITIZE_CONFIG = {
   ALLOWED_TAGS: [
@@ -139,17 +142,34 @@ const SANITIZE_CONFIG = {
     'del',
   ],
   ALLOWED_ATTR: ['class', 'href', 'title', 'start', 'align'],
+  RETURN_DOM: true as const,
 };
 
-/** Parses and sanitises Markdown text; never throws. */
-export function renderMarkdown(raw: string): string {
+/**
+ * Parses and sanitises Markdown text. Missing text gives '', and text that
+ * cannot be parsed is shown as it is.
+ *
+ * Pack text is untrusted and may hold raw HTML, so a `class` counts as the
+ * renderer's own only when it starts with a random mark made for this call.
+ * Every other `class` is removed, and so are the marks.
+ */
+export function renderMarkdown(raw: string | null | undefined): string {
+  if (!raw) return '';
+  const mark = `${crypto.getRandomValues(new Uint32Array(4)).join('-')} `;
   let html: string;
   try {
-    html = markdownRenderer.parse(raw, { async: false });
+    // A fresh `Marked` instance, so the renderer never leaks into the global one.
+    html = new Marked().use({ renderer: rendererWith(mark) }).parse(raw, { async: false });
   } catch {
-    html = `<p class="${hlmP}">${escapeHtml(raw)}</p>`;
+    html = `<p class="${mark}${hlmP}">${escapeHtml(raw)}</p>`;
   }
-  return DOMPurify.sanitize(html, SANITIZE_CONFIG);
+  // The body element, or null when the text starts with a `<frameset>`.
+  const body = DOMPurify.sanitize(html, SANITIZE_CONFIG) as HTMLElement | null;
+  for (const element of body?.querySelectorAll('[class]') ?? []) {
+    if (!element.getAttribute('class')?.startsWith(mark)) element.removeAttribute('class');
+  }
+  // An unclosed attribute in the text can hold the renderer's own HTML, marks included.
+  return body?.innerHTML.replaceAll(mark, '') ?? '';
 }
 
 /** Markdown text in, sanitised HTML out; renders nothing for empty text. */

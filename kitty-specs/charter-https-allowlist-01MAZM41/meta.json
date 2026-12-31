@@ -1,0 +1,40 @@
+{
+  "accept_commit": "0b7df92343a7b51c4d59023b40e12b042e5324e4",
+  "acceptance_history": [
+    {
+      "accept_commit": "0b7df92343a7b51c4d59023b40e12b042e5324e4",
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-29T00:53:26.898442+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "890468d928ab2bdf87c0d7b8e280d08dbfa1aa7c",
+      "path_conventions_waived": {
+        "reason": "The project keeps its code in web-ui/ and host/, with tests beside the code."
+      }
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-29T00:53:26.898442+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "890468d928ab2bdf87c0d7b8e280d08dbfa1aa7c",
+  "baseline_merge_commit": "f8cca4a248ed26e8fd4ceb466964fa399a805c95",
+  "contracts": "none",
+  "contracts_rationale": "No interface is defined or changed; the mission changes one section of the README.",
+  "created_at": "2026-12-29T00:45:05.130002+00:00",
+  "flattened": false,
+  "friendly_name": "Charter's https allowlist for registering from the Open Packs index",
+  "merged_at": "2026-12-29T00:53:34.542511+00:00",
+  "merged_commit": "f8cca4a248ed26e8fd4ceb466964fa399a805c95",
+  "mid8": "01MAZM41",
+  "mission_id": "01MAZM41PCMPEWKS070J75HSCF",
+  "mission_number": 1,
+  "mission_slug": "charter-https-allowlist-01MAZM41",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "Registering from the Open Packs index needs two hosts on Charter's https allowlist, because GitHub redirects the download. The README says only that an allowlist is needed. This mission records the hosts, proven in a browser, with a start command that can be copied.",
+  "purpose_tldr": "The README says which hosts Charter must allow to register a pack from the index.",
+  "slug": "charter-https-allowlist-01MAZM41",
+  "status_phase": "1",
+  "target_branch": "claude/mission-17-https-allowlist",
+  "topology": "single_branch",
+  "topology_source": "explicit"
+}
