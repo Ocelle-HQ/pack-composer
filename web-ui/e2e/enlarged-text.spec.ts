@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { ownFonts } from './own-fonts';
+
 /** Text at 200% on a narrow window: what does not fit side by side stands below each other (WCAG 2.2, 1.4.10). */
 
 const NEW = '/activations/-/new';
@@ -23,12 +25,19 @@ async function open(page: Page, url: string): Promise<void> {
   await expect(page.locator('h1')).toBeVisible();
   await expect(page.locator('main app-loading-indicator')).toHaveCount(0);
   await page.addStyleTag({ content: '* { transition: none !important; }' });
+  await ownFonts(page);
 }
 
 const enlarge = (page: Page, percent: number) =>
   page.evaluate((p) => {
     document.documentElement.style.fontSize = `${p}%`;
   }, percent);
+
+/**
+ * Text as wide as in a wide font: the page's own cannot always be loaded, a person can choose another, and systems
+ * draw the same one with other widths. The letter spacing is the one of WCAG 2.2, 1.4.12.
+ */
+const widen = (page: Page) => page.addStyleTag({ content: '* { letter-spacing: 0.12em !important; }' });
 
 const openDetails = (page: Page) =>
   page.evaluate(() => {
@@ -66,9 +75,10 @@ const brokenWords = (page: Page, where = 'main button') =>
     return broken;
   }, where);
 
-for (const url of PAGES) {
-  test(`with text at 200% nothing widens ${url}`, async ({ page }) => {
+for (const [font, url] of PAGES.flatMap((url) => [['', url], [' in a wide font', url]])) {
+  test(`with text at 200%${font} nothing widens ${url}`, async ({ page }) => {
     await open(page, url);
+    if (font) await widen(page);
     await enlarge(page, 200);
     const tabs = page.getByRole('tab');
     const found: string[] = [];

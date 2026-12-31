@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { ownFonts } from './own-fonts';
+
 /** Rows of tabs on narrow windows and with enlarged text. */
 const PAGES = [
   { url: '/activations/my-project', tabs: 6 },
@@ -12,6 +14,7 @@ for (const { url, tabs } of PAGES) {
     await page.goto(url);
     // A tab changes its size over time, and would be measured on the way.
     await page.addStyleTag({ content: '* { transition: none !important; }' });
+    await ownFonts(page);
     await expect(page.getByRole('tab')).toHaveCount(tabs);
     for (const width of [320, 360, 390, 600, 768, 1280]) {
       await page.setViewportSize({ width, height: 640 });

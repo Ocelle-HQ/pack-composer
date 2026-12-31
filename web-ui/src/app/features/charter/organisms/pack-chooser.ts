@@ -49,7 +49,7 @@ function choosesJust({ ticks }: Choice, packIds: string[]): boolean {
       }
     </fieldset>
     <div class="mt-3 flex flex-wrap items-center gap-2">
-      <button hlmBtn size="sm" type="button" [appHoldFocus]="disabled() || !changed()" (pressed)="choose.emit(ordered())">{{ submitLabel() }}</button>
+      <button hlmBtn size="sm" class="h-auto min-h-7 max-w-full py-0.5 text-center whitespace-normal" type="button" [appHoldFocus]="disabled() || !changed()" (pressed)="choose.emit(ordered())">{{ submitLabel() }}</button>
       @if (changed()) {
         <span class="text-muted-foreground text-xs">{{ ordered().length }} pack(s) chosen</span>
       }
