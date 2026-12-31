@@ -106,7 +106,7 @@ The host reads:
 | `PACK_COMPOSER_PORT` | `4310` | The port the host listens on. |
 | `PACK_COMPOSER_HOST` | `127.0.0.1` | The loopback address the host listens on (`127.0.0.1`, `::1` or `localhost`). |
 | `PACK_COMPOSER_STATIC` | `web-ui/dist/web-ui/browser` | The built web UI to serve. |
-| `OPEN_PACKS_RELEASE` | the latest release | The Open Packs release whose registration index the Register page lists, such as `v0.3.0`. |
+| `OPEN_PACKS_RELEASE` | the latest release | The Open Packs release whose registration index the Register page lists, such as `v0.8.0`. |
 | `OPEN_PACKS_INDEX_URL` | — | An https URL of a registration index, instead of a release. |
 | `OPEN_PACKS_INDEX_FILE` | — | A local registration index file, for example one built from an unreleased Open Packs commit. |
 | `OPEN_PACKS_ASSET_BASE_URL` | the index's release | Where the archives the index names are published. |
@@ -118,7 +118,7 @@ switch it on, stop the Charter from step 1 and start it like this instead, from 
 token:
 
 ```bash
-CHARTER_TOKEN="$(cat charter.token)" java -jar spec-kitty-charter-service-0.1.0-rc.10.jar \
+CHARTER_TOKEN="$(cat charter.token)" java -jar spec-kitty-charter-service-0.3.0.jar \
   --configRootLocation="$PWD/charter" --server.port=18080 \
   --charter.registration.enabled=true \
   --charter.pack-sources.https.enabled=true \
@@ -129,12 +129,13 @@ The second host is needed because GitHub redirects the download from `github.com
 `release-assets.githubusercontent.com`, and Charter checks every redirect against the list. GitHub can change where it
 redirects to; Charter then refuses with `host_not_allowed`.
 
-This was tested with `service-v0.1.0-rc.10` and Open Packs `v0.4.0`. Pack Composer's host lists the latest Open Packs
-release by default, and that service may refuse its packs: it refused `foundation` of `v0.6.0`. So stop the host from
-step 3 too, start it again from the repository root like this, and reload the page:
+This was tested with Charter `v0.3.0` and Open Packs `v0.8.0`. Pack Composer's host lists the latest Open Packs release
+by default, and Charter may refuse packs of a release it was not made for: `service-v0.1.0-rc.10` refuses `foundation`
+of `v0.6.0`. Then stop the host from step 3 too, start it again from the repository root with a release that fits your
+Charter, and reload the page:
 
 ```bash
-OPEN_PACKS_RELEASE=v0.4.0 CHARTER_TOKEN_FILE=<path to charter.token> node host/src/main.mjs
+OPEN_PACKS_RELEASE=v0.8.0 CHARTER_TOKEN_FILE=<path to charter.token> node host/src/main.mjs
 ```
 
 ### Working on the web UI
