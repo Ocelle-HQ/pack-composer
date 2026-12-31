@@ -89,9 +89,7 @@ interface MissingTitles {
               }
             </p>
           }
-          <dl
-            class="text-muted-foreground mt-1 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-0.5 text-xs"
-          >
+          <dl class="text-muted-foreground mt-1 fact-list gap-y-0.5 text-xs">
             <dt>Revision</dt>
             <dd class="font-mono break-all">{{ g.revision }}</dd>
             <dt>Governance fingerprint</dt>
@@ -99,7 +97,7 @@ interface MissingTitles {
           </dl>
         }
       </div>
-      <div class="flex gap-2">
+      <div class="flex flex-wrap gap-2">
         @if (address() !== list) {
           <a hlmBtn variant="outline" size="sm" [routerLink]="[]">All in force</a>
         }

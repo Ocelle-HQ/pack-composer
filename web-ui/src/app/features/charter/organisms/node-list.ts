@@ -29,7 +29,7 @@ import { NodeRows } from './node-rows';
     <p role="status" class="text-muted-foreground text-sm [overflow-wrap:anywhere]">
       {{ summary() }}
     </p>
-    <div class="gap-x-6 sm:columns-2 lg:columns-3">
+    <div class="gap-x-6 @min-[40rem]:columns-2 @min-[64rem]:columns-3">
       @for (group of matching(); track group.kind) {
         <section class="border-border mb-4 break-inside-avoid rounded-md border">
           <header class="bg-muted flex items-center gap-2 rounded-t-md px-3 py-1.5">

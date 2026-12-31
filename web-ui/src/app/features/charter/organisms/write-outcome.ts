@@ -18,7 +18,7 @@ import { ProblemView } from './problem-view';
     @let o = outcome();
     @switch (o.kind) {
       @case ('changed') {
-        <div class="flex flex-col gap-2 rounded-md border border-positive-border bg-positive-surface p-4">
+        <div class="flex flex-col gap-2 rounded-md border border-positive-border bg-positive-surface p-4 wrap-anywhere [&_button]:wrap-normal @max-[20rem]:*:first:flex-wrap">
           <div class="flex items-baseline justify-between gap-2">
             <h2 class="text-sm font-semibold">{{ o.label }}: done</h2>
             <button type="button" class="text-muted-foreground text-xs underline" (click)="dismiss.emit()">Dismiss</button>
@@ -78,8 +78,11 @@ import { ProblemView } from './problem-view';
       }
       @case ('unavailable') {
         @if (o.kind === 'unavailable') {
-          <div class="border-destructive/40 bg-destructive/5 rounded-md border p-3 text-sm" role="alert">
-            {{ o.label }}: Charter could not be reached, so it is not known whether the write happened. Read the activation again before deciding. ({{ o.reason }})
+          <div class="flex flex-col gap-2">
+            <div class="border-destructive/40 bg-destructive/5 rounded-md border p-3 text-sm" role="alert">
+              {{ o.label }}: Charter could not be reached, so it is not known whether the write happened. Read the activation again before deciding. ({{ o.reason }})
+            </div>
+            <button type="button" class="text-muted-foreground self-start text-xs underline" (click)="dismiss.emit()">Dismiss</button>
           </div>
         }
       }

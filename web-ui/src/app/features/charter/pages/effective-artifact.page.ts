@@ -30,7 +30,7 @@ import { titleOf } from './artifact.page';
     }
     <app-charter-view-frame [view]="state.effective.view()" refusedContext="Charter refused to read this artefact under the activation" (retry)="state.effective.reload()">
       @if (state.effective.view().data; as e) {
-        <header class="flex flex-col gap-2">
+        <header class="flex flex-col gap-2 wrap-anywhere">
           <p class="text-muted-foreground font-mono text-xs">{{ e.kind }} under {{ activationId() }}</p>
           <div class="flex flex-wrap items-start justify-between gap-3">
             <h1 class="text-2xl font-semibold tracking-tight">{{ title() ?? artifactId() }}</h1>
@@ -43,7 +43,7 @@ import { titleOf } from './artifact.page';
               >Relations</a
             >
           </div>
-          <dl class="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+          <dl class="fact-list gap-y-1 text-sm">
             @if (e.state) {
               <dt class="text-muted-foreground">State</dt>
               <dd><app-tone-badge [label]="e.state" [tone]="tone(e.state)" /></dd>

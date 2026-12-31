@@ -34,11 +34,12 @@ interface Side {
   imports: [NodeCard, NodeRows, TensionNote],
   host: { class: 'grid' },
   // Here and not as classes: those are in the styles that every page loads first.
+  // By the container, which is the shell: its rem follows enlarged text, that of the window does not.
   styles: `
     :host {
       row-gap: 1.5rem;
     }
-    @media (min-width: 64rem) {
+    @container (width >= 64rem) {
       :host {
         grid-template-columns: minmax(0, 1fr) 4.5rem 19rem 4.5rem minmax(0, 1fr);
       }
@@ -46,7 +47,9 @@ interface Side {
   `,
   template: `
     @let id = relations().node.id;
-    <div class="flex min-w-0 flex-col gap-3 lg:col-start-3 lg:row-start-1 lg:mt-8 lg:self-start">
+    <div
+      class="flex min-w-0 flex-col gap-3 @min-[64rem]:col-start-3 @min-[64rem]:row-start-1 @min-[64rem]:mt-8 @min-[64rem]:self-start"
+    >
       <app-node-card
         data-card
         [activationId]="activationId()"
@@ -64,8 +67,8 @@ interface Side {
     @for (side of sides(); track side.direction) {
       @let incoming = side.direction === 'in';
       <section
-        class="flex min-w-0 flex-col gap-3 lg:row-start-1 lg:self-start"
-        [class]="incoming ? 'lg:col-start-1' : 'lg:col-start-5'"
+        class="flex min-w-0 flex-col gap-3 @min-[64rem]:row-start-1 @min-[64rem]:self-start"
+        [class]="incoming ? '@min-[64rem]:col-start-1' : '@min-[64rem]:col-start-5'"
         [attr.data-side]="side.direction"
         [attr.aria-labelledby]="'side-' + side.direction"
       >
@@ -113,8 +116,8 @@ interface Side {
         }
       </section>
       <svg
-        class="hidden h-full w-full overflow-hidden lg:row-start-1 lg:block"
-        [class]="incoming ? 'lg:col-start-2' : 'lg:col-start-4'"
+        class="hidden h-full w-full overflow-hidden @min-[64rem]:row-start-1 @min-[64rem]:block"
+        [class]="incoming ? '@min-[64rem]:col-start-2' : '@min-[64rem]:col-start-4'"
         [attr.data-gap]="side.direction"
         aria-hidden="true"
       >
@@ -147,7 +150,7 @@ interface Side {
       </svg>
     } @empty {
       <p
-        class="text-muted-foreground border-border self-start rounded-md border border-dashed p-3 text-sm [overflow-wrap:anywhere] lg:col-start-3"
+        class="text-muted-foreground border-border self-start rounded-md border border-dashed p-3 text-sm [overflow-wrap:anywhere] @min-[64rem]:col-start-3"
       >
         Charter lists no relation between <span class="font-mono">{{ id }}</span> and anything else
         in force.

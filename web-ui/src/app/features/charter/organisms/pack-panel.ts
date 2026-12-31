@@ -13,7 +13,7 @@ import type { PackLinks } from './pack-links';
       display: grid;
       gap: 1rem;
     }
-    @media (min-width: 40rem) {
+    @container (width >= 40rem) {
       section {
         grid-template-columns: 14rem 1fr 1fr;
       }

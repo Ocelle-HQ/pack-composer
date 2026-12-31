@@ -1,0 +1,17 @@
+{
+  "rows": {
+    "#84": {
+      "evidence_ref": "web-ui/src/app/features/charter/pages/activation-facts.spec.ts; red-proof.md",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "An activation's revision and counts vanish without a reason when they cannot be read",
+      "verdict": "fixed",
+      "wp": "WP01"
+    }
+  },
+  "schema_version": 1
+}

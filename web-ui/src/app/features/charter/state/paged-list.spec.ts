@@ -19,7 +19,7 @@ function rows(items: string[], next?: string, member: 'page' | 'pageInfo' = 'pag
   return ok<Rows>({ items, [member]: paging });
 }
 
-const PROBLEM = { title: 'Cursor expired', status: 400 };
+const PROBLEM = { title: 'Stale input', status: 500, code: 'stale_input' };
 
 /** A list whose reads the test answers by hand, in any order. */
 function setup() {

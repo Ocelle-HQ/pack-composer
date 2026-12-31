@@ -23,7 +23,7 @@ import { ArtifactState } from '../state';
     }
     <app-charter-view-frame [view]="state.artifact.view()" refusedContext="Charter refused to read this artefact" (retry)="state.artifact.reload()">
       @if (state.artifact.view().data; as envelope) {
-        <header class="flex flex-col gap-1">
+        <header class="flex flex-col gap-1 wrap-anywhere">
           <p class="text-muted-foreground font-mono text-xs">{{ envelope.kind }} · pack {{ envelope.packId }}</p>
           <h1 class="text-2xl font-semibold tracking-tight">{{ title() ?? envelope.id }}</h1>
           @if (title()) {

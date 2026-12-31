@@ -54,15 +54,18 @@ const FIRST = 12;
       @if (withKind()) {
         <app-kind-icon class="text-muted-foreground" [kind]="node.kind" />
       }
-      <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">
-        <span class="font-mono underline-offset-4 group-hover:underline">{{ node.id }}</span>
-        @if (below) {
-          &ngsp;<span class="text-muted-foreground block">{{ below }}</span>
+      <!-- Where both do not fit side by side, the kind stands below the id. -->
+      <span class="flex min-w-0 flex-1 flex-wrap gap-x-2">
+        <span class="min-w-0 flex-1 basis-24 [overflow-wrap:anywhere]">
+          <span class="font-mono underline-offset-4 group-hover:underline">{{ node.id }}</span>
+          @if (below) {
+            &ngsp;<span class="text-muted-foreground block">{{ below }}</span>
+          }
+        </span>
+        @if (withKind()) {
+          &ngsp;<span class="text-muted-foreground shrink-0">{{ node.kind }}</span>
         }
       </span>
-      @if (withKind()) {
-        &ngsp;<span class="text-muted-foreground shrink-0">{{ node.kind }}</span>
-      }
     </ng-template>
     @if (cut()) {
       <button

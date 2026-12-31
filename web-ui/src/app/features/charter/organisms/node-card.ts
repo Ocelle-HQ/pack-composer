@@ -39,7 +39,7 @@ import { toneOf } from './tones';
       />
     } @else if (reading()) {
       @if (facts(); as fact) {
-        <dl class="mt-3 grid grid-cols-[max-content_1fr] items-center gap-x-3 gap-y-1 text-xs">
+        <dl class="mt-3 fact-list items-center gap-x-3 gap-y-1 text-xs">
           @if (fact.state) {
             <dt class="text-muted-foreground">State</dt>
             <dd><app-tone-badge [label]="fact.state" [tone]="tone(fact.state)" /></dd>
