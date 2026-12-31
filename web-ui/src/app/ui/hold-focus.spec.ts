@@ -83,6 +83,18 @@ describe('A button that holds the focus', () => {
     expect(says()).toEqual(OFF);
   });
 
+  it('can be given the focus while another window has it', async () => {
+    await become(true);
+    // The button becomes the active element of its document, and is not told until its window has the focus.
+    const untold = (event: Event) => event.stopImmediatePropagation();
+    document.addEventListener('focus', untold, true);
+    fixture.componentInstance.button().hold();
+    document.removeEventListener('focus', untold, true);
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(save());
+    expect(says()).toEqual(HELD);
+  });
+
   it('waits for the focus that a dialog gives back', async () => {
     await focus('save');
     await focus('in-dialog');
