@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, ElementRef, input, viewChildren } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 
@@ -22,7 +22,7 @@ import type { ArtifactSummary } from '../data-access/charter.models';
         </thead>
         <tbody hlmTBody>
           @for (a of items(); track a.kind + '/' + a.id) {
-            <tr hlmTr>
+            <tr #row hlmTr>
               <td hlmTd class="font-mono text-xs">{{ a.kind }}</td>
               <td hlmTd>
                 <a [routerLink]="['/packs', packId(), a.kind, a.id]" class="font-mono text-sm underline-offset-4 hover:underline">{{ a.id }}</a>
@@ -38,4 +38,11 @@ import type { ArtifactSummary } from '../data-access/charter.models';
 export class ArtifactTable {
   readonly packId = input.required<string>();
   readonly items = input.required<ArtifactSummary[]>();
+
+  private readonly rows = viewChildren<ElementRef<HTMLElement>>('row');
+
+  /** The first link in a row, by the row's index. */
+  linkIn(row: number | null): HTMLElement | undefined {
+    return (row === null ? undefined : this.rows()[row])?.nativeElement.querySelector('a') ?? undefined;
+  }
 }

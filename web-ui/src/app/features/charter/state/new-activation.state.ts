@@ -12,7 +12,7 @@ export class NewActivationState {
   readonly offering = charterResource({
     params: () => true,
     load: () => this.port.offering(),
-    isEmpty: (o) => o.packs.length === 0,
+    isEmpty: (o) => o.packs.length === 0 && !o.refusedClosures?.length,
   });
   readonly busy = signal(false);
   readonly result = signal<Result<Activation> | null>(null);

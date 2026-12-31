@@ -4,6 +4,8 @@
 @import 'tailwindcss/utilities.css';
 
 @import '@spartan-ng/brain/hlm-tailwind-preset.css';
+/* Hides the element screen readers are spoken to through. */
+@import '@angular/cdk/a11y-prebuilt.css';
 
 @import './neutral-theme.css';
 /* The Open Kitty look. Remove this line for the neutral theme. */
@@ -22,6 +24,10 @@
 }
 
 @layer base {
+  /* Room for the top bar, which is 3.5rem high where it stays (layout/app-shell.ts), so that it covers no focus. */
+  html {
+    scroll-padding-top: 4rem;
+  }
   * {
     @apply border-border outline-ring/50;
   }

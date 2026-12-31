@@ -1,0 +1,79 @@
+{
+  "mission_slug": "late-answers-01MB1KG8",
+  "mission_number": "",
+  "mission_type": "software-dev",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "The page of another activation tells nothing of an answer that is not about it, and is not read again for it",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/late-answers.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T20:55:08.023290+00:00",
+      "notes": "Red on the unfixed code: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "A delete that is done late leads nobody away from another activation or page, also while that page is still loading or not drawn yet",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/late-answers.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T20:55:11.762689+00:00",
+      "notes": "Red on the unfixed code: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "When the page shows the activation again, it tells once how the change ended, and reads the activation again",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/late-answers.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T20:55:15.177335+00:00",
+      "notes": "Red on the unfixed code: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Another activation can be changed while an answer is awaited; only the one asked about is locked, and each answer is told in its own place",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/late-answers.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T20:55:18.491135+00:00",
+      "notes": "Red on the unfixed code: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Back before the answer, the page does what it does without the detour, and no second change can be sent",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/late-answers.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T20:55:21.821604+00:00",
+      "notes": "Guards: each is proved by a break, see red-proof.md. One of the four tests is also red on the unfixed code"
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "An activation that is created late leads nobody away; who waits is led to it, also when the other page never came, and no second one can be created meanwhile",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/late-create.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T20:55:25.805626+00:00",
+      "notes": "Red on the unfixed code: see red-proof.md. That a person who waits is led on is a guard, proved by a break"
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "An open confirmation closes when the page shows another activation, and nothing is deleted",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/late-answers.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T20:55:29.174224+00:00",
+      "notes": "Red on the unfixed code: see red-proof.md"
+    }
+  ],
+  "negative_invariants": []
+}

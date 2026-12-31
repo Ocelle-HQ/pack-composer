@@ -1,0 +1,29 @@
+{
+  "rows": {
+    "#41": {
+      "evidence_ref": "WP01 and red-proof.md",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": "spec.md",
+      "title": "The State filter of an activation offers choices Charter refuses",
+      "verdict": "fixed",
+      "wp": "WP01"
+    },
+    "#45": {
+      "evidence_ref": "WP01 and red-proof.md",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": "spec.md",
+      "title": "The Kind filters say nothing when Charter cannot answer which kinds exist",
+      "verdict": "fixed",
+      "wp": "WP01"
+    }
+  },
+  "schema_version": 1
+}

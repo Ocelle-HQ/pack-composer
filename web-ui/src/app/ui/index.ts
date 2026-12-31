@@ -1,9 +1,11 @@
+export { AnnouncedNote } from './announced-note';
 export { AppBreadcrumb } from './breadcrumb';
 export type { BreadcrumbItem } from './breadcrumb';
 export { ConfirmDialog } from './confirm-dialog';
 export type { ConfirmDialogResult } from './confirm-dialog';
 export { EmptyState } from './empty-state';
 export { ErrorState } from './error-state';
+export { HoldFocus, ignoreHeldEnter } from './hold-focus';
 export { LoadingIndicator } from './loading-indicator';
 export type { LoadingIndicatorMode } from './loading-indicator';
 export { MarkdownContent, renderMarkdown } from './markdown-content';
