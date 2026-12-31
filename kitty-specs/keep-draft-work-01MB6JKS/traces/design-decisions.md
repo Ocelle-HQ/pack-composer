@@ -5,3 +5,5 @@ One entry per finding: `YYYY-MM-DD · actor · <text>`.
 ---
 
 2026-12-31 · agent · What the person said they have is kept as the whole record of the hand-over, not as a flag, so a later hand-over or change cannot borrow it.
+
+2026-12-31 · agent · The browser's save dialog as an interface reports a cancel, but only some browsers have it. One button would mean two things, so it is not used.
