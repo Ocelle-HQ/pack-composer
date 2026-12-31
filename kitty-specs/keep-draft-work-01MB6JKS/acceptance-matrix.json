@@ -2,7 +2,7 @@
   "mission_slug": "keep-draft-work-01MB6JKS",
   "mission_number": "",
   "mission_type": "software-dev",
-  "overall_verdict": "pending",
+  "overall_verdict": "pass",
   "criteria": [
     {
       "criterion_id": "FR-001",
@@ -106,13 +106,13 @@
     },
     {
       "criterion_id": "FR-011",
-      "description": "Verify FR-011 is satisfied",
+      "description": "No test depends on the clock",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "web-ui/src/app/features/charter/draft/tar.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T18:30:55.259299+00:00",
+      "notes": "The faults were put back to see the tests fail; see red-proof.md."
     }
   ],
   "negative_invariants": []
