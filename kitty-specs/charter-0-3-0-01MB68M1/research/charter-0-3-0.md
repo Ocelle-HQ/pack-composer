@@ -28,7 +28,7 @@ The released jar of `v0.3.0`, checksum checked, with the eight packs of Open Pac
 
 The repaired pages were the six product commits of `charter-0-2-0`, unchanged, on the new `main`.
 
-A mission type now has a standing at `/meta`. `docs/architecture.md` and the stand-in say that it has none, which is true for rc.10 only.
+A mission type now has a standing at `/meta`. On `main`, `docs/architecture.md` and the stand-in said that it has none, which is true for rc.10 only.
 
 ## The finished pages
 

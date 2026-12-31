@@ -2,7 +2,7 @@
 
 ## Without the change
 
-The new and changed tests with the product code of `main` (adapter, list, body, mission type, page of an item) and the version constant at `0.2.0-rc.10`: 21 of 49 failed. The two tests of the connection page fail, the second because the constant is named as the version the interface was written for.
+The new and changed tests with the product code of `main` (adapter, list, body, mission type, page of an item) and the version constant at `0.2.0-rc.10`: 21 of 49 failed: 18 of the 22 new tests, and 3 of the list's that now go by the links of 0.3.0. The four new ones that pass there hold what must stay as it was: the own address for a kind without a state and what it says, a whole answer without the kind's member, and the name as title. The two tests of the connection page fail, the second because the constant is named as the version the interface was written for.
 
 `app.spec.ts` takes its version from the stand-in and stays green. `connection-version.spec.ts` holds the version itself.
 

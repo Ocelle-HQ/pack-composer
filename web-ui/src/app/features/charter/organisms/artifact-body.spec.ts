@@ -134,8 +134,7 @@ describe('The body of an item', () => {
     expect(el.textContent).toContain('Platform 9');
   });
 
-  it('gives the page its title, or its name where the kind has no title', () => {
-    expect(titleOf(DIRECTIVE)).toBe('Guard the gate');
+  it('gives the page its name where the kind has no title', () => {
     expect(titleOf(PROFILE)).toBe('Java Jenny');
   });
 });

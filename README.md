@@ -129,10 +129,10 @@ The second host is needed because GitHub redirects the download from `github.com
 `release-assets.githubusercontent.com`, and Charter checks every redirect against the list. GitHub can change where it
 redirects to; Charter then refuses with `host_not_allowed`.
 
-This was tested with Charter `v0.3.0` and Open Packs `v0.8.0`. Pack Composer's host lists the latest Open Packs release
-by default, and Charter may refuse packs of a release it was not made for: `service-v0.1.0-rc.10` refuses `foundation`
-of `v0.6.0`. If yours refuses one, stop the host from step 3 too, start it again from the repository root with a
-release that fits your Charter, and reload the page:
+Pack Composer's host lists the latest Open Packs release by default, and Charter may refuse packs of a release it was
+not made for: `service-v0.1.0-rc.10` refuses `foundation` of `v0.6.0`. If yours refuses one, stop the host from step 3
+too, start it again from the repository root with a release that fits your Charter ([Prerequisites](#prerequisites)
+names the pairs that were tried), and reload the page:
 
 ```bash
 OPEN_PACKS_RELEASE=v0.8.0 CHARTER_TOKEN_FILE=<path to charter.token> node host/src/main.mjs

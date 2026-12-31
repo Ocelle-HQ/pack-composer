@@ -66,6 +66,7 @@ export const FIXTURES = {
     kind: 'mission_type',
     id: 'software-dev',
     packId: 'foundation',
+    completeness: 'complete',
     missionType: { id: 'software-dev', title: 'Software Development', steps: [{ id: 'specify', title: 'Specify' }, { id: 'plan', title: 'Plan' }] },
   } as ArtifactEnvelope,
   effective: {
