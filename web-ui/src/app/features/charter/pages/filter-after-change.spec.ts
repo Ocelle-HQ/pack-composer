@@ -30,6 +30,8 @@ const REFUSED = problem(500, 'Stale input');
 class Charter {
   readonly packs: Record<string, string> = { foundation: 'one', extra: 'one' };
   activation = 'one';
+  /** The packs that the stored activation builds on. */
+  stored = ['foundation'];
   /** How many artefacts there are. */
   count = 3;
   unmarked = false;
@@ -103,7 +105,7 @@ class Charter {
     const marks = { activationId, revision: `revision-${this.activation}`, governanceFingerprint: `governance-${this.packs['foundation']}` };
     if (part === 'tensions') return { ...marks, tensions: [], findings: [] };
     if (part === 'skipped') return { ...marks, report: {} };
-    if (part !== 'artifacts') return { ...marks, config: { schemaVersion: 2, packs: [{ packId: 'foundation' }] } };
+    if (part !== 'artifacts') return { ...marks, config: { schemaVersion: 2, packs: this.stored.map((packId) => ({ packId })) } };
     const [items, pageInfo] = this.page(query, this.mark.replace('/', '.'), this.mark);
     return {
       ...marks,
@@ -275,25 +277,28 @@ afterEach(() => {
   TestBed.resetTestingModule();
 });
 
-describe.each([...PAGES, OF_ACTIVATION_PACK])('After a filter on $of that changed meanwhile', (shown) => {
-  async function filtered(charter = new Charter()) {
-    const view = await open(shown, charter);
-    shown.change(charter, 'two');
-    await view.choose('tactic');
-    return view;
-  }
+/** A page whose list was narrowed after a change. */
+async function filtered(shown: Shown, charter = new Charter()) {
+  const view = await open(shown, charter);
+  shown.change(charter, 'two');
+  await view.choose('tactic');
+  return view;
+}
 
+describe.each([...PAGES, OF_ACTIVATION_PACK])('After a filter on $of that changed meanwhile', (shown) => {
   it('the page says once, between filter and list, that they may not match, and offers one button', async () => {
-    const { filter, noteBox, times, expectApart } = await filtered();
+    const { filter, noteBox, times, expectApart } = await filtered(shown);
     expectApart('one', shown.rows('two', 2));
     expect(times(shown.note)).toBe(1);
     const list = el.querySelector('app-artifact-table, app-effective-table')!;
     expect(filter().compareDocumentPosition(noteBox()!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(noteBox()!.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
+});
 
-  it('the button reads everything again, keeps the focus meanwhile, and then gives it to the list', async () => {
-    const { charter, pressNote, note, letAllThrough, times, expectTogether } = await filtered();
+describe.each(PAGES)('The note after a filter on $of', (shown) => {
+  it('its button reads everything again, keeps the focus meanwhile, and then gives it to the list', async () => {
+    const { charter, pressNote, note, letAllThrough, times, expectTogether } = await filtered(shown);
     const list = shown.narrowed('tactic');
     charter.slow = (path) => path === list;
     // The packs on offer are of no revision of the activation, so it is left open whether they are read, too.
@@ -308,8 +313,23 @@ describe.each([...PAGES, OF_ACTIVATION_PACK])('After a filter on $of that change
     expect(times(shown.note)).toBe(1);
   });
 
-  it.each(['on the filter', 'nowhere'])('the focus stays where it was put after the press: %s', async (place) => {
-    const { charter, filter, pressNote, letAllThrough, expectTogether } = await filtered();
+  it('comes for a list of one page and for an empty one', async () => {
+    const charter = new Charter();
+    charter.count = 1;
+    const { choose, note, expectApart } = await filtered(shown, charter);
+    expectApart('one', shown.rows('two', 1));
+    charter.count = 0;
+    await choose('directive');
+    expect(note()).toContain(shown.note);
+  });
+});
+
+// The note is one component. What follows is its own, so it is shown on one page.
+describe('The note', () => {
+  const shown = OF_PACK;
+
+  it.each(['on the filter', 'nowhere'])('leaves the focus where it was put after the press: %s', async (place) => {
+    const { charter, filter, pressNote, letAllThrough, expectTogether } = await filtered(shown);
     const list = shown.narrowed('tactic');
     charter.slow = (path) => path === list;
     await pressNote();
@@ -321,18 +341,8 @@ describe.each([...PAGES, OF_ACTIVATION_PACK])('After a filter on $of that change
     expect(document.activeElement).toBe(chosen);
   });
 
-  it('the same for a list of one page and for an empty one', async () => {
-    const charter = new Charter();
-    charter.count = 1;
-    const { choose, note, expectApart } = await filtered(charter);
-    expectApart('one', shown.rows('two', 1));
-    charter.count = 0;
-    await choose('directive');
-    expect(note()).toContain(shown.note);
-  });
-
-  it('another filter leaves the note, and does not say it again', async () => {
-    const { choose, times, expectApart } = await filtered();
+  it('stays after another filter, and is not said again', async () => {
+    const { choose, times, expectApart } = await filtered(shown);
     await choose('directive');
     expectApart('one', shown.rows('two', 2));
     expect(times(shown.note)).toBe(1);
@@ -380,18 +390,74 @@ describe.each(PAGES)('When $of changes while it is read', (shown) => {
     await pressNote();
     expectTogether('three', shown.rows('three', 2));
   });
+});
 
-  it('a list that starts over says it when the change comes between its rows and the facts', async () => {
-    const { charter, named, press, letThrough, letAllThrough, note } = await open(shown);
+describe.each(PAGES)('When the list of $of starts over', (shown) => {
+  /** A list that Charter or the page does not continue, because of a change. */
+  async function stopped(charter = new Charter()) {
+    const view = await open(shown, charter);
     shown.change(charter, 'two');
-    await press(named('Load more')[0]);
-    charter.slow = (path) => path === shown.factsPath;
-    await press(named('Read the list again')[0]);
+    await view.press(view.named('Load more')[0]);
+    return view;
+  }
+
+  it('it is read alone, and the note says that the rest may be older, until that is read', async () => {
+    const { charter, named, press, pressNote, note, times, expectApart, expectTogether } = await stopped();
     expect(note()).toBe('');
+    // What the page tells is what is there when the button is pressed.
     shown.change(charter, 'three');
-    await letThrough(shown.factsPath);
-    await letAllThrough(shown.factsPath);
-    expect(note()).toContain(shown.note);
+    expect(await press(named('Read the list again')[0])).toEqual([`${shown.listPath}?pageSize=4`]);
+    expectApart('one', shown.rows('three', 3));
+    expect(times(shown.note)).toBe(1);
+    expect(document.activeElement?.textContent).toBe(shown.rows('three', 3)[2]);
+    await pressNote();
+    expectTogether('three', shown.rows('three', 3));
+    expect(document.activeElement?.tagName).toBe('APP-CHARTER-VIEW-FRAME');
+  });
+
+  it('the note is there also when that is read only at the next try', async () => {
+    const { charter, named, press, note, expectApart } = await stopped();
+    charter.failure = () => DOWN;
+    expect(await press(named('Read the list again')[0])).toEqual([`${shown.listPath}?pageSize=4`]);
+    expect(note()).toBe('');
+    charter.failure = () => undefined;
+    expect(await press(named('Try again')[0])).toEqual([`${shown.listPath}?pageSize=4`]);
+    expectApart('one', shown.rows('two', 3));
+  });
+
+  it('the note stays when the list has caught up with the facts, because the rest has not', async () => {
+    const charter = new Charter();
+    const facts = [shown.factsPath, ...(shown === OF_PACK ? [] : [EFFECTIVE])];
+    charter.slow = (path) => facts.includes(path);
+    const { ids, header, named, press, letThrough, letAllThrough, note, pressNote, expectTogether } = await open(shown, charter);
+    // The list of an activation is the later of two reads in the same words.
+    if (shown === OF_ACTIVATION) await letThrough(EFFECTIVE, 1);
+    shown.change(charter, 'two');
+    await letAllThrough(...facts);
+    expect(header()).toContain(shown.facts('two'));
+    expect(ids()).toEqual(shown.rows('one', 2));
+    await press(named('Load more')[0]);
+    await press(named('Read the list again')[0]);
+    expect(ids()).toEqual(shown.rows('two', 3));
+    expect(note()).toBe(shown.note);
+    await pressNote();
+    expectTogether('two', shown.rows('two', 3));
+  });
+
+  it('the note is there also when the facts could not be read', async () => {
+    const charter = new Charter();
+    charter.failure = (path) => (path === shown.factsPath ? DOWN : undefined);
+    const { named, press, note } = await stopped(charter);
+    await press(named('Read the list again')[0]);
+    expect(note()).toBe(shown.note);
+  });
+
+  it('the note does not come along to another one', async () => {
+    const { named, press, show, note, wasSeen } = await stopped();
+    await press(named('Read the list again')[0]);
+    expect(wasSeen()).toBe(true);
+    await show(shown === OF_PACK ? 'extra' : 'other-project');
+    expect(note()).toBe('');
   });
 });
 
@@ -417,15 +483,8 @@ describe('When the parts of an activation are not of one revision', () => {
 });
 
 describe.each(PAGES)('A note on $of that something may not match', (shown) => {
-  async function filtered() {
-    const view = await open(shown);
-    shown.change(view.charter, 'two');
-    await view.choose('tactic');
-    return view;
-  }
-
   it.each(['the facts', 'the list'])('stays with its button and the focus when a press cannot read %s, and goes when it can', async (what) => {
-    const { charter, pressNote, note, expectTogether } = await filtered();
+    const { charter, pressNote, note, expectTogether } = await filtered(shown);
     // The first is the facts of a pack, or the document of an activation.
     const path = what === 'the facts' ? shown.factsPath : shown.narrowed('tactic');
     charter.failure = (p) => (p === path ? DOWN : undefined);
@@ -448,20 +507,19 @@ describe.each(PAGES)('A note on $of that something may not match', (shown) => {
     expectApart('one', shown.rows('two', 2));
   });
 
-  it.each(['above', 'below'])('stands beside the word that the list does not go on, and the button %s ends both', async (which) => {
-    const { charter, named, press, pressNote, note, expectTogether } = await filtered();
+  it('stands beside the word that the list does not go on, and its button ends both', async () => {
+    const { charter, named, press, pressNote, note, expectTogether } = await filtered(shown);
     shown.change(charter, 'three');
     await press(named('Load more')[0]);
     expect(note()).toContain(shown.note);
     expect(named('Read the list again')).toHaveLength(1);
-    if (which === 'above') await pressNote();
-    else await press(named('Read the list again')[0]);
-    expectTogether('three', shown.rows('three', which === 'above' ? 2 : 3));
+    await pressNote();
+    expectTogether('three', shown.rows('three', 2));
     expect(named('Read the list again')).toHaveLength(0);
   });
 
   it('does not come along to another one', async () => {
-    const { charter, show, note, letAllThrough } = await filtered();
+    const { charter, show, note, letAllThrough } = await filtered(shown);
     expect(note()).toContain(shown.note);
     const [id, facts] = shown === OF_PACK ? ['extra', 'packs/extra'] : ['other-project', 'activations/other-project'];
     charter.slow = (path) => path === facts;
@@ -547,6 +605,15 @@ describe('When the question about a pack breaks', () => {
 });
 
 describe('Nothing is said on a pack that did not change', () => {
+  it('when it was changed and put back', async () => {
+    const { charter, choose, wasSeen } = await open(OF_PACK);
+    charter.packs['foundation'] = 'two';
+    charter.packs['foundation'] = 'one';
+    charter.packs['extra'] = 'two';
+    await choose('tactic');
+    expect(wasSeen()).toBe(false);
+  });
+
   it('when another pack changes once more before the question is answered', async () => {
     const { charter, choose, comparing, letAllThrough, wasSeen } = await open(OF_PACK);
     charter.packs['extra'] = 'two';
@@ -585,27 +652,6 @@ describe.each(PAGES)('Nothing is said on $of', (shown) => {
     expect(wasSeen()).toBe(false);
   });
 
-  it('when it was changed and put back', async () => {
-    const { charter, choose, wasSeen } = await open(shown);
-    shown.change(charter, 'two');
-    shown.change(charter, 'one');
-    charter.packs['extra'] = 'two';
-    await choose('tactic');
-    expect(wasSeen()).toBe(false);
-  });
-
-  it.each(['first', 'last'])('while a list that starts over and what is around it come in, the facts %s', async (when) => {
-    const { charter, named, press, letAllThrough, expectTogether, wasSeen } = await open(shown);
-    shown.change(charter, 'two');
-    await press(named('Load more')[0]);
-    const { factsPath } = shown;
-    if (when === 'last') charter.slow = (path) => path === factsPath;
-    await press(named('Read the list again')[0]);
-    await letAllThrough(factsPath);
-    expectTogether('two', shown.rows('two', 3));
-    expect(wasSeen()).toBe(false);
-  });
-
   it('when facts that could not be read come later', async () => {
     const charter = new Charter();
     charter.failure = (path) => (path === shown.factsPath ? DOWN : undefined);
@@ -632,6 +678,20 @@ describe('A write to an activation', () => {
     expect(await choose('tactic')).toEqual([OF_ACTIVATION.narrowed('tactic')]);
     expect(ticked()).toEqual([true, true]);
     expect(header()).toContain('revision-one');
+    expect((await press(named('Save packs')[0])).filter((asked) => asked.startsWith('PUT'))).toEqual([`PUT ${ACTIVATION} "one"`]);
+  });
+
+  it('keeps the packs chosen and names the revision that was shown, after a change and a list that started over', async () => {
+    const { charter, settle, named, press, note } = await open(OF_ACTIVATION);
+    charter.stored = ['extra'];
+    charter.activation = 'two';
+    const ticked = tick();
+    await settle();
+    await press(named('Load more')[0]);
+    await press(named('Read the list again')[0]);
+    expect(ticked()).toEqual([true, true]);
+    expect(el.textContent).not.toContain('your choice starts again');
+    expect(note()).toBe(OF_ACTIVATION.note);
     expect((await press(named('Save packs')[0])).filter((asked) => asked.startsWith('PUT'))).toEqual([`PUT ${ACTIVATION} "one"`]);
   });
 

@@ -1,4 +1,4 @@
-import { Directive, input, output, signal } from '@angular/core';
+import { Directive, ElementRef, inject, input, output, signal } from '@angular/core';
 
 /**
  * A button that can be unavailable without losing the focus, which a browser
@@ -27,6 +27,19 @@ export class HoldFocus {
   readonly pressed = output<void>();
 
   protected readonly held = signal(false);
+  /** The button itself. */
+  readonly element = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
+
+  /** Gives the button the focus, also while it is unavailable: a disabled one would not take it. */
+  hold(): void {
+    const { disabled } = this.element;
+    this.element.disabled = false;
+    this.held.set(true);
+    this.element.focus();
+    if (this.element.ownerDocument.activeElement === this.element) return;
+    this.held.set(false);
+    this.element.disabled = disabled;
+  }
 
   /** Whether the mouse button, finger or pen last went down while the button was unavailable. */
   private tooEarly = false;
