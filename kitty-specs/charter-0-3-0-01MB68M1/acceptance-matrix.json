@@ -56,13 +56,13 @@
     },
     {
       "criterion_id": "FR-006",
-      "description": "Verify FR-006 is satisfied",
-      "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "description": "README names the versions tried, and its steps end with registered packs",
+      "proof_type": "manual",
+      "evidence": "kitty-specs/charter-0-3-0-01MB68M1/research/charter-0-3-0.md",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T15:15:14.690255+00:00",
+      "notes": "Run from an empty directory with the released Charter 0.3.0"
     },
     {
       "criterion_id": "FR-007",
