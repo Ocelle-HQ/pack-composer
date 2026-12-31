@@ -46,6 +46,10 @@ Rules the code keeps:
 - **Every view has five states**: loading, ready, empty, refused, unavailable. Reading the same thing again (after a
   write, or "Read again") keeps the previous answer on screen, marked as refreshing, until the new one is in; a read
   for something else starts from loading. An answer that cannot be read (cut off, not JSON) is unavailable, not empty.
+- **Pack text is untrusted.** It is shown as sanitised Markdown. No `class` written in it reaches the page, so it cannot
+  use the application's styles; only the renderer's own classes do. No image is loaded: a Markdown image's
+  description stands in its place as text, and an image written as raw HTML is dropped. A task says "Done:" or
+  "Not done:" before its text.
 - **Words are Charter's.** States, reasons, codes and details are shown as Charter answers them. Colour is a display
   choice; an unknown word is neutral. A write shows Charter's `Retry-After` when Charter refuses the request itself
   (a job refused after acceptance carries none) and the value is whole seconds or an HTTP date; the page never acts
