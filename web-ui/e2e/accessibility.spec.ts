@@ -82,8 +82,8 @@ const PAGES: Record<string, PageCheck> = {
     heading: 'Activations',
     ready: (page) => [link(page, 'my-project')],
   },
-  'activations/new': {
-    url: '/activations/new',
+  'activations/-/new': {
+    url: '/activations/-/new',
     heading: 'New activation',
     // The button is disabled until a pack is chosen, and axe does not judge disabled controls.
     first: (page) => packBox(page, 'foundation').check(),
@@ -329,7 +329,7 @@ test('no accessibility error with a refused write on an activation', async ({ pa
 });
 
 test('no accessibility error with a refused create of an activation', async ({ page }) => {
-  await page.goto(PAGES['activations/new'].url);
+  await page.goto(PAGES['activations/-/new'].url);
   await page.getByRole('textbox', { name: /^Id/ }).fill(FIXTURES.activation.activationId);
   await packBox(page, 'foundation').check();
   await button(page, 'Create activation').click();
