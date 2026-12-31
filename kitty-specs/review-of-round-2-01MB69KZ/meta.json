@@ -1,0 +1,16 @@
+{
+  "created_at": "2026-12-31T14:56:14.255867+00:00",
+  "flattened": false,
+  "friendly_name": "The review of the ten open changes",
+  "mid8": "01MB69KZ",
+  "mission_id": "01MB69KZJ2RWF8R7XSWXCBE02D",
+  "mission_number": null,
+  "mission_slug": "review-of-round-2-01MB69KZ",
+  "mission_type": "software-dev",
+  "purpose_context": "The maintainer reviewed the ten open changes and found places where two of them follow different rules or say the same thing twice, a table that loses its meaning on narrow pages, and tests that repeat each other. This mission settles each point in the change it belongs to.",
+  "purpose_tldr": "The ten open changes follow one rule each for reading again, for the focus and for the revision of a list, as the maintainer's review asked.",
+  "slug": "review-of-round-2-01MB69KZ",
+  "target_branch": "claude/mission-round-2",
+  "topology": "single_branch",
+  "topology_source": "explicit"
+}
