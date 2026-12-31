@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { ToneBadge, type Tone } from '../ui/tone-badge';
 import { ConnectionState } from '../features/charter/state/connection.state';
+import { UnsavedDraft } from '../features/charter/state/unsaved-draft';
 import { ThemeSelector } from './theme-selector';
 
 const NAV_LINK =
@@ -32,7 +33,14 @@ const NAV_LINK =
           <a routerLink="/" routerLinkActive="bg-muted text-foreground" [routerLinkActiveOptions]="{ exact: true }" [class]="navLink">Connection</a>
           <a routerLink="/packs" routerLinkActive="bg-muted text-foreground" [class]="navLink">Offering</a>
           <a routerLink="/activations" routerLinkActive="bg-muted text-foreground" [class]="navLink">Activations</a>
-          <a routerLink="/drafts" routerLinkActive="bg-muted text-foreground" [class]="navLink">Drafts</a>
+          <a routerLink="/drafts" routerLinkActive="bg-muted text-foreground" class="relative" [class]="navLink">
+            Drafts
+            @if (unsavedDraft()) {
+              <!-- A border, because forced colours take a background away. It takes no room in the bar. -->
+              <span aria-hidden="true" class="absolute top-1 right-px size-0 rounded-full border-[3px] border-current"></span>
+              <span class="sr-only">(unsaved changes)</span>
+            }
+          </a>
           <a routerLink="/register" routerLinkActive="bg-muted text-foreground" [class]="navLink">Register</a>
         </nav>
 
@@ -51,6 +59,7 @@ const NAV_LINK =
 export class AppShell {
   private readonly connection = inject(ConnectionState);
   protected readonly navLink = NAV_LINK;
+  protected readonly unsavedDraft = inject(UnsavedDraft).any.asReadonly();
 
   protected readonly statusLabel = computed(() => {
     const s = this.connection.summary();
