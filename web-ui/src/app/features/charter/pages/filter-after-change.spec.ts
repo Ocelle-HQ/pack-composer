@@ -452,12 +452,64 @@ describe.each(PAGES)('When the list of $of starts over', (shown) => {
     expect(note()).toBe(shown.note);
   });
 
+  it('the note stays after another filter', async () => {
+    const { named, press, choose, note } = await stopped();
+    await press(named('Read the list again')[0]);
+    await choose('tactic');
+    expect(note()).toBe(shown.note);
+  });
+
   it('the note does not come along to another one', async () => {
     const { named, press, show, note, wasSeen } = await stopped();
     await press(named('Read the list again')[0]);
     expect(wasSeen()).toBe(true);
     await show(shown === OF_PACK ? 'extra' : 'other-project');
     expect(note()).toBe('');
+  });
+});
+
+describe('The note after the list of an activation started over', () => {
+  /** The button at the top of the page, which reads everything again. */
+  const top = () => Array.from(el.querySelectorAll('header button')).find((b) => b.textContent?.trim() === 'Read again') as HTMLButtonElement;
+
+  async function startedOver() {
+    const view = await open(OF_ACTIVATION);
+    view.charter.activation = 'two';
+    await view.press(view.named('Load more')[0]);
+    await view.press(view.named('Read the list again')[0]);
+    expect(view.note()).toBe(OF_ACTIVATION.note);
+    return view;
+  }
+
+  it('goes after "Read again" at the top, once that is answered', async () => {
+    const { charter, press, note, letAllThrough, expectTogether } = await startedOver();
+    charter.slow = (path) => path === ACTIVATION;
+    await press(top());
+    expect(note()).toBe(OF_ACTIVATION.note);
+    await letAllThrough(ACTIVATION);
+    expectTogether('two', OF_ACTIVATION.rows('two', 3));
+  });
+
+  it('goes after a change that the person makes, once the page is read again', async () => {
+    const { charter, press, named, settle, note, letAllThrough, expectTogether } = await startedOver();
+    el.querySelectorAll<HTMLInputElement>('app-pack-chooser input')[1].click();
+    await settle();
+    charter.slow = (path) => path === ACTIVATION;
+    await press(named('Save packs')[0]);
+    expect(note()).toBe(OF_ACTIVATION.note);
+    await letAllThrough(ACTIVATION);
+    expectTogether('written', OF_ACTIVATION.rows('written', 3));
+  });
+
+  it('stays when what was asked for before is answered after', async () => {
+    const { charter, press, named, note, letAllThrough } = await open(OF_ACTIVATION);
+    charter.slow = (path) => path === `${PACK}/presets`;
+    await press(top());
+    charter.activation = 'two';
+    await press(named('Load more')[0]);
+    await press(named('Read the list again')[0]);
+    await letAllThrough(`${PACK}/presets`);
+    expect(note()).toBe(OF_ACTIVATION.note);
   });
 });
 
@@ -589,6 +641,21 @@ describe('A note on a pack', () => {
     await letAllThrough(PACK);
     expect(note()).toBe('');
     expect(wasSeen()).toBe(false);
+  });
+});
+
+describe('When a pack is replaced and put back while it is read again', () => {
+  it('the note stays, because the list came in between', async () => {
+    const { charter, pressNote, letThrough, ids, header, note } = await filtered(OF_PACK);
+    charter.slow = (path) => path === PACK;
+    await pressNote();
+    charter.packs['foundation'] = 'one';
+    await letThrough(PACK);
+    charter.slow = () => false;
+    while (charter.waits(PACK)) await letThrough(PACK);
+    expect(ids()).toEqual(OF_PACK.rows('two', 2));
+    expect(header()).toContain(OF_PACK.facts('one'));
+    expect(note()).toBe(OF_PACK.note);
   });
 });
 

@@ -400,10 +400,7 @@ test('Delete has the focus again while Charter is asked, and after a refusal', a
 });
 
 test('Create activation keeps the focus', async ({ page }) => {
-  // By the link that leads there: its address is another one on some branches.
-  await page.goto('/activations');
-  const there = await page.locator('main a[href$="/new"]').first().getAttribute('href');
-  await open(page, there!, 'app-new-activation-page');
+  await open(page, '/activations/-/new', 'app-new-activation-page');
   await page.getByRole('checkbox', { name: /^foundation / }).check();
   const create = button(page, 'Create activation');
   // A button that is still disabled does not take the focus.

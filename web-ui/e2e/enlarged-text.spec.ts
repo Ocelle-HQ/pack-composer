@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 /** Text at 200% on a narrow window: what does not fit side by side stands below each other (WCAG 2.2, 1.4.10). */
 
-const NEW = '/activations/new';
+const NEW = '/activations/-/new';
 const PAGES = [
   '/',
   '/packs',
@@ -19,14 +19,7 @@ const WIDTHS = [320, 360, 390, 480, 560, 640, 768, 1024, 1280];
 const LONG = 'a_name_of_forty_characters_without_space';
 
 async function open(page: Page, url: string): Promise<void> {
-  // By its link, because open work moves the address of this page.
-  if (url === NEW) {
-    await page.goto('/activations');
-    await page.getByRole('link', { name: 'New activation' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'New activation' })).toBeVisible();
-  } else {
-    await page.goto(url);
-  }
+  await page.goto(url);
   await expect(page.locator('h1')).toBeVisible();
   await expect(page.locator('main app-loading-indicator')).toHaveCount(0);
   await page.addStyleTag({ content: '* { transition: none !important; }' });

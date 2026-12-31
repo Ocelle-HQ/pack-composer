@@ -190,6 +190,8 @@ describe('The list of a pack that was replaced', () => {
     expect(below().textContent).toContain('Reading Charter again…');
     expect(below().textContent).not.toContain(CHANGED);
     expect(labels()).toEqual([AGAIN]);
+    // A press does nothing now, and the button says so.
+    expect(document.activeElement?.getAttribute('aria-disabled')).toBe('true');
     await letThrough(ANEW);
     expect(ids()).toEqual(rows('one', 2));
     expect(around()).toEqual(all('one'));
@@ -219,6 +221,17 @@ describe('The list of a pack that was replaced', () => {
     expect(times(CHANGED)).toBe(2);
     await press();
     expect(ids()).toEqual(rows('four', 6));
+  });
+
+  it('is not mixed when the pack is replaced and put back around the first page', async () => {
+    const { charter, press, choose, expectStopped } = await open();
+    charter.revisions['foundation'] = 'two';
+    charter.after = (path) => {
+      if (path === `${FIRST}?kind=tactic`) charter.revisions['foundation'] = 'one';
+    };
+    await choose('tactic');
+    await press();
+    expectStopped(rows('two', 2));
   });
 
   it('is not mixed when the pack is replaced between two parts of a list that is read again', async () => {
@@ -343,17 +356,6 @@ describe('The list of a pack that did not change', () => {
     charter.after = (path) => {
       if (path === from(2)) charter.revisions['extra'] = 'three';
     };
-    await press();
-    expectWentOn(rows('one', 4));
-  });
-
-  it('goes on when another pack changed before and after its first page, because its revision was the same both times', async () => {
-    const { charter, press, choose, expectWentOn } = await open();
-    charter.revisions['extra'] = 'two';
-    charter.after = (path) => {
-      if (path === `${FIRST}?kind=tactic`) charter.revisions['extra'] = 'three';
-    };
-    await choose('tactic');
     await press();
     expectWentOn(rows('one', 4));
   });

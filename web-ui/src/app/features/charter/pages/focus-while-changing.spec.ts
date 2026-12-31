@@ -94,7 +94,7 @@ describe('The focus while an activation is changed', () => {
       providers: [
         provideRouter(
           [
-            { path: 'activations/new', component: NewActivationPage },
+            { path: 'activations/-/new', component: NewActivationPage },
             { path: 'activations/:activationId', component: ActivationPage },
           ],
           withComponentInputBinding(),
@@ -134,7 +134,7 @@ describe('The focus while an activation is changed', () => {
     { name: 'Reactivate directive b', before: () => void (excluded = ['b']), write: 'reactivateArtifact' },
     { name: 'Apply starter', ready: () => openTab('Presets'), write: 'applyPreset' },
     { name: 'Save packs', ready: () => choose('Packs'), write: 'replaceActivation' },
-    { name: 'Create activation', url: '/activations/new', ready: () => choose(), write: 'createActivation' },
+    { name: 'Create activation', url: '/activations/-/new', ready: () => choose(), write: 'createActivation' },
   ];
   /** Ticks the second pack. */
   async function choose(tab?: string): Promise<void> {
@@ -159,17 +159,17 @@ describe('The focus while an activation is changed', () => {
         await settle();
         expect(sent).toEqual([write]);
       });
-    });
-  }
 
-  for (const [how, result] of [['refused', LOCKED], ['not answered', NO_ANSWER]] as const) {
-    it(`is on a button that is there to press again when the change is ${how}`, async () => {
-      await open('/activations/one');
-      await press(button('Exclude directive b'));
-      await answer(result);
-      expect(focused()).toBe('Exclude directive b');
-      expect(says(button('Exclude directive b'))).toEqual(FREE);
-      expect(path).toEqual(['Exclude directive b']);
+      // The buttons in the list are told by one input, so one of them is enough.
+      if (/^(Select|Unselect|Reactivate) /.test(name)) return;
+      for (const [how, result] of [['refused', LOCKED], ['not answered', NO_ANSWER]] as const) {
+        it(`is there to press again when the change is ${how}`, async () => {
+          await answer(result);
+          expect(focused()).toBe(name);
+          expect(says(button(name))).toEqual(FREE);
+          expect(path.filter((n) => n === name)).toHaveLength(1);
+        });
+      }
     });
   }
 
