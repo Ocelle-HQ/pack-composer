@@ -38,25 +38,28 @@ No violations.
 |---|---|---|
 | "Read the list again" | the list, then everything around it | the list |
 | Rest of the page older | read by itself; an unsaved choice of packs starts again when the stored packs changed | the note says so and offers "Read again" |
-| `pagedList` | `startedOver`, a flag `startingOver`, and two ways to read again: `retry()` and `reload()` | one, `reload()` |
+| When the note comes | when the list and the facts differ | also whenever a list started over, until the rest is read again |
+| `pagedList` | `startedOver` after the rows are in, a flag `startingOver`, and two ways to read again: `retry()` and `reload()` | `startedOver` at the press, no flag, one way to read again: `reload()` |
 
 Why this way round: the page reads nothing it was not asked for, and the person decides when their choice starts again. The price is one more press. It is paid on the page of a pack too, where nothing unsaved can be lost, because two rules for one button would be worse. The stale notice of 91 goes when the activation is read again, so now with that second press.
 
-Not chosen: read everything but the stored document. The document is what a write names, so the note would be needed all the same.
+The comparison of list and facts is not enough here. It sees the counts and the stored document of an activation, or the facts of a pack. When one of these could not be read, or was read again by itself, it would say nothing, or take a true note away, while the presets or the reports are still old. So a list that started over is itself the reason for the note. That covers every case in which the rest was read by itself until now.
+
+Not chosen: remember which revision the rest of the page is of, and compare each new list with it. It would spare the note when Charter gave up the list for another reason than a change, for more bookkeeping in both states. Not chosen either: read everything but the stored document. The document is what a write names, so the note would be needed all the same.
 
 88 keeps its behaviour, because the note is not there before 93.
 
 ### Which revision a list is of (89, 93)
 
-`PackState` gets one helper for the first page of a list. The revision is known when the pack was read with the fingerprint of the page, or when the same revision was there before and after the page. Otherwise it is not known. The check of later pages and the comparison with the facts both ask it. What stays apart, because each is another fact: the latest read of the pack, the pack that was shown when the page was asked for, and the comparison itself.
+`PackState` gets one helper for the first page of a list. The revision is known when the pack was read with the fingerprint of the page, or when the same revision was there before and after the page. Without any fingerprint the read at once is trusted, as now. Otherwise it is not known. The check of later pages and the comparison with the facts both ask it. What stays apart, because each is another fact: the latest read of the pack, the pack that was shown when the page was asked for, and the comparison itself.
 
 The pack is asked about at once, because later its fingerprint would have moved on. With no fingerprint and no known order nothing is asked and nothing is said. If the helper turns out no simpler than the two rules, the two stay, and the reason goes into the record.
 
 ### The focus (71, 93, 90)
 
-One helper beside `focusPart`: it remembers what has the focus inside an element, and after the drawing calls back unless somebody chose another place. The phase of the drawing is an argument, because a row must act before the section around it. `focusPart` takes role, name and tabindex away again when the focus leaves.
+One helper beside `focusPart`: it remembers what has the focus inside an element, and after the drawing calls back unless somebody chose another place. The phase of the drawing is an argument, because a row must act before the section around it. The callback is told whether the focus was lost: only the button below a list acts also when it was not. `focusPart` takes role, name and tabindex away again when the focus leaves.
 
-`HoldFocus.hold()` takes the focus for a button whose row moved. It enables the button itself, because Angular would do so only at the next drawing, and undoes that when the browser did not give it the focus.
+`HoldFocus.hold()` takes the focus for a button whose row moved. It enables the button itself, because Angular would do so only at the next drawing, and puts back what was there when the browser did not give it the focus.
 
 ### Points by link
 

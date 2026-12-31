@@ -31,10 +31,10 @@ A person ticks another pack for an activation and does not save yet. They look a
 **Acceptance Scenarios**:
 
 1. **Given** an unsaved choice of packs and a list that has to start over, **When** "Read the list again" is pressed, **Then** only the list is asked for, the choice is kept, and the note is there.
-2. **Given** the same, **When** the person saves the choice, **Then** the change names the revision they were shown, so that Charter refuses it and the page says so.
+2. **Given** the same after the stored activation changed, **When** the person saves the choice, **Then** the change names the revision they were shown, so that Charter refuses it and the page says so.
 3. **Given** the note, **When** its "Read again" is pressed, **Then** everything is of one revision, the note is gone and the focus is on the list.
 4. **Given** a pack that was replaced, **When** its list starts over, **Then** the same: only the list is asked for, and the note is there.
-5. **Given** a list that started over and nothing changed around it, **When** it is in, **Then** no note is there.
+5. **Given** a list that started over, **When** the rest of the page has been read again, **Then** no note is there. Until then it stays, also when the list and the facts agree: other parts, such as the presets, can still be older.
 
 ### User Story 2 - A table stays a table (Priority: P1)
 
@@ -73,6 +73,8 @@ A person has loaded several pages of a pack's list. When it is read again, as ma
 ### Edge Cases
 
 - The change comes between the refusal and the press, or between the new list and the reading of the rest: the note says so in each case.
+- A part of the page that the list is compared with could not be read, or was read again by itself: after a list started over the note is there all the same.
+- Charter did not continue the list for another reason than a change: the note is there too. It says "may", and the page cannot tell.
 - The list starts over and cannot be read: the page says why, and nothing around it is read.
 - Charter gives smaller pages than it was asked for, which its contract allows: rows of two revisions are still never mixed.
 - No fingerprint comes with the answers and it is not known which was read first: nothing is asked and nothing is said, as before.
