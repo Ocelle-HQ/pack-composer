@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { ownFonts } from './own-fonts';
+
 /** Text at 200% on a narrow window: what does not fit side by side stands below each other (WCAG 2.2, 1.4.10). */
 
 const NEW = '/activations/-/new';
@@ -23,6 +25,7 @@ async function open(page: Page, url: string): Promise<void> {
   await expect(page.locator('h1')).toBeVisible();
   await expect(page.locator('main app-loading-indicator')).toHaveCount(0);
   await page.addStyleTag({ content: '* { transition: none !important; }' });
+  await ownFonts(page);
 }
 
 const enlarge = (page: Page, percent: number) =>
