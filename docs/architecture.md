@@ -192,10 +192,10 @@ A person reads something again with "Read again" or a button in a section; the p
   it: on an activation by the revision and governance fingerprint that come with both, also with the revision of the
   stored document, which a write names; on a pack by the fingerprint of all packs, and by reading the pack once when
   that differs or is missing. When they differ, when it cannot be found out, or when the list had to start over, a note
-  between filter and list says that they may not match, and its button reads the whole page again. The page does not do so by itself: a choice not yet saved
-  could be lost, or a write could name a document that the person has not seen. The note stays while something cannot be
-  read. Only when a pack's fingerprint is missing, and its facts were not there before the list was asked for, nothing
-  is asked and nothing is said.
+  between filter and list says that they may not match, and its button reads the whole page again. The page does not do
+  so by itself: a choice not yet saved could be lost, or a write could name a document that the person has not seen. The
+  note stays while something cannot be read. Only when a pack's fingerprint is missing, and its facts were not there
+  before the list was asked for, nothing is asked and nothing is said.
 - **A refusal is not the end.** A refused section can be read again from where it stands, as an unavailable one can.
 - **The facts at the top of an activation say why they are missing.** Its revision, governance fingerprint and counts
   are one read. When it fails, the reason stands there, with a button for that read alone. When the activation could not
