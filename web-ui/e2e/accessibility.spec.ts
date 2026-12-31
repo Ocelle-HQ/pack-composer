@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import axe, { type AxeResults } from 'axe-core';
 
 import { CHARTER_ROUTES } from '../src/app/features/charter/charter.routes';
-import { FIXTURES } from '../src/app/features/charter/testing';
+import { FIXTURES, teamRules } from '../src/app/features/charter/testing';
 
 /** What must be on screen before a judgement: data from the section's own answer, and its controls. */
 type Ready<Scope> = (scope: Scope) => Locator[];
@@ -125,6 +125,11 @@ const PAGES: Record<string, PageCheck> = {
       text(page, 'Keep boundaries.'),
       text(page, FIXTURES.effective.governanceFingerprint),
     ],
+  },
+  drafts: {
+    url: '/drafts',
+    heading: 'Drafts',
+    ready: (page) => [page.getByLabel('Pack archive (.tar.gz)', { exact: true })],
   },
   register: {
     url: '/register',
@@ -311,6 +316,37 @@ test('no accessibility error in the notice that a registration replaces a held p
     button(panel, 'Replace held pack'),
   ]);
 
+  expect(await scan(page)).toEqual([]);
+});
+
+/** Hands the drafts page an archive, through the page: Playwright's own file upload needs Node's types. */
+async function openDraft(page: Page, archive: Blob): Promise<void> {
+  await page.goto(PAGES['drafts'].url);
+  const bytes = Array.from(new Uint8Array(await archive.arrayBuffer()));
+  await page.getByLabel('Pack archive (.tar.gz)', { exact: true }).evaluate((input: HTMLInputElement, content) => {
+    const chosen = new DataTransfer();
+    chosen.items.add(new File([new Uint8Array(content)], 'team-rules.tar.gz'));
+    input.files = chosen.files;
+    input.dispatchEvent(new Event('change'));
+  }, bytes);
+}
+
+test('no accessibility error in a draft, changed and saved', async ({ page }) => {
+  await openDraft(page, new Blob([await teamRules()]));
+  const field = page.getByRole('textbox', { name: /pack\.yaml/ });
+  await field.fill('name: other');
+  await button(page, 'Save as a file').click();
+  await expectReady(page, [field, button(page, 'I have the file'), button(page, 'Hide this')]);
+  expect(await scan(page)).toEqual([]);
+  // Here the list of files gives way to a selection field.
+  await page.setViewportSize({ width: 320, height: 720 });
+  await expectReady(page, [page.getByRole('combobox', { name: 'File', exact: true }), button(page, 'Show')]);
+  expect(await scan(page)).toEqual([]);
+});
+
+test('no accessibility error with an archive that is not opened', async ({ page }) => {
+  await openDraft(page, new Blob(['no archive']));
+  await expectReady(page, [page.getByRole('group', { name: 'team-rules.tar.gz was not opened' })]);
   expect(await scan(page)).toEqual([]);
 });
 
