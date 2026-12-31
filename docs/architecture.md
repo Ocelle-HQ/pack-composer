@@ -37,7 +37,7 @@ flowchart TB
 | `features/charter/organisms/` | Domain organisms: the offering table, artefact body, effective table, problem view, reports. Inputs in, outputs out, no injected services | `ui/`; types only (never values) from `data-access/` and `state/` |
 | `features/charter/pages/` | Pages: read route parameters, connect organisms to feature state | organisms, state |
 | `features/charter/testing/` | A fixture adapter of the port, for tests and for work without a running Charter; `src/main.fixture.ts` starts the app with it, and production code never imports it | the port |
-| `layout/` | The shell: navigation, theme, connection status | state (connection only) |
+| `layout/` | The shell: navigation, theme, connection status, the mark of an unsaved draft | state (the connection, and whether a draft has unsaved changes) |
 
 Rules the code keeps:
 
@@ -120,7 +120,8 @@ Rules the code keeps:
 - **A draft is saved by the person's word.** A page can hand the browser a file, not see whether it was kept: a cancelled
   dialog looks like a saved file. So what was handed over still counts as unsaved, and the browser asks before the tab
   closes, until the person says that they have the file. That counts for what was in it, not for later changes. The
-  browser's own save dialog as an interface would tell, but only some browsers have it.
+  browser's own save dialog as an interface would tell, but only some browsers have it. While a draft has unsaved
+  changes, the link "Drafts" in the top bar has a mark, on every page.
 - **The limits on a draft's archive are the page's own.** It opens up to 32 MiB, 10,000 entries, paths of 4,096
   characters and plain names, and no links, devices or doubled names, to protect the browser and to write back what it
   read. It does not say what Charter would accept, and has no list of Charter's kinds: files are grouped by folder.

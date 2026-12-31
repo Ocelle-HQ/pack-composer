@@ -18,6 +18,7 @@ import {
 } from '../draft/draft-files';
 import type { ArchiveProblem } from '../draft/tar';
 import { clock } from '../draft/clock';
+import { UnsavedDraft } from './unsaved-draft';
 
 /** Goes with a navigation to the first page of the drafts, to discard the draft on arrival. */
 export const DISCARD = 'discard the draft';
@@ -72,6 +73,7 @@ const MAX_TEXT = 1024 * 1024;
 @Injectable()
 export class DraftState {
   private readonly tab = inject(BrowserTab);
+  private readonly mark = inject(UnsavedDraft);
   private readonly held = signal<Draft | null>(null);
   /** Counts drafts, so that nothing of one, be it work begun or an undo, lands in another. */
   readonly nth = signal(0);
@@ -109,6 +111,7 @@ export class DraftState {
   private readonly hasUnsaved = computed(() => this.unsaved() > 0);
 
   constructor() {
+    effect(() => this.mark.any.set(this.hasUnsaved()));
     effect((onCleanup) => {
       if (this.hasUnsaved()) onCleanup(this.tab.askBeforeClosing());
     });
