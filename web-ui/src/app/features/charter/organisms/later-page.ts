@@ -20,7 +20,7 @@ import { focusPart, handFocusOn } from './focus-part';
     @let v = view();
     @if (v && v.status !== 'loading') {
       <!-- That page was never read, so the button of a refusal does not say "again". -->
-      <app-charter-view-frame [view]="v" readAgainLabel="Load more" (retry)="more.emit()" />
+      <app-charter-view-frame [view]="v" readAgainLabel="Load more" [oneAtATime]="true" (retry)="more.emit()" />
     } @else if (v || hasMore()) {
       <div class="flex items-center gap-3">
         <!-- Not disabled while the page is read, because it would lose the focus. A press does nothing then. -->
