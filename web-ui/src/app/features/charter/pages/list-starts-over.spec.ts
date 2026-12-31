@@ -195,7 +195,6 @@ describe.each(PAGES)('A list that Charter does not continue: the artefacts of $o
 });
 
 describe('What the page of an activation says around such a list', () => {
-  const header = () => el.querySelector('header')!.textContent;
   const documents = (port: ChangingCharter) => port.calls.filter((c) => c.method === 'activation').length;
 
   async function refusedPlace() {
