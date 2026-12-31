@@ -1,0 +1,20 @@
+diff --git a/web-ui/e2e/top-bar.spec.ts b/web-ui/e2e/top-bar.spec.ts
+index 53f88027..639ca7ae 100644
+--- a/web-ui/e2e/top-bar.spec.ts
++++ b/web-ui/e2e/top-bar.spec.ts
+@@ -21,6 +21,7 @@ const ITEMS = [
+   'Connection',
+   'Offering',
+   'Activations',
++  'Drafts',
+   'Register',
+   'status',
+   'theme',
+@@ -76,6 +77,7 @@ for (const [url, heading] of [
+   ['/', 'Connection'],
+   ['/packs', 'Offering'],
+   ['/activations', 'Activations'],
++  ['/drafts', 'Drafts'],
+   ['/register', 'Register packs'],
+ ]) {
+   test(`${heading} does not scroll sideways on a narrow window`, async ({ page }) => {
