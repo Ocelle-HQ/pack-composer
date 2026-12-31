@@ -17,7 +17,9 @@ import { toneOf } from './tones';
   host: { class: 'border-primary bg-card block rounded-lg border-2 p-4' },
   template: `
     @let node = relations().node;
-    <p class="text-muted-foreground flex items-center gap-1.5 font-mono text-xs">
+    <p
+      class="text-muted-foreground flex items-center gap-1.5 font-mono text-xs [overflow-wrap:anywhere]"
+    >
       <app-kind-icon [kind]="node.kind" />{{ node.kind }}
     </p>
     &ngsp;
@@ -80,7 +82,7 @@ import { toneOf } from './tones';
         hlmBtn
         variant="outline"
         size="sm"
-        class="mt-3 w-full"
+        class="mt-3 h-auto min-h-7 w-full py-0.5 text-center whitespace-normal"
         [routerLink]="['/activations', activationId(), page.kind, page.artifactId]"
         >{{ page.step ? 'Open its mission type' : 'Open artefact' }}</a
       >

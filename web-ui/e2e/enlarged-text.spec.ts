@@ -173,6 +173,29 @@ test('at the normal text size "Dismiss" stays beside what was done', async ({ pa
   expect(dismiss.y).toBeLessThan(heading.y + heading.height);
 });
 
+test('with text at 200% the words on the card of a node stay inside it', async ({ page }) => {
+  for (const node of ['action:software-dev/implement', 'agent_profile:generic-agent']) {
+    await open(page, `/activations/my-project/relations?node=${node}`);
+    await enlarge(page, 200);
+    await page.setViewportSize({ width: 320, height: 800 });
+    const outside = await page.locator('app-node-card').evaluate((card) => {
+      const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+      const found: string[] = [];
+      while (walker.nextNode()) {
+        const text = walker.currentNode as Text;
+        if (!text.data.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        const words = range.getBoundingClientRect();
+        const box = text.parentElement!.closest('a, app-node-card')!.getBoundingClientRect();
+        if (words.left < box.left || words.right > box.right) found.push(text.data.trim());
+      }
+      return found;
+    });
+    expect(outside, node).toEqual([]);
+  }
+});
+
 test('with text at 200% the buttons in the head of an activation stay inside its margin', async ({ page }) => {
   await open(page, '/activations/my-project');
   await enlarge(page, 200);

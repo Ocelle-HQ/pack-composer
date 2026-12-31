@@ -192,7 +192,8 @@ A person reads something again with "Read again" or a button in a section; the p
   Another filter, pack or activation starts with the first page.
 - **The focus is not lost.** When the answer takes away what had it, such as the button that asked, it goes to the
   section, or to the button that asks again now. The page does not scroll, and focus that is elsewhere is left alone.
-  A section that has the focus is a group with a name for screen readers, only for that time.
+  A section that has the focus is a group with a name for screen readers, only for that time. On the page of relations
+  the focus goes to the page's heading instead, and the page scrolls as far as the heading needs to be seen.
 - **The next page of a list is asked for in place.** Below the list stands one button. It stays while the page is read,
   keeps the focus and says that it is unavailable, because a press does nothing then. The reason stays too when the page
   could not be read before. When rows come, focus that was on the button goes to the first of them.
