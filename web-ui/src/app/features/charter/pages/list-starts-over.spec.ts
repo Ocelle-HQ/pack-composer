@@ -53,7 +53,7 @@ class ChangingCharter extends FixtureCharterPort {
 
   override packArtifacts(...args: Parameters<FixtureCharterPort['packArtifacts']>) {
     void super.packArtifacts(...args);
-    return this.list(args[2], undefined, (ids, page) => ({ items: ids.map((id) => ({ kind: 'directive', id })), page }));
+    return this.list(args[2], args[3], (ids, page) => ({ items: ids.map((id) => ({ kind: 'directive', id })), page }));
   }
 
   override effectiveArtifacts(...args: Parameters<FixtureCharterPort['effectiveArtifacts']>) {
@@ -165,7 +165,6 @@ describe.each(PAGES)('A list that Charter does not continue: the artefacts of $o
     expect(labels()).toEqual([AGAIN]);
     expect(document.activeElement).toBe(button);
     await answerNext();
-    if (read === 'packArtifacts') await answerNext();
     expect(document.activeElement?.textContent).toBe('R2_3');
   });
 
