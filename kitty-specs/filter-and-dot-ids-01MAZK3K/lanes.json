@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "mission_slug": "filter-and-dot-ids-01MAZK3K",
+  "mission_id": "01MAZK3K39J4FJ327V9YRTJJ3W",
+  "mission_branch": "claude/mission-filter-and-dot-ids",
+  "target_branch": "claude/mission-filter-and-dot-ids",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "docs/architecture.md",
+        "host/src/server.mjs",
+        "host/test/page-addresses.test.mjs",
+        "web-ui/src/app/features/charter/pages/activation.page.ts",
+        "web-ui/src/app/features/charter/pages/state-filter.spec.ts",
+        "web-ui/src/app/features/charter/state/activation.state.ts"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-29T00:34:24.590753+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "9c33bffefd9e18bbfb5494ffb0d296d8d9d024c8"
+}

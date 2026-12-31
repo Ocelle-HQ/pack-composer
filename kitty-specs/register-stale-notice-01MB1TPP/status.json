@@ -1,0 +1,54 @@
+{
+  "event_count": 7,
+  "last_event_id": "01MB1W3AMNX7DFSF828XDJ0N03",
+  "materialized_at": "2026-12-29T21:42:58.965456+00:00",
+  "mission_number": "3",
+  "mission_slug": "register-stale-notice-01MB1TPP",
+  "mission_type": "software-dev",
+  "schema_version": 2,
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 1,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "reviewer-renata",
+      "agent_profile_version": "1.0",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB1W3AMNX7DFSF828XDJ0N03",
+      "last_transition_at": "2026-12-29T21:42:58.965456+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Red first on the unfixed code: 14 of 99 failed in registration.spec.ts, all assertion failures, e.g. expected 'Charter's copy of this pack changed …' to be 'Nothing was registered, because what …'. With only the first sentence changed, 10 still failed: these prove the fault, the other 4 pin the new sentence. With the fix: web 187 of 187, host 20 of 20, build without warnings. Not done here: browser and axe.",
+        "Approved. Repeated on 43a261a: red first, the old product code under the new tests gives 14 failed and 85 passed of 99, on the words of the notice; with the change, web UI 187 of 187, host 20 of 20, build without warnings. 18 mutations, all killed. Extra probes of an unreadable pack alone, a second press and a second failure found no untrue notice and no lost focus. Also read 99794a1, which changes only the paragraph in docs/architecture.md: true and clearer. Not checked: axe, real browser, screen reader, a clean npm ci."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "kitty-specs/register-stale-notice-01MB1TPP/tasks/WP01-notice-asks-only-for-what-is-not-done/review-cycle-1.md",
+        "reference": "review-cycle://register-stale-notice-01MB1TPP/WP01-notice-asks-only-for-what-is-not-done/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 2537,
+      "shell_pid_created_at": "1798579585.42",
+      "subtasks": {
+        "T001": "done",
+        "T002": "done",
+        "T003": "done",
+        "T004": "done"
+      }
+    }
+  }
+}

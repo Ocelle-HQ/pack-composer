@@ -42,6 +42,34 @@ jobs:
       - name: Unit tests
         run: npm test -- --watch=false
 
+  accessibility:
+    name: Web UI (accessibility checks)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web-ui
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web-ui/package-lock.json
+          registry-url: https://npm.pkg.github.com
+          scope: '@open-kitty'
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install the browser
+        run: npx --no-install playwright install --with-deps --only-shell chromium
+
+      - name: Accessibility checks
+        run: npm run test:a11y
+
   host:
     name: Host (unit tests)
     runs-on: ubuntu-latest

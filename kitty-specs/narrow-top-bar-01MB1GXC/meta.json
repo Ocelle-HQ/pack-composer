@@ -1,0 +1,40 @@
+{
+  "accept_commit": "0ada9a0b255ff34f7c9e4881d9378491f70fad43",
+  "acceptance_history": [
+    {
+      "accept_commit": "0ada9a0b255ff34f7c9e4881d9378491f70fad43",
+      "acceptance_mode": "pr",
+      "accepted_at": "2026-12-29T18:58:04.261205+00:00",
+      "accepted_by": "claude::implementer-ivan",
+      "accepted_from_commit": "0827cbcb6a2de760e7bfc80c48ec9a41fe0c6eaa",
+      "path_conventions_waived": {
+        "reason": "The project keeps its code in web-ui/ and host/, with tests beside the code."
+      }
+    }
+  ],
+  "acceptance_mode": "pr",
+  "accepted_at": "2026-12-29T18:58:04.261205+00:00",
+  "accepted_by": "claude::implementer-ivan",
+  "accepted_from_commit": "0827cbcb6a2de760e7bfc80c48ec9a41fe0c6eaa",
+  "baseline_merge_commit": "764168a89ba74add9d7dca10700aa6eff1e6d452",
+  "contracts": "none",
+  "contracts_rationale": "No interface is defined or changed; the mission changes how the bar is laid out.",
+  "created_at": "2026-12-29T18:27:30.968621+00:00",
+  "flattened": false,
+  "friendly_name": "The top bar and the tabs fit a narrow screen",
+  "merged_at": "2026-12-29T18:58:17.745246+00:00",
+  "merged_commit": "764168a89ba74add9d7dca10700aa6eff1e6d452",
+  "mid8": "01MB1GXC",
+  "mission_id": "01MB1GXCVF2TQ8YAYWJXB08TAT",
+  "mission_number": 1,
+  "mission_slug": "narrow-top-bar-01MB1GXC",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "The bar at the top is one row that never wraps. Below about 615 pixels every page scrolls sideways, and the connection status and the theme choice start off screen. The tabs of an activation are too wide for a phone as well, and in a low window the bar covers what has the focus. This mission lets the bar and the tabs wrap, keeps the bar fixed to the top only where it is one row, and leaves room for it there.",
+  "purpose_tldr": "On a phone no page scrolls sideways because of the top bar or the tabs, and the bar never hides what has the keyboard focus.",
+  "slug": "narrow-top-bar-01MB1GXC",
+  "status_phase": "1",
+  "target_branch": "claude/mission-narrow-top-bar",
+  "topology": "single_branch",
+  "topology_source": "explicit"
+}

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "mission_slug": "register-stale-notice-01MB1TPP",
+  "mission_id": "01MB1TPPFP3DAN8P4PD0KPJPS3",
+  "mission_branch": "claude/mission-register-stale-notice",
+  "target_branch": "claude/mission-register-stale-notice",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "docs/architecture.md",
+        "web-ui/src/app/features/charter/organisms/registration-status.ts",
+        "web-ui/src/app/features/charter/pages/registration.page.ts",
+        "web-ui/src/app/features/charter/pages/registration.spec.ts",
+        "web-ui/src/app/features/charter/state/registration.state.ts"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-29T21:23:47.051620+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "a0009afd00c78704b0f0d96ecd913ca05863fecb"
+}

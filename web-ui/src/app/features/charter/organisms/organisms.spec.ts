@@ -31,6 +31,25 @@ describe('ProblemView', () => {
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Answered by the local host, not by Charter.');
   });
+
+  const waits = [
+    ['5', 'Charter asked to wait 5 seconds before trying again.'],
+    ['1', 'Charter asked to wait 1 second before trying again.'],
+    ['0', 'Charter asked to wait 0 seconds before trying again.'],
+    ['Wed, 21 Oct 2026 07:28:00 GMT', 'Charter asked to wait until Wed, 21 Oct 2026 07:28:00 GMT.'],
+    [undefined, null],
+  ] as const;
+  for (const [retryAfter, sentence] of waits) {
+    it(`says ${sentence ?? 'nothing about waiting when there is no delay'}`, () => {
+      const fixture = TestBed.createComponent(ProblemView);
+      fixture.componentRef.setInput('problem', { title: 'Busy', status: 503 });
+      fixture.componentRef.setInput('retryAfter', retryAfter);
+      fixture.detectChanges();
+      const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+      if (sentence) expect(text).toContain(sentence);
+      else expect(text).not.toContain('asked to wait');
+    });
+  }
 });
 
 describe('CharterViewFrame', () => {
