@@ -105,9 +105,14 @@ export const FIXTURES = {
       { id: 'plan', title: 'Plan the work' },
       { id: 'retrospect', onDemand: true },
     ],
-    lifecycle: {
-      states: ['planned', 'in_review', 'done'],
-      transitions: [{ from: 'planned', to: 'in_review', event: 'submitted' }],
+    workPackageLifecycle: {
+      ref: 'work-package', pack: 'foundation', id: 'work-package', title: 'Work package', initial: 'planned',
+      states: [
+        { id: 'planned', title: 'Planned', terminal: false },
+        { id: 'in_review', title: 'In review', terminal: false },
+        { id: 'done', title: 'Done', terminal: true },
+      ],
+      transitions: [{ from: 'planned', to: 'in_review', event: 'submitted', guards: [], actions: [] }],
     },
   },
 };
