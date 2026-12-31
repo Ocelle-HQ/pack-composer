@@ -14,13 +14,13 @@ import type { SkippedReport, TensionsReport } from '../data-access/charter.model
     }
     @if (report().tensions.length) {
       <section aria-labelledby="tensions-heading">
-        <h3 id="tensions-heading" class="mb-2 text-sm font-semibold">Tensions ({{ report().tensions.length }})</h3>
+        <h2 id="tensions-heading" class="mb-2 text-sm font-semibold">Tensions ({{ report().tensions.length }})</h2>
         <app-structured-value [value]="report().tensions" />
       </section>
     }
     @if (report().findings.length) {
       <section aria-labelledby="findings-heading">
-        <h3 id="findings-heading" class="mb-2 text-sm font-semibold">Findings ({{ report().findings.length }})</h3>
+        <h2 id="findings-heading" class="mb-2 text-sm font-semibold">Findings ({{ report().findings.length }})</h2>
         <app-structured-value [value]="report().findings" />
       </section>
     }

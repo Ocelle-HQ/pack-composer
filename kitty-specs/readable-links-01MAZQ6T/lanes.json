@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "mission_slug": "readable-links-01MAZQ6T",
+  "mission_id": "01MAZQ6THG2TE63TSVNYM1AJF5",
+  "mission_branch": "kitty/mission-readable-links-01MAZQ6T",
+  "target_branch": "claude/mission-readable-links",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "docs/architecture.md",
+        "web-ui/src/app/features/charter/data-access/charter.models.ts",
+        "web-ui/src/app/features/charter/organisms/effective-table.spec.ts",
+        "web-ui/src/app/features/charter/organisms/effective-table.ts",
+        "web-ui/src/app/features/charter/pages/kind-filter-word.spec.ts",
+        "web-ui/src/app/features/charter/pages/pack-kinds.spec.ts",
+        "web-ui/src/app/features/charter/state/activation.state.ts",
+        "web-ui/src/app/features/charter/state/pack.state.ts",
+        "web-ui/src/app/features/charter/testing/fixture-charter-port.ts"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-29T01:51:23.611243+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "b03ce820d17225a76cf27c363ee98e64f43b8731"
+}

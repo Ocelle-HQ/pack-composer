@@ -68,6 +68,13 @@ function isProblem(value: unknown): value is Problem {
   );
 }
 
+const HTTP_DATE = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4} \d{2}:\d{2}:\d{2} GMT$/;
+
+/** A `Retry-After` of whole seconds or an HTTP date, as sent; anything else is left out. */
+function delayOf(header: string | null): string | undefined {
+  return header !== null && (/^\d+$/.test(header) || HTTP_DATE.test(header)) ? header : undefined;
+}
+
 /**
  * The Charter port over HTTP, through the same-origin host. The browser never
  * talks to Charter directly (Charter refuses browsers by design) and never
@@ -135,15 +142,17 @@ export class CharterHttpAdapter extends CharterPort {
         // An answer that cannot be read is not an empty one.
         return unavailable('charter', `Charter answered ${response.status}, but ${unreadable ?? 'the answer is empty'}.`);
       }
-      return ok(body as T, response.status, response.headers.get('etag') ?? undefined);
+      const header = (name: string) => response.headers.get(name) ?? undefined;
+      return ok(body as T, response.status, header('etag'), header('charter-source-fingerprint'));
     }
+    const retryAfter = delayOf(response.headers.get('retry-after'));
     if (isProblem(body)) {
-      return refused(body);
+      return refused(body, retryAfter);
     }
     if (response.status >= 500) {
       return unavailable('charter', `Charter answered ${response.status} without a problem body.`);
     }
-    return refused({ title: response.statusText || 'Refused', status: response.status });
+    return refused({ title: response.statusText || 'Refused', status: response.status }, retryAfter);
   }
 
   private get<T>(path: string): Promise<Result<T>> {
@@ -263,6 +272,7 @@ export class CharterHttpAdapter extends CharterPort {
     if (query.kind) params.set('kind', query.kind);
     if (query.state) params.set('state', query.state);
     if (query.pageCursor) params.set('pageCursor', query.pageCursor);
+    if (query.pageSize) params.set('pageSize', String(query.pageSize));
     const qs = params.toString();
     return this.get<EffectiveArtifactPage>(
       `/activations/${enc(activationId)}/artifacts${qs ? `?${qs}` : ''}`,

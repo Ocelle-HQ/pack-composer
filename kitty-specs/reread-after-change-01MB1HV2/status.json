@@ -1,0 +1,177 @@
+{
+  "event_count": 40,
+  "last_event_id": "01MB1MV14B2TFM6HS7603EKM5B",
+  "materialized_at": "2026-12-29T19:36:07.051266+00:00",
+  "mission_number": "1",
+  "mission_slug": "reread-after-change-01MB1HV2",
+  "mission_type": "software-dev",
+  "schema_version": 2,
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 5,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "reviewer-renata",
+      "agent_profile_version": "1.0",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB1MTZQYC2CJWHKQYEM4K59R",
+      "last_transition_at": "2026-12-29T19:36:05.630219+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: 88 web UI and 20 host tests and the build pass; red proof in red-proof.md",
+        "Changes needed: see the feedback",
+        "Ready again: all seven findings folded; 89 web UI tests pass",
+        "Second round by a fresh reviewer: all seven findings folded; 89 web UI and 20 host tests and the build pass; red proof and breaks 1 to 11 confirmed; 400 random orders found nothing."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "kitty-specs/reread-after-change-01MB1HV2/tasks/WP01-request-to-read-never-dropped/review-cycle-2.md",
+        "reference": "review-cycle://reread-after-change-01MB1HV2/WP01-request-to-read-never-dropped/review-cycle-2.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 11045,
+      "shell_pid_created_at": "1798571152.67",
+      "subtasks": {
+        "T001": "done",
+        "T002": "done",
+        "T003": "done"
+      }
+    },
+    "WP02": {
+      "actor": "merge",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "reviewer-renata",
+      "agent_profile_version": "1.0",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB1MV058VQ9R3FC1BF1WSSXD",
+      "last_transition_at": "2026-12-29T19:36:06.056326+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "The note stands in every state and is said once; 95 web UI and 20 host tests and the build pass",
+        "Approved by a fresh reviewer; the test they asked for is added (96 web UI tests pass), the guards' breaks are recorded, the one-line move is a recorded decision."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "kitty-specs/reread-after-change-01MB1HV2/tasks/WP02-say-that-it-reads-again/review-cycle-1.md",
+        "reference": "review-cycle://reread-after-change-01MB1HV2/WP02-say-that-it-reads-again/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 15021,
+      "shell_pid_created_at": "1798571406.58",
+      "subtasks": {
+        "T004": "done",
+        "T005": "done",
+        "T006": "done"
+      }
+    },
+    "WP03": {
+      "actor": "merge",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "reviewer-renata",
+      "agent_profile_version": "1.0",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB1MV0ESEB0HJ6PHFWT6JVZ2",
+      "last_transition_at": "2026-12-29T19:36:06.361147+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Presets_stay_and_are_read_once",
+        "Approved by a fresh reviewer; three nits folded: a test for the order of the packs and two sentences of the specification (99 web UI tests pass)."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "kitty-specs/reread-after-change-01MB1HV2/tasks/WP03-presets-stay/review-cycle-1.md",
+        "reference": "review-cycle://reread-after-change-01MB1HV2/WP03-presets-stay/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 23217,
+      "shell_pid_created_at": "1798571876.56",
+      "subtasks": {
+        "T007": "done",
+        "T008": "done"
+      }
+    },
+    "WP04": {
+      "actor": "merge",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "reviewer-renata",
+      "agent_profile_version": "1.0",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB1MV0R2E86FNY0DDG5VZ0JY",
+      "last_transition_at": "2026-12-29T19:36:06.658685+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "A refused section offers to be read again; 101 web UI and 20 host tests and the build pass",
+        "Approved by a fresh reviewer. No dead button here or on the merge with the open branches. The delay of a read and the later pages of a list are named as limits in the specification and reported; the sentence of the document is clearer."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "kitty-specs/reread-after-change-01MB1HV2/tasks/WP04-ask-again-after-a-refusal/review-cycle-1.md",
+        "reference": "review-cycle://reread-after-change-01MB1HV2/WP04-ask-again-after-a-refusal/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 26056,
+      "shell_pid_created_at": "1798572220.83",
+      "subtasks": {
+        "T009": "done",
+        "T010": "done"
+      }
+    },
+    "WP05": {
+      "actor": "merge",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "reviewer-renata",
+      "agent_profile_version": "1.0",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB1MV14B2TFM6HS7603EKM5B",
+      "last_transition_at": "2026-12-29T19:36:07.051266+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "The Presets tab says why the packs could not be read; 103 web UI and 20 host tests and the build pass",
+        "Approved by a fresh reviewer"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "kitty-specs/reread-after-change-01MB1HV2/tasks/WP05-presets-say-why/review-cycle-1.md",
+        "reference": "review-cycle://reread-after-change-01MB1HV2/WP05-presets-say-why/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 30244,
+      "shell_pid_created_at": "1798572595.96",
+      "subtasks": {
+        "T011": "done",
+        "T012": "done"
+      }
+    }
+  }
+}

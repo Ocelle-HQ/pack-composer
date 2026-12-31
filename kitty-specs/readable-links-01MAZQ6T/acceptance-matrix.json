@@ -1,0 +1,79 @@
+{
+  "mission_slug": "readable-links-01MAZQ6T",
+  "mission_number": "",
+  "mission_type": "software-dev",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "A name is a link only when Charter's answer for the item carries effective-artifact",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/organisms/effective-table.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T02:05:15.899866+00:00",
+      "notes": "Red proof or break: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "A readable item leads to Pack Composer's page of it",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/organisms/effective-table.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T02:05:18.544631+00:00",
+      "notes": "Red proof or break: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Select, unselect, exclude and reactivate work on an item that is no link",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/organisms/effective-table.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T02:05:21.020675+00:00",
+      "notes": "Red proof or break: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "A pack's Kind filter offers only the kinds whose list Charter links",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/pack-kinds.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T02:05:23.507647+00:00",
+      "notes": "Red proof or break: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "The fixtures carry _links on items and kinds as Charter does, some without",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/organisms/effective-table.spec.ts, web-ui/src/app/features/charter/pages/pack-kinds.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T02:05:25.975252+00:00",
+      "notes": "Red proof or break: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "Both Kind filters send the word Charter's lists take",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/kind-filter-word.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T02:05:28.415942+00:00",
+      "notes": "Red proof or break: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "Names that are links are underlined at rest, plain names are not",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/organisms/effective-table.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T02:05:30.887409+00:00",
+      "notes": "Red proof or break: see red-proof.md"
+    }
+  ],
+  "negative_invariants": []
+}

@@ -18,6 +18,9 @@ import { ArtifactState } from '../state';
         { label: kind() + ' ' + artifactId() },
       ]"
     />
+    @if (state.artifact.view().status !== 'ready') {
+      <h1 class="sr-only">{{ artifactId() }}</h1>
+    }
     <app-charter-view-frame [view]="state.artifact.view()" refusedContext="Charter refused to read this artefact" (retry)="state.artifact.reload()">
       @if (state.artifact.view().data; as envelope) {
         <header class="flex flex-col gap-1 wrap-anywhere">
