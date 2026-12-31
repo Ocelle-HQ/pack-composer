@@ -32,3 +32,9 @@ The first round refused the work for two reasons. One rule let the list of a pac
 Before the second round the work package was set back to its start once, by force and with the operator's leave. The reason was the record, not the work: the first hand-in did not name the implementer's profile, so the tool could not tell implementer and reviewer apart and refused every approval. `review-cycle-2.md` is that reset. It is no second rejection. The tool names the reviewer there, because the reset had to come from the review; the session that led the work entered it, not the reviewer.
 
 A second reading of the repairs would approve them. It found an order of answers in which a list can still mix, older than this work, that SC-002 did not name; and a missing check that a section's button does not say that it is unavailable. Both are settled.
+
+The second round approved the work. The verdict is `tasks/WP01-the-points-of-the-review/review-cycle-3.md`.
+
+`retrospective.yaml` counts two rejections. One was the first round; the other is the reset above.
+
+This version of Spec Kitty keeps its events on a branch of its own, which is not pushed. `event-log/` is a copy of them, taken after the mission was closed.
