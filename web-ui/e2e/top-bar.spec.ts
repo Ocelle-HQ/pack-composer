@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { PINNED_CONTRACT_VERSION } from '../src/app/features/charter/data-access/charter.models';
+
 /**
  * The bar at the top on narrow windows and with enlarged text. The unit tests cannot see this:
  * their document has no layout.
@@ -39,7 +41,7 @@ async function open(page: Page, url: string, width: number, heading: string): Pr
   await page.addStyleTag({ content: '* { transition: none !important; }' });
   await expect(page.getByRole('heading', { level: 1, name: heading, exact: true })).toBeVisible();
   await expect(page.getByRole('banner').locator('app-tone-badge')).toHaveText(
-    'Charter 0.2.0-rc.10',
+    `Charter ${PINNED_CONTRACT_VERSION}`,
   );
 }
 
