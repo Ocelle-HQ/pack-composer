@@ -241,10 +241,11 @@ export class CharterHttpAdapter extends CharterPort {
   override packPresets(packId: string) {
     return this.get<PresetList>(`/packs/${enc(packId)}/presets`);
   }
-  override packArtifacts(packId: string, kind?: string, pageCursor?: string) {
+  override packArtifacts(packId: string, kind?: string, pageCursor?: string, pageSize?: number) {
     const query = new URLSearchParams();
     if (kind) query.set('kind', kind);
     if (pageCursor) query.set('pageCursor', pageCursor);
+    if (pageSize) query.set('pageSize', String(pageSize));
     const qs = query.toString();
     return this.get<ArtifactPage>(`/packs/${enc(packId)}/artifacts${qs ? `?${qs}` : ''}`);
   }
