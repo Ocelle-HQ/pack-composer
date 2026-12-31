@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "mission_slug": "charter-https-allowlist-01MAZM41",
+  "mission_id": "01MAZM41PCMPEWKS070J75HSCF",
+  "mission_branch": "claude/mission-17-https-allowlist",
+  "target_branch": "claude/mission-17-https-allowlist",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "README.md"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-29T00:49:35.844059+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "6eca377f40a7adb48e03c2fc0dcac1eebeede6b4"
+}

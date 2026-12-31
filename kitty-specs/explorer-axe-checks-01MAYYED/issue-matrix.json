@@ -1,0 +1,17 @@
+{
+  "rows": {
+    "#15": {
+      "evidence_ref": "Every page checked with axe in light and dark (eca3e30, 0207aa4), run by CI (3ecc4c6, a95a348); 24 browser and 79 unit tests pass",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Automated accessibility checks (axe) for the explorer",
+      "verdict": "fixed",
+      "wp": "WP02"
+    }
+  },
+  "schema_version": 1
+}

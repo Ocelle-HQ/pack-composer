@@ -1,0 +1,58 @@
+{
+  "event_count": 12,
+  "last_event_id": "01MAZQC2X9DDNKG08VZA3KB2PH",
+  "materialized_at": "2026-12-29T01:41:54.217233+00:00",
+  "mission_number": "1",
+  "mission_slug": "mission-type-page-01MAZPH5",
+  "mission_type": "software-dev",
+  "schema_version": 2,
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 1,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude::implementer-ivan",
+      "lane": "done",
+      "last_event_id": "01MAZQC2X9DDNKG08VZA3KB2PH",
+      "last_transition_at": "2026-12-29T01:41:54.217233+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review",
+        "Review findings folded",
+        "Review passed: cycle 2, findings 1 to 3 folded"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "kitty-specs/mission-type-page-01MAZPH5/tasks/WP01-only-what-charter-answered/review-cycle-2.md",
+        "reference": "review-cycle://mission-type-page-01MAZPH5/WP01-only-what-charter-answered/review-cycle-2.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 14049,
+      "shell_pid_created_at": "1798508408.0",
+      "subtasks": {
+        "T001": "done",
+        "T002": "done",
+        "T003": "done"
+      },
+      "tracker_refs": [
+        "#35"
+      ]
+    }
+  }
+}
