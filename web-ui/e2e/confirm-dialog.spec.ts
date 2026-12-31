@@ -101,6 +101,35 @@ async function expectBothEnds(page: Page, scroll: (down: boolean) => Promise<voi
   await expect(title(page)).toBeInViewport({ ratio: 1 });
 }
 
+/**
+ * Presses an arrow key until the dialog is at its end, each time once the browser has ended the scroll before it: a
+ * press in the last moments of a scroll is now and then dropped by Chromium, in any scrolling box of the application.
+ */
+async function pressToEnd(page: Page, down: boolean): Promise<void> {
+  const left = () =>
+    frame(page).evaluate(
+      (element, toBottom) =>
+        toBottom
+          ? element.scrollHeight - element.clientHeight - element.scrollTop
+          : element.scrollTop,
+      down,
+    );
+  while ((await left()) >= 1) {
+    const ended = await frame(page).evaluateHandle((element) => {
+      const seen = { scroll: false };
+      element.addEventListener('scrollend', () => (seen.scroll = true), { once: true });
+      return seen;
+    });
+    await page.keyboard.press(down ? 'ArrowDown' : 'ArrowUp');
+    await expect
+      .poll(() => ended.evaluate((seen) => seen.scroll), {
+        message: 'the key scrolls the dialog',
+        intervals: [20],
+      })
+      .toBe(true);
+  }
+}
+
 for (const { width, height } of SMALL) {
   test.describe(`${width} x ${height} with text at 200%`, () => {
     const look = { width, height, text: 200 };
@@ -120,9 +149,7 @@ for (const { width, height } of SMALL) {
     test('wheel and arrow keys reach the question and both buttons', async ({ page }) => {
       await ask(page, look);
 
-      await expectBothEnds(page, async (down) => {
-        for (let i = 0; i < 20; i++) await page.keyboard.press(down ? 'ArrowDown' : 'ArrowUp');
-      });
+      await expectBothEnds(page, (down) => pressToEnd(page, down));
       await page.mouse.move(width / 2, height / 2);
       await expectBothEnds(page, (down) => page.mouse.wheel(0, down ? 2_000 : -2_000));
     });
