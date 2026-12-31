@@ -1,0 +1,91 @@
+{
+  "event_count": 14,
+  "last_event_id": "01MB1JNSBZBSGE9BNP0ME7YHT2",
+  "materialized_at": "2026-12-29T18:58:18.111052+00:00",
+  "mission_number": "1",
+  "mission_slug": "narrow-top-bar-01MB1GXC",
+  "mission_type": "software-dev",
+  "schema_version": 2,
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 2,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "reviewer-renata",
+      "agent_profile_version": "1.0",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB1JNS26G0307AS4B9SKBGSJ",
+      "last_transition_at": "2026-12-29T18:58:17.798779+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Two commits: the bar (#43), the focus (#49). Browser checks in a trial merge with pull request 22, light and dark, 36 in all: 30 red on the old code; with only the bar repaired the 6 focus and 6 tab checks stay red; all 36 green with everything. Red example: 'width of the page at 320 px: expected 320, received 615'. Build without warnings, 77 web UI and 20 host tests pass, axe finds nothing at 320 and 1280 px.",
+        "Review passed. Browser checks run by the reviewer on three fixture builds: all bar and focus checks red without the change for the stated reasons (guards green), only the focus checks for the bar that stays red with the bar change alone, all green with the full change. Bar text inside the window in 2070 combinations of width 320-1280, text 100-200% and status. Screens of an activation at 736, 768 and 1280 px identical before and after, light and dark. No axe violations on 7 pages at 320 and 1280 px, light and dark. Unit tests 77 web UI and 20 host pass; build has no budget warning. scroll-padding-top has no effect on inner scrollers. Anti-pattern checklist: 1 N/A, 2 PASS, 3 N/A, 4 PASS, 5 PASS, 6 PASS, 7 PASS, 8 N/A."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "kitty-specs/narrow-top-bar-01MB1GXC/tasks/WP01-the-bar-wraps/review-cycle-1.md",
+        "reference": "review-cycle://narrow-top-bar-01MB1GXC/WP01-the-bar-wraps/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 2616,
+      "shell_pid_created_at": "1798569562.44",
+      "subtasks": {
+        "T001": "done",
+        "T002": "done",
+        "T003": "done"
+      },
+      "tracker_refs": [
+        "#43",
+        "#49"
+      ]
+    },
+    "WP02": {
+      "actor": "merge",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "reviewer-renata",
+      "agent_profile_version": "1.0",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB1JNSBZBSGE9BNP0ME7YHT2",
+      "last_transition_at": "2026-12-29T18:58:18.111052+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "One commit: the row of tabs (#48). e2e/tabs.spec.ts is red with only the bar repaired (activation: page 397 px at 320, every tab outside; pack and Register: at 320 px with text at 200%) and green with the change, light and dark. The helper of the focus check no longer asks an element higher than the free room to be below the bar as a whole; the red cases stay red. Pictures of three pages at 768, 1280 and (200% text) 1600 px are the same before and after. 77 web UI and 20 host tests pass, build without warnings, axe finds nothing at 320 and 1280 px.",
+        "Review passed. Browser checks: 36 of 36 pass with the change; the three tab checks fail in both themes without it, for tabs outside the window. An activation, a pack and Register are the same pixel for pixel at 768 and 1280 px and at 1600 px with text at 200%, also with hover and focus, light and dark. In a wrapped row the active tab, hover, focus ring and disabled state look right, and arrow keys, Home and End work across rows. Vertical tabs and a one-row line variant are unchanged; the list with arrow buttons does not get the new classes. No axe violations at 320 and 1280 px. 77 unit tests pass. The two corrected focus checks are right and not weaker. Checklist: items 1 to 8 pass or do not apply; the files outside the owned one are this mission's records, pictures and check patches."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "kitty-specs/narrow-top-bar-01MB1GXC/tasks/WP02-the-tabs-wrap/review-cycle-1.md",
+        "reference": "review-cycle://narrow-top-bar-01MB1GXC/WP02-the-tabs-wrap/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 25998,
+      "shell_pid_created_at": "1798570104.61",
+      "subtasks": {
+        "T004": "done",
+        "T005": "done",
+        "T006": "done"
+      },
+      "tracker_refs": [
+        "#48"
+      ]
+    }
+  }
+}

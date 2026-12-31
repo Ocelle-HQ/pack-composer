@@ -24,6 +24,10 @@
 }
 
 @layer base {
+  /* Room for the top bar, which is 3.5rem high where it stays (layout/app-shell.ts), so that it covers no focus. */
+  html {
+    scroll-padding-top: 4rem;
+  }
   * {
     @apply border-border outline-ring/50;
   }
