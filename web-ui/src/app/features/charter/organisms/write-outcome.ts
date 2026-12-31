@@ -20,7 +20,7 @@ import { ProblemView } from './problem-view';
       @case ('changed') {
         <div class="flex flex-col gap-2 rounded-md border border-positive-border bg-positive-surface p-4">
           <div class="flex items-baseline justify-between gap-2">
-            <h3 class="text-sm font-semibold">{{ o.label }}: done</h3>
+            <h2 class="text-sm font-semibold">{{ o.label }}: done</h2>
             <button type="button" class="text-muted-foreground text-xs underline" (click)="dismiss.emit()">Dismiss</button>
           </div>
           @if (o.kind === 'changed' && o.change; as c) {
@@ -71,7 +71,7 @@ import { ProblemView } from './problem-view';
                 <button hlmBtn size="sm" type="button" (click)="reread.emit()">Read it again</button>
               </div>
             }
-            <app-problem-view [problem]="o.problem" [context]="o.label + ' was refused'" />
+            <app-problem-view [problem]="o.problem" [retryAfter]="o.retryAfter" [context]="o.label + ' was refused'" />
             <button type="button" class="text-muted-foreground self-start text-xs underline" (click)="dismiss.emit()">Dismiss</button>
           </div>
         }

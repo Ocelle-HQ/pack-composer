@@ -1,0 +1,56 @@
+{
+  "event_count": 7,
+  "last_event_id": "01MB1XEGKCXY7TBQCJ8CG3589B",
+  "materialized_at": "2026-12-29T22:06:34.092942+00:00",
+  "mission_number": "5",
+  "mission_slug": "one-pack-revision-01MB1TDX",
+  "mission_type": "software-dev",
+  "schema_version": 2,
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 1,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "reviewer-renata",
+      "agent_profile_version": "1.0",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB1XEGKCXY7TBQCJ8CG3589B",
+      "last_transition_at": "2026-12-29T22:06:34.092942+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review",
+        "Approved with four low findings: the spec omits that failed early reads of the pack let one change of another pack show the sentence; old facts can stand above new rows when the pack is replaced while the page opens; opening another pack while the list is read again reads its facts, presets and document twice; four small parts of the fix are held by no test."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "kitty-specs/one-pack-revision-01MB1TDX/tasks/WP01-one-revision-in-the-list-of-a-pack/review-cycle-1.md",
+        "reference": "review-cycle://one-pack-revision-01MB1TDX/WP01-one-revision-in-the-list-of-a-pack/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 9675,
+      "shell_pid_created_at": "1798580045.57",
+      "subtasks": {
+        "T001": "done",
+        "T002": "done",
+        "T003": "done"
+      },
+      "tracker_refs": [
+        "#79"
+      ]
+    }
+  }
+}

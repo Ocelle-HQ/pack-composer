@@ -1,0 +1,39 @@
+{
+  "accept_commit": "6dc6aae80d21159992561ddc1f45f8fcabd2f7c9",
+  "acceptance_history": [
+    {
+      "accept_commit": "6dc6aae80d21159992561ddc1f45f8fcabd2f7c9",
+      "acceptance_mode": "pr",
+      "accepted_at": "2026-12-29T21:42:04.337014+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "7056e6f513ace7f874cc46956f1ccad135a68a06",
+      "path_conventions_waived": {
+        "reason": "The project keeps its code in web-ui/ and host/, with tests beside the code."
+      }
+    }
+  ],
+  "acceptance_mode": "pr",
+  "accepted_at": "2026-12-29T21:42:04.337014+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "7056e6f513ace7f874cc46956f1ccad135a68a06",
+  "baseline_merge_commit": "33486414d430e8f53f64bcf6dd7eb882069c6d28",
+  "contracts": "none",
+  "contracts_rationale": "No interface is defined or changed; the mission changes what a notice says and when it asks.",
+  "created_at": "2026-12-29T21:18:37.158844+00:00",
+  "flattened": false,
+  "friendly_name": "Register's notice stops asking",
+  "merged_at": "2026-12-29T21:42:58.880748+00:00",
+  "merged_commit": "33486414d430e8f53f64bcf6dd7eb882069c6d28",
+  "mid8": "01MB1TPP",
+  "mission_id": "01MB1TPPFP3DAN8P4PD0KPJPS3",
+  "mission_number": 3,
+  "mission_slug": "register-stale-notice-01MB1TPP",
+  "mission_type": "software-dev",
+  "purpose_context": "When Charter refuses a registration because the pack changed meanwhile, Register asks the person to read again what Charter holds, and keeps asking after that is done. It will say that the page has read it again, and keep saying why nothing was registered.",
+  "purpose_tldr": "Once Register has read again what Charter holds, it no longer asks for that.",
+  "slug": "register-stale-notice-01MB1TPP",
+  "status_phase": "1",
+  "target_branch": "claude/mission-register-stale-notice",
+  "topology": "single_branch",
+  "topology_source": "explicit"
+}

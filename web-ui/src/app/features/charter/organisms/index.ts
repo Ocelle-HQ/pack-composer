@@ -1,6 +1,7 @@
 export * from './activation-table';
 export * from './artifact-body';
 export * from './artifact-table';
+export * from './changed-note';
 export * from './charter-view-frame';
 export * from './effective-table';
 export * from './governance-reports';
@@ -17,5 +18,6 @@ export * from './pack-chooser';
 export * from './preset-apply';
 export * from './write-outcome';
 export * from './index-table';
+export * from './kind-filter';
 export * from './registration-form';
 export * from './registration-status';
