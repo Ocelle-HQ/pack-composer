@@ -35,7 +35,7 @@ export class PackState {
       const id = this.packId();
       return id === undefined ? undefined : { packId: id, kind: this.kind() };
     },
-    load: (p, cursor) => this.readArtifacts(p.packId, p.kind, cursor),
+    load: (p, cursor, size) => this.readArtifacts(p.packId, p.kind, cursor, size),
     startedOver: () => this.reloadAround(),
     follow: ({ packId }, first) => this.sameRevision(packId, first),
   });
@@ -88,9 +88,9 @@ export class PackState {
     return answer;
   }
 
-  private async readArtifacts(packId: string, kind: string, cursor?: string): Promise<Result<ArtifactPage>> {
+  private async readArtifacts(packId: string, kind: string, cursor?: string, size?: number): Promise<Result<ArtifactPage>> {
     const shown = untracked(this.pack.view).data;
-    const result = await this.port.packArtifacts(packId, kind || undefined, cursor);
+    const result = await this.port.packArtifacts(packId, kind || undefined, cursor, size);
     if (result.kind === 'ok' && shown) this.shownBefore.set(result.data, shown);
     return result;
   }

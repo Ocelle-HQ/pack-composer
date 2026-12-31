@@ -10,6 +10,9 @@ const AGAIN = 'Read the list again';
 const FACTS = 'foundation';
 const FIRST = 'foundation/artifacts';
 const from = (position: number) => `${FIRST}?pageCursor=${position}`;
+/** A list of two rows that starts over asks for four. Charter gives two at a time, so the rest follows. */
+const ANEW = `${FIRST}?pageSize=4`;
+const ANEW_REST = `${from(2)}&pageSize=2`;
 
 const problem = (status: number, title: string, headers = {}) => () =>
   new Response(JSON.stringify({ title, status, ...(status === 400 ? {} : { code: 'a_code' }) }), { status, headers });
@@ -17,7 +20,7 @@ const DOWN = problem(502, 'Charter is unavailable', { 'x-pack-composer-host': 'h
 
 /**
  * A stand-in for Charter. It holds packs with a revision each, and answers
- * their artefacts two to a page. An artefact is named after the revision it
+ * their artefacts two to a page, also when it is asked for more. An artefact is named after the revision it
  * is of. A place in the list is a number, which holds in every revision.
  */
 class Charter {
@@ -183,14 +186,14 @@ describe('The list of a pack that was replaced', () => {
     expectStopped(rows('one', 2));
     charter.slow = (path) => path.startsWith(FIRST);
     await press();
-    expect(charter.asked).toEqual([FIRST]);
+    expect(charter.asked).toEqual([ANEW]);
     expect(below().textContent).toContain('Reading Charter again…');
     expect(below().textContent).not.toContain(CHANGED);
     expect(labels()).toEqual([AGAIN]);
-    await letThrough(FIRST);
+    await letThrough(ANEW);
     expect(ids()).toEqual(rows('one', 2));
     expect(around()).toEqual(all('one'));
-    await letThrough(from(2));
+    await letThrough(ANEW_REST);
     expect(ids()).toEqual(rows('two', 4));
     expect(around()).toEqual(all('two'));
     expect(document.activeElement?.textContent).toBe('two-3');
@@ -251,9 +254,9 @@ describe('The list of a pack that was replaced', () => {
     charter.failure = () => undefined;
     charter.slow = (path) => path.startsWith(FIRST);
     await press();
-    await letThrough(FIRST);
+    await letThrough(ANEW);
     charter.revisions['foundation'] = 'two';
-    await letThrough(from(2));
+    await letThrough(ANEW_REST);
     expectStopped(rows('one', 2));
     charter.slow = () => false;
     await press();
@@ -287,19 +290,6 @@ describe('The list of a pack that was replaced', () => {
     charter.revisions['foundation'] = 'three';
     await press();
     expectStopped(rows('two', 4));
-  });
-
-  it.each([
-    { reads: 'both reads', unmarked: () => true },
-    { reads: 'the page', unmarked: (path: string) => path.startsWith(FIRST) },
-    { reads: 'the pack', unmarked: (path: string) => path === FACTS },
-  ])('stops also when $reads came without a fingerprint', async ({ unmarked }) => {
-    const charter = new Charter();
-    charter.unmarked = unmarked;
-    const { press, expectStopped } = await open(charter);
-    charter.revisions['foundation'] = 'two';
-    await press();
-    expectStopped(rows('one', 2));
   });
 });
 
@@ -403,7 +393,7 @@ describe('The list of a pack that did not change', () => {
     await press();
     charter.asked = [];
     await show('extra');
-    await letThrough(FIRST);
+    await letThrough(ANEW);
     expect(charter.asked.filter((path) => path === 'extra')).toHaveLength(1);
     expect(charter.asked.filter((path) => path === 'extra/doc')).toHaveLength(1);
   });
@@ -438,15 +428,18 @@ describe('The list of a pack that did not change', () => {
     { reads: 'both reads', unmarked: () => true },
     { reads: 'the page', unmarked: (path: string) => path.startsWith(FIRST) },
     { reads: 'the pack', unmarked: (path: string) => path === FACTS },
-  ])('goes on when $reads came without a fingerprint', async ({ unmarked }) => {
+  ])('goes on when $reads came without a fingerprint, and stops once it did change', async ({ unmarked }) => {
     const charter = new Charter();
     charter.unmarked = unmarked;
-    const { press, expectWentOn } = await open(charter);
+    const { press, expectWentOn, expectStopped } = await open(charter);
     charter.revisions['extra'] = 'two';
     await press();
     expectWentOn(rows('one', 4));
     await press();
     expectWentOn(rows('one', 6));
+    charter.revisions['foundation'] = 'two';
+    await press();
+    expectStopped(rows('one', 6));
   });
 
   describe('and whose facts could be read only later, but before another pack changed', () => {
@@ -530,18 +523,10 @@ describe('The list of a pack that did not change', () => {
     expect(charter.asked).toEqual([`${FIRST}?kind=directive`]);
   });
 
-  it('is not asked about when it fits in one page and nothing changed since the facts', async () => {
+  it.each(['with', 'without'])('is not asked about when it fits in one page and nothing changed since the facts, %s fingerprints', async (how) => {
     const charter = new Charter();
     charter.count = 2;
-    const { ids } = await open(charter);
-    expect(ids()).toEqual(rows('one', 2));
-    expect(charter.asked.filter((path) => path === FACTS)).toHaveLength(1);
-  });
-
-  it('is not asked about when it fits in one page, also without a fingerprint', async () => {
-    const charter = new Charter();
-    charter.count = 2;
-    charter.unmarked = () => true;
+    charter.unmarked = () => how === 'without';
     const { ids } = await open(charter);
     expect(ids()).toEqual(rows('one', 2));
     expect(charter.asked.filter((path) => path === FACTS)).toHaveLength(1);

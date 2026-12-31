@@ -58,67 +58,110 @@ const DOWN = unavailable('charter', 'down');
 const EXPIRED = refused({ title: 'Cursor expired', status: 400 });
 const FAULT = refused({ title: 'Stale input', status: 500, code: 'stale_input' });
 
-const LISTS: { of: string; page: Type<unknown>; inputs: Record<string, string>; table: string; read: string; lists: (injector: Injector) => PagedList<unknown> }[] = [
+interface Listed {
+  readonly of: string;
+  readonly page: Type<unknown>;
+  readonly inputs: Record<string, string>;
+  readonly table: string;
+  readonly read: string;
+  readonly lists: (injector: Injector) => PagedList<unknown>;
+}
+
+const LISTS: Listed[] = [
   { of: 'a pack', page: PackPage, inputs: { packId: 'foundation' }, table: 'app-artifact-table', read: 'packArtifacts', lists: (i) => i.get(PackState).artifacts },
   { of: 'an activation', page: ActivationPage, inputs: { activationId: 'my-project' }, table: 'app-effective-table', read: 'effectiveArtifacts', lists: (i) => i.get(ActivationState).effective },
 ];
 
-describe.each(LISTS)('The next page of the artefacts of $of', ({ page, inputs, table, read, lists }) => {
-  let el: HTMLElement;
+let el: HTMLElement;
 
-  afterEach(() => {
-    el.remove();
-    TestBed.resetTestingModule();
+afterEach(() => {
+  el.remove();
+  TestBed.resetTestingModule();
+});
+
+async function open({ page, inputs, table, read, lists }: Listed) {
+  const port = new PagedCharter();
+  TestBed.configureTestingModule({
+    providers: [provideRouter([]), provideSpartanHlm(), { provide: CharterPort, useValue: port }],
+  });
+  const fixture = TestBed.createComponent(page);
+  for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
+  el = fixture.nativeElement as HTMLElement;
+  document.body.append(el);
+  const settle = async () => {
+    for (let i = 0; i < 3; i++) {
+      fixture.detectChanges();
+      await new Promise((resolve) => setTimeout(resolve));
+    }
+  };
+  await settle();
+  const list = () => el.querySelector(table)!.parentElement!;
+  const buttons = () => Array.from(list().querySelectorAll('button')).filter((b) => !b.closest('table'));
+  const labels = () => buttons().map((b) => b.textContent?.trim());
+  /** Presses the first button below the list, as the keyboard does: with the focus on it. */
+  const press = async () => {
+    const [button] = buttons();
+    button.focus();
+    button.click();
+    await settle();
+    return button;
+  };
+  const answer = async (result: Parameters<PagedCharter['letThrough']>[0]) => {
+    port.letThrough(result);
+    await settle();
+  };
+  const reads = () => port.calls.filter((c) => c.method === read).length;
+  const { injector } = fixture.debugElement;
+  const reload = async (first: PagedCharter['first'] = null) => {
+    port.first = first;
+    lists(injector).reload();
+    await settle();
+  };
+  return { list, labels, buttons, press, answer, reads, reload, injector };
+}
+
+// What each page has to connect with the part below its list.
+describe.each(LISTS)('The next page of the artefacts of $of', (listed) => {
+  it('keeps "Load more" and its focus while the page is read for the first time', async () => {
+    const { list, labels, press, answer, reads } = await open(listed);
+    const before = reads();
+    const button = await press();
+    expect(labels()).toEqual(['Load more']);
+    expect(list().querySelector('app-loading-indicator')).not.toBeNull();
+    expect(document.activeElement).toBe(button);
+    // A press does nothing now, and the button says so.
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    button.click();
+    expect(reads()).toBe(before + 1);
+    await answer(ok({ ids: [], more: true }));
+    expect(document.activeElement?.textContent?.trim()).toBe('Load more');
+    expect(document.activeElement?.hasAttribute('aria-disabled')).toBe(false);
+    await press();
+    await answer(DOWN);
+    expect(document.activeElement?.textContent?.trim()).toBe('Try again');
   });
 
-  async function open() {
-    const port = new PagedCharter();
-    TestBed.configureTestingModule({
-      providers: [provideRouter([]), provideSpartanHlm(), { provide: CharterPort, useValue: port }],
-    });
-    const fixture = TestBed.createComponent(page);
-    for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
-    el = fixture.nativeElement as HTMLElement;
-    document.body.append(el);
-    const settle = async () => {
-      for (let i = 0; i < 3; i++) {
-        fixture.detectChanges();
-        await new Promise((resolve) => setTimeout(resolve));
-      }
-    };
-    await settle();
-    const list = () => el.querySelector(table)!.parentElement!;
-    const buttons = () => Array.from(list().querySelectorAll('button')).filter((b) => !b.closest('table'));
-    const labels = () => buttons().map((b) => b.textContent?.trim());
-    /** Presses the first button below the list, as the keyboard does: with the focus on it. */
-    const press = async () => {
-      const [button] = buttons();
-      button.focus();
-      button.click();
-      await settle();
-      return button;
-    };
-    const answer = async (result: Parameters<PagedCharter['letThrough']>[0]) => {
-      port.letThrough(result);
-      await settle();
-    };
-    const reads = () => port.calls.filter((c) => c.method === read).length;
-    const { injector } = fixture.debugElement;
-    const reload = async (first: PagedCharter['first'] = null) => {
-      port.first = first;
-      lists(injector).reload();
-      await settle();
-    };
-    return { list, labels, buttons, press, answer, reads, reload, injector };
-  }
+  it.each([true, false])('moves the focus to the first artefact that came, with more to come: %s', async (more) => {
+    const { labels, press, answer } = await open(listed);
+    await press();
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    await answer(ok({ ids: ['D_3', 'D_4'], more }));
+    expect(labels()).toEqual(more ? ['Load more'] : []);
+    expect(document.activeElement?.textContent).toBe('D_3');
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
+    focus.mockRestore();
+  });
+});
 
+// The rest is that part alone, so it is shown on one page.
+describe('The part below a list', () => {
   const FAILURES = [
     { name: 'is unavailable', failure: DOWN, said: 'Charter is unavailable', label: 'Try again' },
     { name: 'refuses', failure: FAULT, said: 'Stale input', label: 'Load more' },
   ];
 
   it.each(FAILURES)('has one button, not two, when Charter $name', async ({ failure, said, label }) => {
-    const { list, labels, press, answer } = await open();
+    const { list, labels, press, answer } = await open(LISTS[0]);
     await press();
     await answer(failure);
     expect(list().textContent).toContain(said);
@@ -126,7 +169,7 @@ describe.each(LISTS)('The next page of the artefacts of $of', ({ page, inputs, t
   });
 
   it.each(FAILURES)('keeps the reason and the focus on the button while it is read, when Charter $name', async ({ failure, said }) => {
-    const { list, press, answer, reads } = await open();
+    const { list, press, answer, reads } = await open(LISTS[0]);
     await press();
     await answer(failure);
     expect(list().textContent).not.toContain(NOTE);
@@ -144,17 +187,14 @@ describe.each(LISTS)('The next page of the artefacts of $of', ({ page, inputs, t
     expect(document.activeElement).toBe(button);
   });
 
-  it('keeps "Load more" and its focus while the page is read for the first time', async () => {
-    const { list, labels, press, answer, reads } = await open();
-    const before = reads();
-    const button = await press();
-    expect(labels()).toEqual(['Load more']);
-    expect(list().querySelector('app-loading-indicator')).not.toBeNull();
-    expect(document.activeElement).toBe(button);
-    button.click();
-    expect(reads()).toBe(before + 1);
+  it('moves the focus to the first artefact that came after a failure, and takes the reason away', async () => {
+    const { list, press, answer } = await open(LISTS[0]);
+    await press();
     await answer(DOWN);
-    expect(document.activeElement?.textContent?.trim()).toBe('Try again');
+    await press();
+    await answer(ok({ ids: ['D_3', 'D_4'], more: true }));
+    expect(list().textContent).not.toContain('Charter is unavailable');
+    expect(document.activeElement?.textContent).toBe('D_3');
   });
 
   describe.each([
@@ -162,7 +202,7 @@ describe.each(LISTS)('The next page of the artefacts of $of', ({ page, inputs, t
     { when: 'asking again', fails: true },
   ])('after $when', ({ fails }) => {
     async function pressed() {
-      const view = await open();
+      const view = await open(LISTS[0]);
       if (fails) {
         await view.press();
         await view.answer(DOWN);
@@ -170,17 +210,6 @@ describe.each(LISTS)('The next page of the artefacts of $of', ({ page, inputs, t
       await view.press();
       return view;
     }
-
-    it.each([true, false])('moves the focus to the first artefact that came, with more to come: %s', async (more) => {
-      const { list, labels, answer } = await pressed();
-      const focus = vi.spyOn(HTMLElement.prototype, 'focus');
-      await answer(ok({ ids: ['D_3', 'D_4'], more }));
-      expect(list().textContent).not.toContain('Charter is unavailable');
-      expect(labels()).toEqual(more ? ['Load more'] : []);
-      expect(document.activeElement?.textContent).toBe('D_3');
-      expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
-      focus.mockRestore();
-    });
 
     it('has the focus on "Load more" when nothing came but there is more', async () => {
       const { answer } = await pressed();
@@ -213,10 +242,10 @@ describe.each(LISTS)('The next page of the artefacts of $of', ({ page, inputs, t
   });
 
   it('leaves the focus where the page itself put it when the answer was drawn', async () => {
-    const { list, press, answer, injector } = await open();
+    const { list, press, answer, injector } = await open(LISTS[0]);
     await press();
     const link = list().querySelector('a')!;
-    const { moreView } = lists(injector);
+    const { moreView } = LISTS[0].lists(injector);
     effect(
       () => {
         if (moreView() === null) afterNextRender({ earlyRead: () => link.focus() }, { injector });
@@ -229,7 +258,7 @@ describe.each(LISTS)('The next page of the artefacts of $of', ({ page, inputs, t
   });
 
   it('keeps the focus below the list when that is read anew meanwhile', async () => {
-    const { list, labels, press, answer, reload } = await open();
+    const { list, labels, press, answer, reload } = await open(LISTS[0]);
     await press();
     await answer(ok({ ids: ['D_3'], more: true }));
     await press();
@@ -245,7 +274,7 @@ describe.each(LISTS)('The next page of the artefacts of $of', ({ page, inputs, t
   });
 
   it('keeps the focus of "Load more" when the list is read anew before it is pressed', async () => {
-    const { buttons, reload } = await open();
+    const { buttons, reload } = await open(LISTS[0]);
     buttons()[0].focus();
     await reload();
     expect(document.activeElement?.textContent?.trim()).toBe('Load more');
@@ -255,14 +284,14 @@ describe.each(LISTS)('The next page of the artefacts of $of', ({ page, inputs, t
     { how: 'is unavailable', first: DOWN, label: 'Try again' },
     { how: 'refuses', first: EXPIRED, label: 'Read it again' },
   ])('has the focus on "$label" when the list is read anew meanwhile and Charter $how', async ({ first, label }) => {
-    const { press, reload } = await open();
+    const { press, reload } = await open(LISTS[0]);
     await press();
     await reload(first);
     expect(document.activeElement?.textContent?.trim()).toBe(label);
   });
 
   it('has the focus on the section when the list is read anew meanwhile and holds nothing any more', async () => {
-    const { press, reload } = await open();
+    const { press, reload } = await open(LISTS[0]);
     await press();
     await reload('nothing');
     expect(document.activeElement?.getAttribute('aria-label')).toBe('Answer');
