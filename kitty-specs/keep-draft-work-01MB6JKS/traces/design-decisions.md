@@ -9,3 +9,5 @@ One entry per finding: `YYYY-MM-DD · actor · <text>`.
 2026-12-31 · agent · The browser's save dialog as an interface reports a cancel, but only some browsers have it. One button would mean two things, so it is not used.
 
 2026-12-31 · agent · Files are grouped by folder: in Open Packs the folders already are the kinds, so the copied table was not needed.
+
+2026-12-31 · agent · The orchestrator agreed to the mark at Drafts as a commit of its own, and to the bar of two rows at 768 px.
