@@ -221,6 +221,21 @@ describe('the drafts area', () => {
     expect(text()).toMatch(/1 file changed since the file of \d\d:\d\d:\d\d that you have/);
   });
 
+  it('doubts a second file beside one the person has, also when it is as the pack was opened', async () => {
+    await open();
+    type((t) => t.replace('1.0.0', '1.1.0'));
+    button('Save as a file').click();
+    await until(() => button('I have the file'));
+    button('I have the file').click();
+    await until(() => !button('Hide this'));
+    type((t) => t.replace('1.1.0', '1.0.0'));
+    button('Save as a file').click();
+    await until(() => button('I have the file'));
+    expect(text()).toMatch(/1 file changed since the file of \d\d:\d\d:\d\d that you have, 0 since you opened it\. You have not said that you have the file of \d\d:\d\d:\d\d\. (?!Later)/);
+    type((t) => t + '# more\n');
+    expect(text()).toMatch(/1 since you opened it\. You have not said that you have the file of \d\d:\d\d:\d\d\. Later changes in 1 file are not in it\./);
+  });
+
   it('says before a draft is discarded that nobody knows whether the browser kept the file', async () => {
     await open();
     type((t) => t.replace('1.0.0', '1.1.0'));

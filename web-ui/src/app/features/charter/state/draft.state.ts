@@ -5,7 +5,9 @@ import { readArchive, writeArchive } from '../draft/archive';
 import {
   MANIFEST,
   changedFiles,
+  changedSince,
   draftOf,
+  fileInDoubt,
   filesToSave,
   groupsOf,
   isChanged,
@@ -38,6 +40,13 @@ export interface NotSaved {
   /** The time of day, so that a second failure reads differently. */
   readonly at: string;
   readonly reason: string;
+}
+
+/** A file handed to the browser that the person has not said they have. */
+export interface Doubt {
+  readonly at: string;
+  /** How many files changed since. Those changes are not in it. */
+  readonly later: number;
 }
 
 /** One file of the draft, as a page shows it. */
@@ -83,6 +92,13 @@ export class DraftState {
   readonly changed = computed(() => this.of((draft) => changedFiles(draft).length, 0));
   /** How many files differ from what the person has as a file. */
   readonly unsaved = computed(() => this.of((draft) => unsavedFiles(draft).length, 0));
+  /** Null while it does not matter whether the person has the last file. */
+  readonly doubt = computed(() =>
+    this.of<Doubt | null>((draft) => {
+      const file = fileInDoubt(draft);
+      return file && { at: file.at, later: changedSince(draft, file).length };
+    }, null),
+  );
   readonly withoutManifest = computed(() => this.of(leavesOutManifest, false));
   readonly hasPackFile = computed(() => this.of((draft) => draft.files.some((f) => f.path === 'pack.yaml'), false));
   readonly groups = computed<readonly ListedGroup[]>(() => {
