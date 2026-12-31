@@ -452,6 +452,13 @@ describe.each(PAGES)('When the list of $of starts over', (shown) => {
     expect(note()).toBe(shown.note);
   });
 
+  it('the note stays after another filter', async () => {
+    const { named, press, choose, note } = await stopped();
+    await press(named('Read the list again')[0]);
+    await choose('tactic');
+    expect(note()).toBe(shown.note);
+  });
+
   it('the note does not come along to another one', async () => {
     const { named, press, show, note, wasSeen } = await stopped();
     await press(named('Read the list again')[0]);
@@ -634,6 +641,21 @@ describe('A note on a pack', () => {
     await letAllThrough(PACK);
     expect(note()).toBe('');
     expect(wasSeen()).toBe(false);
+  });
+});
+
+describe('When a pack is replaced and put back while it is read again', () => {
+  it('the note stays, because the list came in between', async () => {
+    const { charter, pressNote, letThrough, ids, header, note } = await filtered(OF_PACK);
+    charter.slow = (path) => path === PACK;
+    await pressNote();
+    charter.packs['foundation'] = 'one';
+    await letThrough(PACK);
+    charter.slow = () => false;
+    while (charter.waits(PACK)) await letThrough(PACK);
+    expect(ids()).toEqual(OF_PACK.rows('two', 2));
+    expect(header()).toContain(OF_PACK.facts('one'));
+    expect(note()).toBe(OF_PACK.note);
   });
 });
 
