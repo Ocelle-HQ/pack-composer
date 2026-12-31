@@ -1,0 +1,29 @@
+{
+  "rows": {
+    "#31": {
+      "evidence_ref": "WP01 and red-proof.md",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": "spec.md",
+      "title": "The State filter shows every state while the list is still filtered",
+      "verdict": "fixed",
+      "wp": "WP01"
+    },
+    "#32": {
+      "evidence_ref": "WP01 and red-proof.md",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": "spec.md",
+      "title": "Pages for ids with a dot give a 404 when loaded or reloaded",
+      "verdict": "fixed",
+      "wp": "WP01"
+    }
+  },
+  "schema_version": 1
+}
