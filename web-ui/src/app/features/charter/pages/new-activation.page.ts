@@ -15,7 +15,7 @@ import { NewActivationState } from '../state';
     <app-breadcrumb [items]="[{ label: 'Activations', routerLink: ['/activations'] }, { label: 'New' }]" />
     <header>
       <h1 class="text-2xl font-semibold tracking-tight">New activation</h1>
-      <p class="text-muted-foreground text-sm">
+      <p class="wrap-anywhere text-muted-foreground text-sm">
         An activation starts with the packs it builds on and selects nothing yet; a preset or your selections put artefacts in force. It needs a token with activation:compose.
       </p>
     </header>

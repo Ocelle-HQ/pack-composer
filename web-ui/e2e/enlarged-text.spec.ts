@@ -33,6 +33,12 @@ const enlarge = (page: Page, percent: number) =>
     document.documentElement.style.fontSize = `${p}%`;
   }, percent);
 
+/**
+ * Text as wide as in a wide font: the page's own cannot always be loaded, a person can choose another, and systems
+ * draw the same one with other widths. The letter spacing is the one of WCAG 2.2, 1.4.12.
+ */
+const widen = (page: Page) => page.addStyleTag({ content: '* { letter-spacing: 0.12em !important; }' });
+
 const openDetails = (page: Page) =>
   page.evaluate(() => {
     for (const d of document.querySelectorAll('details')) d.open = true;
@@ -69,9 +75,10 @@ const brokenWords = (page: Page, where = 'main button') =>
     return broken;
   }, where);
 
-for (const url of PAGES) {
-  test(`with text at 200% nothing widens ${url}`, async ({ page }) => {
+for (const [font, url] of PAGES.flatMap((url) => [['', url], [' in a wide font', url]])) {
+  test(`with text at 200%${font} nothing widens ${url}`, async ({ page }) => {
     await open(page, url);
+    if (font) await widen(page);
     await enlarge(page, 200);
     const tabs = page.getByRole('tab');
     const found: string[] = [];

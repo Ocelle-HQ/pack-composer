@@ -32,9 +32,9 @@ import { ProblemView } from './problem-view';
   template: `
     @let v = view();
     <div class="flex flex-wrap gap-4">
-      <label class="flex items-center gap-2 text-sm">
+      <label class="flex min-w-0 items-center gap-2 text-sm">
         <span>Kind</span>
-        <select #select class="border-input bg-background rounded-md border px-2 py-1 text-sm" [value]="kind()" (change)="kind.set(select.value)">
+        <select #select class="min-w-0 border-input bg-background rounded-md border px-2 py-1 text-sm" [value]="kind()" (change)="kind.set(select.value)">
           <option value="">every kind</option>
           @for (k of names(); track k) {
             <option [value]="k" [selected]="k === kind()">{{ k }}</option>
