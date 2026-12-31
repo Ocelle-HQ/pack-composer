@@ -59,7 +59,7 @@ import { PackState } from '../state';
           [view]="state.artifacts.view()"
           [emptyMessage]="state.kind() ? 'This pack holds no ' + state.kind() + '.' : 'This pack holds no artefacts.'"
           refusedContext="Charter refused to list the artefacts"
-          (retry)="state.artifacts.retry()"
+          (retry)="state.artifacts.reload()"
         >
           @if (state.artifacts.view().data?.length) {
             <app-artifact-table [packId]="packId()" [items]="state.artifacts.view().data ?? []" />

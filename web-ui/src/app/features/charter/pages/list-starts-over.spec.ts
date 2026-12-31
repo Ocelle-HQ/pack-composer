@@ -205,31 +205,6 @@ describe('What the page of an activation says around such a list', () => {
     return view;
   }
 
-  it('is read again once the new rows are in, and not before', async () => {
-    const { port, press, answerNext } = await refusedPlace();
-    const before = documents(port);
-    port.slow = true;
-    await press();
-    expect(header()).toContain('revision-1');
-    expect(documents(port)).toBe(before);
-    await answerNext();
-    expect(header()).toContain('revision-2');
-    expect(documents(port)).toBe(before + 1);
-  });
-
-  it('stays while Charter cannot be reached, and is read again when the list can', async () => {
-    const { port, ids, press, settle } = await refusedPlace();
-    port.failure = DOWN;
-    await press();
-    expect(header()).toContain('revision-1');
-    port.failure = null;
-    const again = Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Try again')!;
-    again.click();
-    await settle();
-    expect(ids()).toEqual(['R2_1', 'R2_2', 'R2_3', 'R2_4']);
-    expect(header()).toContain('revision-2');
-  });
-
   it('is left alone by another choice, and read once by "Read again", when the new start has failed', async () => {
     const { port, ids, press, settle } = await refusedPlace();
     port.failure = DOWN;

@@ -177,9 +177,8 @@ A person reads something again with "Read again" or a button in a section; the p
   once the activation or one of its packs has changed. The page sees only a `400` without a code, which can have other
   reasons, and never goes by the detail. So it says that Charter does not continue the list from here, on an
   activation also that a change may be the reason, and the button reads the list from its first page: the rows shown
-  and one page more. Once they are in, the rest of the page of the activation or pack is read again as well. If Charter
-  cannot be reached for that, "Try again" goes on with it, and another choice ends it. After every other failure the
-  button asks for the same page again. Nothing is asked for without a press.
+  and one page more. It reads the list alone, so the rest of the page may be older then, and the page says so as below.
+  After every other failure the button asks for the same page again. Nothing is asked for without a press.
 - **The list of a pack holds one revision.** Charter goes on with this list after a change, so the page looks itself
   before it adds a later page. The fingerprint that comes with each page covers all packs: the same one means that
   nothing changed. After another one, or without one, the page reads the pack, and its revision decides. When that is
@@ -190,8 +189,8 @@ A person reads something again with "Read again" or a button in a section; the p
   changed between their reads. So each time a list was read from its start, the page compares it with what stands above
   it: on an activation by the revision and governance fingerprint that come with both, also with the revision of the
   stored document, which a write names; on a pack by the fingerprint of all packs, and by reading the pack once when
-  that differs or is missing. When they differ or it cannot be found out, a note between filter and list says that they
-  may not match, and its button reads the whole page again. The page does not do so by itself: a choice not yet saved
+  that differs or is missing. When they differ, when it cannot be found out, or when the list had to start over, a note
+  between filter and list says that they may not match, and its button reads the whole page again. The page does not do so by itself: a choice not yet saved
   could be lost, or a write could name a document that the person has not seen. The note stays while something cannot be
   read. Only when a pack's fingerprint is missing, and its facts were not there before the list was asked for, nothing
   is asked and nothing is said.

@@ -1,8 +1,8 @@
-import { Component, ElementRef, Injector, afterNextRender, computed, effect, inject, input, linkedSignal, output } from '@angular/core';
+import { Component, ElementRef, Injector, computed, effect, inject, input, linkedSignal, output } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 import { AnnouncedNote } from '../../../ui';
-import { focusPart } from './focus-part';
+import { focusPart, handFocusOn } from './focus-part';
 
 /**
  * Says that a list and the rest of its page may not match, and offers to read
@@ -56,8 +56,7 @@ export class ChangedNote {
     const injector = inject(Injector);
     // This runs before the change is drawn, while the button is still there.
     effect(() => {
-      if (this.show() || !host.contains(host.ownerDocument.activeElement)) return;
-      afterNextRender(() => focusPart(this.list()(), this.listName()), { injector });
+      if (!this.show()) handFocusOn(host, injector, 'mixedReadWrite', () => focusPart(this.list()(), this.listName()));
     });
   }
 
