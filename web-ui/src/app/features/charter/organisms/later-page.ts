@@ -20,7 +20,8 @@ import { focusPart, handFocusOn } from './focus-part';
     @let v = view();
     @if (v && v.status !== 'loading') {
       @if (startsOver() && !v.refreshing) {
-        <!-- While the list is read, the note that says so takes this place. So this is said again when it comes back. -->
+        <!-- While the list is read, the note that says so takes this place. So this is said
+             again when it comes back, unless the note above the list comes at the same moment and is said instead. -->
         <app-announced-note class="mb-1" [message]="stopped()" />
       }
       <!-- That page was never read, so the button of a refusal does not say "again", unless it is the list it reads. -->
