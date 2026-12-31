@@ -1,64 +1,23 @@
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import type { PageInfo } from '../data-access/charter.models';
-import { ok, refused, unavailable, type Result } from '../data-access/result';
-import { pagedList } from './paged-list';
+import { refused, unavailable, type Result } from '../data-access/result';
+import { answeredList, rows, some, type Rows } from '../testing/paged-list';
 
-type Rows = { items: string[]; page?: PageInfo };
-type Asked = { params: string; cursor?: string; size?: number };
-
-/** Charter gives two rows in a page of which it chooses the size. */
-const rows = (items: string[], next?: string, pageSize = 2): Result<Rows> =>
-  ok({ items, page: { hasNextPage: next !== undefined, nextPageCursor: next ?? null, pageSize } });
-
-const some = (state: string, n: number, from = 1) => Array.from({ length: n }, (_, i) => `${state}${from + i}`);
-
-/** A list whose reads the test answers, in the order they were sent. */
 function setup() {
-  const params = signal('a');
-  const asked: Asked[] = [];
-  const waiting: ((result: Result<Rows>) => void)[] = [];
   const startedOver = vi.fn();
-  const list = TestBed.runInInjectionContext(() =>
-    pagedList<string, string, Rows>({
-      params: () => params(),
-      load: (p, cursor, size) => {
-        asked.push({ params: p, cursor, size });
-        return new Promise((resolve) => waiting.push(resolve));
-      },
-      startedOver,
-    }),
-  );
-  TestBed.tick();
-  const answer = async (result: Result<Rows>) => {
-    expect(waiting.length, 'reads that wait for an answer').toBeGreaterThan(0);
-    waiting.shift()!(result);
-    await new Promise((resolve) => setTimeout(resolve));
-  };
+  const view = answeredList({ startedOver });
   /** Shows pages of the old state, and has the page after them answered with `result`. */
   const showThen = async (count: number, result: Result<Rows>) => {
-    for (let i = 0; i < count; i++) {
-      if (i > 0) list.loadMore();
-      await answer(rows(some('old', 2, i * 2 + 1), `old-${i + 1}`));
-    }
-    list.loadMore();
-    await answer(result);
-    asked.length = 0;
-  };
-  const reload = () => {
-    list.reload();
-    TestBed.tick();
+    await view.show(count, 2);
+    view.list.loadMore();
+    await view.answer(result);
+    view.asked.length = 0;
   };
   const retry = () => {
-    list.retry();
+    view.list.retry();
     TestBed.tick();
   };
-  const choose = (value: string) => {
-    params.set(value);
-    TestBed.tick();
-  };
-  return { list, asked, answer, showThen, reload, retry, choose, startedOver };
+  return { ...view, showThen, retry, startedOver };
 }
 
 const DOWN = unavailable('charter', 'down');
