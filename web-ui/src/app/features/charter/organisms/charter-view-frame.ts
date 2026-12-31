@@ -33,13 +33,14 @@ import { ProblemView } from './problem-view';
       }
       @case ('refused') {
         <app-problem-view [problem]="v.problem!" [context]="refusedContext()" />
-        <button #again hlmBtn size="sm" variant="outline" type="button" class="mt-2" (click)="retry.emit()">{{ readAgainLabel() }}</button>
+        <button #again hlmBtn size="sm" variant="outline" type="button" class="mt-2 aria-disabled:opacity-60" [attr.aria-disabled]="oneAtATime() && v.refreshing ? 'true' : null" (click)="retry.emit()">{{ readAgainLabel() }}</button>
       }
       @case ('unavailable') {
         <app-error-state
           #again
           [message]="unavailableMessage(v)"
           [retryLabel]="retryLabel()"
+          [unavailable]="oneAtATime() && !!v.refreshing"
           (retry)="retry.emit()"
         />
         @if (unavailableDetail(v); as detail) {
@@ -60,6 +61,8 @@ export class CharterViewFrame implements OnChanges {
   readonly emptyMessage = input('Charter answered, and there is nothing here.');
   readonly refusedContext = input<string | null>(null);
   readonly retryLabel = input('Try again');
+  /** Whether a press is ignored while the answer to the last one is on the way. Its button says so then. */
+  readonly oneAtATime = input(false);
   readonly retry = output<void>();
 
   /** The problem's detail, else Charter's reason; nothing that the message already says. */

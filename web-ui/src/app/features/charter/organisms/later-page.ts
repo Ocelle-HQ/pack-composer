@@ -24,7 +24,7 @@ import { focusPart, handFocusOn } from './focus-part';
         <app-announced-note class="mb-1" [message]="stopped()" />
       }
       <!-- That page was never read, so the button of a refusal does not say "again", unless it is the list it reads. -->
-      <app-charter-view-frame [view]="v" [readAgainLabel]="startsOver() ? 'Read the list again' : 'Load more'" (retry)="more.emit()" />
+      <app-charter-view-frame [view]="v" [readAgainLabel]="startsOver() ? 'Read the list again' : 'Load more'" [oneAtATime]="true" (retry)="more.emit()" />
     } @else if (v || hasMore()) {
       <div class="flex items-center gap-3">
         <!-- Not disabled while the page is read, because it would lose the focus. A press does nothing then. -->
