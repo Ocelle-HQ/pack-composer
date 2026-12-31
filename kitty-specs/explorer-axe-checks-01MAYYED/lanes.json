@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "mission_slug": "explorer-axe-checks-01MAYYED",
+  "mission_id": "01MAYYEDGG1MHBJ24ZXEFP87SP",
+  "mission_branch": "kitty/mission-explorer-axe-checks-01MAYYED",
+  "target_branch": "claude/mission-15-axe-checks",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01",
+        "WP02"
+      ],
+      "write_scope": [
+        ".github/workflows/ci.yml",
+        "README.md",
+        "docs/architecture.md",
+        "web-ui/.gitignore",
+        "web-ui/README.md",
+        "web-ui/angular.json",
+        "web-ui/e2e/accessibility.spec.ts",
+        "web-ui/libs/ui/tabs/src/lib/hlm-tabs-trigger.ts",
+        "web-ui/package-lock.json",
+        "web-ui/package.json",
+        "web-ui/playwright.config.ts",
+        "web-ui/src/app/layout/app-shell.ts",
+        "web-ui/src/main.fixture.ts",
+        "web-ui/tsconfig.e2e.json",
+        "web-ui/tsconfig.json"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-28T18:34:21.952032+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "6e84d552a94ae549a73c880f314d86466fb0f33a"
+}

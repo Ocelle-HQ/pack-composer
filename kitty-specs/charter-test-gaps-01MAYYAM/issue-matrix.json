@@ -1,0 +1,17 @@
+{
+  "rows": {
+    "#16": {
+      "evidence_ref": "WP01, WP02 and mutation/result.txt",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Test gaps in the Charter feature found by the landing review",
+      "verdict": "fixed",
+      "wp": "WP01"
+    }
+  },
+  "schema_version": 1
+}

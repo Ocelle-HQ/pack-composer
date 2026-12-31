@@ -22,6 +22,8 @@ export interface Refused {
   /** Charter's problem, unchanged. */
   readonly problem: Problem;
   readonly status: number;
+  /** Charter's `Retry-After`, as sent: whole seconds or an HTTP date. */
+  readonly retryAfter?: string;
 }
 
 export interface Unavailable {
@@ -40,7 +42,7 @@ export const ok = <T>(data: T, status = 200, etag?: string, fingerprint?: string
   etag,
   fingerprint,
 });
-export const refused = (problem: Problem): Refused => ({ kind: 'refused', problem, status: problem.status });
+export const refused = (problem: Problem, retryAfter?: string): Refused => ({ kind: 'refused', problem, status: problem.status, retryAfter });
 export const unavailable = (source: Unavailable['source'], reason: string, problem?: Problem): Unavailable => ({
   kind: 'unavailable',
   source,

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "mission_slug": "dialog-fits-01MB1NZ5",
+  "mission_id": "01MB1NZ5B4CN8K7V03KYVT6NKZ",
+  "mission_branch": "claude/mission-dialog-fits",
+  "target_branch": "claude/mission-dialog-fits",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "web-ui/e2e/confirm-dialog.spec.ts",
+        "web-ui/src/app/ui/confirm-dialog.ts"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-29T20:04:05.108202+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "e7c14f00e0aca3ccc5968617f30e789245da605d"
+}

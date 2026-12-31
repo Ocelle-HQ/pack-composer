@@ -2,18 +2,21 @@ import { Component, ElementRef, effect, inject, input, viewChild } from '@angula
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 
 import { AppBreadcrumb, StructuredValue, ToneBadge } from '../../../ui';
-import { ArtifactTable, ChangedNote, CharterViewFrame, LaterPage, PresetList, toneOf } from '../organisms';
+import { ArtifactTable, ChangedNote, CharterViewFrame, KindFilter, LaterPage, PresetList, toneOf } from '../organisms';
 import { PackState } from '../state';
 
 /** One pack: its record, artefacts by kind, presets and document. */
 @Component({
   selector: 'app-pack-page',
-  imports: [AppBreadcrumb, ArtifactTable, ChangedNote, CharterViewFrame, LaterPage, PresetList, StructuredValue, ToneBadge, HlmTabsImports],
+  imports: [AppBreadcrumb, ArtifactTable, ChangedNote, CharterViewFrame, KindFilter, LaterPage, PresetList, StructuredValue, ToneBadge, HlmTabsImports],
   providers: [PackState],
   host: { class: 'flex flex-col gap-4' },
   template: `
     <app-breadcrumb [items]="[{ label: 'Offering', routerLink: ['/packs'] }, { label: packId() }]" />
 
+    @if (state.pack.view().status !== 'ready') {
+      <h1 class="sr-only">{{ packId() }}</h1>
+    }
     <app-charter-view-frame [view]="state.pack.view()" refusedContext="Charter refused to read this pack" (retry)="state.pack.reload()">
       @if (state.pack.view().data; as pack) {
         <header class="flex flex-col gap-2">
@@ -42,19 +45,7 @@ import { PackState } from '../state';
       </hlm-tabs-list>
 
       <div hlmTabsContent="artifacts" class="mt-4 flex flex-col gap-3">
-        <label class="flex items-center gap-2 text-sm">
-          <span>Kind</span>
-          <select
-            class="border-input bg-background rounded-md border px-2 py-1 text-sm"
-            [value]="state.kind()"
-            (change)="state.kind.set($any($event.target).value)"
-          >
-            <option value="">every kind</option>
-            @for (k of state.artifactKinds(); track k) {
-              <option [value]="k" [selected]="k === state.kind()">{{ k }}</option>
-            }
-          </select>
-        </label>
+        <app-kind-filter [view]="state.kinds.view()" [names]="state.artifactKinds()" [(kind)]="state.kind" (retry)="state.kinds.reload()" />
         <app-changed-note
           [show]="state.revisions.mayDiffer()"
           [comparing]="state.revisions.comparing()"
@@ -70,7 +61,11 @@ import { PackState } from '../state';
           refusedContext="Charter refused to list the artefacts"
           (retry)="state.artifacts.retry()"
         >
-          <app-artifact-table [packId]="packId()" [items]="state.artifacts.view().data ?? []" />
+          @if (state.artifacts.view().data?.length) {
+            <app-artifact-table [packId]="packId()" [items]="state.artifacts.view().data ?? []" />
+          } @else {
+            <p class="text-muted-foreground text-sm">Charter has listed nothing so far, and has more.</p>
+          }
           <app-later-page
             [view]="state.artifacts.moreView()"
             [hasMore]="state.artifacts.hasMore()"

@@ -1,0 +1,41 @@
+{
+  "rows": {
+    "#24": {
+      "evidence_ref": "WP01 and red-proof.md",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": "spec.md",
+      "title": "Registration form sends an archive it no longer shows",
+      "verdict": "fixed",
+      "wp": "WP01"
+    },
+    "#27": {
+      "evidence_ref": "WP01 and red-proof.md",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": "spec.md",
+      "title": "An activation called new cannot be opened",
+      "verdict": "fixed",
+      "wp": "WP01"
+    },
+    "#28": {
+      "evidence_ref": "WP01 and red-proof.md",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": "spec.md",
+      "title": "A list stops at an empty first page, even when Charter has more",
+      "verdict": "fixed",
+      "wp": "WP01"
+    }
+  },
+  "schema_version": 1
+}
