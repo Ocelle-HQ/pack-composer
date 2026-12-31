@@ -1,0 +1,27 @@
+# Landing review
+
+A reviewer who had not written the code read each link against the one before, and the whole against `main`, as the maintainer would. Their verdict: nothing blocks the merge. They worked in Chromium with the fixtures too.
+
+| Finding | Link | Outcome |
+|---|---|---|
+| The button below a list ignores a press while the page is read, and said so only for the first page | 71, 89 | repaired, with tests |
+| 88 and 89 read the rest of the page by themselves, which 93 takes back | 88, 89 | left, because each link is a pull request of its own. Their texts say so: merge 88, 89 and 93 together |
+| When a list is refused again while it starts over, two notes come at once and a screen reader says only the later one | 93 | left: both are on screen, and it is rare. The comment says so now |
+| The document says that the note comes also when an activation cannot be compared; that is so only for a pack | 93 | corrected |
+| A test helper that nothing uses | 93 | gone |
+| Tests go to an address that the application no longer has | 90, 77 | corrected |
+| The README does not say what the browser checks cover now | 90, 77 | corrected |
+| Two paragraphs of the document are hard to read | 93, 94 | written anew, shorter |
+| The same stand-in in two test files of the paged list | 86, 88 | one, in `testing/paged-list.ts` |
+| `linkIn()` is the same in two tables | 71 | left: each table needs the method, and it is one line |
+| Two stand-ins for Charter are alike, in `pack-replaced.spec.ts` and `filter-after-change.spec.ts` | 89, 93 | left as work of its own |
+
+## Older than these changes
+
+- After an unknown outcome the notice says "Read the activation again before deciding", although the page does so by itself.
+- `emptyWhenNone` in `paged-list.ts` is used by a test only.
+- `activation.state.ts` imports twice from two files.
+
+## The review of the work package
+
+The first round refused the work for two reasons. One rule let the list of a pack mix two revisions, and a join had left two buttons without a test after a refusal. Both are repaired, each shown by the breaks the reviewer named. `plan.md`, `red-proof.md` and `test-joins.md` are corrected.

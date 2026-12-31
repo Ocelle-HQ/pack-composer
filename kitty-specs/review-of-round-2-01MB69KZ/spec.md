@@ -87,7 +87,7 @@ A person has loaded several pages of a pack's list. When it is read again, as ma
 |----|-------|------------|----------|--------|----------|-----------------|
 | FR-001 | A list that starts over reads itself only | As a person with an unsaved choice, I want "Read the list again" to read the list and nothing else. | High | Open | [fix] | no |
 | FR-002 | The note says the rest | As a person, I want to be told, with a button that reads everything again, whenever the rest of the page may be older than the list that started over. | High | Open | [fix] | no |
-| FR-003 | One rule for the revision of a list | As the maintainer, I want one place that says which revision of a pack a list belongs to, for later pages and for the note. | Medium | Open | [refactor] | yes, paired with NFR-002 |
+| FR-003 | One rule for the revision of a list | As the maintainer, I want the check of later pages and the note to ask Charter about a pack in one place, and where their rules differ, to read why. (Changed after the first review: one rule for both let a list mix revisions, see the plan.) | Medium | Open | [refactor] | yes, paired with NFR-002 |
 | FR-004 | A pack's list is read again in one request | As a person, I want the list of a pack to ask for as many rows as it shows. | Medium | Open | [fix] | no |
 | FR-005 | The part below a list knows no pack | As the maintainer, I want the sentence about a pack where the pack is. | Low | Open | [refactor] | no |
 | FR-006 | One way to keep the focus | As the maintainer, I want one helper for "had the focus, and nobody chose another place since". | Medium | Open | [refactor] | yes, paired with NFR-002 |

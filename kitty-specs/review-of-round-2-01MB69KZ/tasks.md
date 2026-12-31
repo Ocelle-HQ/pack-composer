@@ -11,7 +11,7 @@ One package. Its commits stand on the links they belong to, and each link merges
 | T001 | 71: focus helper, names that go, "Load more" unavailable while read, tests joined | WP01 | |
 | T002 | 86 and 88: a pack's list is asked for in a size, tests joined | WP01 | |
 | T003 | 89: the sentence about a pack is an input, tests joined | WP01 | |
-| T004 | 93: one rule after a list starts over, one helper for the revision, tests joined | WP01 | |
+| T004 | 93: one rule after a list starts over, one read for the revision, tests joined | WP01 | |
 | T005 | 90 and 91: focus helper and `hold()`, tests joined | WP01 | |
 | T006 | 77: the violations are a table at every width | WP01 | |
 | T007 | Breaks, whole suites and builds on every link, the record | WP01 | |
@@ -26,7 +26,7 @@ One package. Its commits stand on the links they belong to, and each link merges
 T001 71: focus helper, names that go, "Load more" unavailable while read, tests joined (WP01)
 T002 86 and 88: a pack's list is asked for in a size, tests joined (WP01)
 T003 89: the sentence about a pack is an input, tests joined (WP01)
-T004 93: one rule after a list starts over, one helper for the revision, tests joined (WP01)
+T004 93: one rule after a list starts over, one read for the revision, tests joined (WP01)
 T005 90 and 91: focus helper and `hold()`, tests joined (WP01)
 T006 77: the violations are a table at every width (WP01)
 T007 Breaks, whole suites and builds on every link, the record (WP01)

@@ -14,6 +14,9 @@ Each test for a fix was run on its link as it was before the fix. Messages are s
 | 93 | The note does not come along to another pack or activation (both pages) | expected false to be true, on the line that asks whether it was there at all |
 | 93 | The note stands beside the word that the list does not go on, and ends after "Read the list again" and "Read again" (both pages) | expected [] to deeply equal [ 'Read again' ] |
 | 93 | The packs chosen are kept, and saving names the revision that was shown, after a list that started over | expected [ false, true ] to deeply equal [ true, true ] |
+| 71, 89 | The button below a list says that a press does nothing also after a failure, and while the list is read again | expected null to be 'true' |
+| 93 | A list is not mixed when the pack is replaced and put back around its first page | expected [ 'two-1', 'two-2', 'one-3', 'one-4' ] to deeply equal [ 'two-1', 'two-2' ] |
+| 93 | The note stays when a pack is replaced and put back while it is read again | expected '' to be 'This pack may have changed …' |
 | 90 | A button is given the focus while it is unavailable; while another window has the focus | `hold()` did not exist. Without the line it is about, the second gives: expected { disabled: false, ariaDisabled: null } to deeply equal { disabled: false, …(1) } |
 | 77 | The violations are a table to a screen reader | expected a "rowgroup" before the rows of the body: Chromium had dropped it, also on a wide page |
 
@@ -21,8 +24,10 @@ Written after the change they are about, and shown red by taking it back:
 
 | Link | Test | Taken back | Message |
 |---|---|---|---|
-| 93 | The list goes on when another pack changed before and after its first page | the revision that was there both before and after a page | expected [ 'one-1', 'one-2' ] to deeply equal [ 'one-1', …(3) ] |
 | 93 | The note is there also when the facts could not be read | the note after a new start waits for the facts | expected '' to be 'This pack may have changed …' |
+| 93 | The note goes after "Read again" at the top and after a change by the person, once that is answered | the mark that the list started over is not taken away by reading again | the note is still there |
+
+Two more tests on 93 guard what is so already: the note stays when a read that was asked for before is answered after, and after another filter.
 
 ## Tests whose promise changed
 
