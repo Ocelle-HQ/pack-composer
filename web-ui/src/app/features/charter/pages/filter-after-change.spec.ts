@@ -425,20 +425,26 @@ describe.each(PAGES)('When the list of $of starts over', (shown) => {
     expectApart('one', shown.rows('two', 3));
   });
 
-  it('the note stays when the list has caught up with the facts, because the rest has not', async () => {
+  /** The facts were read late, and the list then started over: both are of the same revision, but the rest is not. */
+  async function caughtUp() {
     const charter = new Charter();
     const facts = [shown.factsPath, ...(shown === OF_PACK ? [] : [EFFECTIVE])];
     charter.slow = (path) => facts.includes(path);
-    const { ids, header, named, press, letThrough, letAllThrough, note, pressNote, expectTogether } = await open(shown, charter);
+    const view = await open(shown, charter);
     // The list of an activation is the later of two reads in the same words.
-    if (shown === OF_ACTIVATION) await letThrough(EFFECTIVE, 1);
+    if (shown === OF_ACTIVATION) await view.letThrough(EFFECTIVE, 1);
     shown.change(charter, 'two');
-    await letAllThrough(...facts);
-    expect(header()).toContain(shown.facts('two'));
-    expect(ids()).toEqual(shown.rows('one', 2));
-    await press(named('Load more')[0]);
-    await press(named('Read the list again')[0]);
-    expect(ids()).toEqual(shown.rows('two', 3));
+    await view.letAllThrough(...facts);
+    expect(view.header()).toContain(shown.facts('two'));
+    expect(view.ids()).toEqual(shown.rows('one', 2));
+    await view.press(view.named('Load more')[0]);
+    await view.press(view.named('Read the list again')[0]);
+    expect(view.ids()).toEqual(shown.rows('two', 3));
+    return view;
+  }
+
+  it('the note stays when the list has caught up with the facts, because the rest has not', async () => {
+    const { note, pressNote, expectTogether } = await caughtUp();
     expect(note()).toBe(shown.note);
     await pressNote();
     expectTogether('two', shown.rows('two', 3));
@@ -452,9 +458,8 @@ describe.each(PAGES)('When the list of $of starts over', (shown) => {
     expect(note()).toBe(shown.note);
   });
 
-  it('the note stays after another filter', async () => {
-    const { named, press, choose, note } = await stopped();
-    await press(named('Read the list again')[0]);
+  it('the note stays after another filter, although list and facts agree', async () => {
+    const { choose, note } = await caughtUp();
     await choose('tactic');
     expect(note()).toBe(shown.note);
   });
