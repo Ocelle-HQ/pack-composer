@@ -36,6 +36,8 @@ create_intent:
 - web-ui/e2e/violations-table.spec.ts
 execution_mode: code_change
 owned_files:
+- README.md
+- web-ui/README.md
 - docs/architecture.md
 - web-ui/e2e/**
 - web-ui/src/app/features/charter/**

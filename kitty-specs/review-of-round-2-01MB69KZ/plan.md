@@ -67,10 +67,10 @@ One helper beside `focusPart`: it remembers what has the focus inside an element
 
 | Link | Product | Tests |
 |---|---|---|
-| 71 | focus helper; `focusPart` undoes itself; `aria-disabled` on "Load more" | later-page: the full set on one page, the wiring on the other |
-| 86 | `size` for the list of a pack: port, adapter, fixture, state | `page-size.spec.ts` moves into the adapter's file |
+| 71 | focus helper; `focusPart` undoes itself; `aria-disabled` on the button below a list, also after a failure | later-page: the full set on one page, the wiring on the other |
+| 86 | `size` for the list of a pack: port, adapter, fixture, state | `page-size.spec.ts` moves into the adapter's file; one stand-in for a paged list |
 | 88 | none | follows 86 |
-| 89 | the sentence about a pack is an input | `fingerprint.spec.ts` moves; triples and pairs joined |
+| 89 | the sentence about a pack is an input; `aria-disabled` on "Read the list again" | `fingerprint.spec.ts` moves; triples and pairs joined |
 | 93 | the rule above; the note uses the focus helper | presentation of the note on one page |
 | 90 | the table and the notice use the focus helper; `hold()` | the way back after a failure on each button with a condition of its own |
 | 91 | none | "Read it again" once |
@@ -102,6 +102,7 @@ No interface to Charter changes: `pageSize` is in its contract for this list alr
 ### Source Code (repository root)
 
 ```
+README.md, web-ui/README.md
 docs/architecture.md
 web-ui/e2e/
 web-ui/src/app/features/charter/{data-access,organisms,pages,state,testing}/
