@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { PINNED_CONTRACT_VERSION } from '../src/app/features/charter/data-access/charter.models';
+import { ownFonts } from './own-fonts';
 
 /**
  * The bar at the top on narrow windows and with enlarged text. The unit tests cannot see this:
@@ -39,6 +40,7 @@ async function open(page: Page, url: string, width: number, heading: string): Pr
   await page.goto(url);
   // A button changes its size over time, and would be measured on the way.
   await page.addStyleTag({ content: '* { transition: none !important; }' });
+  await ownFonts(page);
   await expect(page.getByRole('heading', { level: 1, name: heading, exact: true })).toBeVisible();
   await expect(page.getByRole('banner').locator('app-tone-badge')).toHaveText(
     `Charter ${PINNED_CONTRACT_VERSION}`,

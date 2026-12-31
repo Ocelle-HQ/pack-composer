@@ -104,7 +104,7 @@ export function archiveContentType(fileName: string): string | null {
         </p>
       }
       <div class="flex flex-wrap gap-2">
-        <button hlmBtn size="sm" variant="outline" type="button" [disabled]="disabled() || !request(true)" (click)="emit(true)">Preview (dry run)</button>
+        <button hlmBtn size="sm" class="h-auto min-h-7 max-w-full py-0.5 text-center whitespace-normal" variant="outline" type="button" [disabled]="disabled() || !request(true)" (click)="emit(true)">Preview (dry run)</button>
         <button hlmBtn size="sm" type="button" [disabled]="disabled() || !request(false)" (click)="emit(false)">{{ replacing() ? 'Replace held pack' : 'Register' }}</button>
       </div>
     </div>

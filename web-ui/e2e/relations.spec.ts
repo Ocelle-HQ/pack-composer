@@ -6,6 +6,7 @@ import type { EffectiveGraph } from '../src/app/features/charter/data-access/gra
 import { FIXTURE_OFFERING_KEY, smallGraph } from '../src/app/features/charter/testing';
 import everything from '../src/app/features/charter/testing/recorded/graph-everything.json';
 import offering from '../src/app/features/charter/testing/recorded/offering.json';
+import { ownFonts } from './own-fonts';
 
 /** What only a browser can tell about the relations of an activation and the picture of the packs. */
 
@@ -52,7 +53,7 @@ async function expectReady(page: Page, ready: Locator[]): Promise<void> {
   for (const locator of ready) await expect(locator).toBeVisible();
   await expect(page.locator('app-loading-indicator')).toHaveCount(0);
   await expect(page.locator('html')).toHaveAttribute('data-theme', test.info().project.name);
-  await page.evaluate(() => document.fonts.ready);
+  await ownFonts(page);
 }
 
 async function open(page: Page, url: string, ...ready: [Locator, ...Locator[]]): Promise<void> {

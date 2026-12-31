@@ -77,8 +77,8 @@ import { ConnectionState } from '../state';
             </ul>
           </details>
           <nav aria-label="Explore" class="mt-4 flex flex-wrap gap-2">
-            <a hlmBtn size="sm" routerLink="/packs">Browse the offering</a>
-            <a hlmBtn size="sm" variant="outline" routerLink="/activations">Inspect activations</a>
+            <a hlmBtn size="sm" class="h-auto min-h-7 max-w-full py-0.5 text-center whitespace-normal" routerLink="/packs">Browse the offering</a>
+            <a hlmBtn size="sm" variant="outline" class="h-auto min-h-7 max-w-full py-0.5 text-center whitespace-normal" routerLink="/activations">Inspect activations</a>
           </nav>
         }
       </app-charter-view-frame>

@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { ownFonts } from './own-fonts';
+
 /** Text at 200% on a narrow window: what does not fit side by side stands below each other (WCAG 2.2, 1.4.10). */
 
 const NEW = '/activations/-/new';
@@ -16,6 +18,9 @@ const PAGES = [
   '/activations/my-project/relations',
   '/activations/my-project/relations?node=action:software-dev/implement',
   '/activations/my-project/relations?node=directive:DIRECTIVE_025',
+  '/activations/titles-refused/relations',
+  '/activations/moved/relations?node=directive:DIRECTIVE_001',
+  '/activations/my-project/relations?artifact=directive/NOT_LISTED',
   '/packs?view=picture&pack=python',
 ];
 const LISTS = ['/', '/packs/foundation', '/activations/my-project', '/activations/my-project/directive/DIRECTIVE_001', '/activations/my-project/relations'];
@@ -27,12 +32,19 @@ async function open(page: Page, url: string): Promise<void> {
   await expect(page.locator('h1')).toBeVisible();
   await expect(page.locator('main app-loading-indicator')).toHaveCount(0);
   await page.addStyleTag({ content: '* { transition: none !important; }' });
+  await ownFonts(page);
 }
 
 const enlarge = (page: Page, percent: number) =>
   page.evaluate((p) => {
     document.documentElement.style.fontSize = `${p}%`;
   }, percent);
+
+/**
+ * Text as wide as in a wide font: the page's own cannot always be loaded, a person can choose another, and systems
+ * draw the same one with other widths. The letter spacing is the one of WCAG 2.2, 1.4.12.
+ */
+const widen = (page: Page) => page.addStyleTag({ content: '* { letter-spacing: 0.12em !important; }' });
 
 const openDetails = (page: Page) =>
   page.evaluate(() => {
@@ -47,6 +59,21 @@ async function tooWide(page: Page, where: string): Promise<string[]> {
     const needs = await page.evaluate(() => document.documentElement.scrollWidth);
     if (needs > width) found.push(`${where} at ${width}: ${needs}`);
   }
+  await page.setViewportSize({ width: 1280, height: 800 });
+  return found;
+}
+
+/** The controls that end outside the page's margin at 320 px, unless they are in a part that scrolls. */
+async function pastMargin(page: Page): Promise<string[]> {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const found = await page.locator('main').evaluate((main) => {
+    const margin = main.getBoundingClientRect().right - parseFloat(getComputedStyle(main).paddingRight);
+    const scrolls = (e: Element | null): boolean =>
+      e !== null && e !== main && (['auto', 'scroll'].includes(getComputedStyle(e).overflowX) || scrolls(e.parentElement));
+    return [...main.querySelectorAll('a, button, select')]
+      .filter((e) => e.getBoundingClientRect().right > margin + 0.5 && !scrolls(e))
+      .map((e) => `${(e.textContent ?? '').trim()} ends at ${e.getBoundingClientRect().right}, the margin is at ${margin}`);
+  });
   await page.setViewportSize({ width: 1280, height: 800 });
   return found;
 }
@@ -70,9 +97,10 @@ const brokenWords = (page: Page, where = 'main button') =>
     return broken;
   }, where);
 
-for (const url of PAGES) {
-  test(`with text at 200% nothing widens ${url}`, async ({ page }) => {
+for (const [font, url] of PAGES.flatMap((url) => [['', url], [' in a wide font', url]])) {
+  test(`with text at 200%${font} nothing widens ${url}`, async ({ page }) => {
     await open(page, url);
+    if (font) await widen(page);
     await enlarge(page, 200);
     const tabs = page.getByRole('tab');
     const found: string[] = [];
@@ -84,7 +112,7 @@ for (const url of PAGES) {
         await expect(page.getByRole('tabpanel')).toBeVisible();
       }
       await openDetails(page);
-      found.push(...(await tooWide(page, name)));
+      found.push(...(await tooWide(page, name)), ...(await pastMargin(page)));
     }
     expect(found).toEqual([]);
   });
@@ -174,8 +202,14 @@ test('at the normal text size "Dismiss" stays beside what was done', async ({ pa
 });
 
 test('with text at 200% the words on the card of a node stay inside it', async ({ page }) => {
-  for (const node of ['action:software-dev/implement', 'agent_profile:generic-agent']) {
+  for (const [node, wide] of [
+    ['action:software-dev/implement', false],
+    ['action:software-dev/implement', true],
+    ['agent_profile:generic-agent', false],
+    ['agent_profile:generic-agent', true],
+  ] as const) {
     await open(page, `/activations/my-project/relations?node=${node}`);
+    if (wide) await widen(page);
     await enlarge(page, 200);
     await page.setViewportSize({ width: 320, height: 800 });
     const outside = await page.locator('app-node-card').evaluate((card) => {
@@ -192,7 +226,7 @@ test('with text at 200% the words on the card of a node stay inside it', async (
       }
       return found;
     });
-    expect(outside, node).toEqual([]);
+    expect(outside, `${node}${wide ? ' in a wide font' : ''}`).toEqual([]);
   }
 });
 

@@ -1,0 +1,119 @@
+{
+  "mission_slug": "review-of-round-2-01MB69KZ",
+  "mission_number": "",
+  "mission_type": "software-dev",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "\"Read the list again\" asks for the list and nothing else, and an unsaved choice of packs is kept",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/filter-after-change.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T18:57:37.696587+00:00",
+      "notes": "Red proof or break: see red-proof.md and test-joins.md"
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "After a list started over the note is there until the rest has been read again",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/filter-after-change.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T18:57:37.696613+00:00",
+      "notes": "Red proof or break: see red-proof.md and test-joins.md"
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "The later pages and the note ask about a pack in one place; the code says why their rules differ",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/state/pack.state.ts, held by pages/pack-replaced.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T18:57:37.696620+00:00",
+      "notes": "Red proof or break: see red-proof.md and test-joins.md"
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "The list of a pack is read again in one request for as many rows as were shown",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/data-access/charter-http.adapter.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T18:57:37.696625+00:00",
+      "notes": "Red proof or break: see red-proof.md and test-joins.md"
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "The part below a list gets the sentence about a pack from the page of a pack",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/pack-replaced.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T18:57:37.696630+00:00",
+      "notes": "Red proof or break: see red-proof.md and test-joins.md"
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "One helper decides whether the focus is handed on",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/organisms/charter-view-frame-focus.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T18:57:37.696635+00:00",
+      "notes": "Red proof or break: see red-proof.md and test-joins.md"
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "A button whose row moved takes the focus itself, and is disabled again when it could not",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/ui/hold-focus.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T18:57:37.696639+00:00",
+      "notes": "Red proof or break: see red-proof.md and test-joins.md"
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "A part is a named group only while it has the focus",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/organisms/charter-view-frame-focus.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T18:57:37.696642+00:00",
+      "notes": "Red proof or break: see red-proof.md and test-joins.md"
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "The button below a list says that it is unavailable while the page is read, also after a failure",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/later-page.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T18:57:37.696646+00:00",
+      "notes": "Red proof or break: see red-proof.md and test-joins.md"
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "The browser reports the violations as a table on a wide and on a narrow page",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/e2e/violations-table.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T18:57:37.696650+00:00",
+      "notes": "Red proof or break: see red-proof.md and test-joins.md"
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "Tests that held a guarantee twice are joined, each join proved by breaks",
+      "proof_type": "automated_test",
+      "evidence": "kitty-specs/review-of-round-2-01MB69KZ/test-joins.md",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T18:57:37.696654+00:00",
+      "notes": "Red proof or break: see red-proof.md and test-joins.md"
+    }
+  ],
+  "negative_invariants": []
+}

@@ -1,4 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+
+import { ownFonts } from './own-fonts';
 import axe, { type AxeResults } from 'axe-core';
 
 /** Where the keyboard focus is while Charter is asked for a change, and after its answer. jsdom keeps it where a browser drops it. */
@@ -31,6 +33,7 @@ const tab = (page: Page, name: string) => page.getByRole('tab', { name, exact: t
 async function open(page: Page, url: string, element: string, rows = 3): Promise<void> {
   await page.goto(url);
   await expect(page.locator(element)).toBeVisible();
+  await ownFonts(page);
   await page.evaluate(
     ([selector, count]) => {
       const ng = (window as never)['ng'] as { getComponent(e: Element): { state: { port: Record<string, unknown>; reloadAll?(): void } } };

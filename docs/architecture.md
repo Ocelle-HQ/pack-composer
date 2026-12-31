@@ -142,7 +142,8 @@ Rules the code keeps:
   enlarged text.
 - **What only a browser shows is checked there too,** beside those two files in `web-ui/e2e/`: where the focus is while
   Charter is asked for a change, and that the top bar, the tabs and every page fit a narrow window, also with enlarged
-  text. A new page must be added to `web-ui/e2e/enlarged-text.spec.ts`.
+  text. A new page must be added to `web-ui/e2e/enlarged-text.spec.ts`. A check that measures waits for the page's own
+  fonts first (`web-ui/e2e/own-fonts.ts`), because text in the font shown before them is wider.
 - **Not checked with axe:** the theme menu, loading and re-reading states, empty and unavailable states and narrow
   windows of the other pages, other refusals, failed or stale outcomes, dry runs, a file that is no archive, and
   whatever the fixtures do not hold (such as refused closures, linked governance, write warnings or the violations in a

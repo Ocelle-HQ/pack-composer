@@ -29,6 +29,7 @@ import { focusHeading } from './focus-heading';
   styles: `
     nav {
       display: inline-flex;
+      flex-wrap: wrap;
       padding: 3px;
       border-radius: var(--radius);
       background: var(--muted);

@@ -28,7 +28,7 @@ import type { CharterView } from '../state/charter-view';
       variant="outline"
       size="sm"
       type="button"
-      class="aria-disabled:opacity-50"
+      class="h-auto min-h-7 max-w-full py-0.5 text-center whitespace-normal aria-disabled:opacity-50"
       [attr.aria-disabled]="reading() ? 'true' : null"
       (click)="reading() || readAgain.emit()"
     >

@@ -1,0 +1,36 @@
+{
+  "accept_commit": "3ee22be137778258f774f3fe470a79b0cace2cf1",
+  "acceptance_history": [
+    {
+      "accept_commit": "3ee22be137778258f774f3fe470a79b0cace2cf1",
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-31T18:59:25.977468+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "efad8eb4b0e420fe1349065d0f9715e6a9634c0b",
+      "path_conventions_waived": {
+        "reason": "The code is in web-ui/src and host/src, with the tests beside it."
+      }
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-31T18:59:25.977468+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "efad8eb4b0e420fe1349065d0f9715e6a9634c0b",
+  "baseline_merge_commit": "667ef8de6945ddbbc8b62496444d2cec3e57db9f",
+  "created_at": "2026-12-31T14:56:14.255867+00:00",
+  "flattened": false,
+  "friendly_name": "The review of the ten open changes",
+  "merged_at": "2026-12-31T18:59:38.497916+00:00",
+  "merged_commit": "667ef8de6945ddbbc8b62496444d2cec3e57db9f",
+  "mid8": "01MB69KZ",
+  "mission_id": "01MB69KZJ2RWF8R7XSWXCBE02D",
+  "mission_number": 7,
+  "mission_slug": "review-of-round-2-01MB69KZ",
+  "mission_type": "software-dev",
+  "purpose_context": "The maintainer reviewed the ten open changes and found places where two of them follow different rules or say the same thing twice, a table that loses its meaning on narrow pages, and tests that repeat each other. This mission settles each point in the change it belongs to.",
+  "purpose_tldr": "The ten open changes follow one rule each for reading again, for the focus and for the revision of a list, as the maintainer's review asked.",
+  "slug": "review-of-round-2-01MB69KZ",
+  "target_branch": "claude/mission-round-2",
+  "topology": "single_branch",
+  "topology_source": "explicit"
+}

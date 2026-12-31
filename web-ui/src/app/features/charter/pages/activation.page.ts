@@ -138,9 +138,9 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
 
       <div hlmTabsContent="effective" class="mt-4 flex flex-col gap-3">
         <app-kind-filter [view]="state.kinds.view()" [names]="state.activatableKinds()" [(kind)]="state.kind" (retry)="state.kinds.reload()">
-          <label class="flex items-center gap-2 text-sm">
+          <label class="flex min-w-0 items-center gap-2 text-sm">
             <span>State</span>
-            <select class="border-input bg-background rounded-md border px-2 py-1 text-sm" [value]="state.state()" (change)="state.state.set($any($event.target).value)">
+            <select class="min-w-0 border-input bg-background rounded-md border px-2 py-1 text-sm" [value]="state.state()" (change)="state.state.set($any($event.target).value)">
               <option value="">every state</option>
               @for (s of state.stateChoices(); track s) {
                 <option [value]="s" [selected]="s === state.state()">{{ s }}</option>
