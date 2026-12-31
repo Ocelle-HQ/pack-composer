@@ -180,11 +180,15 @@ describe('The part below a list', () => {
     expect(list().textContent).toContain(said);
     expect(list().textContent).toContain(NOTE);
     expect(document.activeElement).toBe(button);
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    button.click();
+    expect(reads()).toBe(before + 1);
 
     await answer(failure);
     expect(list().textContent).toContain(said);
     expect(list().textContent).not.toContain(NOTE);
     expect(document.activeElement).toBe(button);
+    expect(button.hasAttribute('aria-disabled')).toBe(false);
   });
 
   it('moves the focus to the first artefact that came after a failure, and takes the reason away', async () => {
