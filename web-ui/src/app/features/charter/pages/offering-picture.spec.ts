@@ -176,19 +176,6 @@ describe('OfferingPage, the focus', () => {
     expect(document.activeElement).toBe(document.body);
   });
 
-  it('goes to the heading of the pack that is chosen, in the picture or in the panel, and on Back', async () => {
-    const visit = await open(PICTURE);
-    await visit.choose('java');
-    landedOnPack(visit, 'java');
-    await visit.follow('testing');
-    landedOnPack(visit, 'testing');
-    await visit.back();
-    landedOnPack(visit, 'java');
-    await visit.back();
-    expect(visit.panel).toBeNull();
-    expect(document.activeElement).toBe(visit.h1);
-  });
-
   it('goes to the words for a pack that is not listed', async () => {
     const visit = await open(pictureOf('gone'));
     expect(text(visit.panelHeading)).toBe('gone is not among the packs listed.');

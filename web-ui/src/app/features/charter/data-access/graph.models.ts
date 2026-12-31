@@ -8,6 +8,8 @@ export interface EffectiveGraph {
   activationId: string;
   revision: string;
   governanceFingerprint: string;
+  /** `complete`, or `partial` when something is missing. Older services do not say. */
+  completeness?: string;
   nodes: GraphNode[];
   edges: GraphEdge[];
   layerOverrides: LayerOverride[];
@@ -18,7 +20,12 @@ export interface EffectiveGraph {
 export interface GraphNode {
   urn: string;
   kind: string;
-  /** Holds `effective-artifact` for what Charter offers a page of. */
+  /**
+   * How the node can be read under the activation. `meta`: how the artefact stands.
+   * `effective-artifact`: a read of its own, which only some kinds and the steps have
+   * since Charter 0.3.0; before, whatever had a page had it, and nothing had `meta`.
+   * Some kinds have no link at all.
+   */
   _links?: Links;
 }
 

@@ -12,8 +12,10 @@ import { ok, refused, unavailable, type Result } from '../data-access/result';
  * Graphs by activation id, with the artefacts and titles that belong to them.
  *
  * - `minimal`, `java-project`, `everything`: recorded from a running Charter
+ * - `charter-0-3-0`: recorded from Charter 0.3.0, which links most artefacts by `meta` alone
  * - `nothing`, `gone`, `unavailable`: an empty, a refused and a missing graph
  * - `titles-refused`, `titles-partly`: the small graph, whose titles fail
+ * - `partial`: the small graph, of which Charter says that something is missing
  * - `moved`: the small graph, whose artefacts were answered at another moment
  * - any other id: the small graph
  */
@@ -26,6 +28,10 @@ export async function graphOf(activationId: string): Promise<Result<EffectiveGra
       return ok((await import('./recorded/graph-java-project.json')).default);
     case 'everything':
       return ok((await import('./recorded/graph-everything.json')).default);
+    case 'charter-0-3-0':
+      return ok((await import('./recorded/graph-charter-0-3-0.json')).default);
+    case 'partial':
+      return ok({ ...smallGraph(activationId), completeness: 'partial' });
     case 'nothing':
       return ok({ ...smallGraph(activationId), nodes: [], edges: [], layerOverrides: [] });
     case 'gone':
@@ -163,7 +169,11 @@ function sorted<T>(items: T[], by: (item: T) => string): T[] {
   return items.sort((a, b) => (by(a) < by(b) ? -1 : 1));
 }
 
-/** Charter's answer about an artefact its graph links; undefined if the graph does not. */
+/**
+ * How an artefact stands under the activation; undefined if the graph does not link it.
+ * Charter 0.3.0 answers this at `…/meta` alone for most kinds, which the port does not read yet:
+ * there the real answer to this read is 404.
+ */
 export async function graphArtifact(
   activationId: string,
   kind: string,
@@ -174,7 +184,10 @@ export async function graphArtifact(
   if (graph.kind !== 'ok') return undefined;
   const base = `/api/v1/activations/${encodeURIComponent(activationId)}`;
   const href = `${base}/artifacts/${encodeURIComponent(kind)}/${encodeURIComponent(artifactId)}`;
-  const node = graph.data.nodes.find((n) => n._links?.['effective-artifact']?.href === href);
+  const node = graph.data.nodes.find(
+    ({ _links }) =>
+      _links?.['effective-artifact']?.href === href || _links?.['meta']?.href === `${href}/meta`,
+  );
   if (!node) return undefined;
 
   const packId =
@@ -239,6 +252,9 @@ export async function directiveTitles(
   }
   if (activationId === 'titles-partly' && query.pageCursor)
     return unavailable('charter', 'ECONNRESET');
+
+  if (activationId === 'charter-0-3-0')
+    return ok((await import('./recorded/titles-charter-0-3-0.json')).default);
 
   const graph = await graphOf(activationId);
   if (graph.kind !== 'ok') return graph;

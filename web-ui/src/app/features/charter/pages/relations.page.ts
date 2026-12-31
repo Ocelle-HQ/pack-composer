@@ -52,8 +52,7 @@ interface MissingTitles {
   ],
   providers: [RelationsState, EffectiveArtifactState],
   host: {
-    // The application's header is fixed; what is scrolled to must not end up below it.
-    class: 'flex flex-col gap-4 [&_:is(h1,h2,h3,a,button,input)]:scroll-mt-16',
+    class: 'flex flex-col gap-4',
   },
   template: `
     <app-breadcrumb
@@ -120,6 +119,12 @@ interface MissingTitles {
           (readAgain)="state.readTitlesAgain()"
         />
       }
+      @if (state.graphIncomplete()) {
+        <p class="border-caution-border bg-caution-surface rounded-md border p-3 text-sm">
+          Charter says that its answer is not complete, so artefacts and relations may be missing
+          here.
+        </p>
+      }
       @if (state.differentMoments()) {
         <div
           class="border-caution-border bg-caution-surface flex flex-wrap items-center justify-between gap-3 rounded-md border p-3 text-sm"
@@ -151,6 +156,7 @@ interface MissingTitles {
           [find]="find()"
           [opened]="opened()"
           [titlesStatus]="state.titlesStatus()"
+          [incomplete]="state.graphIncomplete()"
           (findChange)="keep({ find: $event })"
           (openKind)="keep({ opened: [...opened(), $event] })"
         />

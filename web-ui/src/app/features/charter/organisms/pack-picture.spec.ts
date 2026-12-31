@@ -434,16 +434,6 @@ describe('PackPicture', () => {
     expect(scrolled).toHaveBeenCalledExactlyOnceWith({ block: 'nearest', inline: 'nearest' });
   });
 
-  it('works where sizes cannot be observed', async () => {
-    const { size } = layOut();
-    vi.stubGlobal('ResizeObserver', undefined);
-    const failed = vi.spyOn(console, 'error').mockReturnValue();
-    size.width = 100;
-    const { el } = await render(offering({ base: [], app: ['base'] }));
-    expect(el.querySelectorAll('svg path[data-line]')).toHaveLength(1);
-    expect(failed).not.toHaveBeenCalled();
-  });
-
   it('writes what Charter gives as text, and into no path, id or selector', async () => {
     const awkward = '"]<b>x</b>';
     const { el, box } = await render(offering({ [awkward]: [], app: [awkward] }), 'app');

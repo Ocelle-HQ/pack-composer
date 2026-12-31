@@ -28,13 +28,16 @@ const GROUPS: KindGroup[] = [
 ];
 
 /** The list, kept by a page that does what the list asks for. */
-async function render(inputs: Partial<{ find: string; titlesStatus: TitlesStatus }> = {}) {
+async function render(
+  inputs: Partial<{ find: string; titlesStatus: TitlesStatus; incomplete: boolean }> = {},
+) {
   TestBed.configureTestingModule({ providers: [provideRouter([])] });
   const fixture = TestBed.createComponent(NodeList);
   const set = (name: string, value: unknown) => fixture.componentRef.setInput(name, value);
   set('groups', GROUPS);
   set('titlesStatus', inputs.titlesStatus ?? 'complete');
   set('find', inputs.find ?? '');
+  set('incomplete', inputs.incomplete ?? false);
   const opened: string[] = [];
   fixture.componentInstance.findChange.subscribe((find) => set('find', find));
   fixture.componentInstance.openKind.subscribe((kind) => {
@@ -159,11 +162,20 @@ describe('NodeList', () => {
     ['reading', 'No id contains “zzz”. The titles of directives are still being read.'],
     ['missing', 'No id contains “zzz”. The titles of directives could not be read.'],
     ['partly', 'No id and none of the titles that could be read contains “zzz”.'],
+    ['gaps', 'No id and none of the titles known here contains “zzz”. There may be more titles.'],
   ])(
     'says what it looked through when nothing matches and titles are %s',
     async (titles, words) => {
       const { status } = await render({ find: 'zzz', titlesStatus: titles });
       expect(status()).toBe(words);
+    },
+  );
+
+  it.each<TitlesStatus>(['complete', 'none', 'reading', 'missing', 'partly', 'gaps'])(
+    'claims nothing of the activation when the list is not complete and titles are %s',
+    async (titlesStatus) => {
+      const { status } = await render({ find: 'zzz', titlesStatus, incomplete: true });
+      expect(status()).toBe('Nothing listed here contains “zzz”. The list is not complete.');
     },
   );
 });

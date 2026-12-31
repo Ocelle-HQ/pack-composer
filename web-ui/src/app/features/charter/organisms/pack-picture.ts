@@ -35,7 +35,6 @@ interface Line {
       margin-inline: -1rem;
       padding-inline: 1rem;
       overflow-x: auto;
-      scroll-margin-top: 4rem;
     }
     /* As wide as there is room, but with few columns not stretched over it. */
     .canvas {

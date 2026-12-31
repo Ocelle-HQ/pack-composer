@@ -59,6 +59,8 @@ export class NodeList {
   /** The kinds shown in full. */
   readonly opened = input<readonly string[]>([]);
   readonly titlesStatus = input.required<TitlesStatus>();
+  /** Whether Charter says that something is missing in what it lists. */
+  readonly incomplete = input(false);
   readonly findChange = output<string>();
   readonly openKind = output<string>();
 
@@ -80,9 +82,11 @@ export class NodeList {
     const all = count(this.groups());
     if (!this.needle()) return `${all} listed`;
     const found = count(this.matching());
-    return found > 0
-      ? `${found} of ${all} match`
-      : nothing(this.find().trim(), this.titlesStatus());
+    if (found > 0) return `${found} of ${all} match`;
+    const find = this.find().trim();
+    return this.incomplete()
+      ? `Nothing listed here contains “${find}”. The list is not complete.`
+      : nothing(find, this.titlesStatus());
   });
 }
 
@@ -99,6 +103,8 @@ function nothing(find: string, titles: TitlesStatus): string {
       return `No id contains “${find}”. The titles of directives could not be read.`;
     case 'partly':
       return `No id and none of the titles that could be read contains “${find}”.`;
+    case 'gaps':
+      return `No id and none of the titles known here contains “${find}”. There may be more titles.`;
     default:
       return `No id and no directive title in this activation contains “${find}”.`;
   }

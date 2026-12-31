@@ -16,8 +16,10 @@ import { nodeAt, pageOf } from './relations';
 /**
  * How far the titles of the directives are read: no directive to read one for,
  * being read, all pages in, some pages in and a later one not, or no page in.
+ * With `gaps` all pages are in, but Charter calls one partial, or a title
+ * belongs to no node this page can tell.
  */
-export type TitlesStatus = 'none' | 'reading' | 'complete' | 'partly' | 'missing';
+export type TitlesStatus = 'none' | 'reading' | 'complete' | 'gaps' | 'partly' | 'missing';
 
 interface TitlesKey {
   activationId: string;
@@ -87,24 +89,29 @@ export class RelationsState {
     },
   });
 
-  /** The titles read so far, by the URN of the directive. */
-  readonly titles = computed<ReadonlyMap<string, string>>(() => {
+  /** The titles read so far, by the URN of the directive, and whether one belongs to no node. */
+  private readonly titlesPlaced = computed(() => {
     const titles = new Map<string, string>();
+    let unplaced = false;
     const graph = this.graph.view().data;
-    if (!graph) return titles;
+    if (!graph) return { titles, unplaced };
     for (const item of this.titlesShown().flatMap((page) => page.items)) {
       const title = titleOf(item);
-      const node = title && nodeAt(graph, 'directive', item.artifactId);
-      if (title && node) titles.set(node.urn, title);
+      if (!title) continue;
+      const node = nodeAt(graph, 'directive', item.artifactId);
+      if (node) titles.set(node.urn, title);
+      else unplaced = true;
     }
-    return titles;
+    return { titles, unplaced };
   });
+  readonly titles = computed<ReadonlyMap<string, string>>(() => this.titlesPlaced().titles);
   readonly titlesStatus = computed<TitlesStatus>(() => {
     if (!this.titlesKey()) return 'none';
     const { status, data } = this.titlesRead.view();
     if (status === 'loading') return 'reading';
     if (!data) return 'missing';
-    return data.failure ? 'partly' : 'complete';
+    if (data.failure) return 'partly';
+    return this.titlesPlaced().unplaced || data.pages.some(incomplete) ? 'gaps' : 'complete';
   });
   /** Why titles are missing, as the port answered it. */
   readonly titlesProblem = computed<CharterView<unknown> | null>(() => {
@@ -128,6 +135,9 @@ export class RelationsState {
     const pages = this.titlesRead.view().data?.pages ?? [];
     return [artifact?.data, ...pages].some((answer) => differ(graph.data, answer));
   });
+
+  /** Whether Charter says that something is missing in its graph. */
+  readonly graphIncomplete = computed(() => incomplete(this.graph.view().data));
 
   constructor() {
     effect(() => this.artifact.select(this.artifactKey()));
@@ -184,6 +194,11 @@ export class RelationsState {
     } while (this.titlesKey() === key);
     return ok({ pages });
   }
+}
+
+/** Charter names an answer `complete` or not; an older service does not say, and that is no claim. */
+function incomplete(answer: { completeness?: unknown } | undefined): boolean {
+  return answer?.completeness !== undefined && answer.completeness !== 'complete';
 }
 
 function titleOf(item: EffectiveArtifact): string | undefined {

@@ -20,6 +20,12 @@ function linked(urn: string, path: string): GraphNode {
   return { urn, kind: urn.split(':')[0], _links: { 'effective-artifact': { href } } };
 }
 
+/** A node with the link most have since Charter 0.3.0. */
+function standing(urn: string, path: string): GraphNode {
+  const href = `/api/v1/activations/a.b/artifacts/${path}`;
+  return { urn, kind: urn.split(':')[0], _links: { meta: { href } } };
+}
+
 /** Everything shown for a node, one line each, to compare with the edges themselves. */
 function shown(urn: string, relations: NodeRelations | undefined): string[] {
   const groups = (relations?.groups ?? []).flatMap((g) =>
@@ -58,6 +64,7 @@ describe('the relations of a node', () => {
   it.each([
     ['minimal', 21, 32],
     ['java-project', 175, 455],
+    ['charter-0-3-0', 175, 446],
     ['everything', 762, 1801],
   ])('are exactly the edges that touch it, for every node of %s', async (id, nodes, edges) => {
     const graph = await recorded(id);
@@ -217,6 +224,37 @@ describe('the page of a node', () => {
       artifactId: 'x',
       step: false,
     });
+  });
+
+  it('is read from the link to how the artefact stands, which is no step', () => {
+    const page = { kind: 'tactic', artifactId: 'a/b', step: false };
+    expect(pageOf(standing('tactic:a/b', 'tactic/a%2Fb/meta'))).toEqual(page);
+    expect(pageOf(standing('tactic:meta', 'tactic/meta/meta'))).toEqual({
+      ...page,
+      artifactId: 'meta',
+    });
+    expect(pageOf(linked('tactic:meta', 'tactic/meta'))).toEqual({ ...page, artifactId: 'meta' });
+  });
+
+  it('is read from the other link when one of the two cannot be read', () => {
+    const page = { kind: 'skill', artifactId: 'x', step: false };
+    for (const broken of ['skill/x', 'skill/x/other', 'skill/%E0%A4%A/meta', 'skill/x/y/meta']) {
+      const node = standing('skill:x', broken);
+      expect(pageOf(node), broken).toBeNull();
+      Object.assign(node._links!, linked('skill:x', 'skill/x')._links);
+      expect(pageOf(node), broken).toEqual(page);
+    }
+  });
+
+  it('is there for every node Charter 0.3.0 answers, and each artefact finds its node', async () => {
+    const graph = await recorded('charter-0-3-0');
+    expect(graph.nodes.filter((node) => !node._links?.['effective-artifact'])).toHaveLength(159);
+    for (const node of graph.nodes) {
+      const page = pageOf(node);
+      expect(page, node.urn).not.toBeNull();
+      expect(page!.step, node.urn).toBe(node.kind === 'action');
+      if (!page!.step) expect(nodeAt(graph, page!.kind, page!.artifactId)).toBe(node);
+    }
   });
 
   it('is that of the mission type for a step', () => {

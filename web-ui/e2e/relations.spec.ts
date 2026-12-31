@@ -61,15 +61,14 @@ async function open(page: Page, url: string, ...ready: [Locator, ...Locator[]]):
 }
 
 /** Runs axe with its default rules; a line for each element it faults or cannot decide about. */
-async function scan(page: Page, within: 'document' | 'main'): Promise<string[]> {
+async function scan(page: Page): Promise<string[]> {
   await page.evaluate(async () => {
     document.querySelectorAll('details').forEach((details) => (details.open = true));
     // Colours halfway through a transition are not the page's colours.
     await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
   });
-  const root = within === 'main' ? `document.querySelector('main')` : 'document';
   // As text: a function that names the imported `axe` does not survive compilation.
-  const results = await page.evaluate<AxeResults>(`${axe.source}\n;axe.run(${root})`);
+  const results = await page.evaluate<AxeResults>(`${axe.source}\n;axe.run()`);
   return [...results.violations, ...results.incomplete].flatMap((rule) =>
     rule.nodes.map((node) => `${rule.id}: ${node.target.join(' ')} — ${node.failureSummary}`),
   );
@@ -86,15 +85,11 @@ function smallTargets(page: Page): Promise<string[]> {
   );
 }
 
-/**
- * Asks of `main` only: the application's top bar is wider than a narrow window
- * on every page, so the document as a whole scrolls sideways.
- */
 async function expectNoSidewaysScrolling(page: Page): Promise<void> {
   const widths = await page
-    .locator('main')
-    .evaluate((main) => ({ main: main.clientWidth, content: main.scrollWidth }));
-  expect.soft(widths).toEqual({ main: NARROW.width, content: NARROW.width });
+    .locator('html')
+    .evaluate((html) => ({ window: html.clientWidth, content: html.scrollWidth }));
+  expect.soft(widths).toEqual({ window: NARROW.width, content: NARROW.width });
 }
 
 interface State {
@@ -164,6 +159,13 @@ const STATES: Record<string, State> = {
       link(page, 'Open artefact'),
     ],
   },
+  'an answer that is not complete': {
+    url: relations('partial'),
+    ready: (page) => [
+      page.getByText('Charter says that its answer is not complete'),
+      link(page, 'DIRECTIVE_001 Architectural Integrity'),
+    ],
+  },
   'nothing in force': {
     url: relations('nothing'),
     ready: (page) => [text(page, 'Charter lists nothing in force under this activation.')],
@@ -199,13 +201,11 @@ for (const [name, state] of Object.entries(STATES)) {
     await expectReady(page, state.ready(page));
 
     // Soft, so that one run names all that is wrong.
-    expect.soft(await scan(page, 'document')).toEqual([]);
+    expect.soft(await scan(page)).toEqual([]);
     expect.soft(await smallTargets(page)).toEqual([]);
 
     await page.setViewportSize(NARROW);
-    // Not the top bar: it does not fit here on any page, its links lie over each other, and axe
-    // cannot decide about them. It is not part of these views, and is checked whole above.
-    expect.soft(await scan(page, 'main')).toEqual([]);
+    expect.soft(await scan(page)).toEqual([]);
     expect.soft(await smallTargets(page)).toEqual([]);
     await expectNoSidewaysScrolling(page);
   });
@@ -481,12 +481,26 @@ test.describe('in one theme, since neither place nor keys depend on it:', () => 
   });
 
   test('the first page loads neither the relations nor the picture', async ({ page }) => {
-    const scripts: Promise<string>[] = [];
-    page.on('response', (response) => {
-      if (response.request().resourceType() === 'script') scripts.push(response.text());
-    });
+    // By itself the browser notes only the first 250 things a page loads.
+    await page.addInitScript(() => performance.setResourceTimingBufferSize(5_000));
+    // The page fetches again what it has loaded, once it is at rest. The texts of its own answers
+    // would not do: they are lost when the next page opens while a late script still arrives.
     const loaded = async () => {
-      const code = (await Promise.all(scripts)).join();
+      await page.waitForLoadState('networkidle');
+      const code = await page.evaluate(async () => {
+        const scripts = performance
+          .getEntriesByType('resource')
+          .map((entry) => entry.name)
+          .filter((name) => /\.js(\?|$)/.test(name));
+        const texts = scripts.map(async (script) => {
+          const answer = await fetch(script);
+          if (!answer.ok) throw new Error(`${answer.status} ${script}`);
+          return answer.text();
+        });
+        return (await Promise.all(texts)).join();
+      });
+      // The look sees what every page loads, so an empty answer means none of the views.
+      expect(code).toContain('"app-shell"');
       return ['app-node-list', 'app-node-relations', 'app-pack-picture'].filter((view) =>
         code.includes(`"${view}"`),
       );
@@ -652,8 +666,9 @@ test.describe('in one theme, since neither place nor keys depend on it:', () => 
 });
 
 /**
- * Null when the element with the focus is wholly between the application's
- * fixed header and the end of the window, or fills more than that; else where it is.
+ * Null when the element with the focus is wholly in the free part of the window,
+ * or fills more than that; else where it is. The application's header covers the
+ * top while it is there: in a narrow window it scrolls away.
  */
 function hiddenFocus(page: Page): Promise<string | null> {
   return page.evaluate(() => {
@@ -661,7 +676,7 @@ function hiddenFocus(page: Page): Promise<string | null> {
     const header = document.querySelector('header')!;
     if (header.contains(focused)) return null;
     const { left, right, top, bottom, height } = focused.getBoundingClientRect();
-    const [from, to] = [header.getBoundingClientRect().bottom, innerHeight];
+    const [from, to] = [Math.max(0, header.getBoundingClientRect().bottom), innerHeight];
     const inHeight = height > to - from ? top < to && bottom > from : top >= from && bottom <= to;
     const inWidth = left >= 0 && right <= document.documentElement.clientWidth;
     const words = focused.textContent?.trim().replace(/\s+/g, ' ').slice(0, 60);

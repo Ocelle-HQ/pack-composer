@@ -256,6 +256,31 @@ describe('RelationsState, the titles of directives', () => {
     );
   });
 
+  it('are all placed when the graph links directives by how they stand alone', async () => {
+    const { state } = await open('charter-0-3-0');
+    expect(state.titles().size).toBe(24);
+    expect(state.titles().get('directive:DIRECTIVE_001')).toBe('Architectural Integrity Standard');
+    expect(state.titlesStatus()).toBe('complete');
+  });
+
+  it('have gaps, which is no failure, when one belongs to no node', async () => {
+    const graph = smallGraph('my-project');
+    delete graph.nodes.find((n) => n.urn === 'directive:DIRECTIVE_001')!._links;
+    const { state } = await open('my-project', new HeldPort({ effectiveGraph: ok(graph) }));
+    expect(state.titles().has('directive:DIRECTIVE_024')).toBe(true);
+    expect(state.titlesStatus()).toBe('gaps');
+    expect(state.titlesProblem()).toBeNull();
+  });
+
+  it.each([
+    ['partial', 'gaps'],
+    ['complete', 'complete'],
+  ])('are %s in what Charter says of a page, so their status is %s', async (says, status) => {
+    const page = { ...titlesPage({ DIRECTIVE_001: 'One' }), completeness: says };
+    const { state } = await open('my-project', new HeldPort({ effectiveArtifacts: ok(page) }));
+    expect(state.titlesStatus()).toBe(status);
+  });
+
   it('leave out an item that has none, which is not a failure', async () => {
     const { state } = await open('my-project');
     expect([...state.titles()]).toEqual([

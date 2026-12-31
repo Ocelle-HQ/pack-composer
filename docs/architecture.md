@@ -119,11 +119,12 @@ Rules the code keeps:
 - **Relations are Charter's edges.** The relations page reads Charter's graph of an activation once per visit. For a
   chosen artefact or step it shows every edge that starts or ends there, under Charter's own word. It joins nothing over
   several steps. The graph holds only what is in force, and the page says so. When the graph has no link to an artefact,
-  the page says that; it does not show it as one without relations. Lines are decoration: headings and lists say the
-  same.
+  the page says that; it does not show it as one without relations. When Charter calls the graph `partial`, the page says
+  that something may be missing. Lines are decoration: headings and lists say the same.
 - **Titles of directives are a second read, and may be missing.** The graph gives ids only. The page reads the titles
   after the graph. If all or some cannot be read, the page says so and why, and offers to read them again. Everything
-  else works by id.
+  else works by id. The page says that no title matches only when Charter calls its answers complete, or does not say,
+  and each title belongs to a node.
 - **The picture of the packs is placed by the dependencies they declare,** and by nothing else. It reads them from both
   ends, so a pack also says what needs it. A pack stands to the right of every pack it depends on, unless they need each
   other in a circle, which Charter refuses today. Charter also composes over `parent_pack`, but the offering names no
@@ -134,8 +135,7 @@ Rules the code keeps:
   refused, a refused create, a refused page, a finished registration, the filled registration form and a mission type.
   A new page or tab must be added to `web-ui/e2e/accessibility.spec.ts`.
 - **The relations and the picture of the packs are checked further,** in `web-ui/e2e/relations.spec.ts`: more states,
-  narrow windows, lines, the keyboard and the time to draw. In a narrow window the top bar is left out, because it does
-  not fit there on any page.
+  narrow windows, lines, the keyboard and the time to draw.
 - **The delete dialog is checked on its own,** in `web-ui/e2e/confirm-dialog.spec.ts`: with axe, and in small windows with
   enlarged text.
 - **Not checked with axe:** the theme menu, loading and re-reading states, empty and unavailable states and narrow

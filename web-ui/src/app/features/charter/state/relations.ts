@@ -48,17 +48,26 @@ export interface NodePage {
   step: boolean;
 }
 
-const PAGE_LINK = /^\/api\/v1\/activations\/[^/]+\/artifacts\/([^/]+)\/([^/]+)(\/.+)?$/;
+/** `meta` leads to how the artefact stands, one step below its address. */
+const STANDING = /^\/api\/v1\/activations\/[^/]+\/artifacts\/([^/]+)\/([^/]+)\/meta$/;
+/** What follows kind and id is a step of a mission type. */
+const OWN_READ = /^\/api\/v1\/activations\/[^/]+\/artifacts\/([^/]+)\/([^/]+)(\/.+)?$/;
 
 /** The page a node's own link leads to; null when Charter offers none, or a link that cannot be read. */
 export function pageOf(node: GraphNode): NodePage | null {
-  const match = PAGE_LINK.exec(node._links?.['effective-artifact']?.href ?? '');
-  if (!match) return null;
+  return (
+    pageAt(STANDING.exec(node._links?.['meta']?.href ?? '')) ??
+    pageAt(OWN_READ.exec(node._links?.['effective-artifact']?.href ?? ''))
+  );
+}
+
+function pageAt(link: RegExpExecArray | null): NodePage | null {
+  if (!link) return null;
   try {
     return {
-      kind: decodeURIComponent(match[1]),
-      artifactId: decodeURIComponent(match[2]),
-      step: match[3] !== undefined,
+      kind: decodeURIComponent(link[1]),
+      artifactId: decodeURIComponent(link[2]),
+      step: link[3] !== undefined,
     };
   } catch {
     return null;

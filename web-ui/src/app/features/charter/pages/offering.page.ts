@@ -24,8 +24,7 @@ import { focusHeading } from './focus-heading';
   imports: [CharterViewFrame, OfferingTable, PackPicture, RefusedClosures, RouterLink],
   providers: [OfferingState],
   host: {
-    // The application's header is fixed; what is scrolled to must not end up below it.
-    class: 'flex flex-col gap-4 [&_:is(h1,h2,h3,a,button,input)]:scroll-mt-16',
+    class: 'flex flex-col gap-4',
   },
   styles: `
     nav {

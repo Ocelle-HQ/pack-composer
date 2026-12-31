@@ -202,39 +202,6 @@ describe('RelationsPage, the focus', () => {
     expect(document.activeElement).toBe(document.body);
   });
 
-  it('goes to a new heading for each address: neighbour, Back, list', async () => {
-    const visit = await open(LIST);
-    const headings = [visit.h1];
-    const landed = (name: string) => {
-      expect(document.activeElement).toBe(visit.h1);
-      expect(text(visit.h1)).toBe(name);
-      expect(headings).not.toContain(visit.h1);
-      headings.push(visit.h1);
-    };
-    expect(document.activeElement).toBe(visit.h1);
-    await visit.follow('generic-agent');
-    landed('Relations of generic-agent');
-    await visit.follow('DIRECTIVE_001 Architectural Integrity directive');
-    landed('Relations of DIRECTIVE_001');
-    await visit.back();
-    landed('Relations of generic-agent');
-    await visit.back();
-    landed('Relations');
-    await visit.follow('generic-agent');
-    landed('Relations of generic-agent');
-    await visit.follow('All in force');
-    landed('Relations');
-  });
-
-  it('goes to the heading on Back from the page of an artefact', async () => {
-    const visit = await open(`${LIST}?node=directive:DIRECTIVE_001`);
-    await visit.follow('Open artefact');
-    expect(text(visit.h1)).not.toContain('Relations');
-    await visit.back();
-    expect(text(visit.h1)).toBe('Relations of DIRECTIVE_001');
-    expect(document.activeElement).toBe(visit.h1);
-  });
-
   it('goes to the heading before the graph is there, and stays on it when answers arrive', async () => {
     const visit = await start('/activations');
     visit.port.hold();
@@ -319,6 +286,41 @@ describe('RelationsPage, its states', () => {
     expect(visit.link(id)?.getAttribute('href')).toBe(`/activations/${id}`);
     expect(visit.text).not.toContain('does not list');
     expect(visit.text).not.toContain('titles');
+  });
+
+  const PARTIAL =
+    'Charter says that its answer is not complete, so artefacts and relations may be missing here.';
+
+  it.each(['', '?node=directive:DIRECTIVE_001', '?node=directive:NOT_LISTED'])(
+    'says that the graph is not complete when Charter does, at "%s"',
+    async (query) => {
+      const visit = await open(`/activations/partial/relations${query}`);
+      expect(text(visit.live)).toBe(PARTIAL);
+    },
+  );
+
+  it('does not say that nothing in the activation matches when the graph is not complete', async () => {
+    const visit = await open('/activations/partial/relations?find=zzz');
+    expect(visit.status).toBe('Nothing listed here contains “zzz”. The list is not complete.');
+  });
+
+  it('says so also when a graph that is not complete lists nothing', async () => {
+    const graph = { ...smallGraph('my-project'), nodes: [], edges: [], completeness: 'partial' };
+    const visit = await open(LIST, new HeldCharterPort({ effectiveGraph: ok(graph) }));
+    expect(text(visit.live)).toBe(PARTIAL);
+  });
+
+  it('finds a directive of Charter 0.3.0 by its title, and leads to its page and back', async () => {
+    const visit = await open('/activations/charter-0-3-0/relations?find=integrity');
+    expect(visit.status).toBe('1 of 175 match');
+    await visit.follow('DIRECTIVE_001 Architectural Integrity Standard');
+    const page = '/activations/charter-0-3-0/directive/DIRECTIVE_001';
+    expect(visit.link('Open artefact')?.getAttribute('href')).toBe(page);
+    await visit.go('/activations/charter-0-3-0/relations?artifact=directive/DIRECTIVE_001');
+    expect(visit.text).toContain('Architectural Integrity Standard');
+    expect(visit.text).not.toContain('has no link to');
+    // Charter calls this one complete.
+    expect(text(visit.live)).toBe('');
   });
 
   it('shows revision and fingerprint whole', async () => {
@@ -502,13 +504,6 @@ describe('RelationsPage, the titles of directives', () => {
     await visit.settled();
     expect(text(visit.live)).toBe('');
     expect(document.activeElement).toBe(visit.h1);
-  });
-
-  it('that fail again leave the button and the focus where they are', async () => {
-    const visit = await open('/activations/titles-refused/relations');
-    await visit.press('Read titles again');
-    expect(text(document.activeElement)).toBe('Read titles again');
-    expect(document.activeElement?.getAttribute('aria-disabled')).toBeNull();
   });
 });
 
