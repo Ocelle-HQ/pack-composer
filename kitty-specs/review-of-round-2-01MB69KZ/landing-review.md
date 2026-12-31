@@ -15,6 +15,7 @@ A reviewer who had not written the code read each link against the one before, a
 | The same stand-in in two test files of the paged list | 86, 88 | one, in `testing/paged-list.ts` |
 | `linkIn()` is the same in two tables | 71 | left: each table needs the method, and it is one line |
 | Found when the other open change for Charter 0.3.0 was merged for a trial: the check of the bar at the top had Charter's version written out | 77 | it takes the version from the application, and passes with both |
+| Found by the work on another open change: the check of the tabs fails now and then, because it can measure before the page's own font is in | 77 | the checks that measure wait for the fonts; see `red-proof.md` |
 | Two stand-ins for Charter are alike, in `pack-replaced.spec.ts` and `filter-after-change.spec.ts` | 89, 93 | left as work of its own |
 
 ## Older than these changes
@@ -26,5 +27,7 @@ A reviewer who had not written the code read each link against the one before, a
 ## The review of the work package
 
 The first round refused the work for two reasons. One rule let the list of a pack mix two revisions, and a join had left two buttons without a test after a refusal. Both are repaired, each shown by the breaks the reviewer named. `plan.md`, `red-proof.md` and `test-joins.md` are corrected.
+
+Before the second round the work package was set back to its start once, by force and with the operator's leave. The reason was the record, not the work: the first hand-in did not name the implementer's profile, so the tool could not tell implementer and reviewer apart and refused every approval. `review-cycle-2.md` is that reset. It is no second rejection.
 
 A second reading of the repairs would approve them. It found an order of answers in which a list can still mix, older than this work, that SC-002 did not name; and a missing check that a section's button does not say that it is unavailable. Both are settled.

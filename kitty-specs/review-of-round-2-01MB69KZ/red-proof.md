@@ -29,6 +29,10 @@ Written after the change they are about, and shown red by taking it back:
 
 Two more tests on 93 guard what is so already, each shown by a break: the note stays when a read that was asked for before is answered after, and it stays after another filter.
 
+## A check that failed now and then
+
+"/register: every tab is inside the window" (77) could measure before the page's own font was in. The font shown until then is wider: at 320 px and text at 200% the row of tabs ends at 323 px, with the page's font at 288. When every font comes up to 1.5 seconds late, the old check fails 13 of 90 times, always with "outside at 320 px, text 200%".
+
 ## Tests whose promise changed
 
 88 reads what stands around a list again by itself. 93 replaces that by the note, so these tests of 88 and 89 say something else from 93 on, or went because the tests of the note say it:
