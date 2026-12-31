@@ -1,0 +1,38 @@
+# Red proof
+
+Each test for a fix was run on its link as it was before the fix. Messages are shortened with "…".
+
+| Link | Test | Message seen |
+|---|---|---|
+| 71 | A section is a named part of the page only while it has the focus | expected [ 'group', 'Answer', '-1' ] to deeply equal [ null, null, null ] |
+| 71 | "Load more" says that it is unavailable while the page is read (both pages) | expected null to be 'true' |
+| 86 | The adapter asks for the artefacts of a pack in the size it is given | the address without `&pageSize=100` |
+| 86 | A pack's list of 100 rows is read again in one request | two requests instead of one for 100 |
+| 93 | "Read the list again" reads the list alone, and the note says that the rest may be older (both pages) | expected [ 'packs/foundation', …(3) ] to deeply equal [ Array(1) ]; for an activation seven requests instead of one |
+| 93 | The same when the list is read only at the next try (both pages) | the same, one try later |
+| 93 | The note stays when the list has caught up with the facts (both pages) | expected '' to be 'This pack may have changed …' |
+| 93 | The note does not come along to another pack or activation (both pages) | expected false to be true, on the line that asks whether it was there at all |
+| 93 | The note stands beside the word that the list does not go on, and ends after "Read the list again" and "Read again" (both pages) | expected [] to deeply equal [ 'Read again' ] |
+| 93 | The packs chosen are kept, and saving names the revision that was shown, after a list that started over | expected [ false, true ] to deeply equal [ true, true ] |
+| 90 | A button is given the focus while it is unavailable; while another window has the focus | `hold()` did not exist. Without the line it is about, the second gives: expected { disabled: false, ariaDisabled: null } to deeply equal { disabled: false, …(1) } |
+| 77 | The violations are a table to a screen reader | expected a "rowgroup" before the rows of the body: Chromium had dropped it, also on a wide page |
+
+Written after the change they are about, and shown red by taking it back:
+
+| Link | Test | Taken back | Message |
+|---|---|---|---|
+| 93 | The list goes on when another pack changed before and after its first page | the revision that was there both before and after a page | expected [ 'one-1', 'one-2' ] to deeply equal [ 'one-1', …(3) ] |
+| 93 | The note is there also when the facts could not be read | the note after a new start waits for the facts | expected '' to be 'This pack may have changed …' |
+
+## Tests whose promise changed
+
+88 reads what stands around a list again by itself. 93 replaces that by the note, so these tests of 88 and 89 say something else from 93 on, or went because the tests of the note say it:
+
+| Test | From 93 on |
+|---|---|
+| list-starts-over: "is read again once the new rows are in, and not before" | "it is read alone, and the note says that the rest may be older, until that is read" |
+| list-starts-over: "stays while Charter cannot be reached, and is read again when the list can" | "the note is there also when that is read only at the next try" |
+| pack-replaced: "keeps what stands around it while Charter cannot be reached" | the same test, on the page of a pack |
+| pack-replaced: "is read again by that button, then what stands around it" | asserts that what stands around it was left alone |
+| paged-list-starts-over: four tests of when the owner is told | one: it is told once, when the list starts over. That a late answer is not taken, and how many rows the next try asks for, have a test each |
+| filter-after-change: two tests of a change between a new list and the rest | nothing is read between the two any more; the note stands until the person reads the rest |
