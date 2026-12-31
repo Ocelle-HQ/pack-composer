@@ -1,0 +1,193 @@
+[
+  {
+    "kind": "directive",
+    "artifact": true,
+    "activatable": true,
+    "artifactKind": "directive",
+    "_links": {
+      "artifacts": {
+        "href": "/api/v1/packs/{packId}/artifacts?kind=directive",
+        "templated": true
+      }
+    }
+  },
+  {
+    "kind": "tactic",
+    "artifact": true,
+    "activatable": true,
+    "artifactKind": "tactic",
+    "_links": {
+      "artifacts": {
+        "href": "/api/v1/packs/{packId}/artifacts?kind=tactic",
+        "templated": true
+      }
+    }
+  },
+  {
+    "kind": "styleguide",
+    "artifact": true,
+    "activatable": true,
+    "artifactKind": "styleguide",
+    "_links": {
+      "artifacts": {
+        "href": "/api/v1/packs/{packId}/artifacts?kind=styleguide",
+        "templated": true
+      }
+    }
+  },
+  {
+    "kind": "toolguide",
+    "artifact": true,
+    "activatable": true,
+    "artifactKind": "toolguide",
+    "_links": {
+      "artifacts": {
+        "href": "/api/v1/packs/{packId}/artifacts?kind=toolguide",
+        "templated": true
+      }
+    }
+  },
+  {
+    "kind": "paradigm",
+    "artifact": true,
+    "activatable": true,
+    "artifactKind": "paradigm",
+    "_links": {
+      "artifacts": {
+        "href": "/api/v1/packs/{packId}/artifacts?kind=paradigm",
+        "templated": true
+      }
+    }
+  },
+  {
+    "kind": "procedure",
+    "artifact": true,
+    "activatable": true,
+    "artifactKind": "procedure",
+    "_links": {
+      "artifacts": {
+        "href": "/api/v1/packs/{packId}/artifacts?kind=procedure",
+        "templated": true
+      }
+    }
+  },
+  {
+    "kind": "agent_profile",
+    "artifact": true,
+    "activatable": true,
+    "artifactKind": "agent_profile",
+    "_links": {
+      "artifacts": {
+        "href": "/api/v1/packs/{packId}/artifacts?kind=agent_profile",
+        "templated": true
+      }
+    }
+  },
+  {
+    "kind": "glossary_context",
+    "artifact": true,
+    "activatable": true,
+    "artifactKind": "glossary",
+    "_links": {
+      "artifacts": {
+        "href": "/api/v1/packs/{packId}/artifacts?kind=glossary",
+        "templated": true
+      }
+    }
+  },
+  {
+    "kind": "term",
+    "artifact": false,
+    "activatable": false,
+    "_links": {}
+  },
+  {
+    "kind": "skill",
+    "artifact": true,
+    "activatable": true,
+    "artifactKind": "skill",
+    "_links": {
+      "artifacts": {
+        "href": "/api/v1/packs/{packId}/artifacts?kind=skill",
+        "templated": true
+      }
+    }
+  },
+  {
+    "kind": "anti_pattern",
+    "artifact": true,
+    "activatable": true,
+    "artifactKind": "anti_pattern",
+    "_links": {}
+  },
+  {
+    "kind": "asset",
+    "artifact": true,
+    "activatable": false,
+    "artifactKind": "asset",
+    "_links": {
+      "artifacts": {
+        "href": "/api/v1/packs/{packId}/artifacts?kind=asset",
+        "templated": true
+      }
+    }
+  },
+  {
+    "kind": "template",
+    "artifact": true,
+    "activatable": false,
+    "artifactKind": "template",
+    "_links": {}
+  },
+  {
+    "kind": "action",
+    "artifact": false,
+    "activatable": false,
+    "_links": {}
+  },
+  {
+    "kind": "mission_type",
+    "artifact": true,
+    "activatable": true,
+    "artifactKind": "mission_type",
+    "_links": {
+      "artifacts": {
+        "href": "/api/v1/packs/{packId}/artifacts?kind=mission_type",
+        "templated": true
+      }
+    }
+  },
+  {
+    "kind": "guard",
+    "artifact": true,
+    "activatable": false,
+    "artifactKind": "guard",
+    "_links": {}
+  },
+  {
+    "kind": "lifecycle",
+    "artifact": true,
+    "activatable": false,
+    "artifactKind": "lifecycle",
+    "_links": {}
+  },
+  {
+    "kind": "step_enhancement",
+    "artifact": true,
+    "activatable": true,
+    "artifactKind": "step_enhancement",
+    "_links": {}
+  },
+  {
+    "kind": "routing_catalog",
+    "artifact": true,
+    "activatable": true,
+    "artifactKind": "routing_catalog",
+    "_links": {
+      "artifacts": {
+        "href": "/api/v1/packs/{packId}/artifacts?kind=routing_catalog",
+        "templated": true
+      }
+    }
+  }
+]

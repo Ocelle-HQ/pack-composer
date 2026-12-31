@@ -31,6 +31,12 @@ export class HlmTabsList {
   public readonly variant = input<ListVariants['variant']>('default');
 
   constructor() {
-    classes(() => listVariants({ variant: this.variant() }));
+    // Tabs that do not fit wrap. Not in listVariants: the paginated list uses that and must scroll.
+    // A share of an automatic height is nothing, so the row sets the height of a tab: 2rem less 6px of padding
+    // and 1px, as hlm-tabs-trigger has it.
+    classes(() => [
+      listVariants({ variant: this.variant() }),
+      'group-data-horizontal/tabs:h-auto group-data-horizontal/tabs:min-h-8 group-data-horizontal/tabs:flex-wrap group-data-horizontal/tabs:*:h-[calc(--spacing(8)-7px)]',
+    ]);
   }
 }

@@ -39,9 +39,9 @@ export class PackState {
     follow: ({ packId }, first) => this.sameRevision(packId, first),
   });
 
-  /** The kinds Charter lists as artefacts, for the filter. */
+  /** The kinds whose list in a pack Charter links, for the filter; it refuses to list any other. */
   readonly artifactKinds = computed(() =>
-    (this.kinds.view().data?.kinds ?? []).filter((k) => k.artifact).map((k) => k.kind),
+    (this.kinds.view().data?.kinds ?? []).filter((k) => k._links?.['artifacts']).map((k) => k.artifactKind ?? k.kind),
   );
 
   select(packId: string): void {
