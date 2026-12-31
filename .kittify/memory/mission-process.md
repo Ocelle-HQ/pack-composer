@@ -18,9 +18,10 @@ A mission session never pushes to `main`, to another mission's branch or to an o
 1. **Ground.** Read the issue and what it links to. A profile-loaded squad checks that it is still real on current
    upstream `main` (reproduce briefly), that nothing superseded it, and where its boundary lies. If it is moot or
    superseded, stop and report.
-2. **Specify, plan, tasks, finalize**, with the installed Spec Kitty skills and CLI only. Load the charter context for
-   each action. Keep an issue-matrix row for the issue and three tracer files. Run an adversarial squad after the spec
-   and after the tasks, and fold its findings.
+2. **Specify, plan, tasks, finalize**, with the installed Spec Kitty skills and CLI only. Read the project
+   charter and, where a Charter service is available, the guidance of the activation `pack-composer` for each action. Keep
+   an issue-matrix row for the issue and three tracer files. Run an adversarial squad after the spec and after the tasks,
+   and fold its findings.
 3. **Scout** the seams each work package touches: file and line map, sibling call sites, competing authorities.
 4. **Implement and review** each work package through the Spec Kitty loop. Test first: show the test red for the right
    reason, then green. Implementation and review run on separate agents, each with its profile loaded. Tests land in the

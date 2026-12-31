@@ -34,7 +34,7 @@ export interface PresetApplication {
     </div>
     @for (g of groups(); track g.packId) {
       <section [attr.aria-label]="'Presets of ' + g.packId">
-        <h3 class="mb-2 font-mono text-sm font-semibold">{{ g.packId }}</h3>
+        <h2 class="mb-2 font-mono text-sm font-semibold">{{ g.packId }}</h2>
         @switch (g.result.kind) {
           @case ('ok') {
             @if (g.result.kind === 'ok' && g.result.data.items.length) {

@@ -1,0 +1,17 @@
+{
+  "rows": {
+    "#50": {
+      "evidence_ref": "WP01, red-proof.md and landing-review.md",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "An activation whose pack is gone cannot be deleted in Pack Composer",
+      "verdict": "fixed",
+      "wp": "WP01"
+    }
+  },
+  "schema_version": 1
+}

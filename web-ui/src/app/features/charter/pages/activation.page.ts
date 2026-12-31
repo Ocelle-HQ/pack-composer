@@ -3,33 +3,40 @@ import { Router } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 
-import { AppBreadcrumb, ConfirmDialog, StructuredValue } from '../../../ui';
+import { AppBreadcrumb, ConfirmDialog, EmptyState, StructuredValue } from '../../../ui';
 import {
   CharterViewFrame,
   EffectiveTable,
+  KindFilter,
   LaterPage,
   OfferingTable,
   PackChooser,
   PresetApply,
+  RefusedClosures,
   SkippedReportView,
   TensionsReportView,
+  UnreadActivation,
   WriteOutcomeView,
 } from '../organisms';
-import { ActivationState, type ActivationIntent } from '../state';
+import { ActivationState, type ActivationIntent, type ActivationOutcome, type ListedTarget } from '../state';
 
 /** One activation: what is in force under it and why, its packs, tensions, skips and stored document. */
 @Component({
   selector: 'app-activation-page',
   imports: [
     AppBreadcrumb,
+    EmptyState,
     CharterViewFrame,
     ConfirmDialog,
     PackChooser,
     PresetApply,
+    RefusedClosures,
     WriteOutcomeView,
     EffectiveTable,
+    KindFilter,
     LaterPage,
     OfferingTable,
+    UnreadActivation,
     SkippedReportView,
     StructuredValue,
     TensionsReportView,
@@ -53,20 +60,38 @@ import { ActivationState, type ActivationIntent } from '../state';
       </div>
       <div class="flex gap-2">
         <button hlmBtn variant="outline" size="sm" type="button" (click)="state.reloadAll()">Read again</button>
-        <button hlmBtn variant="destructive" size="sm" type="button" [disabled]="!state.canWrite()" (click)="confirmDelete.set(true)">Delete</button>
+        <button hlmBtn variant="destructive" size="sm" type="button" [disabled]="!state.canDelete()" (click)="askDelete()">Delete</button>
       </div>
     </header>
 
     <app-confirm-dialog
       [(open)]="confirmDelete"
       [title]="'Delete activation ' + activationId() + '?'"
-      description="Charter removes the stored activation at the revision this page read. Nothing else changes."
+      [description]="
+        deleteTarget()
+          ? 'Charter refused to read this activation, so this page cannot show what it holds. Charter removes the stored activation at the revision its list gives: ' + deleteTarget()?.revision + '. Nothing else changes.'
+          : 'Charter removes the stored activation at the revision this page read. Nothing else changes.'
+      "
       confirmLabel="Delete"
       confirmVariant="destructive"
-      (confirmed)="act({ type: 'delete' })"
+      (confirmed)="deleteConfirmed()"
     />
 
+    @if (state.unreadId() !== undefined) {
+      <section aria-labelledby="unread-heading" class="border-border rounded-md border p-4">
+        <h2 id="unread-heading" class="mb-1 text-sm font-semibold">Charter refused to read this activation</h2>
+        <app-charter-view-frame [view]="state.list.view()" refusedContext="Charter refused to list the activations" (retry)="state.list.reload()">
+          @if (state.listed(); as listed) {
+            <app-unread-activation [listed]="listed" />
+          }
+        </app-charter-view-frame>
+      </section>
+    }
+
     <div aria-live="polite" aria-atomic="false">
+      @if (state.listed()) {
+        <p class="sr-only">{{ state.listedTarget() ? 'This activation can be deleted.' : 'This activation cannot be deleted here.' }}</p>
+      }
       @if (state.busy()) {
         <p class="text-muted-foreground text-sm">Asking Charter…</p>
       }
@@ -96,41 +121,36 @@ import { ActivationState, type ActivationIntent } from '../state';
       </hlm-tabs-list>
 
       <div hlmTabsContent="effective" class="mt-4 flex flex-col gap-3">
-        <div class="flex flex-wrap gap-4">
-          <label class="flex items-center gap-2 text-sm">
-            <span>Kind</span>
-            <select class="border-input bg-background rounded-md border px-2 py-1 text-sm" [value]="state.kind()" (change)="state.kind.set($any($event.target).value)">
-              <option value="">every kind</option>
-              @for (k of state.activatableKinds(); track k) {
-                <option [value]="k" [selected]="k === state.kind()">{{ k }}</option>
-              }
-            </select>
-          </label>
+        <app-kind-filter [view]="state.kinds.view()" [names]="state.activatableKinds()" [(kind)]="state.kind" (retry)="state.kinds.reload()">
           <label class="flex items-center gap-2 text-sm">
             <span>State</span>
             <select class="border-input bg-background rounded-md border px-2 py-1 text-sm" [value]="state.state()" (change)="state.state.set($any($event.target).value)">
               <option value="">every state</option>
-              @for (e of state.summaryEntries(); track e[0]) {
-                <option [value]="e[0]" [selected]="e[0] === state.state()">{{ e[0] }}</option>
+              @for (s of state.stateChoices(); track s) {
+                <option [value]="s" [selected]="s === state.state()">{{ s }}</option>
               }
             </select>
           </label>
-        </div>
+        </app-kind-filter>
         <app-charter-view-frame
           [view]="state.effective.view()"
           emptyMessage="Charter lists no artefact for this choice."
           refusedContext="Charter refused to read the effective set"
           (retry)="state.effective.retry()"
         >
-          <app-effective-table
-            [activationId]="activationId()"
-            [items]="state.effective.view().data ?? []"
-            [editable]="state.etag() !== null"
-            [disabled]="!state.canWrite()"
-            [selected]="state.selectedKeys()"
-            [excluded]="state.excludedKeys()"
-            (intent)="act($event)"
-          />
+          @if (state.effective.view().data?.length) {
+            <app-effective-table
+              [activationId]="activationId()"
+              [items]="state.effective.view().data ?? []"
+              [editable]="state.etag() !== null"
+              [disabled]="!state.canWrite()"
+              [selected]="state.selectedKeys()"
+              [excluded]="state.excludedKeys()"
+              (intent)="act($event)"
+            />
+          } @else {
+            <p class="text-muted-foreground text-sm">Charter has listed nothing so far, and has more.</p>
+          }
           <app-later-page
             [view]="state.effective.moreView()"
             [hasMore]="state.effective.hasMore()"
@@ -149,24 +169,38 @@ import { ActivationState, type ActivationIntent } from '../state';
             <app-offering-table [packs]="state.packs.view().data?.packs ?? []" />
           </app-charter-view-frame>
         </section>
-        @if (state.activation.view().data) {
-          <section aria-labelledby="roots-heading">
-            <h2 id="roots-heading" class="mb-2 text-sm font-semibold">The packs it builds on</h2>
-            <p class="text-muted-foreground mb-2 text-xs">
-              Changing these replaces the activation's document with the same document over other packs. It needs a token with activation:compose.
-            </p>
-            <app-charter-view-frame [view]="state.offering.view()" (retry)="state.offering.reload()">
-              <app-pack-chooser
-                [packs]="state.offering.view().data?.packs ?? []"
-                [initial]="state.rootPackIds()"
-                legend="Build on"
-                submitLabel="Save packs"
-                [disabled]="!state.canWrite()"
-                (choose)="act({ type: 'setPacks', packIds: $event })"
-              />
+        <section aria-labelledby="roots-heading">
+          <h2 id="roots-heading" class="mb-2 text-sm font-semibold">The packs it builds on</h2>
+          <p class="text-muted-foreground mb-2 text-xs">
+            Changing these replaces the activation's document with the same document over other packs. It needs a token with activation:compose.
+          </p>
+          <!-- The chooser stays while there are stored packs, whatever a read answers: a failed read must not destroy it, and an unsaved choice with it. The frames only hide it. -->
+          <app-charter-view-frame [view]="state.activation.view()" refusedContext="Charter refused to read the activation" (retry)="state.activation.reload()">
+            <app-charter-view-frame
+              [view]="state.activation.view().refreshing ? { ...state.offering.view(), refreshing: false } : state.offering.view()"
+              refusedContext="Charter refused to read the offering"
+              (retry)="state.offering.reload()"
+            >
+              @if (state.offering.view().data; as offering) {
+                @if (offering.refusedClosures?.length) {
+                  <app-refused-closures class="mb-4" [headingLevel]="3" [closures]="offering.refusedClosures!" />
+                } @else if (!offering.packs.length) {
+                  <app-empty-state class="mb-4" message="Charter holds no packs to build on yet." />
+                }
+              }
+              @if (state.offering.view().data?.packs?.length || state.rootPackIds().length) {
+                <app-pack-chooser
+                  [packs]="state.offering.view().data?.packs ?? []"
+                  [initial]="state.rootPackIds()"
+                  legend="Build on"
+                  submitLabel="Save packs"
+                  [disabled]="!state.canWrite() || !!state.activation.view().refreshing"
+                  (choose)="act({ type: 'setPacks', packIds: $event })"
+                />
+              }
             </app-charter-view-frame>
-          </section>
-        }
+          </app-charter-view-frame>
+        </section>
       </div>
 
       <div hlmTabsContent="presets" class="mt-4">
@@ -212,19 +246,49 @@ export class ActivationPage {
   protected readonly state = inject(ActivationState);
   private readonly router = inject(Router);
   protected readonly confirmDelete = signal(false);
+  /** What the confirmation names when the activation was not read. Kept as shown, so that no other revision is sent. */
+  protected readonly deleteTarget = signal<ListedTarget | null>(null);
 
   private readonly table = viewChild(EffectiveTable);
   protected readonly firstNew = () => this.table()?.linkIn(this.state.effective.lastPageStart());
 
   constructor() {
     effect(() => this.state.select(this.activationId()));
+    // A confirmation is for the activation it was opened for.
+    effect(() => {
+      this.activationId();
+      this.confirmDelete.set(false);
+    });
+    effect(() => {
+      const target = this.deleteTarget();
+      if (target && target.activationId !== this.state.unreadId()) this.confirmDelete.set(false);
+    });
+  }
+
+  protected askDelete(): void {
+    this.deleteTarget.set(this.state.listedTarget());
+    this.confirmDelete.set(true);
+  }
+
+  protected async deleteConfirmed(): Promise<void> {
+    const target = this.deleteTarget();
+    if (!target) return this.act({ type: 'delete' });
+    await this.leaveIfDeleted(this.state.deleteListed(target));
   }
 
   protected async act(intent: ActivationIntent): Promise<void> {
-    const outcome = await this.state.perform(intent);
-    if (outcome?.kind === 'changed' && outcome.deleted) {
-      await this.router.navigate(['/activations']);
-    }
+    await this.leaveIfDeleted(this.state.perform(intent));
+  }
+
+  /**
+   * Goes to the list after a done delete, unless the person has gone on to another activation or is on their way to
+   * another page. The address says so before the state does, which follows when the page is drawn.
+   */
+  private async leaveIfDeleted(answer: Promise<ActivationOutcome | null>): Promise<void> {
+    const id = this.activationId();
+    const outcome = await answer;
+    if (outcome?.kind !== 'changed' || !outcome.deleted) return;
+    if (id === this.activationId() && !this.router.currentNavigation()) await this.router.navigate(['/activations']);
   }
 
   protected rereadAfterStale(): void {
