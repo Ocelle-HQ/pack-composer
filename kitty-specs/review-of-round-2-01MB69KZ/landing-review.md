@@ -16,6 +16,7 @@ A reviewer who had not written the code read each link against the one before, a
 | `linkIn()` is the same in two tables | 71 | left: each table needs the method, and it is one line |
 | Found when the other open change for Charter 0.3.0 was merged for a trial: the check of the bar at the top had Charter's version written out | 77 | it takes the version from the application, and passes with both |
 | Found by the work on another open change: the check of the tabs fails now and then, because it can measure before the page's own font is in | 77 | the checks that measure wait for the fonts; see `red-proof.md` |
+| Found by GitHub's machines: the connection page is 1 px too wide where the font is drawn wider | 77 | labels that are too wide alone wrap, lists to filter by shrink, a check with the letter spacing of WCAG 1.4.12 |
 | Two stand-ins for Charter are alike, in `pack-replaced.spec.ts` and `filter-after-change.spec.ts` | 89, 93 | left as work of its own |
 
 ## Older than these changes

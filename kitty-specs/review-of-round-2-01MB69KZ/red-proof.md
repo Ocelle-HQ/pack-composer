@@ -33,6 +33,21 @@ Two more tests on 93 guard what is so already, each shown by a break: the note s
 
 "/register: every tab is inside the window" (77) could measure before the page's own font was in. The font shown until then is wider: at 320 px and text at 200% the row of tabs ends at 323 px, with the page's font at 288. When every font comes up to 1.5 seconds late, the old check fails 13 of 90 times, always with "outside at 320 px, text 200%".
 
+The new check waits for the fonts and fails 0 of 600 times under the same delay, with eight at once. The other checks that measure did the same: with late fonts the old ones fail 7 of 384 times, the new ones 0 of 384.
+
+## A page that was too wide only elsewhere
+
+On GitHub's machines the connection page needed 321 px at 320 px with text at 200%. With `--font-render-hinting=full` the browser here needs 321 px too: the link "Browse the offering" does not wrap, and ends there. So it is the page, not the measuring.
+
+| Before the repair, text at 200%, 320 px | Needs |
+| --- | --- |
+| the font as drawn here | 320 px |
+| the font with full hinting | 321 px on `/` |
+| letter spacing of 0.08em | 357 px on `/`, 346 on a pack and an activation, 325 on `/register` |
+| letter spacing of 0.12em (WCAG 1.4.12), after those were repaired | 328 px on `/activations/-/new` |
+
+After the repair every page fits in all of them. At the normal text size the tabs, lists and links that were changed have the same place and size as before, from 320 to 1280 px.
+
 ## Tests whose promise changed
 
 88 reads what stands around a list again by itself. 93 replaces that by the note, so these tests of 88 and 89 say something else from 93 on, or went because the tests of the note say it:
