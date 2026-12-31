@@ -48,6 +48,16 @@ describe('CharterHttpAdapter', () => {
     expect(await adapter.offering()).toEqual({ kind: 'refused', status: 400, problem });
   });
 
+  it('hands on the fingerprint of the packs that Charter read, if it sent one', async () => {
+    let headers: Record<string, string> = { 'Charter-Source-Fingerprint': 'sha256:f1' };
+    const { adapter } = adapterAnswering(async () => respond(200, { items: [] }, headers));
+    expect(await adapter.packArtifacts('foundation')).toMatchObject({ kind: 'ok', fingerprint: 'sha256:f1' });
+    headers = { etag: '"sha256:1"' };
+    const without = await adapter.packArtifacts('foundation');
+    expect(without).toMatchObject({ kind: 'ok', etag: '"sha256:1"' });
+    expect('fingerprint' in without ? without.fingerprint : undefined).toBeUndefined();
+  });
+
   it('says how many rows it wants when the page names a number', async () => {
     const { adapter, calls } = adapterAnswering(async () => respond(200, { items: [] }));
     await adapter.effectiveArtifacts('a', { state: 'active', pageCursor: 'c1', pageSize: 100 });

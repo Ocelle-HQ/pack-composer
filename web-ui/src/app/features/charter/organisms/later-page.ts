@@ -49,13 +49,15 @@ export class LaterPage {
   readonly startsOver = input.required<boolean>();
   /** What may be the reason when Charter does not go on, as a sentence. */
   readonly possibleReason = input('');
+  /** Why the rows of a page that Charter gave were not added, as a sentence. */
+  readonly notAdded = input('');
   /** The first row that the latest page brought, if it brought one. */
   readonly firstNew = input.required<() => HTMLElement | undefined>();
   readonly more = output<void>();
 
   protected readonly stopped = computed(() =>
     this.view()?.status === 'ready'
-      ? 'The pack may have changed meanwhile, so no more rows were added.'
+      ? this.notAdded()
       : `Charter does not continue this list from here. ${this.possibleReason()}`.trim(),
   );
 
