@@ -159,17 +159,17 @@ describe('The focus while an activation is changed', () => {
         await settle();
         expect(sent).toEqual([write]);
       });
-    });
-  }
 
-  for (const [how, result] of [['refused', LOCKED], ['not answered', NO_ANSWER]] as const) {
-    it(`is on a button that is there to press again when the change is ${how}`, async () => {
-      await open('/activations/one');
-      await press(button('Exclude directive b'));
-      await answer(result);
-      expect(focused()).toBe('Exclude directive b');
-      expect(says(button('Exclude directive b'))).toEqual(FREE);
-      expect(path).toEqual(['Exclude directive b']);
+      // The buttons in the list are told by one input, so one of them is enough.
+      if (/^(Select|Unselect|Reactivate) /.test(name)) return;
+      for (const [how, result] of [['refused', LOCKED], ['not answered', NO_ANSWER]] as const) {
+        it(`is there to press again when the change is ${how}`, async () => {
+          await answer(result);
+          expect(focused()).toBe(name);
+          expect(says(button(name))).toEqual(FREE);
+          expect(path.filter((n) => n === name)).toHaveLength(1);
+        });
+      }
     });
   }
 

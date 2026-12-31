@@ -102,9 +102,13 @@ export class PackState {
   /** Whether the list that begins with `page` and the pack shown may be of different revisions. */
   private async mayBeApart(packId: string, page: Ok<ArtifactPage>, pack: Pack, fingerprint?: string): Promise<boolean> {
     if (fingerprint && fingerprint === page.fingerprint) return false;
+    const before = this.shownBefore.get(page.data) === pack;
     // Read side by side, only fingerprints can tell which was first.
-    if (this.shownBefore.get(page.data) !== pack && !(fingerprint && page.fingerprint)) return false;
-    return (await this.revisionOf(packId, page)) !== pack.revision;
+    if (!before && !(fingerprint && page.fingerprint)) return false;
+    const now = await this.readFor(packId, page);
+    // The same revision before and after the page, or at its moment, is that of the page.
+    const known = now.kind === 'ok' && (before || now.fingerprint === page.fingerprint);
+    return !known || now.data.revision !== pack.revision;
   }
 
   /**
@@ -130,17 +134,16 @@ export class PackState {
   }
 
   /**
-   * The revision that a first page is of: that of the pack at the same
-   * fingerprint, or the one that was there both before and after the page.
-   * Without a fingerprint the pack read at once is trusted. Undefined when no
-   * read of the pack can be tied to the page.
+   * The revision that a first page is of; undefined when no read of the pack
+   * can be tied to that page. Not even when the revision was the same before
+   * and after the page: a list goes on only with proof, and the pack can have
+   * been replaced and put back.
    */
   private async revisionOf(packId: string, first: Ok<ArtifactPage>): Promise<string | undefined> {
     const now = await this.readFor(packId, first);
     if (now.kind !== 'ok') return undefined;
-    const { revision } = now.data;
-    const moved = first.fingerprint && now.fingerprint && now.fingerprint !== first.fingerprint;
-    return moved && this.shownBefore.get(first.data)?.revision !== revision ? undefined : revision;
+    const apart = first.fingerprint && now.fingerprint && now.fingerprint !== first.fingerprint;
+    return apart ? undefined : now.data.revision;
   }
 
   /** The pack for a first page: the latest read when it has the fingerprint of the page, otherwise a new one. */
