@@ -223,6 +223,17 @@ describe('The list of a pack that was replaced', () => {
     expect(ids()).toEqual(rows('four', 6));
   });
 
+  it('is not mixed when the pack is replaced and put back around the first page', async () => {
+    const { charter, press, choose, expectStopped } = await open();
+    charter.revisions['foundation'] = 'two';
+    charter.after = (path) => {
+      if (path === `${FIRST}?kind=tactic`) charter.revisions['foundation'] = 'one';
+    };
+    await choose('tactic');
+    await press();
+    expectStopped(rows('two', 2));
+  });
+
   it('is not mixed when the pack is replaced between two parts of a list that is read again', async () => {
     const { charter, press, letThrough, ids, expectStopped } = await open();
     charter.failure = () => problem(400, 'Bad Request');
@@ -345,17 +356,6 @@ describe('The list of a pack that did not change', () => {
     charter.after = (path) => {
       if (path === from(2)) charter.revisions['extra'] = 'three';
     };
-    await press();
-    expectWentOn(rows('one', 4));
-  });
-
-  it('goes on when another pack changed before and after its first page, because its revision was the same both times', async () => {
-    const { charter, press, choose, expectWentOn } = await open();
-    charter.revisions['extra'] = 'two';
-    charter.after = (path) => {
-      if (path === `${FIRST}?kind=tactic`) charter.revisions['extra'] = 'three';
-    };
-    await choose('tactic');
     await press();
     expectWentOn(rows('one', 4));
   });
