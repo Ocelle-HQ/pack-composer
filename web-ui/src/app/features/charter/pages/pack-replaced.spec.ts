@@ -190,6 +190,8 @@ describe('The list of a pack that was replaced', () => {
     expect(below().textContent).toContain('Reading Charter again…');
     expect(below().textContent).not.toContain(CHANGED);
     expect(labels()).toEqual([AGAIN]);
+    // A press does nothing now, and the button says so.
+    expect(document.activeElement?.getAttribute('aria-disabled')).toBe('true');
     await letThrough(ANEW);
     expect(ids()).toEqual(rows('one', 2));
     expect(around()).toEqual(all('one'));

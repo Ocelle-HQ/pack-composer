@@ -27,7 +27,7 @@ import { focusPart, handFocusOn } from './focus-part';
       <app-charter-view-frame [view]="v" [readAgainLabel]="startsOver() ? 'Read the list again' : 'Load more'" [oneAtATime]="true" (retry)="more.emit()">
         @if (v.status === 'ready') {
           <!-- Nothing was refused, so the frame brings no button. -->
-          <button hlmBtn variant="outline" size="sm" type="button" (click)="more.emit()">Read the list again</button>
+          <button hlmBtn variant="outline" size="sm" type="button" class="aria-disabled:opacity-60" [attr.aria-disabled]="v.refreshing ? 'true' : null" (click)="more.emit()">Read the list again</button>
         }
       </app-charter-view-frame>
     } @else if (v || hasMore()) {
