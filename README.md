@@ -30,7 +30,9 @@ What it does today:
 - **Administer activations**: create one over packs from the offering; change the packs it builds on; select,
   unselect, exclude and reactivate artefacts; apply a pack's preset (with Charter's `force` and `replace` options);
   delete it. Every write names the revision the page read (`If-Match`). A stale revision is refused by Charter and
-  the page asks you to read again; it never retries or overwrites. What each write changed is shown as Charter
+  the page asks you to read again; it never retries or overwrites. An activation that Charter can no longer read, for
+  example because a pack it builds on is gone, can still be deleted if Charter's list of activations gives a revision
+  for it, at that revision. What each write changed is shown as Charter
   reports it, and the effective set is read again. Whether a write is allowed (the token's `activation:modify` or
   `activation:compose` scope, locks, requirements) is Charter's decision, and its refusal is shown.
 - **Register packs**: from Open Packs' published registration index (listed in its order, beside what Charter already
