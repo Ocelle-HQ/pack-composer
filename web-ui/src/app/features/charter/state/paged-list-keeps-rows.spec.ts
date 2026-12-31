@@ -1,57 +1,7 @@
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import type { PageInfo } from '../data-access/charter.models';
-import { ok, refused, unavailable, type Result } from '../data-access/result';
-import { pagedList } from './paged-list';
-
-type Rows = { items: string[]; page?: PageInfo };
-type Asked = { params: string; cursor?: string; size?: number };
-
-const rows = (items: string[], next?: string): Result<Rows> =>
-  ok({ items, page: { hasNextPage: next !== undefined, nextPageCursor: next ?? null, pageSize: 2 } });
-
-/** `n` rows named after the state of the list they are read from, such as `new3`. */
-const some = (state: string, n: number, from = 1) => Array.from({ length: n }, (_, i) => `${state}${from + i}`);
-
-/** A list whose reads the test answers, in the order they were sent. */
-function setup() {
-  const params = signal('a');
-  const asked: Asked[] = [];
-  const waiting: ((result: Result<Rows>) => void)[] = [];
-  const list = TestBed.runInInjectionContext(() =>
-    pagedList<string, string, Rows>({
-      params: () => params(),
-      load: (p, cursor, size) => {
-        asked.push({ params: p, cursor, size });
-        return new Promise((resolve) => waiting.push(resolve));
-      },
-    }),
-  );
-  TestBed.tick();
-  const answer = async (result: Result<Rows>) => {
-    expect(waiting.length, 'reads that wait for an answer').toBeGreaterThan(0);
-    waiting.shift()!(result);
-    await new Promise((resolve) => setTimeout(resolve));
-  };
-  /** Loads pages of the old state, `perPage` rows each, with more to come. */
-  const show = async (count: number, perPage: number) => {
-    for (let i = 0; i < count; i++) {
-      if (i > 0) list.loadMore();
-      await answer(rows(some('old', perPage, i * perPage + 1), `old-${i + 1}`));
-    }
-    asked.length = 0;
-  };
-  const reload = () => {
-    list.reload();
-    TestBed.tick();
-  };
-  const choose = (value: string) => {
-    params.set(value);
-    TestBed.tick();
-  };
-  return { list, asked, answer, show, reload, choose };
-}
+import { refused, unavailable } from '../data-access/result';
+import { answeredList, rows, some } from '../testing/paged-list';
 
 const DOWN = unavailable('charter', 'down');
 const EXPIRED = refused({ title: 'Cursor expired', status: 400 });
@@ -60,7 +10,7 @@ describe('pagedList, read again after more than one page', () => {
   afterEach(() => TestBed.resetTestingModule());
 
   it('asks for as many rows as were shown at once, and shows them', async () => {
-    const { list, asked, answer, show, reload } = setup();
+    const { list, asked, answer, show, reload } = answeredList();
     await show(2, 2);
     reload();
     expect(asked).toEqual([{ params: 'a', cursor: undefined, size: 4 }]);
@@ -76,7 +26,7 @@ describe('pagedList, read again after more than one page', () => {
   });
 
   it('asks for 200 rows at most in one request, and shows the old rows until the last is in', async () => {
-    const { list, asked, answer, show, reload } = setup();
+    const { list, asked, answer, show, reload } = answeredList();
     await show(9, 50);
     reload();
     const old = { status: 'ready', data: some('old', 450), refreshing: true };
@@ -94,7 +44,7 @@ describe('pagedList, read again after more than one page', () => {
   });
 
   it('asks on when Charter answers fewer rows than asked for, but not more often than before', async () => {
-    const { list, asked, answer, show, reload } = setup();
+    const { list, asked, answer, show, reload } = answeredList();
     await show(3, 2);
     reload();
     await answer(rows(some('new', 2), 'new-1'));
@@ -110,7 +60,7 @@ describe('pagedList, read again after more than one page', () => {
   });
 
   it('shows all of a list that has become shorter', async () => {
-    const { list, answer, show, reload } = setup();
+    const { list, answer, show, reload } = answeredList();
     await show(3, 2);
     reload();
     await answer(rows(some('new', 3)));
@@ -123,7 +73,7 @@ describe('pagedList, read again after more than one page', () => {
   });
 
   it('brings as many rows each time, however few requests the time before took', async () => {
-    const { list, asked, answer, show, reload } = setup();
+    const { list, asked, answer, show, reload } = answeredList();
     await show(2, 2);
     for (const state of ['new', 'newer']) {
       reload();
@@ -134,7 +84,7 @@ describe('pagedList, read again after more than one page', () => {
   });
 
   it('shows what came when a later part is unavailable, says why, and reads on from there', async () => {
-    const { list, asked, answer, show, reload } = setup();
+    const { list, asked, answer, show, reload } = answeredList();
     await show(3, 100);
     reload();
     await answer(rows(some('new', 200), 'new-1'));
@@ -157,7 +107,7 @@ describe('pagedList, read again after more than one page', () => {
   });
 
   it('shows what came when Charter no longer takes the cursor, says why, and then starts anew', async () => {
-    const { list, asked, answer, show, reload } = setup();
+    const { list, asked, answer, show, reload } = answeredList();
     await show(3, 100);
     reload();
     await answer(rows(some('new', 200), 'new-1'));
@@ -193,7 +143,7 @@ describe('pagedList, read again after more than one page', () => {
     ['a 400 with a code', refused({ title: 'Bad Request', status: 400, code: 'SOME_CODE' })],
   ] as const) {
     it(`reads on from there after any other refusal: ${name}`, async () => {
-      const { list, asked, answer, show, reload } = setup();
+      const { list, asked, answer, show, reload } = answeredList();
       await show(3, 100);
       reload();
       await answer(rows(some('new', 200), 'new-1'));
@@ -214,7 +164,7 @@ describe('pagedList, read again after more than one page', () => {
   }
 
   it('starts anew too when the cursor of a part that was unavailable is refused then', async () => {
-    const { list, asked, answer, show, reload } = setup();
+    const { list, asked, answer, show, reload } = answeredList();
     await show(3, 100);
     reload();
     await answer(rows(some('new', 200), 'new-1'));
@@ -233,7 +183,7 @@ describe('pagedList, read again after more than one page', () => {
   });
 
   it('brings as many rows back once a list that failed can be read', async () => {
-    const { list, asked, answer, show, reload } = setup();
+    const { list, asked, answer, show, reload } = answeredList();
     await show(3, 100);
     reload();
     await answer(DOWN);
@@ -250,7 +200,7 @@ describe('pagedList, read again after more than one page', () => {
   });
 
   it('starts anew when it is read again meanwhile, and asks no further for the one before', async () => {
-    const { list, asked, answer, show, reload } = setup();
+    const { list, asked, answer, show, reload } = answeredList();
     await show(5, 50);
     reload();
     reload();
@@ -264,7 +214,7 @@ describe('pagedList, read again after more than one page', () => {
   });
 
   it('drops a later page asked for before, and asks for none meanwhile', async () => {
-    const { list, asked, answer, show, reload } = setup();
+    const { list, asked, answer, show, reload } = answeredList();
     await show(2, 2);
     list.loadMore();
     reload();
@@ -278,7 +228,7 @@ describe('pagedList, read again after more than one page', () => {
   });
 
   it('counts the pages of each choice for itself', async () => {
-    const { list, asked, answer, show, choose, reload } = setup();
+    const { list, asked, answer, show, choose, reload } = answeredList();
     await show(5, 2);
     choose('b');
     await answer(rows(['b1', 'b2'], 'b-1'));
@@ -295,7 +245,7 @@ describe('pagedList, read again after more than one page', () => {
   });
 
   it('starts with the first page for another choice, also when the person comes back', async () => {
-    const { list, asked, answer, show, choose, reload } = setup();
+    const { list, asked, answer, show, choose, reload } = answeredList();
     await show(3, 2);
     for (const params of ['b', 'a']) {
       choose(params);

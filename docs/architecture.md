@@ -187,15 +187,16 @@ A person reads something again with "Read again" or a button in a section; the p
   another one, or the revision of the first page is not known, no row is added. The page says that the pack may have
   changed, and the list starts over as above. When the pack cannot be read, the reason is shown and the button asks for
   the same page again. When the facts do not show the revision of the first page, the pack is read once more at once.
-- **A list of another revision than its page is said.** A filter reads the list alone, and facts and list can also be
-  changed between their reads. So each time a list was read from its start, the page compares it with what stands above
-  it: on an activation by the revision and governance fingerprint that come with both, also with the revision of the
-  stored document, which a write names; on a pack by the fingerprint of all packs, and by reading the pack once when
-  that differs or is missing. When they differ, when it cannot be found out, or when the list had to start over, a note
-  between filter and list says that they may not match, and its button reads the whole page again. The page does not do
-  so by itself: a choice not yet saved could be lost, or a write could name a document that the person has not seen. The
-  note stays while something cannot be read. Only when a pack's fingerprint is missing, and its facts were not there
-  before the list was asked for, nothing is asked and nothing is said.
+- **The page says when a list and the rest of it may not match.** A filter reads the list alone, and so does a list that
+  starts over. A change can also come between two reads. So each list that was read from its start is compared with what
+  stands above it. On an activation the revision and the governance fingerprint tell, which come with both, and the
+  revision of the stored document, which a write names. On a pack the fingerprint of all packs tells; when it differs,
+  the page reads the pack once, and also when it is missing and the facts were there before the list was asked for. A
+  note between filter and list then says that they may not match: when they differ, when the list had to start over, and
+  on a pack also when Charter did not answer that question.
+- **That note leaves the reading to the person.** Its button reads the whole page again. The page does not do so by
+  itself: a choice not yet saved could be lost, or a write could name a document that nobody has seen. The note stays
+  until the rest has been read again.
 - **A refusal is not the end.** A refused section can be read again from where it stands, as an unavailable one can.
 - **The facts at the top of an activation say why they are missing.** Its revision, governance fingerprint and counts
   are one read. When it fails, the reason stands there, with a button for that read alone. When the activation could not
