@@ -29,6 +29,6 @@ A reviewer who had not written the code read each link against the one before, a
 
 The first round refused the work for two reasons. One rule let the list of a pack mix two revisions, and a join had left two buttons without a test after a refusal. Both are repaired, each shown by the breaks the reviewer named. `plan.md`, `red-proof.md` and `test-joins.md` are corrected.
 
-Before the second round the work package was set back to its start once, by force and with the operator's leave. The reason was the record, not the work: the first hand-in did not name the implementer's profile, so the tool could not tell implementer and reviewer apart and refused every approval. `review-cycle-2.md` is that reset. It is no second rejection.
+Before the second round the work package was set back to its start once, by force and with the operator's leave. The reason was the record, not the work: the first hand-in did not name the implementer's profile, so the tool could not tell implementer and reviewer apart and refused every approval. `review-cycle-2.md` is that reset. It is no second rejection. The tool names the reviewer there, because the reset had to come from the review; the session that led the work entered it, not the reviewer.
 
 A second reading of the repairs would approve them. It found an order of answers in which a list can still mix, older than this work, that SC-002 did not name; and a missing check that a section's button does not say that it is unavailable. Both are settled.

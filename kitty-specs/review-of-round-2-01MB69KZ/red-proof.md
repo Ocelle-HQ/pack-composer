@@ -46,6 +46,8 @@ On GitHub's machines the connection page needed 321 px at 320 px with text at 20
 | letter spacing of 0.08em | 357 px on `/`, 346 on a pack and an activation, 325 on `/register` |
 | letter spacing of 0.12em (WCAG 1.4.12), after those were repaired | 328 px on `/activations/-/new` |
 
+A button can also stick out of the margin without widening the page. The second review found that nothing noticed this for "Create activation". The check with the wide font measures every button, link and list now. With that edit undone it says "Create activation ends at 309.1875, the margin is at 288". It also found one more, now repaired: "Preview (dry run) ends at 306.6875, the margin is at 288".
+
 When the page's own fonts cannot be loaded, the system's are shown. Nine pages with all their tabs, text at 200%, in windows of 320, 390 and 768 px:
 
 | Fonts of the system | Before | After |
