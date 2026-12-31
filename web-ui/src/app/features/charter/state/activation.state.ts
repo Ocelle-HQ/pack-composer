@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
 
 import { CharterPort } from '../data-access/charter-port';
 import type { EffectiveArtifact, EffectiveArtifactPage } from '../data-access/charter.models';
@@ -61,11 +61,7 @@ export class ActivationState {
   });
   readonly kinds = charterResource({ params: () => true, load: () => this.port.kinds() });
   /** The offering, to choose the activation's packs from. */
-  readonly offering = charterResource({
-    params: () => true,
-    load: () => this.port.offering(),
-    isEmpty: (o) => o.packs.length === 0 && !o.refusedClosures?.length,
-  });
+  readonly offering = charterResource({ params: () => true, load: () => this.port.offering() });
 
   readonly effective = pagedList<{ id: string; kind: string; state: string }, EffectiveArtifact, EffectiveArtifactPage>({
     params: () => {
@@ -134,10 +130,12 @@ export class ActivationState {
   readonly canWrite = computed(() => this.etag() !== null && this.busy() === null);
 
   /** The packs the stored document builds on, in its order. */
-  readonly rootPackIds = computed(
-    () => this.activation.view().data?.config.packs.map((p) => p.packId) ?? [],
-    { equal: (a, b) => a.length === b.length && a.every((id, i) => id === b[i]) },
-  );
+  readonly rootPackIds = linkedSignal<{ id?: string; read?: string[] }, string[]>({
+    source: () => ({ id: this.activationId(), read: this.activation.view().data?.config.packs.map((p) => p.packId) }),
+    // While the same activation cannot be read, those last read: a failed read does not start a choice of packs again.
+    computation: ({ id, read }, previous) => read ?? (previous?.source.id === id ? previous?.value : undefined) ?? [],
+    equal: (a, b) => a.length === b.length && a.every((id, i) => id === b[i]),
+  }).asReadonly();
 
   /** What the stored document selects and excludes, by `kind/id`. */
   readonly selectedKeys = computed(() => keysOf(this.activation.view().data?.config.selected));
@@ -191,7 +189,7 @@ export class ActivationState {
       const outcome = await performIntent(this.port, id, etag, config, intent);
       if (this.keepIfLeft(id, outcome)) return null;
       this.outcome.set(outcome);
-      if (mayHaveChanged(outcome)) this.reloadAll();
+      if (mayHaveChanged(outcome)) this.reloadActivation();
       return outcome;
     } finally {
       this.setInFlight(id, null);
@@ -242,7 +240,14 @@ export class ActivationState {
     return ok(groups);
   }
 
+  /** Reads the activation and the packs on offer again, when the person asks for it. */
   reloadAll(): void {
+    this.reloadActivation();
+    this.offering.reload();
+  }
+
+  /** Reads again what a write to the activation may have changed. */
+  private reloadActivation(): void {
     this.activation.reload();
     this.list.reload();
     this.packs.reload();
