@@ -148,7 +148,7 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
           [view]="state.effective.view()"
           emptyMessage="Charter lists no artefact for this choice."
           refusedContext="Charter refused to read the effective set"
-          (retry)="state.effective.retry()"
+          (retry)="state.effective.reload()"
         >
           @if (state.effective.view().data?.length) {
             <app-effective-table

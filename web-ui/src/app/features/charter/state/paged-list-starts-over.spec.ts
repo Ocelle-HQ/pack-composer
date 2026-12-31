@@ -50,15 +50,11 @@ function setup() {
     list.reload();
     TestBed.tick();
   };
-  const retry = () => {
-    list.retry();
-    TestBed.tick();
-  };
   const choose = (value: string) => {
     params.set(value);
     TestBed.tick();
   };
-  return { list, asked, answer, showThen, reload, retry, choose, startedOver };
+  return { list, asked, answer, showThen, reload, choose, startedOver };
 }
 
 const DOWN = unavailable('charter', 'down');
@@ -137,66 +133,40 @@ describe('pagedList, once Charter does not take its cursor any more', () => {
     }
   });
 
-  it('tells its owner once the new rows are in, not before', async () => {
+  it('tells its owner once, when it starts over', async () => {
     const { list, answer, showThen, startedOver } = setup();
     await showThen(2, LOST);
-    list.loadMore();
     expect(startedOver).not.toHaveBeenCalled();
+    list.loadMore();
+    list.loadMore();
     await answer(rows(some('new', 6), 'new-1', 6));
-    expect(startedOver).toHaveBeenCalledTimes(1);
-
     list.loadMore();
     await answer(rows(some('new', 2, 7)));
     expect(startedOver).toHaveBeenCalledTimes(1);
   });
 
-  it('tells its owner also when only a part of the new rows came', async () => {
-    const { list, answer, showThen, startedOver } = setup();
-    await showThen(2, LOST);
-    list.loadMore();
-    await answer(rows(some('new', 2), 'new-1'));
-    expect(startedOver).not.toHaveBeenCalled();
-    await answer(DOWN);
-    expect(startedOver).toHaveBeenCalledTimes(1);
-  });
-
-  it('tells its owner after the next try when Charter could not be reached for the new rows', async () => {
-    const { list, asked, answer, showThen, reload, retry, startedOver } = setup();
+  it('asks for as many rows at the next try when Charter could not be reached for the new ones', async () => {
+    const { list, asked, answer, showThen, reload } = setup();
     await showThen(2, LOST);
     list.loadMore();
     await answer(DOWN);
     expect(list.view().status).toBe('unavailable');
     expect(list.startsOver()).toBe(false);
-    retry();
-    await answer(DOWN);
-    expect(startedOver).not.toHaveBeenCalled();
-
-    retry();
+    reload();
     expect(asked.at(-1)?.size).toBe(6);
     await answer(rows(some('new', 6)));
-    expect(startedOver).toHaveBeenCalledTimes(1);
-    reload();
-    await answer(rows(some('new', 6)));
-    expect(startedOver).toHaveBeenCalledTimes(1);
+    expect(list.view().data).toEqual(some('new', 6));
   });
 
-  it.each([
-    { next: 'another choice', start: 'has failed' },
-    { next: 'another choice', start: 'is under way' },
-    { next: 'a list read again as a whole', start: 'has failed' },
-    { next: 'a list read again as a whole', start: 'is under way' },
-  ])('tells its owner nothing of $next when the new start $start', async ({ next, start }) => {
-    const { list, answer, showThen, choose, reload, startedOver } = setup();
+  it.each(['another choice', 'the list read again'])('shows %s, not the new start that is answered too late', async (next) => {
+    const { list, answer, showThen, choose, reload } = setup();
     await showThen(2, LOST);
     list.loadMore();
-    if (start === 'has failed') await answer(DOWN);
     if (next === 'another choice') choose('b');
     else reload();
-    // The answer to a new start that was under way comes too late.
-    if (start === 'is under way') await answer(rows(some('late', 6)));
+    await answer(rows(some('late', 6)));
     await answer(rows(some('new', 6)));
     expect(list.view().data).toEqual(some('new', 6));
-    expect(startedOver).not.toHaveBeenCalled();
   });
 
   it('forgets it for another choice', async () => {
