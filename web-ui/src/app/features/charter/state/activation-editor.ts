@@ -15,8 +15,11 @@ export type ActivationIntent =
 /** How a write ended, for the person to read. */
 export type WriteOutcome =
   | { kind: 'changed'; label: string; change: ActivationChange | null; deleted: boolean }
-  | { kind: 'refused'; label: string; problem: Problem; stale: boolean }
+  | { kind: 'refused'; label: string; problem: Problem; stale: boolean; retryAfter?: string }
   | { kind: 'unavailable'; label: string; reason: string };
+
+/** A write to an activation. `fromList`: it named the revision Charter's list gave, not that of a read of the activation. */
+export type ActivationOutcome = WriteOutcome & { readonly fromList?: true };
 
 interface IntentEntry<I extends ActivationIntent> {
   label: (intent: I) => string;
@@ -81,16 +84,28 @@ export async function performIntent(
   intent: ActivationIntent,
 ): Promise<WriteOutcome> {
   const entry = ACTIVATION_INTENTS[intent.type] as IntentEntry<ActivationIntent>;
-  const label = entry.label(intent);
-  const result = await entry.run(port, activationId, ifMatch, intent, config);
+  return outcomeOf(await entry.run(port, activationId, ifMatch, intent, config), entry.label(intent), intent.type === 'delete');
+}
+
+/**
+ * Deletes an activation at the revision Charter's list gives, for one Charter
+ * refuses to read. Charter reads no packs for a delete that names a revision.
+ */
+export async function deleteAtRevision(port: CharterPort, activationId: string, revision: string): Promise<ActivationOutcome> {
+  const intent = { type: 'delete' } as const;
+  const result = await port.deleteActivation(activationId, `"${revision}"`);
+  return { ...outcomeOf(result, ACTIVATION_INTENTS.delete.label(intent), true), fromList: true };
+}
+
+function outcomeOf(result: Result<unknown>, label: string, deleted: boolean): WriteOutcome {
   switch (result.kind) {
     case 'ok': {
       const data = result.data as Partial<ActivationChange> | null;
       const change = data && Array.isArray(data.applied) ? (data as ActivationChange) : null;
-      return { kind: 'changed', label, change, deleted: intent.type === 'delete' };
+      return { kind: 'changed', label, change, deleted };
     }
     case 'refused':
-      return { kind: 'refused', label, problem: result.problem, stale: result.status === 412 };
+      return { kind: 'refused', label, problem: result.problem, stale: result.status === 412, retryAfter: result.retryAfter };
     case 'unavailable':
       return { kind: 'unavailable', label, reason: result.reason };
   }

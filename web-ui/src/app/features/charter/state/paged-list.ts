@@ -51,6 +51,8 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
   const reloadToken = signal(0);
   let generation = 0;
   let current: P | undefined;
+  /** Whether the list is empty: no item in any page so far, and no next page by the last answer. */
+  const isEmpty = (items: T[], last: R) => (options.emptyWhenNone ?? true) && items.length === 0 && !pagingOf(last)?.hasNextPage;
   let lastPageStart: number | null = null;
   /** The most rows shown for these params after "Load more", and how many pages were asked for to see them. */
   let wanted = 0;
@@ -87,7 +89,7 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
       more.set(viewOf(result));
       inPart = true;
     } else {
-      const view = viewOf(result, () => (options.emptyWhenNone ?? true) && items.length === 0);
+      const view = viewOf(result, (r) => isEmpty(items, r));
       first.set({ ...view, data: view.data && items, refreshing: false } as CharterView<T[]>);
       more.set(null);
     }
@@ -144,7 +146,10 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
         }
         lastPageStart = untracked(first).data?.length ?? 0;
         more.set(null);
-        first.update((v) => ({ ...v, data: [...(v.data ?? []), ...result.data.items] }));
+        first.update((v) => {
+          const data = [...(v.data ?? []), ...result.data.items];
+          return { ...v, status: isEmpty(data, result.data) ? 'empty' : 'ready', data };
+        });
         cursor.set(nextCursor(result.data));
         wanted = Math.max(wanted, untracked(first).data?.length ?? 0);
         pages++;

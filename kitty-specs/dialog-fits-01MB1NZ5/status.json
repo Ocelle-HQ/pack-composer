@@ -1,0 +1,58 @@
+{
+  "event_count": 12,
+  "last_event_id": "01MB1RSJJVEDENSHCP964QH6B0",
+  "materialized_at": "2026-12-29T20:45:13.691577+00:00",
+  "mission_number": "2",
+  "mission_slug": "dialog-fits-01MB1NZ5",
+  "mission_type": "software-dev",
+  "schema_version": 2,
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 1,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude::frontend-freddy",
+      "lane": "done",
+      "last_event_id": "01MB1RSJJVEDENSHCP964QH6B0",
+      "last_transition_at": "2026-12-29T20:45:13.691577+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review",
+        "Finding 1 of review 1 repaired, with a check that was red before",
+        "Review passed. Issue 1 is gone: a button with the focus ends wholly in the window when the text grows, in every size tried. The new check fails without the repair (92% and 95% in view). Issue 2 is covered too. No observer error, and scrolling away from a focused button is left alone. All 52 dialog checks pass. Checklist: 1 to 6 and 8 PASS, 7 N/A."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "kitty-specs/dialog-fits-01MB1NZ5/tasks/WP01-dialog-fits/review-cycle-2.md",
+        "reference": "review-cycle://dialog-fits-01MB1NZ5/WP01-dialog-fits/review-cycle-2.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 25514,
+      "shell_pid_created_at": "1798576142.69",
+      "subtasks": {
+        "T001": "done",
+        "T002": "done",
+        "T003": "done"
+      },
+      "tracker_refs": [
+        "#64"
+      ]
+    }
+  }
+}
