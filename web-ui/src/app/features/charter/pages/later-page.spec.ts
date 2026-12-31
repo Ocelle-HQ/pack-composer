@@ -150,8 +150,14 @@ describe.each(LISTS)('The next page of the artefacts of $of', ({ page, inputs, t
     expect(labels()).toEqual(['Load more']);
     expect(list().querySelector('app-loading-indicator')).not.toBeNull();
     expect(document.activeElement).toBe(button);
+    // A press does nothing now, and the button says so.
+    expect(button.getAttribute('aria-disabled')).toBe('true');
     button.click();
     expect(reads()).toBe(before + 1);
+    await answer(ok({ ids: [], more: true }));
+    expect(document.activeElement?.textContent?.trim()).toBe('Load more');
+    expect(document.activeElement?.hasAttribute('aria-disabled')).toBe(false);
+    await press();
     await answer(DOWN);
     expect(document.activeElement?.textContent?.trim()).toBe('Try again');
   });
