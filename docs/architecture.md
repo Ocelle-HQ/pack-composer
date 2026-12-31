@@ -31,20 +31,19 @@ flowchart TB
 | Folder | Holds | May depend on |
 |---|---|---|
 | `ui/` | Atoms and molecules that know no domain word: the Markdown renderer, the structured-value renderer, loading, empty and error states, badges, breadcrumbs, a button that keeps the focus while it is unavailable | helm primitives (`libs/ui`), the Angular CDK |
-| `features/charter/data-access/` | The contract types, the `Result` type, the `CharterPort` abstraction and its HTTP adapter; what only the browser can do for a tab (`BrowserTab`) | — |
-| `features/charter/state/` | Feature-local state on signals: one injectable per page, provided by that page, plus the connection context, plus the draft, provided by its area | the port; the draft also `draft/` and `BrowserTab` |
-| `features/charter/draft/` | Pure functions on the files of a draft: archive, change of a text. No Angular, no port | nothing; `state/` may use it, organisms its types only |
+| `features/charter/data-access/` | The contract types, the `Result` type, the `CharterPort` abstraction and its HTTP adapter | — |
+| `features/charter/state/` | Feature-local state on signals: one injectable per page, provided by that page, plus the connection context | the port |
 | `features/charter/organisms/` | Domain organisms: the offering table, artefact body, effective table, problem view, reports. Inputs in, outputs out, no injected services | `ui/`; types only (never values) from `data-access/` and `state/` |
 | `features/charter/pages/` | Pages: read route parameters, connect organisms to feature state | organisms, state |
 | `features/charter/testing/` | A fixture adapter of the port, for tests and for work without a running Charter; `src/main.fixture.ts` starts the app with it, and production code never imports it | the port |
-| `layout/` | The shell: navigation, theme, connection status, the mark of an unsaved draft | state (the connection, and whether a draft has unsaved changes) |
+| `layout/` | The shell: navigation, theme, connection status | state (connection only) |
 
 Rules the code keeps:
 
 - **The page of an artefact under an activation shows only what Charter answered.** What is missing has no row: it is
-  never shown there as "no", a dash or an empty value. Charter answers an asset without state, reason, required and
-  enforcement. 0.2.0-rc.10 also answers a mission type without these, and without policy, revision and fingerprint. The
-  page takes the ids it needs from its own address.
+  never shown there as "no", a dash or an empty value. Charter answers a mission type without state, reason, required,
+  policy, enforcement, revision and fingerprint, and an asset without state, reason, required and enforcement. The page
+  takes the ids it needs from its own address.
 - **A port never throws.** Every call returns `ok` (with the entity tag, when Charter answered one), `refused`
   (Charter's problem, unchanged) or `unavailable` (the host, Charter or the network could not answer). Unavailable is
   never shown as empty.
@@ -117,22 +116,10 @@ Rules the code keeps:
 - **A fixed path never takes the place of an id Charter gives.** An id fills one segment of the address. The page
   that creates an activation is at `activations/-/new`, one segment further, so no id leads there; `activations/new` is
   the activation called `new`.
-- **A draft outlives a change of page.** Its state is provided by the route of the drafts area, not by a page, so that it
-  is still there when the person comes back. It is the only such state besides the connection.
-- **A draft is saved by the person's word.** A page can hand the browser a file, not see whether it was kept: a cancelled
-  dialog looks like a saved file. So what was handed over still counts as unsaved, and the browser asks before the tab
-  closes, until the person says that they have the file. That counts for what was in it, not for later changes. The
-  browser's own save dialog as an interface would tell, but only some browsers have it. While a draft has unsaved
-  changes, the link "Drafts" in the top bar has a mark, on every page.
-- **The limits on a draft's archive are the page's own.** It opens up to 32 MiB, 10,000 entries, paths of 4,096
-  characters and plain names, and no links, devices or doubled names, to protect the browser and to write back what it
-  read. It does not say what Charter would accept, and has no list of Charter's kinds: files are grouped by folder.
-- **Feature boundaries.** The Charter feature owns its port and state. Pages communicate through the URL. The pages of the
-  drafts area also share the draft. There is no
+- **Feature boundaries.** The Charter feature owns its port and state. Pages communicate through the URL. There is no
   global store and no event bus.
 - **Every page and tab is checked with axe, in both themes,** once its data is shown. So are a write that is done or
-  refused, a refused create, a refused page, a finished registration, the filled registration form, a mission type, a
-  draft that is changed and saved, also in a narrow window, and an archive that is not opened.
+  refused, a refused create, a refused page, a finished registration, the filled registration form and a mission type.
   Not checked: the theme menu, loading, empty, unavailable and re-reading states, other refusals,
   failed or stale outcomes, dry runs, a file that is no archive, and whatever the fixtures do not hold (such as refused
   closures, linked governance, write warnings or the violations in a refusal). A new page or tab must be added to
@@ -240,18 +227,10 @@ A person reads something again with "Read again" or a button in a section; the p
 - No registry, activation store or conflict resolution of its own.
 - No multi-user authorisation: the host is for one local operator. Per-user authority is Charter's to decide.
 - No list of kinds that decides which names are links or what a Kind filter offers. An artefact's name in an
-  activation's list is a link only when Charter's answer for it links `meta` or `effective-artifact`; the page it opens
-  is Pack Composer's own. A pack's Kind filter offers only the kinds whose list Charter links. Both Kind filters show
-  and send a kind's `artifactKind`, the word Charter's lists take, not its `kind`.
-- No kind and no version decides where the standing of an item under an activation is read. The HTTP adapter asks its
-  `/meta`. Only when Charter answers that it serves none there (a `404` without a code, or `kind_not_found`) does it ask
-  the item's own address. A refusal about the item, any other refusal or no answer is shown as it is.
-- No guess at the body of an item: it is the member that its kind names (`agent_profile` names `agentProfile`), and only
-  that rule finds it; whatever else Charter answers is shown after it, but for links, empty members and what the page's
-  header shows. An answer that Charter calls anything but `complete` says so above the body, in Charter's word.
-- No pack-source repository. A pack can be changed here as a **draft**: unsaved state of the page, in one browser tab,
-  never in the host, in browser storage or in Charter. The person can save it as a file. Where a pack has a repository,
-  that stays its source, and the saved file is meant to go there.
+  activation's list is a link only when Charter's answer for it carries the link to read it; the page it opens is Pack
+  Composer's own. A pack's Kind filter offers only the kinds whose list Charter links. Both Kind filters show and send
+  a kind's `artifactKind`, the word Charter's lists take, not its `kind`.
+- No pack-source authoring.
 - No repair of an activation Charter cannot serve: its read is refused with `500` or `422`, for example because a pack
   it builds on is gone. It can only be deleted. The page asks for Charter's list, which reads no pack, and the delete
   names the revision that the list gave and the confirmation showed: the one write to an activation that does not name

@@ -21,7 +21,6 @@ const ITEMS = [
   'Connection',
   'Offering',
   'Activations',
-  'Drafts',
   'Register',
   'status',
   'theme',
@@ -77,7 +76,6 @@ for (const [url, heading] of [
   ['/', 'Connection'],
   ['/packs', 'Offering'],
   ['/activations', 'Activations'],
-  ['/drafts', 'Drafts'],
   ['/register', 'Register packs'],
 ]) {
   test(`${heading} does not scroll sideways on a narrow window`, async ({ page }) => {

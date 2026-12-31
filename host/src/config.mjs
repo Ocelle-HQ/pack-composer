@@ -106,7 +106,7 @@ export function indexSourceOf(env) {
   if (env.OPEN_PACKS_RELEASE) {
     const tag = env.OPEN_PACKS_RELEASE;
     if (!/^v\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?$/.test(tag)) {
-      throw new Error(`OPEN_PACKS_RELEASE must be a release tag such as v0.8.0; got '${tag}'.`);
+      throw new Error(`OPEN_PACKS_RELEASE must be a release tag such as v0.3.0; got '${tag}'.`);
     }
     return {
       kind: 'url',

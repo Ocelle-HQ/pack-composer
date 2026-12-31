@@ -1,51 +1,27 @@
 import { Component, computed, input } from '@angular/core';
 
-import { StructuredValue, isBlank, labelOf } from '../../../ui';
+import { StructuredValue, labelOf } from '../../../ui';
 import type { ArtifactEnvelope } from '../data-access/charter.models';
 import { MissionTypeDefinition } from './mission-type-definition';
 
-/** The members of an envelope that the page or a section of its own already shows. */
-const ENVELOPE_MEMBERS = new Set(['kind', 'id', 'packId', 'completeness', '_links', 'governance']);
+const ENVELOPE_MEMBERS = new Set(['kind', 'id', 'packId', '_links', 'governance']);
 
-/** How the item stands: a read under an activation answers it beside the body, and the page's header shows it. */
-const STANDING_MEMBERS = new Set([
-  'activationId', 'artifactId', 'revision', 'governanceFingerprint',
-  'state', 'reason', 'required', 'policy', 'enforcement',
-]);
-
-/**
- * The member of an envelope that holds the body. By Charter's contract the
- * kind names it: `agent_profile` names `agentProfile`. Null when the envelope
- * has no such member.
- */
-export function bodyMemberOf(envelope: Record<string, unknown>): string | null {
-  const kind = envelope['kind'];
-  if (typeof kind !== 'string') return null;
-  const member = kind.replace(/_([a-z0-9])/g, (_, c: string) => c.toUpperCase());
-  const body = envelope[member];
-  return body && typeof body === 'object' ? member : null;
-}
-
-/** The members with something to show, but for those shown elsewhere. Null when there are none. */
-function membersBut(record: Record<string, unknown>, shown: (key: string) => boolean): Record<string, unknown> | null {
-  const others = Object.entries(record).filter(([key, value]) => !shown(key) && !isBlank(value));
-  return others.length ? Object.fromEntries(others) : null;
+/** The member of an envelope that holds the kind's own body, such as `directive` or `agentProfile`. */
+export function bodyMemberOf(envelope: ArtifactEnvelope): string | null {
+  const members = Object.keys(envelope).filter((k) => !ENVELOPE_MEMBERS.has(k));
+  return members.length === 1 ? members[0] : null;
 }
 
 /**
  * An artefact's body, rendered from what Charter answered. A mission type's
  * steps and lifecycle are laid out in the order Charter gives them; every
- * other member is shown as it comes. What Charter answers beside the body
- * follows it, and an answer Charter does not call complete says so first.
+ * other member is shown as it comes.
  */
 @Component({
   selector: 'app-artifact-body',
   imports: [StructuredValue, MissionTypeDefinition],
   host: { class: 'flex flex-col gap-6' },
   template: `
-    @if (incomplete(); as word) {
-      <p class="border-border bg-muted rounded-md border p-3 text-sm">Charter calls this answer {{ word }}, not complete.</p>
-    }
     @if (kind() === 'mission_type' && body(); as mt) {
       <app-mission-type-definition [definition]="mt" />
     }
@@ -61,12 +37,6 @@ function membersBut(record: Record<string, unknown>, shown: (key: string) => boo
         <app-structured-value [value]="governance()" />
       </section>
     }
-    @if (besides(); as besides) {
-      <section aria-labelledby="artifact-besides-heading">
-        <h2 id="artifact-besides-heading" class="mb-3 text-sm font-semibold">Also in Charter's answer</h2>
-        <app-structured-value [value]="besides" />
-      </section>
-    }
   `,
 })
 export class ArtifactBody {
@@ -80,26 +50,18 @@ export class ArtifactBody {
     const value = m ? this.envelope()[m] : null;
     return value && typeof value === 'object' ? (value as Record<string, unknown>) : null;
   });
-  /** The body without what the mission type layout already shows; without a body, all of the answer. */
+  /** The body without what the mission type layout already shows. */
   protected readonly rest = computed(() => {
     const body = this.body();
-    if (!body) return membersBut(this.envelope(), (k) => ENVELOPE_MEMBERS.has(k));
+    if (!body) {
+      const { kind, id, packId, _links, governance, ...others } = this.envelope();
+      void kind; void id; void packId; void _links; void governance;
+      return Object.keys(others).length ? others : null;
+    }
     if (this.kind() !== 'mission_type') return body;
-    const { steps, workPackageLifecycle, ...others } = body;
-    void steps; void workPackageLifecycle;
+    const { steps, lifecycle, ...others } = body;
+    void steps; void lifecycle;
     return others;
-  });
-  /** What Charter answers beside the body, without what the page's header shows. */
-  protected readonly besides = computed(() => {
-    const member = this.member();
-    if (!member) return null;
-    const answersStanding = 'activationId' in this.envelope();
-    return membersBut(this.envelope(), (k) => k === member || ENVELOPE_MEMBERS.has(k) || (answersStanding && STANDING_MEMBERS.has(k)));
-  });
-  /** Charter's word for an answer it does not call complete. */
-  protected readonly incomplete = computed(() => {
-    const word = this.envelope().completeness;
-    return word && word !== 'complete' ? word : null;
   });
   protected readonly governance = computed(() => {
     const g = this.envelope()['governance'];

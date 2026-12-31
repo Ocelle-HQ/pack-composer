@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, input } from '@angular/core';
 
 import { AppBreadcrumb } from '../../../ui';
-import { ArtifactBody, CharterViewFrame, ReferenceList, bodyMemberOf } from '../organisms';
+import { ArtifactBody, CharterViewFrame, ReferenceList } from '../organisms';
 import { ArtifactState } from '../state';
 
 /** One artefact of one pack, as the pack holds it. */
@@ -60,11 +60,14 @@ export class ArtifactPage {
   }
 }
 
-/** The title or name the body gives, if any. The body is the member the envelope's kind names. */
+/** The title or name the body gives, if any. */
 export function titleOf(envelope: Record<string, unknown> | undefined): string | null {
-  const member = envelope ? bodyMemberOf(envelope) : null;
-  if (!envelope || !member) return null;
-  const body = envelope[member] as Record<string, unknown>;
-  const title = body['title'] ?? body['name'];
-  return typeof title === 'string' && title.trim() ? title : null;
+  if (!envelope) return null;
+  for (const [key, value] of Object.entries(envelope)) {
+    if (key === '_links' || !value || typeof value !== 'object' || Array.isArray(value)) continue;
+    const body = value as Record<string, unknown>;
+    const t = body['title'] ?? body['name'];
+    if (typeof t === 'string' && t.trim()) return t;
+  }
+  return null;
 }

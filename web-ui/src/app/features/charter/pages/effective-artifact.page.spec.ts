@@ -84,7 +84,7 @@ const packLink = (el: HTMLElement) => el.querySelector('header dl a')?.getAttrib
 describe('EffectiveArtifactPage', () => {
   afterEach(() => TestBed.resetTestingModule());
 
-  describe('for a mission type that Charter answers without a standing, as 0.2.0-rc.10 does', () => {
+  describe('for a mission type, which Charter answers without a standing', () => {
     it('shows no row but the pack', async () => {
       const el = await open('mission_type', 'software-dev', MISSION_TYPE);
       expect(rows(el)).toEqual([['From pack', 'foundation']]);
@@ -213,15 +213,15 @@ describe('EffectiveArtifactPage', () => {
   });
 
   describe('with the fixture port', () => {
-    it('shows how the mission type stands, and its steps', async () => {
+    it('shows the mission type as Charter answers it', async () => {
       const el = await open('mission_type', 'software-dev');
-      expect(rows(el)).toContainEqual(['State', 'active']);
+      expect(rows(el)).toEqual([['From pack', 'foundation']]);
       expect(textOf(el.querySelector('app-mission-type-definition li'))).toContain('specify');
     });
 
     it('is refused a mission type no pack holds', async () => {
       const el = await open('mission_type', 'not-held');
-      expect(el.textContent).toContain('404 artifact_not_found');
+      expect(el.textContent).toContain('404 mission_type_not_found');
     });
   });
 });

@@ -64,13 +64,11 @@ export abstract class CharterPort {
   abstract activation(activationId: string): Promise<Result<Activation>>;
   abstract activationPacks(activationId: string): Promise<Result<ActivationPackList>>;
   abstract effectiveArtifacts(activationId: string, query?: EffectiveQuery): Promise<Result<EffectiveArtifactPage>>;
-  /** How one item stands under an activation. Where Charter answers that depends on the kind; the adapter finds it. */
   abstract effectiveArtifact(activationId: string, kind: string, artifactId: string): Promise<Result<EffectiveArtifactDetail>>;
   /**
    * The body of an artefact as it is in force under an activation, for the
-   * kinds read there (agent_profile, skill, mission_type). It can differ from
-   * the pack's: a mission type carries the guards the step enhancements in
-   * force add. A skill is answered as its pack declares it.
+   * kinds Charter answers one for (agent_profile, skill, mission_type): a
+   * mission type there carries the guards the step enhancements in force add.
    */
   abstract effectiveBody(activationId: string, kind: string, artifactId: string): Promise<Result<ArtifactEnvelope>>;
   abstract tensions(activationId: string): Promise<Result<TensionsReport>>;
