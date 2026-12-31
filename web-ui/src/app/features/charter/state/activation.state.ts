@@ -83,15 +83,15 @@ export class ActivationState {
   readonly activatableKinds = computed(() =>
     (this.kinds.view().data?.kinds ?? []).filter((k) => k.activatable).map((k) => k.artifactKind ?? k.kind),
   );
-  /** The states Charter's summary counts, in its order. */
+  /** What Charter's summary counts, in its order: the states, and more. */
   readonly summaryEntries = computed(() => Object.entries(this.summary.view().data?.summary ?? {}));
   /**
-   * The states to filter by: those of Charter's summary, and the chosen one
-   * also when the summary no longer names it or cannot be read, because the
-   * list still asks for it.
+   * The states to filter by: those Charter's summary names, and the chosen
+   * one also when the summary no longer names it or cannot be read, because
+   * the list still asks for it.
    */
   readonly stateChoices = computed(() => {
-    const named = this.summaryEntries().map(([state]) => state);
+    const named = this.summaryEntries().map(([name]) => name).filter((name) => LIST_STATES.has(name));
     const chosen = this.state();
     return chosen === '' || named.includes(chosen) ? named : [...named, chosen];
   });
@@ -251,8 +251,16 @@ export class ActivationState {
     this.summary.reload();
     this.effective.reload();
     this.presets.reload();
+    if (!this.kinds.view().data) this.kinds.reload();
   }
 }
+
+/**
+ * The states the list can be asked for: `EffectiveArtifactState` in Charter's
+ * contract (charter API 0.2.0-rc.10). They stand here because no read answers
+ * them as data, and the summary counts more than states.
+ */
+const LIST_STATES = new Set(['active', 'inactive', 'excluded']);
 
 /** The kinds with a literal effective read that carries a body (charter API 0.2.0-rc.10). */
 const EFFECTIVE_BODY_KINDS = new Set(['agent_profile', 'skill', 'mission_type']);

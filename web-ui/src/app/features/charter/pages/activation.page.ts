@@ -7,6 +7,7 @@ import { AppBreadcrumb, ConfirmDialog, StructuredValue } from '../../../ui';
 import {
   CharterViewFrame,
   EffectiveTable,
+  KindFilter,
   OfferingTable,
   PackChooser,
   PresetApply,
@@ -30,6 +31,7 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
     RefusedClosures,
     WriteOutcomeView,
     EffectiveTable,
+    KindFilter,
     OfferingTable,
     UnreadActivation,
     SkippedReportView,
@@ -116,16 +118,7 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
       </hlm-tabs-list>
 
       <div hlmTabsContent="effective" class="mt-4 flex flex-col gap-3">
-        <div class="flex flex-wrap gap-4">
-          <label class="flex items-center gap-2 text-sm">
-            <span>Kind</span>
-            <select class="border-input bg-background rounded-md border px-2 py-1 text-sm" [value]="state.kind()" (change)="state.kind.set($any($event.target).value)">
-              <option value="">every kind</option>
-              @for (k of state.activatableKinds(); track k) {
-                <option [value]="k" [selected]="k === state.kind()">{{ k }}</option>
-              }
-            </select>
-          </label>
+        <app-kind-filter [view]="state.kinds.view()" [names]="state.activatableKinds()" [(kind)]="state.kind" (retry)="state.kinds.reload()">
           <label class="flex items-center gap-2 text-sm">
             <span>State</span>
             <select class="border-input bg-background rounded-md border px-2 py-1 text-sm" [value]="state.state()" (change)="state.state.set($any($event.target).value)">
@@ -135,7 +128,7 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
               }
             </select>
           </label>
-        </div>
+        </app-kind-filter>
         <app-charter-view-frame
           [view]="state.effective.view()"
           emptyMessage="Charter lists no artefact for this choice."
