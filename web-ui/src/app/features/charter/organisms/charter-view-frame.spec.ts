@@ -36,6 +36,8 @@ describe('CharterViewFrame, reading again', () => {
       expect(frame.notes()).toBe(0);
       frame.change({ ...state, refreshing: true });
       expect(frame.notes()).toBe(1);
+      // A press on a section's button is not ignored then, so it does not say that it is unavailable.
+      expect(frame.el.querySelector('[aria-disabled]')).toBeNull();
       expect(frame.el.textContent?.replace(NOTE, '').trim()).toBe(before);
       frame.change({ ...state });
       expect(frame.notes()).toBe(0);
