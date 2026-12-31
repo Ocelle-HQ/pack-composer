@@ -13,15 +13,15 @@
       "wp": "WP01"
     },
     "#98": {
-      "evidence_ref": "<link or commit>",
+      "evidence_ref": "Cited in spec.md as the reason to join tests: 22 added instead of 34. This mission does not close it.",
       "fr": null,
       "nfr": null,
       "repo": null,
       "sc": null,
       "scope": null,
       "source_file": "spec.md",
-      "title": "<fill at WP-implementation time>",
-      "verdict": "unknown",
+      "title": "Less repetition in tests",
+      "verdict": "not-applicable",
       "wp": null
     }
   },
