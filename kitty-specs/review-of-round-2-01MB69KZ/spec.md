@@ -119,7 +119,7 @@ A person has loaded several pages of a pack's list. When it is read again, as ma
 
 ### Measurable Outcomes
 
-- **SC-001**: After "Read the list again", 0 unsaved choices are dropped and 0 pages hold parts that may differ without the note, except the one known limit in the plan: a pack that is replaced and put back around a single read. — [fix] · no-op passable: no
+- **SC-001**: After "Read the list again", 0 unsaved choices are dropped and 0 pages hold parts that may differ without the note. — [fix] · no-op passable: no
 - **SC-002**: In 0 orders of answers does a list mix two revisions. — [ratchet] · no-op passable: yes, paired with NFR-002
 - **SC-003**: At every width the browser reports the violations as a table. — [fix] · no-op passable: no
 
