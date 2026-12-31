@@ -1,10 +1,10 @@
-import { Component, ElementRef, Injector, afterNextRender, computed, effect, inject, input, output } from '@angular/core';
+import { Component, ElementRef, Injector, computed, effect, inject, input, output } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 import { AnnouncedNote, LoadingIndicator } from '../../../ui';
 import type { CharterView } from '../state/charter-view';
 import { CharterViewFrame } from './charter-view-frame';
-import { focusPart } from './focus-part';
+import { focusPart, handFocusOn } from './focus-part';
 
 /**
  * What stands below a list that Charter answers page by page: the one button
@@ -27,7 +27,8 @@ import { focusPart } from './focus-part';
       <app-charter-view-frame [view]="v" [readAgainLabel]="startsOver() ? 'Read the list again' : 'Load more'" (retry)="more.emit()" />
     } @else if (v || hasMore()) {
       <div class="flex items-center gap-3">
-        <button hlmBtn variant="outline" size="sm" type="button" (click)="more.emit()">Load more</button>
+        <!-- Not disabled while the page is read, because it would lose the focus. A press does nothing then. -->
+        <button hlmBtn variant="outline" size="sm" type="button" class="aria-disabled:opacity-60" [attr.aria-disabled]="v ? 'true' : null" (click)="more.emit()">Load more</button>
         @if (v) {
           <app-loading-indicator />
         }
@@ -56,19 +57,11 @@ export class LaterPage {
     effect(() => {
       const answered = this.view() === null;
       this.hasMore();
-      const { activeElement: pressed, body } = host.ownerDocument;
-      if (!host.contains(pressed)) return;
-      afterNextRender(
-        () => {
-          const { activeElement } = host.ownerDocument;
-          // Somebody chose another place meanwhile.
-          if (activeElement !== body && activeElement !== pressed) return;
-          const target = (answered && this.firstNew()()) || host.querySelector('button');
-          if (target) target.focus({ preventScroll: true });
-          else focusPart(host, 'After the list');
-        },
-        { injector },
-      );
+      handFocusOn(host, injector, 'mixedReadWrite', () => {
+        const target = (answered && this.firstNew()()) || host.querySelector('button');
+        if (target) target.focus({ preventScroll: true });
+        else focusPart(host, 'After the list');
+      });
     });
   }
 }

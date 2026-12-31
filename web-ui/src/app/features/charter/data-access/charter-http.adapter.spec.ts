@@ -48,6 +48,23 @@ describe('CharterHttpAdapter', () => {
     expect(await adapter.offering()).toEqual({ kind: 'refused', status: 400, problem });
   });
 
+  it('says how many rows it wants when the page names a number', async () => {
+    const { adapter, calls } = adapterAnswering(async () => respond(200, { items: [] }));
+    await adapter.effectiveArtifacts('a', { state: 'active', pageCursor: 'c1', pageSize: 100 });
+    await adapter.packArtifacts('p', 'tactic', 'c1', 100);
+    expect(calls.map((c) => c.url)).toEqual([
+      '/api/charter/activations/a/artifacts?state=active&pageCursor=c1&pageSize=100',
+      '/api/charter/packs/p/artifacts?kind=tactic&pageCursor=c1&pageSize=100',
+    ]);
+  });
+
+  it('leaves the number of rows to Charter otherwise', async () => {
+    const { adapter, calls } = adapterAnswering(async () => respond(200, { items: [] }));
+    await adapter.effectiveArtifacts('a', { pageSize: undefined });
+    await adapter.packArtifacts('p');
+    expect(calls.map((c) => c.url)).toEqual(['/api/charter/activations/a/artifacts', '/api/charter/packs/p/artifacts']);
+  });
+
   const busy = { title: 'Service Unavailable', status: 503, code: 'registration_busy' };
   const delays: [string | undefined, string | undefined][] = [
     ['5', '5'],
