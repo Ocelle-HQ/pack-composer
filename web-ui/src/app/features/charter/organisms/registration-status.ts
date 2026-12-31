@@ -78,7 +78,7 @@ import { toneOf } from './tones';
           @if (s.state === 'succeeded' && !h.dryRun) {
             <nav aria-label="Next" class="flex flex-wrap gap-3 text-sm">
               <a class="underline-offset-4 hover:underline" [routerLink]="['/packs', r.packId]">Browse {{ r.packId }}</a>
-              <a class="underline-offset-4 hover:underline" routerLink="/activations/new">Create an activation with it</a>
+              <a class="underline-offset-4 hover:underline" routerLink="/activations/-/new">Create an activation with it</a>
               <span class="text-muted-foreground">Registering puts nothing in force; an activation does.</span>
             </nav>
           }
