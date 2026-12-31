@@ -65,7 +65,7 @@ It guards two faults: listing every folder of every path, and copying a large he
 
 ## Known limits
 
-- The person can say that they have a file and be wrong.
+- The person can say that they have a file and be wrong, also by pressing "I have the file" for one just as the next one is ready.
 - A crash or a tab dropped by the browser loses the draft.
 - The dates and permissions of the files are not kept.
 

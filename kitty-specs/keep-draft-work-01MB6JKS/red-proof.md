@@ -46,9 +46,9 @@ Written against the first round of this work; each failed on the assertion it is
 | says what it handed over, what is missing in it, and what comes next | the old sentence in the notice |
 | does not say that the manifest is missing when it is not | "I have the file" offered for a file without a change |
 | replaces a draft of which the person only said, while the archive was read, that they have the file | `expected false to be true` |
-| reads folders in no time, however many slashes one path has inside it | 69 s in Node, with a limit of 30 s |
+| gives no path to a pattern that would look for its end from every slash | the path of 4,002 characters is among the texts given to a pattern |
 
-The last one sees the fault only where the engine searches anew from every slash. Chromium does not; Node, where the unit tests run, does. The sentence on a gzip in several parts was changed together with its test and not seen red.
+The last one took the place of a test that saw the fault by its time only: 69 s in Node with the pattern, half a second without. In Chromium the engine does not search anew, so there the fault costs nothing. The sentence on a gzip in several parts was changed together with its test and not seen red.
 
 Four lines were taken out again to see that something notices. In the first round nothing did.
 
@@ -59,4 +59,8 @@ Four lines were taken out again to see that something notices. In the first roun
 | "I have the file" on the first page of the drafts | says of what changed after a save that it is not in the file, before anything is lost |
 | the order of the groups | groups files by the folder of the pack they are in, those in none first |
 
-The real packs were opened, changed, saved and compared once more after this round, with the same result.
+## Third round
+
+`doubts a second file beside one the person has, also when it is as the pack was opened` was written for code that was right already, so it was seen to fail with each of two lines changed: the doubt taken out of the line under the heading, and the second file compared with what was opened in place of the confirmed file. Before, no test noticed either.
+
+The real packs were opened, changed, saved and compared once more after the last round, with the same result.
