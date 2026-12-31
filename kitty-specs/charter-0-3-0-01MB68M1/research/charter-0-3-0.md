@@ -29,3 +29,17 @@ The released jar of `v0.3.0`, checksum checked, with the eight packs of Open Pac
 The repaired pages were the six product commits of `charter-0-2-0`, unchanged, on the new `main`.
 
 A mission type now has a standing at `/meta`. `docs/architecture.md` and the stand-in say that it has none, which is true for rc.10 only.
+
+## The finished pages
+
+The build of this mission against the three released services, in Chromium.
+
+- **Lists and items**: as in the table above, for all three versions. No page showed an error.
+- **An unknown item or activation**: named with Charter's own code, for a directive, an asset and an unknown activation.
+- **The lifecycle of `software-dev`**: laid out with 0.3.0 and 0.2.0, in the pack and under the activation. With rc.10 and Open Packs `v0.4.0` Charter answers none, and the page says so.
+- **Changes**: create an activation, filter, select, unselect, exclude, reactivate, apply a preset, delete, preview and register a pack from an archive. Every one was accepted.
+- **The connection page**: 0.3.0 "as this interface expects"; with the older two "this interface was written for 0.3.0".
+
+## README
+
+Its steps in an empty directory with the released jar and this repository: the token, Charter with registration, the host with `OPEN_PACKS_RELEASE=v0.8.0`, and the eight packs that `general-purpose` needs, registered one by one on the Register page. All succeeded and stood on the offering. The host read the index of that release from GitHub.
