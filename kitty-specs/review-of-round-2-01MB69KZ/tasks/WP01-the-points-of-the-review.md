@@ -40,6 +40,7 @@ owned_files:
 - web-ui/README.md
 - docs/architecture.md
 - web-ui/e2e/**
+- web-ui/libs/ui/tabs/**
 - web-ui/src/app/features/charter/**
 - web-ui/src/app/ui/**
 role: implementer
@@ -65,6 +66,8 @@ Make the changes of `plan.md`, each as a commit on `claude/round-2-<number>`, te
 As the table "Points by link" of `plan.md` says. For each: the test first, shown red on the link as it was, its message in `red-proof.md`; then the change; then the breaks for each join in `test-joins.md`.
 
 For T004 check every case in which the rest of the page was read again until now: the change came before the refusal, between the refusal and the press, and between the new list and the rest; on an activation and on a pack; with a list that could be read only at a later try. The note is there each time. A choice not yet saved is kept, and saving it names the revision that was shown.
+
+Added later to 77, because the checks failed on other machines: what measures waits for the fonts, and enlarged text also fits in a wider font. Red and green are in `red-proof.md`.
 
 ### T007 - Proof
 
