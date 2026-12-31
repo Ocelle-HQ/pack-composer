@@ -118,10 +118,12 @@ Rules the code keeps:
   global store and no event bus.
 - **Every page and tab is checked with axe, in both themes,** once its data is shown. So are a write that is done or
   refused, a refused create, a refused page, a finished registration, the filled registration form and a mission type.
-  Not checked: the theme menu, the delete dialog, loading, empty, unavailable and re-reading states, other refusals,
+  Not checked: the theme menu, loading, empty, unavailable and re-reading states, other refusals,
   failed or stale outcomes, dry runs, a file that is no archive, and whatever the fixtures do not hold (such as refused
   closures, linked governance, write warnings or the violations in a refusal). A new page or tab must be added to
   `web-ui/e2e/accessibility.spec.ts`.
+- **The delete dialog is checked on its own,** in `web-ui/e2e/confirm-dialog.spec.ts`: with axe, and in small windows with
+  enlarged text.
 
 ### Host (`host/`)
 
