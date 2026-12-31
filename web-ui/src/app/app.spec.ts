@@ -5,9 +5,8 @@ import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 import { App } from './app';
 import { routes } from './app.routes';
 import { DraftState } from './features/charter/state/draft.state';
-import { teamRules } from './features/charter/testing';
 import { CharterPort } from './features/charter/data-access/charter-port';
-import { FixtureCharterPort } from './features/charter/testing';
+import { FixtureCharterPort, teamRules } from './features/charter/testing';
 
 function stubMatchMedia(matches = false): void {
   Object.defineProperty(window, 'matchMedia', {

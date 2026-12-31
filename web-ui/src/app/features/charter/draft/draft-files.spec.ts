@@ -96,9 +96,10 @@ describe('a draft', () => {
   });
 
   it('groups files by the folder of the pack they are in, those in none first', async () => {
-    const d = await draft({ 'a.constructor.yaml': '', 'missions/one/steps/plan.md': '' });
+    const d = await draft({ 'a.constructor.yaml': '', '.github/ci.yml': '', 'missions/one/steps/plan.md': '' });
     expect(groupsOf(d.files).map((g) => [g.name, paths(g.files)])).toEqual([
       ['Top of the pack', ['README.md', 'a.constructor.yaml', MANIFEST, 'pack.yaml']],
+      ['.github', ['.github/ci.yml']],
       ['assets', ['assets/logo.bin', 'assets/scan.py']],
       ['drg', ['drg/fragment.yaml']],
       ['missions', ['missions/one/steps/plan.md']],

@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 import { ConfirmDialog } from '../../../ui';
-import type { Draft } from '../draft/draft-files';
+import { changedSince, fileInDoubt, type Draft, type HandedOver } from '../draft/draft-files';
 import type { NotSaved } from '../state/draft.state';
 
 /**
@@ -47,7 +47,7 @@ import type { NotSaved } from '../state/draft.state';
         <p class="mt-1">
           This page cannot see whether the browser kept it, so look for it among your downloads.
           @if (unconfirmed()) {
-            Until you say that you have it, your changes count as not saved.
+            Until you say that you have it, the changes in it count as not saved. What you change from now on is not in it.
           }
         </p>
         <p class="mt-2">Dates, owners and permissions of the files are not in it, only whether a file can be executed.</p>
@@ -106,18 +106,20 @@ export class DraftBar {
   protected readonly asking = signal(false);
   protected readonly told = computed(() => (this.telling() ? this.draft().handedOver : null));
   /** Whether the person can still say something that counts. */
-  protected readonly unconfirmed = computed(() => this.unsaved() > 0 && inDoubt(this.draft()) !== null);
+  protected readonly unconfirmed = computed(() => this.unsaved() > 0 && fileInDoubt(this.draft()) !== null);
 
   protected readonly standing = computed(() => {
     const [changed, unsaved] = [this.changed(), this.unsaved()];
     const { confirmed } = this.draft();
     if (confirmed) {
       const its = `the file of ${confirmed.at}`;
-      return unsaved ? `${files(unsaved)} changed since ${its} that you have, ${changed} since you opened it.` : `You have all of it in ${its}.`;
+      return unsaved ? `${files(unsaved)} changed since ${its} that you have, ${changed} since you opened it. ${this.doubt()}` : `You have all of it in ${its}.`;
     }
-    if (!changed) return 'Nothing is changed yet.';
-    const doubt = inDoubt(this.draft());
-    return `${files(changed)} changed since you opened it${doubt ? `, and you have not said that you have the file of ${doubt.at}` : ''}.`;
+    return changed ? `${files(changed)} changed since you opened it. ${this.doubt()}` : 'Nothing is changed yet.';
+  });
+  private readonly doubt = computed(() => {
+    const doubt = fileInDoubt(this.draft());
+    return doubt ? `You have not said that you have the file of ${doubt.at}. ${laterThan(doubt, this.draft())}` : '';
   });
   protected readonly loss = computed(() => lossOf(this.draft(), this.unsaved()));
 
@@ -139,16 +141,17 @@ export class DraftBar {
 /** What is lost if a draft is discarded now. */
 export function lossOf(draft: Draft, unsaved: number): string {
   if (unsaved) {
-    const doubt = inDoubt(draft);
-    const handed = doubt ? `The browser was handed a file at ${doubt.at}, but you have not said that you have it. ` : '';
+    const doubt = fileInDoubt(draft);
+    const handed = doubt ? `The browser was handed a file at ${doubt.at}, but you have not said that you have it. ${laterThan(doubt, draft)}` : '';
     return `${files(unsaved)} changed and not saved. ${handed}${unsaved === 1 ? 'That change' : 'These changes'} will be gone.`;
   }
   return draft.confirmed ? `You said that you have all of it in the file of ${draft.confirmed.at}.` : 'You have changed nothing in it.';
 }
 
-/** The last file handed to the browser, while the person has not said that they have it. */
-function inDoubt({ handedOver, confirmed }: Draft): Draft['handedOver'] {
-  return handedOver === confirmed ? null : handedOver;
+/** Of this the page is sure, whatever became of the file. */
+function laterThan(file: HandedOver, draft: Draft): string {
+  const later = changedSince(draft, file).length;
+  return later ? `Later changes in ${files(later)} are not in it. ` : '';
 }
 
 function files(count: number): string {

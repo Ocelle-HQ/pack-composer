@@ -82,6 +82,13 @@ describe('readTar', () => {
     expect(times).toBeLessThan(10 * files);
   });
 
+  it('reads folders in no time, however many slashes one path has inside it', () => {
+    // One header gives all of them the same path. A search from each slash for the end of the path would take minutes.
+    const path = `path=a${'/'.repeat(4000)}b\n`;
+    const folders = Array.from({ length: 5000 }, () => ({ name: 'x', type: '5' }));
+    expect(refusals({ name: 'x', type: 'g', text: `${path.length + 5} ${path}` }, ...folders)).toHaveLength(5000);
+  }, 30_000);
+
   it('keeps of an extra header only what it uses, because it is copied for each entry', () => {
     const records = Array.from({ length: 1000 }, (_, i) => `11 k${1000 + i}=a\n`).join('');
     expect(paxRecords(new TextEncoder().encode(`${records}12 path=p/b\n`))).toEqual({ path: 'p/b' });
@@ -109,7 +116,7 @@ describe('readTar', () => {
     expect(readTar(many(MAX_ENTRIES)).ok).toBe(true);
     expect(readTar(joined(extra, rawEntry({ name: 'p/', type: '5' }), many(MAX_ENTRIES - 1))).ok).toBe(true);
     expect(readTar(many(MAX_ENTRIES + 1))).toEqual({ ok: false, problems: [{ entry: null, reason: 'It holds more than 10,000 entries, the most this page opens.' }] });
-  });
+  }, 30_000);
 
   it('refuses an archive that is cut off, before an entry, inside one and at its end', () => {
     const whole = rawTar({ name: 'p/a', text: 'abc' });

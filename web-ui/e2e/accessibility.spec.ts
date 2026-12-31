@@ -342,6 +342,9 @@ test('no accessibility error in a draft, changed and saved', async ({ page }) =>
   await page.setViewportSize({ width: 320, height: 720 });
   await expectReady(page, [page.getByRole('combobox', { name: 'File', exact: true }), button(page, 'Show')]);
   expect(await scan(page)).toEqual([]);
+  await button(page, 'I have the file').click();
+  await expectReady(page, [page.getByText(/You have all of it in the file of/)]);
+  expect(await scan(page)).toEqual([]);
 });
 
 test('no accessibility error with an archive that is not opened', async ({ page }) => {

@@ -33,7 +33,7 @@ export async function readArchive(file: Pick<Blob, 'size' | 'arrayBuffer'>): Pro
   if (packed[0] !== 0x1f || packed[1] !== 0x8b) return refuse('It is not a .tar.gz.');
   const tar = await gunzip(packed);
   if (tar === 'too large') return refuse('It holds more than 32 MiB when unpacked, the most this page opens.');
-  if (tar === 'damaged') return refuse('It cannot be unpacked. It may be damaged or cut off.');
+  if (tar === 'damaged') return refuse('It cannot be unpacked. It may be damaged, cut off, or packed in several parts, which this page does not open.');
   const read = readTar(tar);
   if (!read.ok) return read;
   if (!read.files.size) return refuse('There is no file in it.');

@@ -65,8 +65,22 @@ export function changedFiles(draft: Draft): readonly DraftFile[] {
 
 /** The files that differ from what the person has as a file: what they last said they have, or else what was opened. */
 export function unsavedFiles(draft: Draft): readonly DraftFile[] {
-  const saved = draft.confirmed?.contents;
-  return draft.files.filter((file) => !sameBytes(file.now, saved?.get(file.path) ?? file.opened));
+  return changedSince(draft, draft.confirmed);
+}
+
+/** The files that differ from what a file handed over holds; without one, from what was opened. */
+export function changedSince(draft: Draft, file: HandedOver | null): readonly DraftFile[] {
+  return draft.files.filter(({ path, now, opened }) => !sameBytes(now, file?.contents.get(path) ?? opened));
+}
+
+/**
+ * The last file handed to the browser, while it matters whether the person has it: it holds
+ * changes that they have in no other file, and they have not said that they have this one.
+ */
+export function fileInDoubt({ files, handedOver, confirmed }: Draft): HandedOver | null {
+  if (!handedOver || handedOver === confirmed) return null;
+  const news = files.some(({ path, opened }) => !sameBytes(handedOver.contents.get(path) ?? opened, confirmed?.contents.get(path) ?? opened));
+  return news ? handedOver : null;
 }
 
 /** The manifest goes once anything has changed, because its checksums no longer fit. */

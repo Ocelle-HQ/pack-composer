@@ -94,7 +94,8 @@ function readEntries(tar: Uint8Array): TarContents {
 
     const isFolder = type === '5' || ((type === '0' || type === '\0') && name.endsWith('/'));
     const isFile = !isFolder && (type === '0' || type === '\0');
-    const path = name.replace(/^(\.\/+)+/, '').replace(isFolder ? /\/+$/ : /$^/, '');
+    const inPack = name.replace(/^(\.\/+)+/, '');
+    const path = isFolder ? withoutEndSlashes(inPack) : inPack;
     if (isFolder && (path === '' || path === '.')) continue;
 
     const reason =
@@ -125,6 +126,13 @@ function readEntries(tar: Uint8Array): TarContents {
   if (tar.subarray(at).some((b) => b !== 0)) throw new Unreadable(null, 'There is more in it after its end.');
   problems.push(...insideFiles(files, folders));
   return problems.length ? { ok: false, problems } : { ok: true, files, emptyFolders: emptyOnes(files, folders) };
+}
+
+/** Not by a pattern: some browsers look for the end anew from every slash, for minutes when many paths have many. */
+function withoutEndSlashes(path: string): string {
+  let end = path.length;
+  while (path[end - 1] === '/') end--;
+  return path.slice(0, end);
 }
 
 /** Folders, and files in folders, where the archive has a file. Case does not tell two paths apart: on many disks it cannot. */

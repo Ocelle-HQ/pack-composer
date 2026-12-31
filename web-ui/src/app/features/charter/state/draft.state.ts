@@ -126,7 +126,7 @@ export class DraftState {
     this.news.set('Opening…');
     try {
       const opened = await readArchive(file);
-      const problems = opened.ok ? (this.held() === before ? [] : [CHANGED_MEANWHILE]) : opened.problems;
+      const problems = opened.ok ? (this.held()?.files === before?.files ? [] : [CHANGED_MEANWHILE]) : opened.problems;
       if (!opened.ok || problems.length) {
         this.refused.set({ name: file.name, problems });
         this.news.set(`${file.name} was not opened.`);

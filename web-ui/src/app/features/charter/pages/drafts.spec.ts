@@ -165,10 +165,11 @@ describe('the drafts area', () => {
     expect(text()).toContain("It lists checksums of the pack's files, and they no longer fit.");
     expect(text()).toContain('Dates, owners and permissions of the files are not in it, only whether a file can be executed.');
     expect(text()).toContain('This page does not have Charter check the draft; "Preview" there does, without registering anything.');
-    expect(text()).toMatch(/1 file changed since you opened it, and you have not said that you have the file of \d\d:\d\d:\d\d\./);
+    expect(text()).toMatch(/1 file changed since you opened it\. You have not said that you have the file of \d\d:\d\d:\d\d\. (?!Later)/);
     expect(el().querySelector('[role=status]')!.textContent).toContain('was handed to the browser');
     type((t) => t + '# more\n');
     expect(text()).toContain('pack-manifest.yaml is not in it.');
+    expect(text()).toContain('Until you say that you have it, the changes in it count as not saved. What you change from now on is not in it.');
   });
 
   it('takes the word of the person that they have the file, and says from when it is', async () => {
@@ -176,6 +177,7 @@ describe('the drafts area', () => {
     type((t) => t.replace('1.0.0', '1.1.0'));
     button('Save as a file').click();
     await until(() => button('I have the file'));
+    button('I have the file').focus();
     button('I have the file').click();
     await until(() => !button('Hide this'));
     expect(text()).toMatch(/You have all of it in the file of \d\d:\d\d:\d\d\./);
@@ -185,10 +187,38 @@ describe('the drafts area', () => {
     expect(text()).toMatch(/1 file changed since the file of \d\d:\d\d:\d\d that you have, 1 since you opened it\./);
     button('Save as a file').click();
     await until(() => button('I have the file'));
+    button('Hide this').focus();
     button('Hide this').click();
     await until(() => !button('Hide this'));
     expect(document.activeElement).toBe(el().querySelector('h1'));
     expect(text()).toMatch(/1 file changed since the file of \d\d:\d\d:\d\d that you have, 1 since you opened it\./);
+  });
+
+  it('says of what changed after a save that it is not in the file, before anything is lost', async () => {
+    await open();
+    type((t) => t.replace('1.0.0', '1.1.0'));
+    await harness.navigateByUrl('/drafts');
+    button('Save as a file').click();
+    await until(() => button('I have the file'));
+    await harness.navigateByUrl('/drafts/content');
+    type((t) => t + '# more\n');
+    const doubt = /You have not said that you have the file of \d\d:\d\d:\d\d\. Later changes in 1 file are not in it\./;
+    expect(text()).toMatch(doubt);
+    const loss = /1 file changed and not saved\. The browser was handed a file at \d\d:\d\d:\d\d, but you have not said that you have it\. Later changes in 1 file are not in it\. That change will be gone\./;
+    button('Discard…').click();
+    await until(() => button('Keep it'));
+    expect(document.body.textContent).toMatch(loss);
+    button('Keep it').click();
+    await until(() => !button('Keep it'));
+    await harness.navigateByUrl('/drafts');
+    choose(new File([await teamRules()], 'other.tar.gz'));
+    await until(() => button('Keep it'));
+    expect(document.body.textContent).toMatch(loss);
+    button('Keep it').click();
+    await until(() => !button('Keep it'));
+    button('I have the file').click();
+    await until(() => !button('I have the file'));
+    expect(text()).toMatch(/1 file changed since the file of \d\d:\d\d:\d\d that you have/);
   });
 
   it('says before a draft is discarded that nobody knows whether the browser kept the file', async () => {
@@ -276,8 +306,11 @@ describe('the drafts area', () => {
     button('Save as a file').click();
     await until(() => text().includes('was handed to the browser'));
     expect(text()).not.toContain('pack-manifest.yaml is not in it');
-    // Nothing is unsaved, so there is nothing to say either.
+    // No change is in it, so there is nothing to say of it, also not once something is changed.
     expect(button('I have the file')).toBeUndefined();
+    type((t) => t + '# more\n');
+    expect(button('I have the file')).toBeUndefined();
+    expect(text()).toContain('1 file changed since you opened it.');
   });
 
   it('shows the manifest without letting it be changed, and a file that is not text by its size', async () => {

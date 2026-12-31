@@ -166,6 +166,17 @@ describe('DraftState', () => {
     expect(state.draft()).toBeNull();
   });
 
+  it('replaces a draft of which the person only said, while the archive was read, that they have the file', async () => {
+    downloads();
+    await state.open(await archive());
+    editNames('Names', 'Good names');
+    await state.handOver();
+    const opening = state.open(await archive('other.tar.gz'));
+    state.confirmFile();
+    expect(await opening).toBe(true);
+    expect(state.draft()!.from).toBe('other.tar.gz');
+  });
+
   it('does one thing at a time', async () => {
     const handed = downloads();
     const [first, second] = [await archive(), await archive('second.tar.gz')];

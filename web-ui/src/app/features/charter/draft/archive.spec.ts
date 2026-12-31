@@ -64,7 +64,8 @@ describe('readArchive', () => {
     expect(await reasonFor(packed.subarray(0, packed.length - 20))).toContain('cannot be unpacked');
     const damaged = packed.slice();
     damaged[packed.length - 6] ^= 0xff;
-    expect(await reasonFor(damaged)).toContain('cannot be unpacked');
+    // Browsers refuse a gzip in several parts just as they refuse a damaged one; Node, where this runs, reads it.
+    expect(await reasonFor(damaged)).toBe('It cannot be unpacked. It may be damaged, cut off, or packed in several parts, which this page does not open.');
   });
 
   it('stops unpacking at the limit, whatever the packed size says', async () => {
