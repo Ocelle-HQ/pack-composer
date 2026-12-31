@@ -107,8 +107,29 @@ The host reads:
 
 Registration needs Charter started with `--charter.registration.enabled=true` and a token with `offering:publish`.
 Registering from the index asks Charter to fetch the archive itself, which needs Charter's https source switched on for
-the archive's host (`charter.pack-sources.https.enabled`, `charter.pack-sources.https.allowed-hosts`); otherwise
-Charter refuses and says so, and an uploaded archive works instead.
+the hosts the archive comes from; otherwise Charter refuses and says so, and an uploaded archive works instead. To
+switch it on, stop the Charter from step 1 and start it like this instead, from the same directory and with the same
+token:
+
+```bash
+CHARTER_TOKEN="$(cat charter.token)" java -jar spec-kitty-charter-service-0.1.0-rc.10.jar \
+  --configRootLocation="$PWD/charter" --server.port=18080 \
+  --charter.registration.enabled=true \
+  --charter.pack-sources.https.enabled=true \
+  --charter.pack-sources.https.allowed-hosts=github.com,release-assets.githubusercontent.com
+```
+
+The second host is needed because GitHub redirects the download from `github.com` to
+`release-assets.githubusercontent.com`, and Charter checks every redirect against the list. GitHub can change where it
+redirects to; Charter then refuses with `host_not_allowed`.
+
+This was tested with `service-v0.1.0-rc.10` and Open Packs `v0.4.0`. Pack Composer's host lists the latest Open Packs
+release by default, and that service may refuse its packs: it refused `foundation` of `v0.6.0`. So stop the host from
+step 3 too, start it again from the repository root like this, and reload the page:
+
+```bash
+OPEN_PACKS_RELEASE=v0.4.0 CHARTER_TOKEN_FILE=<path to charter.token> node host/src/main.mjs
+```
 
 ### Working on the web UI
 
