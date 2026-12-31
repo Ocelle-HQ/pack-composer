@@ -75,6 +75,8 @@ export interface OfferingPack {
 }
 
 export interface RefusedClosure {
+  /** The pack id the closure starts from. */
+  root?: string;
   code?: string;
   detail?: string;
   packs?: RefusalPack[];
@@ -92,7 +94,9 @@ export interface KindEntry {
   artifact: boolean;
   activatable: boolean;
   plural?: string;
+  /** The word Charter's lists take and show for the kind; not always the kind's own. */
   artifactKind?: string;
+  _links?: Links;
 }
 
 export interface KindTaxonomy {
@@ -232,10 +236,26 @@ export interface EffectiveArtifactPage {
   _links?: Links;
 }
 
-export interface EffectiveArtifactDetail extends EffectiveArtifact {
-  activationId: string;
-  revision: string;
-  governanceFingerprint: string;
+/**
+ * One artefact under one activation. What Charter says of it depends on the
+ * kind: a mission type is answered in the envelope of a pack's artefact, with
+ * only its kind, id, pack, body and links; an asset has no state, reason,
+ * required or enforcement.
+ * The activation and the artefact's id are left out here: a mission type's
+ * answer has no activation and calls its id `id`. Take both from what was
+ * asked for.
+ */
+export interface EffectiveArtifactDetail {
+  kind: string;
+  packId: string;
+  state?: string;
+  reason?: string;
+  required?: boolean;
+  policy?: string;
+  enforcement?: string;
+  revision?: string;
+  governanceFingerprint?: string;
+  _links?: Links;
 }
 
 export interface TensionsReport {

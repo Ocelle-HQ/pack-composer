@@ -1,0 +1,41 @@
+{
+  "accept_commit": "b0049e3567ac3b438258a3faf119fadd5fc6c7ff",
+  "acceptance_history": [
+    {
+      "accept_commit": "b0049e3567ac3b438258a3faf119fadd5fc6c7ff",
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-28T22:02:45.994707+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "9a277de53ec78b5fc0dfdd9e5d1c91551c2ebe5e",
+      "path_conventions_waived": {
+        "reason": "The project keeps its code in web-ui/ and host/, with tests beside the code."
+      }
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-28T22:02:45.994707+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "9a277de53ec78b5fc0dfdd9e5d1c91551c2ebe5e",
+  "baseline_merge_commit": "48a2f617b8f7fbe775c4d0a5199eab5e75f5490b",
+  "contracts": "none",
+  "contracts_rationale": "No interface is defined or changed; the mission changes how text is rendered.",
+  "created_at": "2026-12-28T21:21:05.056395+00:00",
+  "flattened": false,
+  "friendly_name": "Pack Markdown: no classes from pack text, visible task state and image descriptions",
+  "merged_at": "2026-12-28T22:03:10.052469+00:00",
+  "merged_commit": "a45aa43051433654de3a6b4e0b9babf9ad14fd47",
+  "mid8": "01MAZ8EF",
+  "mission_base_sha": "48a2f617b8f7fbe775c4d0a5199eab5e75f5490b",
+  "mission_id": "01MAZ8EFWH0KHHBB1FDKQ3NAFN",
+  "mission_number": 1,
+  "mission_slug": "pack-markdown-rendering-01MAZ8EF",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "Pack text is shown as sanitised Markdown. Today it can use the application's own style classes, even to cover the page, and it loses which tasks are done and what an image shows. This mission keeps every class out of pack text and shows both as plain text.",
+  "purpose_tldr": "Pack text cannot restyle the page, and shows task state and image descriptions.",
+  "slug": "pack-markdown-rendering-01MAZ8EF",
+  "status_phase": "1",
+  "target_branch": "claude/mission-markdown-fixes",
+  "topology": "single_branch",
+  "topology_source": "explicit"
+}

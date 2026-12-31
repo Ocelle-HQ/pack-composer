@@ -1,0 +1,40 @@
+{
+  "accept_commit": "2757c530211a184e3d027f287d4c136e557b2e20",
+  "acceptance_history": [
+    {
+      "accept_commit": "2757c530211a184e3d027f287d4c136e557b2e20",
+      "acceptance_mode": "pr",
+      "accepted_at": "2026-12-29T02:05:48.316378+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "00f3466067bbe16e0eb1b0bba8eabed844f06af8",
+      "path_conventions_waived": {
+        "reason": "This project keeps its code and tests in web-ui/ and host/; its approved Spec Kitty configuration is shared with open branches and is not changed here."
+      }
+    }
+  ],
+  "acceptance_mode": "pr",
+  "accepted_at": "2026-12-29T02:05:48.316378+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "00f3466067bbe16e0eb1b0bba8eabed844f06af8",
+  "baseline_merge_commit": "1cf6c17d39b82c78a009e40665cca983b0e8ead7",
+  "contracts": "none",
+  "contracts_rationale": "No interface to Charter or the host changes.",
+  "created_at": "2026-12-29T01:39:02.453498+00:00",
+  "flattened": false,
+  "friendly_name": "Only readable items are links",
+  "merged_at": "2026-12-29T02:06:02.003010+00:00",
+  "merged_commit": "e861cb4a877f77ba7f510e3f10a2b8f10c375437",
+  "mid8": "01MAZQ6T",
+  "mission_base_sha": "1cf6c17d39b82c78a009e40665cca983b0e8ead7",
+  "mission_id": "01MAZQ6THG2TE63TSVNYM1AJF5",
+  "mission_number": 1,
+  "mission_slug": "readable-links-01MAZQ6T",
+  "mission_type": "software-dev",
+  "purpose_context": "An activation lists every artefact as a link, also those Charter has no page for, such as anti-patterns, and following one ends in a refusal. This mission makes a name a link only when Charter's own answer says that the artefact can be read; other names are plain text.",
+  "purpose_tldr": "In an activation, an item is a link only when Charter has something to show for it.",
+  "slug": "readable-links-01MAZQ6T",
+  "status_phase": "1",
+  "target_branch": "claude/mission-readable-links",
+  "topology": "single_branch",
+  "topology_source": "explicit"
+}

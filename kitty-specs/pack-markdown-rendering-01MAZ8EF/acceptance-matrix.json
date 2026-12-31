@@ -1,0 +1,89 @@
+{
+  "mission_slug": "pack-markdown-rendering-01MAZ8EF",
+  "mission_number": "",
+  "mission_type": "software-dev",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Verify FR-001 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "markdown-classes.spec.ts: 'drops the class of a link in \u2026 and changes nothing else', 'drops the class from \u2026'",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-28T22:02:17.542260+00:00",
+      "notes": "Red on the old code"
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Verify FR-002 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "markdown-classes.spec.ts: 'drops a class that repeats what the renderer writes itself', 'brings no class in through an unclosed tag', 'tells them apart anew for every text'",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-28T22:02:20.978958+00:00",
+      "notes": "Also about 46,500 generated inputs in Chromium and jsdom before the work, and 2,500 in the review: none got through"
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Verify FR-003 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "markdown-classes.spec.ts: 'styles \u2026 as before, also beside a class from pack text'",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-28T22:02:24.289115+00:00",
+      "notes": "The full HTML of a text with every element is byte-identical before and after"
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Verify FR-004 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "markdown-tasks-images.spec.ts: 'says of each task in \u2026 whether it is done', nested, several paragraphs",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-28T22:02:27.316150+00:00",
+      "notes": "Also read from the accessibility tree in the browser"
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Verify FR-005 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "markdown-tasks-images.spec.ts: 'shows the description of an image in \u2026, and no image', 'gives a linked image its description as the text of the link'",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-28T22:02:30.797692+00:00",
+      "notes": "Red on the old code"
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "Verify FR-006 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "markdown-tasks-images.spec.ts: no img, src or srcset",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-28T22:02:34.519962+00:00",
+      "notes": "In the browser no request for either image was made"
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "Verify FR-007 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "markdown-tasks-images.spec.ts: 'shows markup in a description as text', 'holds HTML in a task to the rules for all pack text'",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-28T22:02:37.525813+00:00",
+      "notes": "Red on the old code"
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "Verify FR-008 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "markdown-tasks-images.spec.ts: 'gives nothing for undefined / null'",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-28T22:02:40.523558+00:00",
+      "notes": "Threw a TypeError before"
+    }
+  ],
+  "negative_invariants": []
+}
