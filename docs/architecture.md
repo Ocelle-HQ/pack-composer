@@ -163,15 +163,16 @@ A person reads something again with "Read again" or a button in a section; the p
 - **No request to read is dropped.** One made while the same thing is still being read waits for that read, and the
   older answer is not shown. A paged list starts anew at once instead.
 - **A list keeps its length.** Read again, a paged list brings as many rows as the person had loaded, in no more
-  requests than before; an activation's list asks for all of them at once, at most 200 in one request. The old rows
+  requests than before. It asks for all of them at once, at most 200 in one request. The old rows
   stay until all new ones are in, so rows from before and after a change never mix. When a later part cannot be read,
   what came is shown with the reason below it, and the button there reads on or, as said below, starts the list over.
   Another filter, pack or activation starts with the first page.
 - **The focus is not lost.** When the answer takes away what had it, such as the button that asked, it goes to the
   section, or to the button that asks again now. The page does not scroll, and focus that is elsewhere is left alone.
+  A section that has the focus is a group with a name for screen readers, only for that time.
 - **The next page of a list is asked for in place.** Below the list stands one button. It stays while the page is read,
-  and so does the reason when the page could not be read before. When rows come, focus that was on the button goes to
-  the first of them.
+  keeps the focus and says that it is unavailable, because a press does nothing then. The reason stays too when the page
+  could not be read before. When rows come, focus that was on the button goes to the first of them.
 - **A list that Charter does not continue starts over.** Charter refuses the cursor of an activation's list for good
   once the activation or one of its packs has changed. The page sees only a `400` without a code, which can have other
   reasons, and never goes by the detail. So it says that Charter does not continue the list from here, on an

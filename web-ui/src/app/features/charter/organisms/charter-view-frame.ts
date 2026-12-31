@@ -1,9 +1,9 @@
-import { Component, ElementRef, Injector, afterNextRender, inject, input, output, viewChild, type OnChanges } from '@angular/core';
+import { Component, ElementRef, Injector, inject, input, output, viewChild, type OnChanges } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 import { AnnouncedNote, EmptyState, ErrorState, LoadingIndicator } from '../../../ui';
 import type { CharterView } from '../state/charter-view';
-import { focusPart } from './focus-part';
+import { focusPart, handFocusOn } from './focus-part';
 import { ProblemView } from './problem-view';
 
 /**
@@ -89,20 +89,12 @@ export class CharterViewFrame implements OnChanges {
    * the time that runs, the page has removed what it shows only with an answer.
    */
   ngOnChanges(): void {
-    const { activeElement, body } = this.host.ownerDocument;
-    if (!this.host.contains(activeElement)) return;
-    afterNextRender(
-      {
-        // The last phase: what stands in the section may know a better place, such as the first new row of a list.
-        read: () => {
-          // Still where it was, or on what somebody else chose.
-          if (this.host.ownerDocument.activeElement !== body) return;
-          const next = this.again()?.nativeElement;
-          if (next) (next.querySelector('button') ?? next).focus({ preventScroll: true });
-          else focusPart(this.host, 'Answer');
-        },
-      },
-      { injector: this.injector },
-    );
+    // The last phase: what stands in the section may know a better place, such as the first new row of a list.
+    handFocusOn(this.host, this.injector, 'read', (_, lost) => {
+      if (!lost) return;
+      const next = this.again()?.nativeElement;
+      if (next) (next.querySelector('button') ?? next).focus({ preventScroll: true });
+      else focusPart(this.host, 'Answer');
+    });
   }
 }

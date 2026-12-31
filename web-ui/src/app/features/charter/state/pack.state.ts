@@ -30,7 +30,7 @@ export class PackState {
       const id = this.packId();
       return id === undefined ? undefined : { packId: id, kind: this.kind() };
     },
-    load: (p, cursor) => this.port.packArtifacts(p.packId, p.kind || undefined, cursor),
+    load: (p, cursor, size) => this.port.packArtifacts(p.packId, p.kind || undefined, cursor, size),
     startedOver: () => {
       this.pack.reload();
       this.presets.reload();

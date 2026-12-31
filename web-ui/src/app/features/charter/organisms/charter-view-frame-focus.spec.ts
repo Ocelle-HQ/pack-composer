@@ -94,6 +94,19 @@ describe('CharterViewFrame, when the button that asks again goes', () => {
     });
   }
 
+  it('is a named part of the page only while it has the focus', () => {
+    const { el, answer } = asking(DOWN);
+    const says = () => [el.getAttribute('role'), el.getAttribute('aria-label'), el.getAttribute('tabindex')];
+    answer(READY);
+    expect(says()).toEqual(['group', 'Answer', '-1']);
+    // Another window has the focus: the section is told, and is still the active element of its document.
+    el.dispatchEvent(new FocusEvent('blur'));
+    expect(document.activeElement).toBe(el);
+    expect(says()).toEqual(['group', 'Answer', '-1']);
+    elsewhere.focus();
+    expect(says()).toEqual([null, null, null]);
+  });
+
   it('moves its focus to the button that asks again after another failure', () => {
     const { el, answer } = asking(DOWN);
     const focus = vi.spyOn(HTMLElement.prototype, 'focus');
