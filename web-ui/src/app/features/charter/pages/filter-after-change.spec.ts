@@ -461,6 +461,51 @@ describe.each(PAGES)('When the list of $of starts over', (shown) => {
   });
 });
 
+describe('The note after the list of an activation started over', () => {
+  /** The button at the top of the page, which reads everything again. */
+  const top = () => Array.from(el.querySelectorAll('header button')).find((b) => b.textContent?.trim() === 'Read again') as HTMLButtonElement;
+
+  async function startedOver() {
+    const view = await open(OF_ACTIVATION);
+    view.charter.activation = 'two';
+    await view.press(view.named('Load more')[0]);
+    await view.press(view.named('Read the list again')[0]);
+    expect(view.note()).toBe(OF_ACTIVATION.note);
+    return view;
+  }
+
+  it('goes after "Read again" at the top, once that is answered', async () => {
+    const { charter, press, note, letAllThrough, expectTogether } = await startedOver();
+    charter.slow = (path) => path === ACTIVATION;
+    await press(top());
+    expect(note()).toBe(OF_ACTIVATION.note);
+    await letAllThrough(ACTIVATION);
+    expectTogether('two', OF_ACTIVATION.rows('two', 3));
+  });
+
+  it('goes after a change that the person makes, once the page is read again', async () => {
+    const { charter, press, named, settle, note, letAllThrough, expectTogether } = await startedOver();
+    el.querySelectorAll<HTMLInputElement>('app-pack-chooser input')[1].click();
+    await settle();
+    charter.slow = (path) => path === ACTIVATION;
+    await press(named('Save packs')[0]);
+    expect(note()).toBe(OF_ACTIVATION.note);
+    await letAllThrough(ACTIVATION);
+    expectTogether('written', OF_ACTIVATION.rows('written', 3));
+  });
+
+  it('stays when what was asked for before is answered after', async () => {
+    const { charter, press, named, note, letAllThrough } = await open(OF_ACTIVATION);
+    charter.slow = (path) => path === `${PACK}/presets`;
+    await press(top());
+    charter.activation = 'two';
+    await press(named('Load more')[0]);
+    await press(named('Read the list again')[0]);
+    await letAllThrough(`${PACK}/presets`);
+    expect(note()).toBe(OF_ACTIVATION.note);
+  });
+});
+
 describe('When the parts of an activation are not of one revision', () => {
   it('says so when only the stored document, which a write names, is newer', async () => {
     const charter = new Charter();
