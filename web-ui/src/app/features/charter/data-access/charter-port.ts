@@ -38,6 +38,7 @@ export interface EffectiveQuery {
   kind?: string;
   state?: string;
   pageCursor?: string;
+  pageSize?: number;
 }
 
 /**

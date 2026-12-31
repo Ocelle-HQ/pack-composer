@@ -32,7 +32,7 @@ governance:
     authority_paths:
     - docs/
     governance_references:
-    - AGENT.md
+    - AGENTS.md
     - web-ui/AGENTS.md
     - docs/architecture.md
   activations: []
@@ -102,7 +102,7 @@ directives:
   - id: PC-011
     title: This repository is public
     description: >-
-      No personal or machine-local path, personal detail, company name or secret in any file, commit or pull request text. AGENT.md is the authority.
+      No personal or machine-local path, personal detail, company name or secret in any file, commit or pull request text. AGENTS.md is the authority.
     severity: error
     references: []
   - id: PC-012

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "mission_slug": "unlisted-roots-01MB1GVH",
+  "mission_id": "01MB1GVHYGZH2X2EP8CFFYD6EN",
+  "mission_branch": "claude/mission-unlisted-roots",
+  "target_branch": "claude/mission-unlisted-roots",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "docs/architecture.md",
+        "web-ui/src/app/features/charter/organisms/pack-chooser-restart.spec.ts",
+        "web-ui/src/app/features/charter/organisms/pack-chooser-unlisted.spec.ts",
+        "web-ui/src/app/features/charter/organisms/pack-chooser.ts",
+        "web-ui/src/app/features/charter/pages/activation-roots.spec.ts",
+        "web-ui/src/app/features/charter/pages/activation.page.ts",
+        "web-ui/src/app/features/charter/pages/refused-root-packs.spec.ts",
+        "web-ui/src/app/features/charter/state/activation.state.ts"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-29T18:38:09.379920+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "304407cf8d34eda582ca0a823f4a4489e444a9e6"
+}

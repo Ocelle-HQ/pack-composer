@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
 
 import { CharterPort } from '../data-access/charter-port';
 import type { EffectiveArtifact, EffectiveArtifactPage } from '../data-access/charter.models';
@@ -9,6 +9,7 @@ import type { Activation, ActivationList, Problem } from '../data-access/charter
 import { deleteAtRevision, performIntent, type ActivationIntent, type ActivationOutcome, type WriteOutcome } from './activation-editor';
 import { charterResource } from './charter-view';
 import type { CharterView } from './charter-view';
+import { isReading, mayDiffer } from './may-differ';
 import { pagedList } from './paged-list';
 
 /** The activations Charter stores. */
@@ -18,7 +19,7 @@ export class ActivationListState {
   readonly activations = charterResource({
     params: () => true,
     load: () => this.port.activations(),
-    isEmpty: (l) => l.items.length === 0,
+    isEmpty: (l) => l.items.length === 0 && !l.unreadable?.length,
   });
 }
 
@@ -68,19 +69,31 @@ export class ActivationState {
       const id = this.activationId();
       return id === undefined ? undefined : { id, kind: this.kind(), state: this.state() };
     },
-    load: (p, cursor) =>
+    load: (p, cursor, size) =>
       this.port.effectiveArtifacts(p.id, {
         kind: p.kind || undefined,
         state: p.state || undefined,
         pageCursor: cursor,
+        pageSize: size,
       }),
+    startedOver: () => this.reloadAround(),
   });
 
   readonly activatableKinds = computed(() =>
-    (this.kinds.view().data?.kinds ?? []).filter((k) => k.activatable).map((k) => k.kind),
+    (this.kinds.view().data?.kinds ?? []).filter((k) => k.activatable).map((k) => k.artifactKind ?? k.kind),
   );
-  /** The states Charter's summary counts, in its order. */
+  /** What Charter's summary counts, in its order: the states, and more. */
   readonly summaryEntries = computed(() => Object.entries(this.summary.view().data?.summary ?? {}));
+  /**
+   * The states to filter by: those Charter's summary names, and the chosen
+   * one also when the summary no longer names it or cannot be read, because
+   * the list still asks for it.
+   */
+  readonly stateChoices = computed(() => {
+    const named = this.summaryEntries().map(([name]) => name).filter((name) => LIST_STATES.has(name));
+    const chosen = this.state();
+    return chosen === '' || named.includes(chosen) ? named : [...named, chosen];
+  });
 
   /** The packs of the closure; the same ids read again are the same packs. */
   private readonly closureIds = computed(() => this.packs.view().data?.packs.map((p) => p.packId), {
@@ -115,6 +128,22 @@ export class ActivationState {
   /** How the last write to this activation ended. */
   readonly outcome = signal<ActivationOutcome | null>(null);
 
+  /**
+   * Whether the list and what a person goes by beside it may be of different
+   * revisions: the summary above it, and the document whose tag a write names.
+   */
+  readonly revisions = mayDiffer(this.activationId, () => {
+    const summary = this.summary.view();
+    const activation = this.activation.view();
+    // What a write changed is read again after its answer.
+    if (this.busy() !== null || [summary, activation, this.effective.view()].some(isReading)) return 'reading';
+    const page = this.effective.firstPage()?.data;
+    if (!page) return 'unknown';
+    if (summary.data && (summary.data.revision !== page.revision || summary.data.governanceFingerprint !== page.governanceFingerprint)) return 'differ';
+    if (activation.data && activation.data.revision !== page.revision) return 'differ';
+    return summary.data && activation.data ? 'same' : 'unknown';
+  });
+
   /** The tag the next write names: the one the activation was last read with. */
   readonly etag = computed(() => this.activation.view().etag ?? null);
   /** What the page showed when the last write was answered, if that write may have changed it. */
@@ -127,10 +156,12 @@ export class ActivationState {
   readonly canWrite = computed(() => this.etag() !== null && this.free());
 
   /** The packs the stored document builds on, in its order. */
-  readonly rootPackIds = computed(
-    () => this.activation.view().data?.config.packs.map((p) => p.packId) ?? [],
-    { equal: (a, b) => a.length === b.length && a.every((id, i) => id === b[i]) },
-  );
+  readonly rootPackIds = linkedSignal<{ id?: string; read?: string[] }, string[]>({
+    source: () => ({ id: this.activationId(), read: this.activation.view().data?.config.packs.map((p) => p.packId) }),
+    // While the same activation cannot be read, those last read: a failed read does not start a choice of packs again.
+    computation: ({ id, read }, previous) => read ?? (previous?.source.id === id ? previous?.value : undefined) ?? [],
+    equal: (a, b) => a.length === b.length && a.every((id, i) => id === b[i]),
+  }).asReadonly();
 
   /** What the stored document selects and excludes, by `kind/id`. */
   readonly selectedKeys = computed(() => keysOf(this.activation.view().data?.config.selected));
@@ -212,7 +243,7 @@ export class ActivationState {
 
   private readAfterWrite(from: Activation | ActivationList | undefined): void {
     this.outdated.set(from);
-    this.reloadAll();
+    this.reloadActivation();
   }
 
   private setInFlight(activationId: string, label: string | null): void {
@@ -240,17 +271,37 @@ export class ActivationState {
     return ok(groups);
   }
 
+  /** Reads the activation and the packs on offer again, when the person asks for it. */
   reloadAll(): void {
+    this.reloadActivation();
+    this.offering.reload();
+  }
+
+  /** Reads again what a write to the activation may have changed. */
+  private reloadActivation(): void {
+    this.reloadAround();
+    this.effective.reload();
+  }
+
+  /** Reads again all of that but the list of what is in force. */
+  private reloadAround(): void {
     this.activation.reload();
     this.list.reload();
     this.packs.reload();
     this.tensions.reload();
     this.skipped.reload();
     this.summary.reload();
-    this.effective.reload();
     this.presets.reload();
+    if (!this.kinds.view().data) this.kinds.reload();
   }
 }
+
+/**
+ * The states the list can be asked for: `EffectiveArtifactState` in Charter's
+ * contract (charter API 0.2.0-rc.10). They stand here because no read answers
+ * them as data, and the summary counts more than states.
+ */
+const LIST_STATES = new Set(['active', 'inactive', 'excluded']);
 
 /** The kinds with a literal effective read that carries a body (charter API 0.2.0-rc.10). */
 const EFFECTIVE_BODY_KINDS = new Set(['agent_profile', 'skill', 'mission_type']);

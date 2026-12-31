@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "mission_slug": "explorer-truth-fixes-01MAZ8E6",
+  "mission_id": "01MAZ8E6FA0H3SG48D0XREJQS6",
+  "mission_branch": "kitty/mission-explorer-truth-fixes-01MAZ8E6",
+  "target_branch": "claude/mission-explorer-fixes",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "docs/architecture.md",
+        "web-ui/src/app/features/charter/charter.routes.spec.ts",
+        "web-ui/src/app/features/charter/charter.routes.ts",
+        "web-ui/src/app/features/charter/organisms/registration-form.ts",
+        "web-ui/src/app/features/charter/organisms/registration-status.ts",
+        "web-ui/src/app/features/charter/pages/activation.page.ts",
+        "web-ui/src/app/features/charter/pages/activations.page.ts",
+        "web-ui/src/app/features/charter/pages/new-activation.page.ts",
+        "web-ui/src/app/features/charter/pages/pack.page.ts",
+        "web-ui/src/app/features/charter/pages/refused-closures-to-build-on.spec.ts",
+        "web-ui/src/app/features/charter/pages/registration-shown-file.spec.ts",
+        "web-ui/src/app/features/charter/pages/unfinished-list.spec.ts",
+        "web-ui/src/app/features/charter/pages/unreadable-activations.spec.ts",
+        "web-ui/src/app/features/charter/state/activation.state.ts",
+        "web-ui/src/app/features/charter/state/new-activation.state.ts",
+        "web-ui/src/app/features/charter/state/paged-list-empty.spec.ts",
+        "web-ui/src/app/features/charter/state/paged-list.ts",
+        "web-ui/src/app/features/charter/state/registration-refused-submit.spec.ts",
+        "web-ui/src/app/features/charter/state/registration.state.ts"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-28T21:37:19.898676+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "a2bd239a419b5f703e899cf8e8c2c6cc511dbeff"
+}

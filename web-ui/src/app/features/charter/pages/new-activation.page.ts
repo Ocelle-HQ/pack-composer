@@ -2,13 +2,13 @@ import { Component, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { AppBreadcrumb } from '../../../ui';
-import { CharterViewFrame, PackChooser, ProblemView } from '../organisms';
+import { CharterViewFrame, PackChooser, ProblemView, RefusedClosures } from '../organisms';
 import { NewActivationState } from '../state';
 
 /** Create an activation over packs from the offering. */
 @Component({
   selector: 'app-new-activation-page',
-  imports: [AppBreadcrumb, CharterViewFrame, PackChooser, ProblemView],
+  imports: [AppBreadcrumb, CharterViewFrame, PackChooser, ProblemView, RefusedClosures],
   providers: [NewActivationState],
   host: { class: 'flex flex-col gap-4' },
   template: `
@@ -38,19 +38,26 @@ import { NewActivationState } from '../state';
       refusedContext="Charter refused to read the offering"
       (retry)="state.offering.reload()"
     >
-      <app-pack-chooser
-        [packs]="state.offering.view().data?.packs ?? []"
-        legend="Build on"
-        submitLabel="Create activation"
-        [allowUnchanged]="true"
-        [disabled]="state.busy()"
-        (choose)="create($event)"
-      />
+      @if (state.offering.view().data; as offering) {
+        @if (offering.refusedClosures?.length) {
+          <app-refused-closures class="mb-4" [closures]="offering.refusedClosures!" />
+        }
+        @if (offering.packs.length) {
+          <app-pack-chooser
+            [packs]="offering.packs"
+            legend="Build on"
+            submitLabel="Create activation"
+            [allowUnchanged]="true"
+            [disabled]="state.busy()"
+            (choose)="create($event)"
+          />
+        }
+      }
     </app-charter-view-frame>
 
     @if (state.result(); as r) {
       @if (r.kind === 'refused') {
-        <app-problem-view [problem]="r.problem" context="Charter refused to create the activation" />
+        <app-problem-view [problem]="r.problem" [retryAfter]="r.retryAfter" context="Charter refused to create the activation" />
       } @else if (r.kind === 'unavailable') {
         <p class="text-destructive text-sm" role="alert">Charter could not be reached; it is not known whether the activation was created. Check the activations list. ({{ r.reason }})</p>
       }
