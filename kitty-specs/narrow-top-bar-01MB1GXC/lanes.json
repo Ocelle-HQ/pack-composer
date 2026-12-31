@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "mission_slug": "narrow-top-bar-01MB1GXC",
+  "mission_id": "01MB1GXCVF2TQ8YAYWJXB08TAT",
+  "mission_branch": "claude/mission-narrow-top-bar",
+  "target_branch": "claude/mission-narrow-top-bar",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01",
+        "WP02"
+      ],
+      "write_scope": [
+        "web-ui/libs/ui/tabs/src/lib/hlm-tabs-list.ts",
+        "web-ui/src/app/layout/app-shell.ts",
+        "web-ui/src/styles.css"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-29T18:38:10.931934+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "32cf9c451c91d40a2073d7295d602ea08af5cc93"
+}
