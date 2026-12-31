@@ -176,7 +176,10 @@ A person reads something again with "Read again" or a button in a section; the p
   a kind's `artifactKind`, the word Charter's lists take, not its `kind`. How an item stands under an activation is
   read at its `/meta`; only when Charter answers that it serves none there (a `404` without a code, or
   `kind_not_found`) does the HTTP adapter ask the item's own address. No kind and no version is named for it, and a
-  refusal about the item, any other refusal or no answer is shown as it is.
+  refusal about the item, any other refusal or no answer is shown as it is. The body of an item is the member that its
+  kind names (`agent_profile` names `agentProfile`), and only that rule finds it; whatever else Charter answers is shown
+  after it, but for links, empty members and what the page's header shows. An answer that Charter calls anything but `complete`
+  says so above the body, in Charter's word.
 - No pack-source authoring.
 - No repair of an activation Charter cannot serve: its read is refused with `500` or `422`, for example because a pack
   it builds on is gone. It can only be deleted. The page asks for Charter's list, which reads no pack, and the delete

@@ -57,6 +57,7 @@ describe('The page of an item under an activation', () => {
     });
     expect(rowsOf(page)).toMatchObject(STANDS);
     expect(page.querySelector('h1')?.textContent).toBe('Guard the gate');
+    expect(page.querySelector('app-artifact-body h2')?.textContent).toBe('Directive');
     expect(page.textContent).toContain('Guard it.');
   });
 
@@ -66,7 +67,8 @@ describe('The page of an item under an activation', () => {
       [`${ITEMS}/mission_type/research`]: RESEARCH,
     });
     expect(rowsOf(page)).toMatchObject(STANDS);
-    expect(page.querySelector('app-artifact-body')?.textContent).toContain('Choose the method');
+    const steps = Array.from(page.querySelectorAll('app-mission-type-definition ol > li'));
+    expect(steps.map((li) => li.textContent?.replace(/\s+/g, ' ').trim())).toEqual(['1questionAsk the question', '2methodologyChoose the method']);
   });
 
   it('still says how a directive stands when its text may not be read', async () => {
