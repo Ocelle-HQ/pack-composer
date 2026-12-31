@@ -8,6 +8,7 @@ import { DestroyRef } from '@angular/core';
 import type { ActivationList, Problem } from '../data-access/charter.models';
 import { deleteAtRevision, performIntent, type ActivationIntent, type ActivationOutcome, type WriteOutcome } from './activation-editor';
 import { charterResource } from './charter-view';
+import type { CharterView } from './charter-view';
 import { pagedList } from './paged-list';
 
 /** The activations Charter stores. */
@@ -95,15 +96,29 @@ export class ActivationState {
     return chosen === '' || named.includes(chosen) ? named : [...named, chosen];
   });
 
-  /** The presets of each pack of the activation's closure, as Charter lists them. */
-  readonly presets = charterResource({
-    params: () => {
-      const packs = this.packs.view().data?.packs;
-      return packs ? packs.map((p) => p.packId) : undefined;
-    },
+  /** The packs of the closure; the same ids read again are the same packs. */
+  private readonly closureIds = computed(() => this.packs.view().data?.packs.map((p) => p.packId), {
+    equal: (a, b) => a === b || (!!a && !!b && a.length === b.length && a.every((id, i) => id === b[i])),
+  });
+  /** Why the packs could not be read, if so; such a view holds no data. */
+  private readonly packsFailure = computed(() => {
+    const view = this.packs.view();
+    return view.status === 'refused' || view.status === 'unavailable' ? (view as CharterView<never>) : null;
+  });
+  private readonly presetsOfPacks = charterResource({
+    params: () => this.closureIds(),
     load: (packIds) => this.loadPresets(packIds),
     isEmpty: (groups) => groups.every((g) => g.result.kind === 'ok' && g.result.data.items.length === 0),
   });
+  /**
+   * The presets of each pack of the activation's closure, as Charter lists them.
+   * Without the packs there are none to ask for: then it is what kept the packs
+   * from being read, and reading again starts with the packs.
+   */
+  readonly presets = {
+    view: computed(() => this.packsFailure() ?? this.presetsOfPacks.view()),
+    reload: () => (this.packsFailure() ? this.packs : this.presetsOfPacks).reload(),
+  };
 
   /** The intention in flight for each activation the page has shown. */
   private readonly inFlight = signal<ReadonlyMap<string, string>>(new Map());
