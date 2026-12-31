@@ -17,7 +17,8 @@ export interface IndexPackIntent {
  * under that id and of that identity, if anything. Registering asks Charter to
  * fetch the archive the index names, checked against its digest; a held pack
  * is replaced only at the revision shown. Where another pack holds the id, the
- * row says so and Charter decides.
+ * row says so and offers no replacement, because it would be none; Preview
+ * still asks Charter.
  */
 @Component({
   selector: 'app-index-table',
@@ -90,6 +91,13 @@ export interface IndexPackIntent {
                     @if (m.elsewhere.length) {
                       <div>this pack is held as <span class="font-mono">{{ m.elsewhere.join(', ') }}</span></div>
                     }
+                    <div class="mt-1" [id]="'index-other-' + i">
+                      No replacement is offered here.
+                      @if (m.held.revision && assetBaseUrl()) {
+                        Preview asks Charter how it would answer a replacement.
+                      }
+                      The other pack can be removed through Charter's API, not here, if Charter allows it.
+                    </div>
                   } @else {
                     @if (!m.compared) {
                       <div>matched by id only: a descriptor id is missing</div>
@@ -109,9 +117,10 @@ export interface IndexPackIntent {
                 <div class="text-muted-foreground font-mono break-all" [title]="'sha256 ' + p.sha256">sha256 {{ p.sha256.slice(0, 12) }}…</div>
               </td>
               <td hlmTd class="whitespace-nowrap text-right">
-                <button type="button" [class]="actionClass" [disabled]="disabled() || !assetBaseUrl()" [attr.aria-label]="'Preview ' + p.name" (click)="intent.emit({ pack: p, dryRun: true })">Preview</button>
-                @let replaces = m?.kind === 'same' || m?.kind === 'other';
-                <button type="button" [class]="actionClass" [disabled]="disabled() || !assetBaseUrl()" [attr.aria-label]="writeLabel(p.name, m?.kind)" (click)="intent.emit({ pack: p, dryRun: false })">{{ replaces ? 'Replace' : 'Register' }}</button>
+                <button type="button" [class]="actionClass" [disabled]="disabled() || !assetBaseUrl()" [attr.aria-label]="'Preview ' + p.name" [attr.aria-describedby]="m?.kind === 'other' ? 'index-other-' + i : null" (click)="intent.emit({ pack: p, dryRun: true })">Preview</button>
+                @if (m?.kind !== 'other') {
+                  <button type="button" [class]="actionClass" [disabled]="disabled() || !assetBaseUrl()" [attr.aria-label]="(m?.kind === 'same' ? 'Replace held ' : 'Register ') + p.name" (click)="intent.emit({ pack: p, dryRun: false })">{{ m?.kind === 'same' ? 'Replace' : 'Register' }}</button>
+                }
               </td>
             </tr>
           }
@@ -133,11 +142,4 @@ export class IndexTable {
   protected tone = toneOf;
   protected readonly actionClass =
     'border-border hover:bg-muted focus-visible:ring-ring ml-1 rounded-md border px-2 py-0.5 text-xs outline-none focus-visible:ring-2 disabled:opacity-50';
-
-  /** The accessible name of a row's write button: what it replaces, or that it registers. */
-  protected writeLabel(name: string, kind: HeldMatch['kind'] | undefined): string {
-    if (kind === 'same') return `Replace held ${name}`;
-    if (kind === 'other') return `Replace the other pack held as ${name}`;
-    return `Register ${name}`;
-  }
 }
