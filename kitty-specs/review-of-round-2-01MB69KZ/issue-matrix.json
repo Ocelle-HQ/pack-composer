@@ -1,15 +1,15 @@
 {
   "rows": {
     "#98": {
-      "evidence_ref": "<link or commit>",
+      "evidence_ref": "Follow-up: #98, which stays open. Its two gaps are in changes that are merged already, so they are not part of this mission (C-004).",
       "fr": null,
       "nfr": null,
       "repo": null,
       "sc": null,
       "scope": null,
       "source_file": "spec.md",
-      "title": "<fill at WP-implementation time>",
-      "verdict": "unknown",
+      "title": "Join or retire tests that repeat a guarantee already held",
+      "verdict": "deferred-with-followup",
       "wp": null
     }
   },
