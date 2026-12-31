@@ -163,7 +163,7 @@ A person reads something again with "Read again" or a button in a section; the p
 - **No request to read is dropped.** One made while the same thing is still being read waits for that read, and the
   older answer is not shown. A paged list starts anew at once instead.
 - **A list keeps its length.** Read again, a paged list brings as many rows as the person had loaded, in no more
-  requests than before; an activation's list asks for all of them at once, at most 200 in one request. The old rows
+  requests than before. It asks for all of them at once, at most 200 in one request. The old rows
   stay until all new ones are in, so rows from before and after a change never mix. When a later part cannot be read,
   what came is shown with the reason below it, and the button there reads on. Only when Charter answers a `400`
   without a code, as it does to a cursor from before a change, the button reads the whole list again. Another filter,

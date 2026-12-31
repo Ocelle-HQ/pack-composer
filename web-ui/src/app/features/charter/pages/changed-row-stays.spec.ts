@@ -48,9 +48,9 @@ class LongCharter extends FixtureCharterPort {
     return new Promise((resolve) => this.waiting.push(() => resolve(answer)));
   }
 
-  override packArtifacts(packId: string, kind?: string, pageCursor?: string) {
-    void super.packArtifacts(packId, kind, pageCursor);
-    const answer = this.page(IDS, pageCursor, undefined, (id) => ({ kind: 'directive', id }));
+  override packArtifacts(packId: string, kind?: string, pageCursor?: string, pageSize?: number) {
+    void super.packArtifacts(packId, kind, pageCursor, pageSize);
+    const answer = this.page(IDS, pageCursor, pageSize, (id) => ({ kind: 'directive', id }));
     return this.send(answer.kind === 'ok' ? ok({ items: answer.data.items, page: answer.data.paging }) : answer);
   }
 
@@ -246,10 +246,13 @@ describe('A list of which more than one page is shown', () => {
   });
 
   it('is as long as before on the page of a pack too', async () => {
-    const { fixture, press, count, settle } = await open(PackPage, { packId: 'foundation' });
+    const { port, fixture, press, count, settle } = await open(PackPage, { packId: 'foundation' });
     await press('Load more');
+    port.calls.length = 0;
     fixture.debugElement.injector.get(PackState).artifacts.reload();
     await settle();
     expect(count()).toBe(100);
+    // In one request, for as many rows as were shown.
+    expect(port.calls.filter((c) => c.method === 'packArtifacts').map((c) => c.args)).toEqual([['foundation', undefined, undefined, 100]]);
   });
 });
