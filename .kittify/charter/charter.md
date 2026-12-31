@@ -1,7 +1,8 @@
 # Pack Composer project charter
 
-How work on Pack Composer is done with Spec Kitty. The rules that tools load are in `charter.yaml`; this page explains
-them. "Charter" is the service Pack Composer shows. This document is always called the project charter.
+How work on Pack Composer is done with Spec Kitty. The same rules are listed in `charter.yaml`. Spec Kitty itself reads
+neither file since 4.0.0rc10, so agents have to read this page. "Charter" is the service Pack Composer shows. This document
+is always called the project charter.
 
 ## Policy Summary
 
@@ -72,13 +73,13 @@ When an answer or a needed precondition is missing, send nothing and say so.
 
 No coverage figure is set, because nothing measures coverage here. What was not checked is listed as not verified.
 
-## Built-in guidance
+## Guidance from Charter
 
-Only the Spec Kitty guidance that fits an Angular page and a small Node host is active. Guidance for Python, Java and
-Drupal is off. The list is in `activation.yaml`.
+Spec Kitty has no built-in guidance since 4.0.0rc10. The guidance this repository adopts is the activation `pack-composer`
+in a Charter service; `AGENTS.md` says how to use it. `activation.yaml` is the list from before, kept as a record.
 
 ## Where rules live, and how they change
 
-`AGENT.md`, `web-ui/AGENTS.md` and `docs/architecture.md` stay the authority on what they cover. If this charter disagrees
+`AGENTS.md`, `web-ui/AGENTS.md` and `docs/architecture.md` stay the authority on what they cover. If this charter disagrees
 with one of them, stop and ask, then correct whichever is wrong. Change the charter in a pull request that gives the
 reason. Only the operator grants an exception, and it is written down in the mission and the pull request.

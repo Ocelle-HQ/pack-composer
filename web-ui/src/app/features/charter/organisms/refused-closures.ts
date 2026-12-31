@@ -10,9 +10,12 @@ import type { RefusedClosure } from '../data-access/charter.models';
   host: { class: 'block' },
   template: `
     <section aria-labelledby="refused-closures-heading" class="border-destructive/40 bg-destructive/5 rounded-md border p-4">
-      <h2 id="refused-closures-heading" class="text-destructive mb-2 text-sm font-semibold">
-        Charter refuses {{ closures().length }} pack closure{{ closures().length === 1 ? '' : 's' }}
-      </h2>
+      @let heading = 'Charter refuses ' + closures().length + ' pack closure' + (closures().length === 1 ? '' : 's');
+      @if (headingLevel() === 3) {
+        <h3 id="refused-closures-heading" class="text-destructive mb-2 text-sm font-semibold">{{ heading }}</h3>
+      } @else {
+        <h2 id="refused-closures-heading" class="text-destructive mb-2 text-sm font-semibold">{{ heading }}</h2>
+      }
       <ul class="flex flex-col gap-3" role="list">
         @for (c of closures(); track $index) {
           <li><app-structured-value [value]="c" /></li>
@@ -23,4 +26,6 @@ import type { RefusedClosure } from '../data-access/charter.models';
 })
 export class RefusedClosures {
   readonly closures = input.required<RefusedClosure[]>();
+  /** One below the heading it stands under. */
+  readonly headingLevel = input<2 | 3>(2);
 }

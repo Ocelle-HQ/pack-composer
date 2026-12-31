@@ -48,10 +48,11 @@ export const FIXTURES = {
   } as Offering,
   kinds: {
     kinds: [
-      { kind: 'directive', artifact: true, activatable: true },
-      { kind: 'agent_profile', artifact: true, activatable: true },
-      { kind: 'mission_type', artifact: true, activatable: true },
-      { kind: 'lifecycle', artifact: false, activatable: false },
+      { kind: 'directive', artifact: true, activatable: true, artifactKind: 'directive', _links: { artifacts: { href: '/api/v1/packs/{packId}/artifacts?kind=directive', templated: true } } },
+      { kind: 'agent_profile', artifact: true, activatable: true, artifactKind: 'agent_profile', _links: { artifacts: { href: '/api/v1/packs/{packId}/artifacts?kind=agent_profile', templated: true } } },
+      { kind: 'anti_pattern', artifact: true, activatable: true, artifactKind: 'anti_pattern', _links: {} },
+      { kind: 'mission_type', artifact: true, activatable: true, artifactKind: 'mission_type', _links: { artifacts: { href: '/api/v1/packs/{packId}/artifacts?kind=mission_type', templated: true } } },
+      { kind: 'lifecycle', artifact: true, activatable: false, artifactKind: 'lifecycle', _links: {} },
     ],
   } as KindTaxonomy,
   activation: {
@@ -59,6 +60,13 @@ export const FIXTURES = {
     revision: 'sha256:aaa',
     config: { schemaVersion: 2, packs: [{ packId: 'foundation' }], selected: { directive: ['DIRECTIVE_001'] } },
   } as Activation,
+  /** A mission type under an activation: Charter answers it as a pack's artefact, without state, reason or required. */
+  effectiveMissionType: {
+    kind: 'mission_type',
+    id: 'software-dev',
+    packId: 'foundation',
+    missionType: { id: 'software-dev', title: 'Software Development', steps: [{ id: 'specify', title: 'Specify' }, { id: 'plan', title: 'Plan' }] },
+  } as ArtifactEnvelope,
   effective: {
     activationId: 'my-project',
     revision: 'sha256:aaa',
@@ -66,8 +74,8 @@ export const FIXTURES = {
     summary: { active: 1, inactive: 1 },
     pageInfo: { hasNextPage: true, nextPageCursor: 'c1', pageSize: 2 },
     items: [
-      { kind: 'directive', artifactId: 'DIRECTIVE_001', packId: 'foundation', state: 'active', reason: 'selected', required: false, policy: 'open', enforcement: 'required' },
-      { kind: 'agent_profile', artifactId: 'generic-agent', packId: 'foundation', state: 'active', reason: 'locked', required: true, policy: 'locked' },
+      { kind: 'directive', artifactId: 'DIRECTIVE_001', packId: 'foundation', state: 'active', reason: 'selected', required: false, policy: 'open', enforcement: 'required', _links: { 'effective-artifact': { href: '/api/v1/activations/my-project/artifacts/directive/DIRECTIVE_001' }, artifact: { href: '/api/v1/packs/foundation/artifacts/directive/DIRECTIVE_001' } } },
+      { kind: 'agent_profile', artifactId: 'generic-agent', packId: 'foundation', state: 'active', reason: 'locked', required: true, policy: 'locked', _links: { 'effective-artifact': { href: '/api/v1/activations/my-project/artifacts/agent_profile/generic-agent' }, artifact: { href: '/api/v1/packs/foundation/artifacts/agent_profile/generic-agent' } } },
     ],
   } as EffectiveArtifactPage,
   presets: {
@@ -102,6 +110,20 @@ export const FIXTURES = {
   },
 };
 
+/**
+ * The effective list with, as its last item, one Charter serves no read of: it carries no `_links`.
+ * Kept apart, because specs build on the items of `FIXTURES.effective` and count them.
+ */
+const EFFECTIVE_WITH_UNREADABLE: EffectiveArtifactPage = {
+  ...FIXTURES.effective,
+  summary: { active: 2, inactive: 1 },
+  pageInfo: { hasNextPage: true, nextPageCursor: 'c1', pageSize: 3 },
+  items: [
+    ...FIXTURES.effective.items,
+    { kind: 'anti_pattern', artifactId: 'anemic-domain-model', packId: 'architecture', state: 'inactive', reason: 'not_selected', required: false, policy: 'open' },
+  ],
+};
+
 type Answers = { [K in keyof CharterPort]?: CharterPort[K] extends (...args: never[]) => Promise<infer R> ? R : never };
 
 /**
@@ -119,6 +141,13 @@ export class FixtureCharterPort extends CharterPort {
     this.calls.push({ method, args });
     const override = this.answers[method] as Result<T> | undefined;
     return Promise.resolve(override ?? fallback);
+  }
+
+  /** Charter has one read for a mission type under an activation: it gives the pack and the body at once. */
+  private effectiveMissionType(id: string): Result<ArtifactEnvelope> {
+    return id === FIXTURES.effectiveMissionType.id
+      ? ok(FIXTURES.effectiveMissionType)
+      : refused({ title: 'Mission type not found', status: 404, code: 'mission_type_not_found' });
   }
 
   override lastContractVersion(): string | null {
@@ -140,7 +169,11 @@ export class FixtureCharterPort extends CharterPort {
     return this.answer<KindTaxonomy>('kinds', [], ok(FIXTURES.kinds));
   }
   override pack(packId: string) {
-    return this.answer<Pack>('pack', [packId], ok({ packId, descriptorPackId: 'D', name: packId, version: '1', revision: 'sha256:p', registrationState: 'registered' }));
+    // Echoes the pack of the offering this port answers, read without recording a call.
+    const offering = (this.answers.offering ?? ok(FIXTURES.offering)) as Result<Offering>;
+    const listed = offering.kind === 'ok' ? offering.data.packs.find((p) => p.packId === packId) : undefined;
+    const { descriptorPackId, name, version, registrationState } = listed ?? { descriptorPackId: 'D', name: packId, version: '1', registrationState: 'registered' };
+    return this.answer<Pack>('pack', [packId], ok({ packId, descriptorPackId, name, version, revision: 'sha256:p', registrationState }));
   }
   override packDocument(packId: string) {
     return this.answer<PackDocument>('packDocument', [packId], ok({ description: 'A pack.' }));
@@ -174,10 +207,13 @@ export class FixtureCharterPort extends CharterPort {
     return this.answer<EffectiveArtifactPage>(
       'effectiveArtifacts',
       [activationId, query],
-      query.kind === 'directive' && query.include === 'body' ? directiveTitles(activationId, query) : ok(FIXTURES.effective),
+      query.kind === 'directive' && query.include === 'body' ? directiveTitles(activationId, query) : ok(EFFECTIVE_WITH_UNREADABLE),
     );
   }
   override effectiveArtifact(activationId: string, kind: string, artifactId: string) {
+    if (kind === 'mission_type') {
+      return this.answer<EffectiveArtifactDetail>('effectiveArtifact', [activationId, kind, artifactId], this.effectiveMissionType(artifactId));
+    }
     const item = FIXTURES.effective.items.find((i) => i.kind === kind && i.artifactId === artifactId);
     return this.answer<EffectiveArtifactDetail>(
       'effectiveArtifact',
@@ -192,6 +228,9 @@ export class FixtureCharterPort extends CharterPort {
     );
   }
   override effectiveBody(activationId: string, kind: string, artifactId: string) {
+    if (kind === 'mission_type') {
+      return this.answer<ArtifactEnvelope>('effectiveBody', [activationId, kind, artifactId], this.effectiveMissionType(artifactId));
+    }
     return this.answer<ArtifactEnvelope>('effectiveBody', [activationId, kind, artifactId], ok({ kind, id: artifactId, packId: 'foundation' }));
   }
   override effectiveGraph(activationId: string) {
@@ -283,8 +322,8 @@ export class FixtureCharterPort extends CharterPort {
       source: { kind: 'url', location: 'https://example.test/registration-index-v0.4.0.json' },
       assetBaseUrl: 'https://example.test/download/v0.4.0',
       index: { schema_version: 1, tag: 'v0.4.0', packs: [
-        { name: 'foundation', asset: 'foundation-v0.4.0.tar.gz', sha256: 'a'.repeat(64), version: '4.0.0', level: 'built-in', depends_on: [] },
-        { name: 'rust', asset: 'rust-v0.4.0.tar.gz', sha256: 'b'.repeat(64), version: '2.1.0', level: 'org', depends_on: [{ name: 'foundation', range: '>=4.0,<5' }] },
+        { name: 'foundation', asset: 'foundation-v0.4.0.tar.gz', sha256: 'a'.repeat(64), descriptor_pack_id: 'D-F', version: '4.0.0', level: 'built-in', depends_on: [] },
+        { name: 'rust', asset: 'rust-v0.4.0.tar.gz', sha256: 'b'.repeat(64), descriptor_pack_id: 'D-R', version: '2.1.0', level: 'org', depends_on: [{ name: 'foundation', range: '>=4.0,<5' }] },
       ] },
     }));
   }

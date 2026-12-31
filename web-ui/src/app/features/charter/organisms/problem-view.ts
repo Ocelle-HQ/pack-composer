@@ -4,8 +4,10 @@ import type { Problem } from '../data-access/charter.models';
 
 /**
  * A refusal, rendered from Charter's problem as it came: title, status, code,
- * detail, and the violations, packs and requiring packs it names. Every word
- * is Charter's; this organism explains nothing of its own.
+ * detail, and the violations, packs and requiring packs it names. The problem's
+ * words are Charter's. The page's own are the context label, the headings, the
+ * sentence on how long Charter asked to wait, and the note that the host
+ * answered.
  */
 @Component({
   selector: 'app-problem-view',
@@ -22,6 +24,9 @@ import type { Problem } from '../data-access/charter.models';
       </div>
       @if (p.detail) {
         <p class="text-sm">{{ p.detail }}</p>
+      }
+      @if (wait(); as w) {
+        <p class="text-sm">{{ w }}</p>
       }
       @if (p.violations?.length) {
         <div>
@@ -76,10 +81,18 @@ export class ProblemView {
   readonly problem = input.required<Problem>();
   /** A label for what was refused, for example "Charter refused this read". */
   readonly context = input<string | null>(null);
+  /** How long Charter asked to wait: whole seconds or an HTTP date, as sent. */
+  readonly retryAfter = input<string>();
 
   protected readonly heading = computed(() => {
     const ctx = this.context();
     return ctx ? `${ctx}: ${this.problem().title}` : this.problem().title;
+  });
+  protected readonly wait = computed(() => {
+    const after = this.retryAfter();
+    if (!after) return null;
+    if (!/^\d+$/.test(after)) return `Charter asked to wait until ${after}.`;
+    return `Charter asked to wait ${after} ${after === '1' ? 'second' : 'seconds'} before trying again.`;
   });
   protected readonly fromHost = computed(() => (this.problem().code ?? '').startsWith('host_'));
 }
