@@ -1,0 +1,26 @@
+diff --git a/web-ui/src/app/features/charter/pages/load-more.spec.ts b/web-ui/src/app/features/charter/pages/load-more.spec.ts
+index 9f9af58..948a0d1 100644
+--- a/web-ui/src/app/features/charter/pages/load-more.spec.ts
++++ b/web-ui/src/app/features/charter/pages/load-more.spec.ts
+@@ -10,7 +10,7 @@ import { FixtureCharterPort, FIXTURES } from '../testing';
+ import { ActivationPage } from './activation.page';
+ import { PackPage } from './pack.page';
+ 
+-const PROBLEM = { title: 'Cursor expired', status: 400 };
++const PROBLEM = { title: 'Stale input', status: 500, code: 'stale_input' };
+ 
+ interface Asked {
+   pageCursor?: string;
+diff --git a/web-ui/src/app/features/charter/state/paged-list.spec.ts b/web-ui/src/app/features/charter/state/paged-list.spec.ts
+index 9f47c5a..e6caa85 100644
+--- a/web-ui/src/app/features/charter/state/paged-list.spec.ts
++++ b/web-ui/src/app/features/charter/state/paged-list.spec.ts
+@@ -19,7 +19,7 @@ function rows(items: string[], next?: string, member: 'page' | 'pageInfo' = 'pag
+   return ok<Rows>({ items, [member]: paging });
+ }
+ 
+-const PROBLEM = { title: 'Cursor expired', status: 400 };
++const PROBLEM = { title: 'Stale input', status: 500, code: 'stale_input' };
+ 
+ /** A list whose reads the test answers by hand, in any order. */
+ function setup() {

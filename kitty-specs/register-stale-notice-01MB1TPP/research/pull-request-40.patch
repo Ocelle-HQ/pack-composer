@@ -1,0 +1,350 @@
+diff --git a/docs/architecture.md b/docs/architecture.md
+index e3f3361..0baa116 100644
+--- a/docs/architecture.md
++++ b/docs/architecture.md
+@@ -75,7 +75,10 @@ Rules the code keeps:
+   held one when both are there, and otherwise says it matched by id only. Where another pack holds the id, the row
+   offers no write, because "Replace" would be untrue of a pack that the row itself shows to be another one. It does
+   not say what Charter would answer; Preview still asks. A `412` is reported as stale, also when it ends an accepted
+-  registration; no registration is retried. The revisions are read again together with the offering, and nothing is
++  registration; no registration is retried. The page then reads the holdings again by itself. Its notice says that
++  nothing was registered and why for as long as that registration is in hand, but asks for a reading, with a button,
++  only while the holdings or the revision of the pack could not be read. When that button goes, focus lost with it
++  goes to the registration's heading. The revisions are read again together with the offering, and nothing is
+   sent meanwhile, nor until the holdings are known. The page says when the holdings are being read, and when they
+   cannot be, why, with a button that reads them again; if the answer takes the button away, focus that would be lost
+   with it goes to the page's heading. After a registration is sent, focus lost with the disabled button goes to the
+diff --git a/web-ui/src/app/features/charter/organisms/registration-status.ts b/web-ui/src/app/features/charter/organisms/registration-status.ts
+index 12e26b4..89e4243 100644
+--- a/web-ui/src/app/features/charter/organisms/registration-status.ts
++++ b/web-ui/src/app/features/charter/organisms/registration-status.ts
+@@ -41,8 +41,18 @@ import { toneOf } from './tones';
+       }
+       @if (h.stale) {
+         <div class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-caution-border bg-caution-surface p-3 text-sm" role="alert">
+-          <span>What Charter holds under this id changed since this page read it. Nothing was registered. Read what Charter holds, then decide.</span>
+-          <button hlmBtn size="sm" type="button" (click)="reread.emit()">Read it again</button>
++          @switch (afterStale()) {
++            @case ('unread') {
++              <span>What Charter holds under this id changed since this page read it. Nothing was registered. Read what Charter holds, then decide.</span>
++              <button hlmBtn size="sm" type="button" (click)="reread.emit()">Read it again</button>
++            }
++            @case ('reading') {
++              <span>What Charter holds under this id changed since this page read it. Nothing was registered.</span>
++            }
++            @case ('read') {
++              <span>What Charter holds under this id had changed, and nothing was registered. This page has read it again since: check what it shows now, then decide.</span>
++            }
++          }
+         </div>
+       }
+       @if (status(); as s) {
+@@ -115,6 +125,8 @@ import { toneOf } from './tones';
+ })
+ export class RegistrationStatusView {
+   readonly inHand = input.required<RegistrationInHand>();
++  /** How reading what Charter holds stands after a stale refusal: it is asked for only while unread. */
++  readonly afterStale = input.required<'unread' | 'reading' | 'read'>();
+   readonly reread = output<void>();
+   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+   protected tone = toneOf;
+diff --git a/web-ui/src/app/features/charter/pages/registration-list.spec.ts b/web-ui/src/app/features/charter/pages/registration-list.spec.ts
+index a6b7df5..0fbaab2 100644
+--- a/web-ui/src/app/features/charter/pages/registration-list.spec.ts
++++ b/web-ui/src/app/features/charter/pages/registration-list.spec.ts
+@@ -291,8 +291,8 @@ describe('RegistrationPage, with the packs a pack builds on', () => {
+       await p.press(p.button('Ask Charter for event-driven alone'));
+       const status = p.el.querySelector('app-registration-status');
+       expect(p.sent()).toEqual([request('event-driven', CREATE)]);
+-      expect(text(status)).toContain('What Charter holds under this id changed since this page read it. Nothing was registered.');
+-      expect(Array.from(status!.querySelectorAll('button')).map(text)).toEqual(['Read it again']);
++      expect(text(status)).toContain('What Charter holds under this id had changed, and nothing was registered. This page has read it again since: check what it shows now, then decide.');
++      expect(Array.from(status!.querySelectorAll('button')).map(text)).toEqual([]);
+       expect(Array.from(p.rowButton('event-driven').closest('tr')!.querySelectorAll('button')).map(text)).toEqual(['Preview']);
+     });
+   });
+diff --git a/web-ui/src/app/features/charter/pages/registration.page.ts b/web-ui/src/app/features/charter/pages/registration.page.ts
+index dbbd4ff..07f37bc 100644
+--- a/web-ui/src/app/features/charter/pages/registration.page.ts
++++ b/web-ui/src/app/features/charter/pages/registration.page.ts
+@@ -79,7 +79,7 @@ function ignoreSecondClick(event: MouseEvent): void {
+     }
+     <div aria-live="polite">
+       @if (state.stage() === 'single') {
+-        <app-registration-status [inHand]="state.inHand()!" (reread)="state.reread()">
++        <app-registration-status [inHand]="state.inHand()!" [afterStale]="state.afterStale()" (reread)="readAgain(toStatus)">
+           @if (state.unheld().length) {
+             <app-unheld-packs
+               [own]="state.inHand()!.packId"
+@@ -214,7 +214,7 @@ export class RegistrationPage {
+   }
+ 
+   private readonly toHeading: MoveFocus = (options) => this.heading().nativeElement.focus(options);
+-  private readonly toStatus: MoveFocus = (options) => this.status()?.focusHeading(options);
++  protected readonly toStatus: MoveFocus = (options) => this.status()?.focusHeading(options);
+   private readonly toPanel: MoveFocus = (options) => this.panel()?.focusHeading(options);
+ 
+   /** Whether focus is nowhere. Some browsers clear a disabled button's focus only at the next frame. */
+@@ -241,8 +241,8 @@ export class RegistrationPage {
+     );
+   }
+ 
+-  protected readAgain(): void {
+-    this.asked = this.toHeading;
++  protected readAgain(move = this.toHeading): void {
++    this.asked = move;
+     this.state.reread();
+   }
+ 
+diff --git a/web-ui/src/app/features/charter/pages/registration.spec.ts b/web-ui/src/app/features/charter/pages/registration.spec.ts
+index 4ff11c2..afd0224 100644
+--- a/web-ui/src/app/features/charter/pages/registration.spec.ts
++++ b/web-ui/src/app/features/charter/pages/registration.spec.ts
+@@ -328,7 +328,7 @@ describe('RegistrationPage', () => {
+       const row = await firstRow(holding(held, { registerFromSource: refused({ title: 'Precondition Failed', status: 412 }) }));
+       await row.click(press);
+       const says = await row.page();
+-      expect(says).toContain('What Charter holds under this id changed since this page read it. Nothing was registered.');
++      expect(says).toContain('What Charter holds under this id had changed, and nothing was registered. This page has read it again since: check what it shows now, then decide.');
+       expect(says).not.toContain("Charter's copy of this pack");
+     });
+   }
+@@ -343,6 +343,12 @@ describe('RegistrationPage', () => {
+     };
+     fixture.detectChanges();
+     await update();
++    // The page's own read after the refusal fails: only then is there a button.
++    const read = port.offering.bind(port);
++    port.offering = async () => {
++      await read();
++      return unavailable('charter', 'blip');
++    };
+     el.querySelector<HTMLButtonElement>('[aria-label="Replace held foundation"]')!.click();
+     await update();
+     const before = reads(port, 'offering');
+@@ -561,8 +567,8 @@ describe('RegistrationPage, on what Charter holds', () => {
+   ] as const;
+ 
+   /** A port whose offering answers what `next.answer` holds (null: the fixture's), after `next.gate`. */
+-  function scripted(first: Awaited<ReturnType<CharterPort['offering']>> | null) {
+-    const port = new FixtureCharterPort();
++  function scripted(first: Awaited<ReturnType<CharterPort['offering']>> | null, answers: ConstructorParameters<typeof FixtureCharterPort>[0] = {}) {
++    const port = new FixtureCharterPort(answers);
+     const read = port.offering.bind(port);
+     const next = { answer: first, gate: Promise.resolve() };
+     port.offering = async () => {
+@@ -758,6 +764,192 @@ describe('RegistrationPage, on what Charter holds', () => {
+       expect(p.again()).toBeDefined();
+     });
+   }
++
++  describe('after a registration was refused because the pack changed (412)', () => {
++    const CHANGED = 'What Charter holds under this id changed since this page read it. Nothing was registered.';
++    const ASKS = `${CHANGED} Read what Charter holds, then decide.`;
++    const READ =
++      'What Charter holds under this id had changed, and nothing was registered. This page has read it again since: check what it shows now, then decide.';
++    type Offering = Parameters<typeof scripted>[0];
++    const stale = refused({ title: 'Precondition Failed', status: 412, detail: 'foundation is not at that revision' });
++    const none = ok({ packs: [] });
++
++    /**
++     * A page whose registration of foundation was refused, by default its
++     * replacement, as it is at another revision now. The read that follows is
++     * held back, then gives `answer`.
++     */
++    async function refusedAsStale(answer: Offering, { first = null as Offering, press = 'Replace held foundation', registerFromSource = stale as Awaited<ReturnType<CharterPort['registerFromSource']>> } = {}) {
++      const { port, next } = scripted(first, { registerFromSource });
++      const read = port.pack.bind(port);
++      const stored: { revision: string | null } = { revision: 'sha256:p' };
++      port.pack = async (id: string) => {
++        const r = await read(id);
++        if (r.kind !== 'ok') return r;
++        return stored.revision ? ok({ ...r.data, revision: stored.revision }) : refused({ title: 'Pack unreadable', status: 500 });
++      };
++      const p = await page(port);
++      stored.revision = 'sha256:q';
++      next.answer = answer;
++      const release = hold(next);
++      const send = async (name: string) => {
++        p.el.querySelector<HTMLButtonElement>(`[aria-label="${name}"]`)!.click();
++        await p.update();
++        return port.calls.filter((c) => c.method === 'registerFromSource').at(-1)?.args[2];
++      };
++      await send(press);
++      const notice = () => Array.from(p.el.querySelectorAll('app-registration-status [role="alert"]')).find((a) => /nothing was registered/i.test(a.textContent ?? ''));
++      return {
++        p,
++        port,
++        next,
++        stored,
++        send,
++        answer: async (letGo = release) => {
++          letGo();
++          await p.update();
++        },
++        words: () => notice()?.querySelector('span')?.textContent?.trim(),
++        button: () => notice()?.querySelector<HTMLButtonElement>('button') ?? null,
++        heading: () => p.el.querySelector<HTMLElement>('#reg-status-heading'),
++      };
++    }
++
++    /** The same page once that read has failed, its button focused and pressed; the next read is held back. */
++    async function askedAgain(then: Offering) {
++      const s = await refusedAsStale(unavailable('charter', 'blip'));
++      await s.answer();
++      s.next.answer = then;
++      const release = hold(s.next);
++      s.button()!.focus();
++      s.button()!.click();
++      await s.p.update();
++      return { ...s, answer: () => s.answer(release) };
++    }
++
++    it('asks for nothing while the page reads by itself', async () => {
++      const s = await refusedAsStale(null);
++      expect(s.words()).toBe(CHANGED);
++      expect(s.button()).toBeNull();
++      expect(s.p.statusLines()).toBe(1);
++    });
++
++    it('says that the page has read again once it has, beside the refusal', async () => {
++      const s = await refusedAsStale(null);
++      await s.answer();
++      expect(s.words()).toBe(READ);
++      expect(s.button()).toBeNull();
++      expect(s.p.text()).toContain('foundation is not at that revision');
++      expect(await s.send('Replace held foundation')).toEqual({ ifMatch: '"sha256:q"' });
++    });
++
++    it('says so too when Charter refused after it had accepted', async () => {
++      const s = await refusedAsStale(null, {
++        registerFromSource: ok({ registrationId: 'R1', state: 'refused', packId: 'foundation', acceptedAt: 't', problem: { title: 'Refused', status: 412 } }),
++      });
++      expect(s.words()).toBe(CHANGED);
++      await s.answer();
++      expect(s.words()).toBe(READ);
++    });
++
++    it('says so too when somebody registered the pack that this page did not know of', async () => {
++      const s = await refusedAsStale(null, { first: none, press: 'Register foundation' });
++      expect(s.words()).toBe(CHANGED);
++      await s.answer();
++      expect(s.words()).toBe(READ);
++      expect(await s.send('Replace held foundation')).toEqual({ ifMatch: '"sha256:q"' });
++    });
++
++    it('says so too after a preview', async () => {
++      const s = await refusedAsStale(null, { press: 'Preview foundation' });
++      await s.answer();
++      expect(s.words()).toBe(READ);
++    });
++
++    const unlisted = [
++      ['Charter no longer holds', null, 'Replace held foundation', none],
++      ['the offering does not name', none, 'Register foundation', ok({ packs: [], refusedClosures: [{ code: 'closure_refused' }] })],
++    ] as const;
++    for (const [what, first, press, answer] of unlisted) {
++      it(`counts a pack that ${what} as read`, async () => {
++        const s = await refusedAsStale(answer as Offering, { first, press });
++        await s.answer();
++        expect(s.p.el.querySelector('app-index-table tbody tr')?.textContent).toContain('not held');
++        expect(s.words()).toBe(READ);
++      });
++    }
++
++    for (const [what, answer] of failures) {
++      it(`asks for it, with its button, when the read is ${what}`, async () => {
++        const s = await refusedAsStale(answer);
++        await s.answer();
++        expect(s.words()).toBe(ASKS);
++        expect(s.button()?.textContent?.trim()).toBe('Read it again');
++      });
++    }
++
++    it('asks for it when the pack alone could not be read, until it can be', async () => {
++      const s = await refusedAsStale(null);
++      s.stored.revision = null;
++      await s.answer();
++      expect(s.words()).toBe(ASKS);
++      s.stored.revision = 'sha256:q';
++      s.button()!.click();
++      await s.p.update();
++      expect(s.words()).toBe(READ);
++    });
++
++    for (const [what, answer] of failures) {
++      it(`keeps the words, the button and the focus until Charter answers, and when the next read is ${what}`, async () => {
++        const s = await askedAgain(answer);
++        const button = s.button();
++        expect(s.words()).toBe(ASKS);
++        expect(document.activeElement).toBe(button);
++        await s.answer();
++        expect(s.words()).toBe(ASKS);
++        expect(s.button()).toBe(button);
++        expect(document.activeElement).toBe(button);
++      });
++    }
++
++    it("focuses the registration's heading, without scrolling, when the button goes", async () => {
++      const s = await askedAgain(null);
++      const focus = vi.spyOn(s.heading()!, 'focus');
++      await s.answer();
++      expect(s.words()).toBe(READ);
++      expect(s.button()).toBeNull();
++      expect(document.activeElement).toBe(s.heading());
++      expect(focus).toHaveBeenCalledWith({ preventScroll: true });
++    });
++
++    it('leaves focus where the person put it meanwhile', async () => {
++      const s = await askedAgain(null);
++      const tab = s.p.el.querySelector<HTMLButtonElement>('hlm-tabs button')!;
++      tab.focus();
++      await s.answer();
++      expect(document.activeElement).toBe(tab);
++    });
++
++    it('stops asking when the other button of the page read it', async () => {
++      const s = await refusedAsStale(unavailable('charter', 'blip'));
++      await s.answer();
++      s.next.answer = null;
++      const others = Array.from(s.p.el.querySelectorAll<HTMLButtonElement>('button')).filter((b) => b.textContent?.trim() === 'Read it again' && b !== s.button());
++      expect(others).toHaveLength(1);
++      others[0].focus();
++      others[0].click();
++      await s.p.update();
++      expect(s.words()).toBe(READ);
++      expect(document.activeElement).toBe(s.p.heading());
++    });
++
++    it('has no such notice after another refusal', async () => {
++      const s = await refusedAsStale(null, { registerFromSource: refused({ title: 'Conflict', status: 409 }) });
++      await s.answer();
++      expect(s.p.text()).toContain('Charter refused the request');
++      expect(s.words()).toBeUndefined();
++    });
++  });
+ });
+ 
+ describe('RegistrationPage, on a pack whose closure Charter refuses', () => {
+diff --git a/web-ui/src/app/features/charter/state/registration.state.ts b/web-ui/src/app/features/charter/state/registration.state.ts
+index bf8b9a0..a117279 100644
+--- a/web-ui/src/app/features/charter/state/registration.state.ts
++++ b/web-ui/src/app/features/charter/state/registration.state.ts
+@@ -219,6 +219,17 @@ export class RegistrationState {
+   /** A registration can be sent once what Charter holds is known and not being read again, and none is being followed. */
+   readonly canSubmit = computed(() => !this.busy() && this.held() !== null && !this.holdings.view().refreshing);
+ 
++  /**
++   * How reading what Charter holds stands after a stale refusal. The refusal
++   * itself starts that read and nothing is sent during one, so once none is
++   * under way, it is in. A pack that nothing would be sent for is unread.
++   */
++  readonly afterStale = computed<'unread' | 'reading' | 'read'>(() => {
++    const held = this.held();
++    if (!held || !preconditionFor(this.inHand()?.packId ?? '', held)) return 'unread';
++    return this.holdings.view().refreshing ? 'reading' : 'read';
++  });
++
+   /** What Charter holds, by pack id, with the revision read; null while that is not known. */
+   readonly held = computed<ReadonlyMap<string, HeldPack> | null>(() => {
+     const v = this.holdings.view();

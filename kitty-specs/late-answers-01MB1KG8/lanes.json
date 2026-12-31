@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "mission_slug": "late-answers-01MB1KG8",
+  "mission_id": "01MB1KG8FJQEPBEETYQXVXVD4T",
+  "mission_branch": "claude/mission-late-answers",
+  "target_branch": "claude/mission-late-answers",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "docs/architecture.md",
+        "web-ui/src/app/features/charter/pages/activation.page.ts",
+        "web-ui/src/app/features/charter/pages/late-answers.spec.ts",
+        "web-ui/src/app/features/charter/pages/late-create.spec.ts",
+        "web-ui/src/app/features/charter/pages/new-activation.page.ts",
+        "web-ui/src/app/features/charter/state/activation.state.ts"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-29T19:28:23.519530+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "b3b097594ba1ce4205d40a598fc1d047f1468e12"
+}

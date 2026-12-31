@@ -1,20 +1,22 @@
-import { Component, effect, inject, input } from '@angular/core';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { Component, effect, inject, input, viewChild } from '@angular/core';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 
 import { AppBreadcrumb, StructuredValue, ToneBadge } from '../../../ui';
-import { ArtifactTable, CharterViewFrame, PresetList, toneOf } from '../organisms';
+import { ArtifactTable, CharterViewFrame, KindFilter, LaterPage, PresetList, toneOf } from '../organisms';
 import { PackState } from '../state';
 
 /** One pack: its record, artefacts by kind, presets and document. */
 @Component({
   selector: 'app-pack-page',
-  imports: [AppBreadcrumb, ArtifactTable, CharterViewFrame, PresetList, StructuredValue, ToneBadge, HlmButtonImports, HlmTabsImports],
+  imports: [AppBreadcrumb, ArtifactTable, CharterViewFrame, KindFilter, LaterPage, PresetList, StructuredValue, ToneBadge, HlmTabsImports],
   providers: [PackState],
   host: { class: 'flex flex-col gap-4' },
   template: `
     <app-breadcrumb [items]="[{ label: 'Offering', routerLink: ['/packs'] }, { label: packId() }]" />
 
+    @if (state.pack.view().status !== 'ready') {
+      <h1 class="sr-only">{{ packId() }}</h1>
+    }
     <app-charter-view-frame [view]="state.pack.view()" refusedContext="Charter refused to read this pack" (retry)="state.pack.reload()">
       @if (state.pack.view().data; as pack) {
         <header class="flex flex-col gap-2">
@@ -43,34 +45,26 @@ import { PackState } from '../state';
       </hlm-tabs-list>
 
       <div hlmTabsContent="artifacts" class="mt-4 flex flex-col gap-3">
-        <label class="flex items-center gap-2 text-sm">
-          <span>Kind</span>
-          <select
-            class="border-input bg-background rounded-md border px-2 py-1 text-sm"
-            [value]="state.kind()"
-            (change)="state.kind.set($any($event.target).value)"
-          >
-            <option value="">every kind</option>
-            @for (k of state.artifactKinds(); track k) {
-              <option [value]="k" [selected]="k === state.kind()">{{ k }}</option>
-            }
-          </select>
-        </label>
+        <app-kind-filter [view]="state.kinds.view()" [names]="state.artifactKinds()" [(kind)]="state.kind" (retry)="state.kinds.reload()" />
         <app-charter-view-frame
           [view]="state.artifacts.view()"
           [emptyMessage]="state.kind() ? 'This pack holds no ' + state.kind() + '.' : 'This pack holds no artefacts.'"
           refusedContext="Charter refused to list the artefacts"
-          (retry)="state.artifacts.reload()"
+          (retry)="state.artifacts.retry()"
         >
-          <app-artifact-table [packId]="packId()" [items]="state.artifacts.view().data ?? []" />
-          @if (state.artifacts.moreView(); as more) {
-            <app-charter-view-frame class="mt-2" [view]="more" (retry)="state.artifacts.loadMore()" />
+          @if (state.artifacts.view().data?.length) {
+            <app-artifact-table [packId]="packId()" [items]="state.artifacts.view().data ?? []" />
+          } @else {
+            <p class="text-muted-foreground text-sm">Charter has listed nothing so far, and has more.</p>
           }
-          @if (state.artifacts.hasMore()) {
-            <button hlmBtn variant="outline" size="sm" type="button" class="mt-2 self-start" (click)="state.artifacts.loadMore()">
-              Load more
-            </button>
-          }
+          <app-later-page
+            [view]="state.artifacts.moreView()"
+            [hasMore]="state.artifacts.hasMore()"
+            [startsOver]="state.artifacts.startsOver()"
+            notAdded="The pack may have changed meanwhile, so no more rows were added."
+            [firstNew]="firstNew"
+            (more)="state.artifacts.loadMore()"
+          />
         </app-charter-view-frame>
       </div>
 
@@ -101,6 +95,9 @@ export class PackPage {
   readonly packId = input.required<string>();
   protected readonly state = inject(PackState);
   protected tone = toneOf;
+
+  private readonly table = viewChild(ArtifactTable);
+  protected readonly firstNew = () => this.table()?.linkIn(this.state.artifacts.lastPageStart());
 
   constructor() {
     effect(() => this.state.select(this.packId()));
