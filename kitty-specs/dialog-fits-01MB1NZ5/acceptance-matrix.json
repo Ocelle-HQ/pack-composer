@@ -1,0 +1,59 @@
+{
+  "mission_slug": "dialog-fits-01MB1NZ5",
+  "mission_number": "",
+  "mission_type": "software-dev",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "In small windows with text at 200% the dialog stays in the window; wheel, touch and keys reach the question and both buttons.",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/e2e/confirm-dialog.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude::frontend-freddy",
+      "verified_at": "2026-12-29T20:44:31.953568+00:00",
+      "notes": "Red on the unfixed code and green with the change, in light and dark, in Chromium."
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Where the dialog must scroll it opens at the question, with the focus on it; Tab and Shift+Tab reach both buttons, each on screen.",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/e2e/confirm-dialog.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude::frontend-freddy",
+      "verified_at": "2026-12-29T20:44:35.335156+00:00",
+      "notes": "Red on the unfixed code and green with the change, in light and dark, in Chromium."
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "An id of 40 characters breaks inside the dialog at 320 px, at 100% and 200%.",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/e2e/confirm-dialog.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude::frontend-freddy",
+      "verified_at": "2026-12-29T20:44:39.065140+00:00",
+      "notes": "Red on the unfixed code and green with the change, in light and dark, in Chromium."
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Where the dialog fits it does not scroll, starts on Cancel and looks as before.",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/e2e/confirm-dialog.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude::frontend-freddy",
+      "verified_at": "2026-12-29T20:44:42.544521+00:00",
+      "notes": "Green before and after; pictures compared at four sizes in light and dark: only a trace at the two lower corners differs."
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Escape, the round of the focus, its return and the deletion are as before.",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/e2e/confirm-dialog.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude::frontend-freddy",
+      "verified_at": "2026-12-29T20:44:45.980623+00:00",
+      "notes": "Escape, return of the focus and deletion are green before and after; the round of the focus in small windows was red."
+    }
+  ],
+  "negative_invariants": []
+}

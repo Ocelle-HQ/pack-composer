@@ -1,0 +1,17 @@
+{
+  "rows": {
+    "#35": {
+      "evidence_ref": "WP01 and red-proof.md",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": "spec.md",
+      "title": "The page of a mission type shows an empty state, 'Required: no' and a broken pack link",
+      "verdict": "fixed",
+      "wp": "WP01"
+    }
+  },
+  "schema_version": 1
+}

@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "mission_slug": "delete-unreadable-01MB1H8S",
+  "mission_id": "01MB1H8SDXGE53Y568GT582WJ6",
+  "mission_branch": "claude/mission-delete-unreadable",
+  "target_branch": "claude/mission-delete-unreadable",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "README.md",
+        "docs/architecture.md",
+        "web-ui/src/app/features/charter/organisms/index.ts",
+        "web-ui/src/app/features/charter/organisms/listed-activation.ts",
+        "web-ui/src/app/features/charter/organisms/write-outcome.ts",
+        "web-ui/src/app/features/charter/pages/activation.page.ts",
+        "web-ui/src/app/features/charter/pages/delete-unreadable.spec.ts",
+        "web-ui/src/app/features/charter/state/activation-editor.ts",
+        "web-ui/src/app/features/charter/state/activation.state.ts",
+        "web-ui/src/app/ui/confirm-dialog.ts"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-29T18:38:12.475708+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "e7c7fe2fb40ce94da378a6b64bab67979c9ce714"
+}
