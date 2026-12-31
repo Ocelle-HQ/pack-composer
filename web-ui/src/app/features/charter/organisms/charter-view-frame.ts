@@ -1,21 +1,29 @@
-import { Component, input, output } from '@angular/core';
+import { Component, ElementRef, Injector, inject, input, output, viewChild, type OnChanges } from '@angular/core';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 
-import { EmptyState, ErrorState, LoadingIndicator } from '../../../ui';
+import { AnnouncedNote, EmptyState, ErrorState, LoadingIndicator } from '../../../ui';
 import type { CharterView } from '../state/charter-view';
+import { focusPart, handFocusOn } from './focus-part';
 import { ProblemView } from './problem-view';
 
 /**
  * The four states of a Charter-backed section that are not its content:
  * loading, empty, refused (Charter's problem, rendered) and unavailable
  * (Charter or the host could not answer, which is not the same as empty).
- * Projects its content only when ready.
+ * Projects its content only when ready. While the same thing is read again,
+ * it says so above whatever it shows. Focus on something that an answer takes
+ * away, such as the button that asks again, is not lost.
  */
 @Component({
   selector: 'app-charter-view-frame',
-  imports: [EmptyState, ErrorState, LoadingIndicator, ProblemView],
+  imports: [AnnouncedNote, EmptyState, ErrorState, HlmButtonImports, LoadingIndicator, ProblemView],
   host: { class: 'block' },
   template: `
     @let v = view();
+    <!-- Beside the states, not in one: every previous answer can be read again, and what shows it stays in place. -->
+    @if (v.refreshing) {
+      <app-announced-note class="mb-1" message="Reading Charter again…" />
+    }
     @switch (v.status) {
       @case ('loading') {
         <app-loading-indicator [label]="loadingLabel()" />
@@ -25,32 +33,43 @@ import { ProblemView } from './problem-view';
       }
       @case ('refused') {
         <app-problem-view [problem]="v.problem!" [context]="refusedContext()" />
+        <button #again hlmBtn size="sm" variant="outline" type="button" class="mt-2 aria-disabled:opacity-60" [attr.aria-disabled]="oneAtATime() && v.refreshing ? 'true' : null" (click)="retry.emit()">{{ readAgainLabel() }}</button>
       }
       @case ('unavailable') {
         <app-error-state
+          #again
           [message]="unavailableMessage(v)"
-          retryLabel="Try again"
+          [retryLabel]="retryLabel()"
+          [unavailable]="oneAtATime() && !!v.refreshing"
           (retry)="retry.emit()"
         />
-        @if (v.problem?.detail) {
-          <p class="text-muted-foreground mt-2 text-center text-xs">{{ v.problem?.detail }}</p>
+        @if (unavailableDetail(v); as detail) {
+          <p class="text-muted-foreground mt-2 text-center text-xs">{{ detail }}</p>
         }
       }
       @default {
-        @if (v.refreshing) {
-          <p class="text-muted-foreground mb-1 text-xs" role="status">Reading Charter again…</p>
-        }
         <ng-content />
       }
     }
   `,
 })
-export class CharterViewFrame {
+export class CharterViewFrame implements OnChanges {
   readonly view = input.required<CharterView<unknown>>();
+  /** What the button of a refused section says. */
+  readonly readAgainLabel = input('Read it again');
   readonly loadingLabel = input('Loading');
   readonly emptyMessage = input('Charter answered, and there is nothing here.');
   readonly refusedContext = input<string | null>(null);
+  readonly retryLabel = input('Try again');
+  /** Whether a press is ignored while the answer to the last one is on the way. Its button says so then. */
+  readonly oneAtATime = input(false);
   readonly retry = output<void>();
+
+  /** The problem's detail, else Charter's reason; nothing that the message already says. */
+  protected unavailableDetail(v: CharterView<unknown>): string | undefined {
+    const detail = v.problem?.detail ?? (v.source === 'charter' ? v.reason : undefined);
+    return detail === this.unavailableMessage(v) ? undefined : detail;
+  }
 
   protected unavailableMessage(v: CharterView<unknown>): string {
     switch (v.source) {
@@ -61,5 +80,24 @@ export class CharterViewFrame {
       default:
         return v.reason ?? 'The local host could not answer.';
     }
+  }
+
+  private readonly again = viewChild<string, ElementRef<HTMLElement>>('again', { read: ElementRef });
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
+
+  /**
+   * Looks where the focus is before the new view is drawn. Not an effect: by
+   * the time that runs, the page has removed what it shows only with an answer.
+   */
+  ngOnChanges(): void {
+    // The last phase: what stands in the section may know a better place, such as the first new row of a list.
+    handFocusOn(this.host, this.injector, 'read', (_, lost) => {
+      if (!lost) return;
+      const next = this.again()?.nativeElement;
+      if (next) (next.querySelector('button') ?? next).focus({ preventScroll: true });
+      else focusPart(this.host, 'Answer');
+    });
   }
 }

@@ -1,0 +1,59 @@
+{
+  "mission_slug": "mission-type-page-01MAZPH5",
+  "mission_number": "",
+  "mission_type": "software-dev",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Verify FR-001 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/effective-artifact.page.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T01:41:26.725809+00:00",
+      "notes": "Red proof: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Verify FR-002 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/effective-artifact.page.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T01:41:29.787294+00:00",
+      "notes": "Red proof: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Verify FR-003 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/effective-artifact.page.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T01:41:33.122173+00:00",
+      "notes": "Red proof: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Verify FR-004 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/effective-artifact.page.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T01:41:37.008191+00:00",
+      "notes": "Red proof: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Verify FR-005 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/effective-artifact.page.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T01:41:40.320975+00:00",
+      "notes": "Red proof: see red-proof.md"
+    }
+  ],
+  "negative_invariants": []
+}
