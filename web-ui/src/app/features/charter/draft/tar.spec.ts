@@ -82,12 +82,18 @@ describe('readTar', () => {
     expect(times).toBeLessThan(10 * files);
   });
 
-  it('reads folders in no time, however many slashes one path has inside it', () => {
-    // One header gives all of them the same path. A search from each slash for the end of the path would take minutes.
-    const path = `path=a${'/'.repeat(4000)}b\n`;
-    const folders = Array.from({ length: 5000 }, () => ({ name: 'x', type: '5' }));
-    expect(refusals({ name: 'x', type: 'g', text: `${path.length + 5} ${path}` }, ...folders)).toHaveLength(5000);
-  }, 30_000);
+  it('gives no path to a pattern that would look for its end from every slash', () => {
+    // One header gives all entries the same path, so a small archive could take minutes where the engine does not notice.
+    const path = `a${'/'.repeat(4000)}b`;
+    const record = `path=${path}\n`;
+    const replaced = vi.spyOn(RegExp.prototype, Symbol.replace);
+    const found = refusals({ name: 'x', type: 'g', text: `${record.length + 5} ${record}` }, { name: 'x', type: '5' });
+    const texts = replaced.mock.calls.map(([text]) => text);
+    vi.restoreAllMocks();
+    expect(found.map((p) => p.entry)).toEqual([path]);
+    expect(texts.length).toBeGreaterThan(0);
+    expect(texts).not.toContain(path);
+  });
 
   it('keeps of an extra header only what it uses, because it is copied for each entry', () => {
     const records = Array.from({ length: 1000 }, (_, i) => `11 k${1000 + i}=a\n`).join('');

@@ -94,8 +94,7 @@ function readEntries(tar: Uint8Array): TarContents {
 
     const isFolder = type === '5' || ((type === '0' || type === '\0') && name.endsWith('/'));
     const isFile = !isFolder && (type === '0' || type === '\0');
-    const inPack = name.replace(/^(\.\/+)+/, '');
-    const path = isFolder ? withoutEndSlashes(inPack) : inPack;
+    const path = trimmed(name, isFolder);
     if (isFolder && (path === '' || path === '.')) continue;
 
     const reason =
@@ -128,11 +127,12 @@ function readEntries(tar: Uint8Array): TarContents {
   return problems.length ? { ok: false, problems } : { ok: true, files, emptyFolders: emptyOnes(files, folders) };
 }
 
-/** Not by a pattern: some browsers look for the end anew from every slash, for minutes when many paths have many. */
-function withoutEndSlashes(path: string): string {
-  let end = path.length;
-  while (path[end - 1] === '/') end--;
-  return path.slice(0, end);
+/** Without "./" before it, and a folder without slashes behind it. By hand, because a pattern for the end can start anew from every slash. */
+function trimmed(name: string, isFolder: boolean): string {
+  let [from, to] = [0, name.length];
+  while (name.startsWith('./', from)) for (from += 2; name[from] === '/'; ) from++;
+  if (isFolder) while (to > from && name[to - 1] === '/') to--;
+  return name.slice(from, to);
 }
 
 /** Folders, and files in folders, where the archive has a file. Case does not tell two paths apart: on many disks it cannot. */

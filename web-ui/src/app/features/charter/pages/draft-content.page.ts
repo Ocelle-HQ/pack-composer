@@ -17,6 +17,7 @@ import { DISCARD, DraftState } from '../state/draft.state';
         [draft]="draft"
         [changed]="state.changed()"
         [unsaved]="state.unsaved()"
+        [doubt]="state.doubt()"
         [busy]="state.busy() !== null"
         [news]="state.news()"
         [notSaved]="state.notSaved()"
