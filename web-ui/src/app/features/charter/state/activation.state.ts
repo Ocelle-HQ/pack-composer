@@ -63,6 +63,9 @@ export class ActivationState {
   /** The offering, to choose the activation's packs from. */
   readonly offering = charterResource({ params: () => true, load: () => this.port.offering() });
 
+  /** Whether the list has started over since the rest was read. The rest may be older then, whatever a comparison shows. */
+  private readonly listStartedOver = signal(false);
+
   readonly effective = pagedList<{ id: string; kind: string; state: string }, EffectiveArtifact, EffectiveArtifactPage>({
     params: () => {
       const id = this.activationId();
@@ -75,7 +78,7 @@ export class ActivationState {
         pageCursor: cursor,
         pageSize: size,
       }),
-    startedOver: () => this.reloadAround(),
+    startedOver: () => this.listStartedOver.set(true),
   });
 
   readonly activatableKinds = computed(() =>
@@ -168,6 +171,7 @@ export class ActivationState {
     if (this.busy() !== null || [summary, activation, this.effective.view()].some(isReading)) return 'reading';
     const page = this.effective.firstPage()?.data;
     if (!page) return 'unknown';
+    if (this.listStartedOver()) return 'differ';
     if (summary.data && (summary.data.revision !== page.revision || summary.data.governanceFingerprint !== page.governanceFingerprint)) return 'differ';
     if (activation.data && activation.data.revision !== page.revision) return 'differ';
     return summary.data && activation.data ? 'same' : 'unknown';
@@ -237,6 +241,7 @@ export class ActivationState {
     if (activationId !== this.activationId()) {
       this.tell(this.untold.get(activationId) ?? null);
       this.untold.delete(activationId);
+      this.listStartedOver.set(false);
     }
     this.activationId.set(activationId);
   }
@@ -326,12 +331,7 @@ export class ActivationState {
 
   /** Reads again what a write to the activation may have changed. */
   private reloadActivation(): void {
-    this.reloadAround();
-    this.effective.reload();
-  }
-
-  /** Reads again all of that but the list of what is in force. */
-  private reloadAround(): void {
+    this.listStartedOver.set(false);
     this.activation.reload();
     this.list.reload();
     this.packs.reload();
@@ -340,6 +340,7 @@ export class ActivationState {
     this.summary.reload();
     this.presets.reload();
     if (!this.kinds.view().data) this.kinds.reload();
+    this.effective.reload();
   }
 }
 

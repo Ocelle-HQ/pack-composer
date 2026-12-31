@@ -1,4 +1,4 @@
-import { Component, ElementRef, Injector, afterNextRender, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
+import { Component, ElementRef, Injector, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
@@ -18,6 +18,7 @@ import {
   TensionsReportView,
   UnreadActivation,
   WriteOutcomeView,
+  handFocusOn,
 } from '../organisms';
 import { ActivationState, type ActivationIntent, type ActivationOutcome, type ListedTarget } from '../state';
 
@@ -158,7 +159,7 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
           [view]="state.effective.view()"
           emptyMessage="Charter lists no artefact for this choice."
           refusedContext="Charter refused to read the effective set"
-          (retry)="state.effective.retry()"
+          (retry)="state.effective.reload()"
         >
           @if (state.effective.view().data?.length) {
             <app-effective-table
@@ -324,16 +325,12 @@ export class ActivationPage {
 
   /** A button of the notice goes with it. Its focus goes to the chosen tab, the first control below. */
   protected closeNotice(): void {
-    const { activeElement, body } = this.host.ownerDocument;
-    const hadFocus = !!activeElement?.closest('app-write-outcome');
+    const notice = this.host.querySelector<HTMLElement>('app-write-outcome');
+    if (notice) {
+      handFocusOn(notice, this.injector, 'read', (_, lost) => {
+        if (lost) this.host.querySelector<HTMLElement>('[role=tab][aria-selected=true]')?.focus({ preventScroll: true });
+      });
+    }
     this.state.outcome.set(null);
-    if (!hadFocus) return;
-    afterNextRender(
-      () => {
-        if (this.host.ownerDocument.activeElement !== body) return;
-        this.host.querySelector<HTMLElement>('[role=tab][aria-selected=true]')?.focus({ preventScroll: true });
-      },
-      { injector: this.injector },
-    );
   }
 }

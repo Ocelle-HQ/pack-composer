@@ -16,9 +16,7 @@ export interface PagedList<T, R = unknown> {
   loadMore(): void;
   /** The index of the first item that the latest press of the button below the list brought; null when it brought none since the list was read. */
   lastPageStart(): number | null;
-  /** Asks once more for a list that could not be read, and goes on with a new start that failed. */
-  retry(): void;
-  /** Reads the list again, and forgets such a new start: for an owner that reads the rest again itself. */
+  /** Reads the list again, or asks once more for one that could not be read. */
   reload(): void;
 }
 
@@ -57,7 +55,7 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
   /** Reads a page: the first without a cursor, in the size Charter chooses without a size. */
   load: (params: P, cursor?: string, size?: number) => Promise<Result<R>>;
   emptyWhenNone?: boolean;
-  /** Called when rows are in after the list had to start over: what else was read before may be old, too. */
+  /** Called when the list has to start over: what else was read before may be older than it from then on. */
   startedOver?: () => void;
   /**
    * Called with the first page of each reading that has more to come. Gives the
@@ -84,8 +82,6 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
   let pages = 1;
   /** How many rows Charter gives in a page when it is asked for no size. */
   let pageSize = 0;
-  /** Whether the list starts over, and no row of that is in yet. `retry()` goes on with it; any other reading ends it. */
-  let startingOver = false;
   /** The check of the latest reading, if it has one. */
   let belongs: ((later: Ok<R>) => Promise<Result<boolean>>) | undefined;
 
@@ -139,10 +135,6 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
     }
     if (items.length > shownBefore) lastPageStart = shownBefore;
     cursor.set(next);
-    if (startingOver && (result.kind === 'ok' || asked > 1)) {
-      startingOver = false;
-      options.startedOver?.();
-    }
   };
 
   /** Reads the list from its first page on. `forTheRest`: the button below the rows asked, so what stands there stays. */
@@ -153,7 +145,6 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
     if (!again) {
       wanted = 0;
       pages = 1;
-      startingOver = false;
       firstPage.set(null);
     }
     // Reading the same list again keeps the rows shown, marked as refreshing;
@@ -191,7 +182,7 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
           wanted = enough;
           pages++;
         }
-        startingOver = true;
+        options.startedOver?.();
         return start(current, true, true);
       }
       const gen = generation;
@@ -215,10 +206,6 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
       });
     },
     lastPageStart: () => lastPageStart,
-    retry: () => reloadToken.update((n) => n + 1),
-    reload: () => {
-      startingOver = false;
-      reloadToken.update((n) => n + 1);
-    },
+    reload: () => reloadToken.update((n) => n + 1),
   };
 }

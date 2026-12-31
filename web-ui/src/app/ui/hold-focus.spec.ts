@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, viewChild } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 
 import { HoldFocus } from './hold-focus';
@@ -12,6 +12,7 @@ import { HoldFocus } from './hold-focus';
   `,
 })
 class Host {
+  readonly button = viewChild.required(HoldFocus);
   readonly unavailable = signal(false);
   presses = 0;
 }
@@ -62,6 +63,22 @@ describe('A button that holds the focus', () => {
   it('is disabled as soon as the focus goes elsewhere', async () => {
     await focus('save');
     await become(true);
+    await focus('other');
+    expect(says()).toEqual(OFF);
+  });
+
+  it('can be given the focus while it is unavailable, and is left as it was when it does not take it', async () => {
+    await become(true);
+    const taking = vi.spyOn(save(), 'focus').mockImplementation(() => undefined);
+    fixture.componentInstance.button().hold();
+    expect(says()).toEqual(OFF);
+    await fixture.whenStable();
+    expect(says()).toEqual(OFF);
+    taking.mockRestore();
+    fixture.componentInstance.button().hold();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(save());
+    expect(says()).toEqual(HELD);
     await focus('other');
     expect(says()).toEqual(OFF);
   });
