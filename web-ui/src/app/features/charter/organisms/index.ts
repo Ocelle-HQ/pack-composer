@@ -4,6 +4,7 @@ export * from './artifact-table';
 export * from './changed-note';
 export * from './charter-view-frame';
 export * from './effective-table';
+export * from './focus-part';
 export * from './governance-reports';
 export * from './later-page';
 export * from './mission-type-definition';

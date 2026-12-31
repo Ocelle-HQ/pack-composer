@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, viewChild } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 
 import { HoldFocus } from './hold-focus';
@@ -12,6 +12,7 @@ import { HoldFocus } from './hold-focus';
   `,
 })
 class Host {
+  readonly button = viewChild.required(HoldFocus);
   readonly unavailable = signal(false);
   presses = 0;
 }
@@ -64,6 +65,34 @@ describe('A button that holds the focus', () => {
     await become(true);
     await focus('other');
     expect(says()).toEqual(OFF);
+  });
+
+  it('can be given the focus while it is unavailable, and is left as it was when it does not take it', async () => {
+    await become(true);
+    const taking = vi.spyOn(save(), 'focus').mockImplementation(() => undefined);
+    fixture.componentInstance.button().hold();
+    expect(says()).toEqual(OFF);
+    await fixture.whenStable();
+    expect(says()).toEqual(OFF);
+    taking.mockRestore();
+    fixture.componentInstance.button().hold();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(save());
+    expect(says()).toEqual(HELD);
+    await focus('other');
+    expect(says()).toEqual(OFF);
+  });
+
+  it('can be given the focus while another window has it', async () => {
+    await become(true);
+    // The button becomes the active element of its document, and is not told until its window has the focus.
+    const untold = (event: Event) => event.stopImmediatePropagation();
+    document.addEventListener('focus', untold, true);
+    fixture.componentInstance.button().hold();
+    document.removeEventListener('focus', untold, true);
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(save());
+    expect(says()).toEqual(HELD);
   });
 
   it('waits for the focus that a dialog gives back', async () => {

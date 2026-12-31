@@ -31,20 +31,21 @@ import type { Problem } from '../data-access/charter.models';
       @if (p.violations?.length) {
         <div>
           <h3 class="mb-1 text-xs font-medium uppercase tracking-wide">Violations</h3>
-          <table class="w-full text-left text-xs">
-            <thead>
-              <tr class="text-muted-foreground">
-                <th scope="col" class="py-1 pr-3 font-medium">Pointer</th>
-                <th scope="col" class="py-1 pr-3 font-medium">Code</th>
-                <th scope="col" class="py-1 font-medium">Detail</th>
+          <!-- The roles say what the elements are, because a browser may forget it once they are drawn as blocks. -->
+          <table role="table" class="w-full text-left text-xs">
+            <thead role="rowgroup">
+              <tr role="row" class="text-muted-foreground">
+                <th role="columnheader" scope="col" class="py-1 pr-3 font-medium">Pointer</th>
+                <th role="columnheader" scope="col" class="py-1 pr-3 font-medium">Code</th>
+                <th role="columnheader" scope="col" class="py-1 font-medium">Detail</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               @for (v of p.violations; track $index) {
-                <tr class="border-border border-t align-top">
-                  <td class="py-1 pr-3 font-mono">{{ v.pointer || '(whole body)' }}</td>
-                  <td class="py-1 pr-3 font-mono">{{ v.code }}</td>
-                  <td class="py-1">{{ v.detail }}</td>
+                <tr role="row" class="border-border border-t align-top">
+                  <td role="cell" class="py-1 pr-3 font-mono">{{ v.pointer || '(whole body)' }}</td>
+                  <td role="cell" class="py-1 pr-3 font-mono">{{ v.code }}</td>
+                  <td role="cell" class="py-1">{{ v.detail }}</td>
                 </tr>
               }
             </tbody>
@@ -78,6 +79,7 @@ import type { Problem } from '../data-access/charter.models';
   `,
   // Three columns of long codes need room. On a narrower page each violation is a block: pointer, code and detail
   // below each other, each under its name. Screen readers take the names from the header row, which is out of sight.
+  // The width is that of the nearest container, which is the page: the shell declares it. Without one, nothing changes.
   styles: `
     table {
       overflow-wrap: break-word;
