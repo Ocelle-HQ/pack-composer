@@ -33,15 +33,18 @@ What it does today:
   the page asks you to read again; it never retries or overwrites. What each write changed is shown as Charter
   reports it, and the effective set is read again. Whether a write is allowed (the token's `activation:modify` or
   `activation:compose` scope, locks, requirements) is Charter's decision, and its refusal is shown.
-- **Register packs**: from Open Packs' published registration index (listed in its order, beside what Charter
-  already holds), or a pack of your own from an uploaded archive, a git repository, an https archive or a directory
-  under Charter's configured root. Preview with a dry run, then register; the page follows Charter's asynchronous
-  status to its end and shows Charter's result (outcome, version, notices, diagnostics) or its refusal (violations by
-  pointer). A pack Charter already holds is replaced only at the revision the page shows (`If-Match`); any other
-  registration is sent with `If-None-Match: *`, so it never replaces a pack unseen. Only the registration in hand is shown: Charter keeps any history. Registering a pack adopts it nowhere;
-  an activation does. Removing packs and authoring pack files are not offered.
+- **Register packs**: from Open Packs' published registration index (listed in its order, beside what Charter already
+  holds), or a pack of your own from an uploaded archive, a git repository, an https archive or a directory under
+  Charter's configured root. Preview with a dry run, then register; the page follows Charter's asynchronous status to
+  its end and shows Charter's result (outcome, version, notices, diagnostics) or its refusal (violations by pointer).
+  A row says when another pack holds the id, or when the pack is held under another id. Where Charter holds the row's
+  own id and refuses its closure, the row says why. A pack Charter already holds is replaced only at the revision the
+  page shows (`If-Match`); any other registration is sent with `If-None-Match: *`, so it never replaces a pack
+  unseen. Only the registration in hand is shown: Charter keeps any history. Registering a pack adopts it nowhere; an
+  activation does. Removing packs and authoring pack files are not offered.
 - **Understand refusals and unavailability**: every refusal is Charter's problem, rendered as it came (code, detail,
-  violations by pointer, packs named). A Charter that cannot be reached is shown as unavailable, never as empty.
+  violations by pointer, packs named), with how long Charter asks to wait when it says so on a refused write. A Charter
+  that cannot be reached is shown as unavailable, never as empty.
 
 ## Prerequisites
 
