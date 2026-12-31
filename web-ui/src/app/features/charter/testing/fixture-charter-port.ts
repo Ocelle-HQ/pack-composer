@@ -14,6 +14,7 @@ import type {
   ApiRoot,
   ArtifactEnvelope,
   ArtifactPage,
+  EffectiveArtifact,
   EffectiveArtifactDetail,
   EffectiveArtifactPage,
   KindTaxonomy,
@@ -58,7 +59,7 @@ export const FIXTURES = {
     revision: 'sha256:aaa',
     config: { schemaVersion: 2, packs: [{ packId: 'foundation' }], selected: { directive: ['DIRECTIVE_001'] } },
   } as Activation,
-  /** A mission type under an activation: Charter answers it as a pack's artefact, without state, reason or required. */
+  /** The body of a mission type under an activation: Charter answers it as a pack's artefact. */
   effectiveMissionType: {
     kind: 'mission_type',
     id: 'software-dev',
@@ -120,6 +121,11 @@ const EFFECTIVE_WITH_UNREADABLE: EffectiveArtifactPage = {
     ...FIXTURES.effective.items,
     { kind: 'anti_pattern', artifactId: 'anemic-domain-model', packId: 'architecture', state: 'inactive', reason: 'not_selected', required: false, policy: 'open' },
   ],
+};
+
+/** How the mission type stands under the activation. Its body is a read of its own. */
+const MISSION_TYPE_STANDING: EffectiveArtifact = {
+  kind: 'mission_type', artifactId: FIXTURES.effectiveMissionType.id, packId: 'foundation', state: 'active', reason: 'selected', required: false, policy: 'open',
 };
 
 type Answers = { [K in keyof CharterPort]?: CharterPort[K] extends (...args: never[]) => Promise<infer R> ? R : never };
@@ -205,10 +211,7 @@ export class FixtureCharterPort extends CharterPort {
     return this.answer<EffectiveArtifactPage>('effectiveArtifacts', [activationId, query], ok(EFFECTIVE_WITH_UNREADABLE));
   }
   override effectiveArtifact(activationId: string, kind: string, artifactId: string) {
-    if (kind === 'mission_type') {
-      return this.answer<EffectiveArtifactDetail>('effectiveArtifact', [activationId, kind, artifactId], this.effectiveMissionType(artifactId));
-    }
-    const item = FIXTURES.effective.items.find((i) => i.kind === kind && i.artifactId === artifactId);
+    const item = [...FIXTURES.effective.items, MISSION_TYPE_STANDING].find((i) => i.kind === kind && i.artifactId === artifactId);
     return this.answer<EffectiveArtifactDetail>(
       'effectiveArtifact',
       [activationId, kind, artifactId],
