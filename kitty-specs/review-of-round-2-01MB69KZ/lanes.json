@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "mission_slug": "review-of-round-2-01MB69KZ",
+  "mission_id": "01MB69KZJ2RWF8R7XSWXCBE02D",
+  "mission_branch": "claude/mission-round-2",
+  "target_branch": "claude/mission-round-2",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "docs/architecture.md",
+        "web-ui/e2e/**",
+        "web-ui/src/app/features/charter/**",
+        "web-ui/src/app/ui/**"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-31T14:58:07.593581+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "c855c1ea300d663cad442f124d7b734813a1d49e"
+}
