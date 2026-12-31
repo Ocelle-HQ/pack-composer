@@ -1,0 +1,29 @@
+{
+  "rows": {
+    "#25": {
+      "evidence_ref": "35d6ab1; markdown-classes.spec.ts",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Pack Markdown can restyle the page through class",
+      "verdict": "fixed",
+      "wp": "WP01"
+    },
+    "#26": {
+      "evidence_ref": "c77a046; markdown-tasks-images.spec.ts",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Pack Markdown loses task-list state and image descriptions",
+      "verdict": "fixed",
+      "wp": "WP02"
+    }
+  },
+  "schema_version": 1
+}

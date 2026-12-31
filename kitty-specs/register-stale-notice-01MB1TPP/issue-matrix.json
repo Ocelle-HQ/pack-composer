@@ -1,0 +1,17 @@
+{
+  "rows": {
+    "#81": {
+      "evidence_ref": "43a261a (WP01): 14 tests red on the unfixed code, 10 of them also with only the first sentence changed; web 187/187, host 20/20; seen in Chromium with two windows.",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": "spec.md",
+      "title": "Register keeps saying that the page is old after it was read again",
+      "verdict": "fixed",
+      "wp": "WP01"
+    }
+  },
+  "schema_version": 1
+}

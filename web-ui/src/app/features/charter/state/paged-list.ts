@@ -44,6 +44,8 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
   const reloadToken = signal(0);
   let generation = 0;
   let current: P | undefined;
+  /** Whether the list is empty: no item in any page so far, and no next page by the last answer. */
+  const isEmpty = (items: T[], last: R) => (options.emptyWhenNone ?? true) && items.length === 0 && !pagingOf(last)?.hasNextPage;
   let lastPageStart: number | null = null;
 
   const start = (params: P | undefined, again: boolean) => {
@@ -58,7 +60,7 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
     if (params === undefined) return;
     void options.load(params).then((result) => {
       if (gen !== generation) return;
-      const view = viewOf(result, (r) => (options.emptyWhenNone ?? true) && r.items.length === 0);
+      const view = viewOf(result, (r) => isEmpty(r.items, r));
       first.set({ ...view, data: view.data?.items, refreshing: false } as CharterView<T[]>);
       if (result.kind === 'ok') cursor.set(nextCursor(result.data));
     });
@@ -92,7 +94,10 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
         }
         lastPageStart = untracked(first).data?.length ?? 0;
         more.set(null);
-        first.update((v) => ({ ...v, data: [...(v.data ?? []), ...result.data.items] }));
+        first.update((v) => {
+          const data = [...(v.data ?? []), ...result.data.items];
+          return { ...v, status: isEmpty(data, result.data) ? 'empty' : 'ready', data };
+        });
         cursor.set(nextCursor(result.data));
       });
     },

@@ -61,6 +61,13 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "fixture": {
+              "browser": "src/main.fixture.ts",
+              "outputPath": "dist/fixture",
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
             }
           },
           "defaultConfiguration": "production"
@@ -73,6 +80,9 @@
             },
             "development": {
               "buildTarget": "web-ui:build:development"
+            },
+            "fixture": {
+              "buildTarget": "web-ui:build:fixture"
             }
           },
           "defaultConfiguration": "development",
