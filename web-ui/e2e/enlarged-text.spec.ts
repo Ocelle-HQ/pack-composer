@@ -56,6 +56,21 @@ async function tooWide(page: Page, where: string): Promise<string[]> {
   return found;
 }
 
+/** The controls that end outside the page's margin at 320 px, unless they are in a part that scrolls. */
+async function pastMargin(page: Page): Promise<string[]> {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const found = await page.locator('main').evaluate((main) => {
+    const margin = main.getBoundingClientRect().right - parseFloat(getComputedStyle(main).paddingRight);
+    const scrolls = (e: Element | null): boolean =>
+      e !== null && e !== main && (['auto', 'scroll'].includes(getComputedStyle(e).overflowX) || scrolls(e.parentElement));
+    return [...main.querySelectorAll('a, button, select')]
+      .filter((e) => e.getBoundingClientRect().right > margin + 0.5 && !scrolls(e))
+      .map((e) => `${(e.textContent ?? '').trim()} ends at ${e.getBoundingClientRect().right}, the margin is at ${margin}`);
+  });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  return found;
+}
+
 /** Words broken onto another line: names and codes may break, controls and sentences may not. */
 const brokenWords = (page: Page, where = 'main button') =>
   page.evaluate((selector) => {
@@ -90,7 +105,7 @@ for (const [font, url] of PAGES.flatMap((url) => [['', url], [' in a wide font',
         await expect(page.getByRole('tabpanel')).toBeVisible();
       }
       await openDetails(page);
-      found.push(...(await tooWide(page, name)));
+      found.push(...(await tooWide(page, name)), ...(await pastMargin(page)));
     }
     expect(found).toEqual([]);
   });
