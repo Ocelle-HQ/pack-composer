@@ -43,6 +43,7 @@ export const FIXTURES = {
       { packId: 'foundation', descriptorPackId: 'D-F', name: 'foundation', version: '4.0.0', level: 'built-in', dependsOn: [], registrationState: 'registered' },
       { packId: 'python', descriptorPackId: 'D-P', name: 'python', version: '3.1.0', level: 'org', dependsOn: [{ descriptorPackId: 'D-F', range: '>=4.0,<5' }], registrationState: 'modified' },
     ],
+    completeness: 'complete',
     refusedClosures: [],
   } as Offering,
   kinds: {
@@ -64,12 +65,14 @@ export const FIXTURES = {
     kind: 'mission_type',
     id: 'software-dev',
     packId: 'foundation',
+    completeness: 'complete',
     missionType: { id: 'software-dev', title: 'Software Development', steps: [{ id: 'specify', title: 'Specify' }, { id: 'plan', title: 'Plan' }] },
   } as ArtifactEnvelope,
   effective: {
     activationId: 'my-project',
     revision: 'sha256:aaa',
     governanceFingerprint: 'sha256:fff',
+    completeness: 'complete',
     summary: { active: 1, inactive: 1 },
     pageInfo: { hasNextPage: true, nextPageCursor: 'c1', pageSize: 2 },
     items: [
@@ -127,6 +130,9 @@ const EFFECTIVE_WITH_UNREADABLE: EffectiveArtifactPage = {
 const MISSION_TYPE_STANDING: EffectiveArtifact = {
   kind: 'mission_type', artifactId: FIXTURES.effectiveMissionType.id, packId: 'foundation', state: 'active', reason: 'selected', required: false, policy: 'open',
 };
+
+/** The member an envelope holds its body in, as Charter names it: `agent_profile` in `agentProfile`. */
+const memberOf = (kind: string) => kind.replace(/_(\w)/g, (_, c: string) => c.toUpperCase());
 
 type Answers = { [K in keyof CharterPort]?: CharterPort[K] extends (...args: never[]) => Promise<infer R> ? R : never };
 
@@ -192,8 +198,8 @@ export class FixtureCharterPort extends CharterPort {
     const body =
       kind === 'mission_type'
         ? { missionType: FIXTURES.missionType }
-        : { directive: { title: 'Architectural Integrity', intent: 'Keep boundaries.' } };
-    return this.answer<ArtifactEnvelope>('packArtifact', [packId, kind, artifactId], ok({ kind, id: artifactId, packId, ...body }));
+        : { [memberOf(kind)]: { title: 'Architectural Integrity', intent: 'Keep boundaries.' } };
+    return this.answer<ArtifactEnvelope>('packArtifact', [packId, kind, artifactId], ok({ kind, id: artifactId, packId, completeness: 'complete', ...body }));
   }
   override artifactReferences(packId: string, kind: string, artifactId: string) {
     return this.answer<ReferenceList>('artifactReferences', [packId, kind, artifactId], ok(FIXTURES.references));
@@ -224,7 +230,7 @@ export class FixtureCharterPort extends CharterPort {
     if (kind === 'mission_type') {
       return this.answer<ArtifactEnvelope>('effectiveBody', [activationId, kind, artifactId], this.effectiveMissionType(artifactId));
     }
-    return this.answer<ArtifactEnvelope>('effectiveBody', [activationId, kind, artifactId], ok({ kind, id: artifactId, packId: 'foundation' }));
+    return this.answer<ArtifactEnvelope>('effectiveBody', [activationId, kind, artifactId], ok({ kind, id: artifactId, packId: 'foundation', ...(kind === 'agent_profile' && { completeness: 'complete' }), [memberOf(kind)]: { name: artifactId } }));
   }
   override tensions(activationId: string) {
     return this.answer<TensionsReport>('tensions', [activationId], ok({ ...FIXTURES.tensions, activationId }));
