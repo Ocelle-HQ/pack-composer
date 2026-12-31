@@ -1,6 +1,6 @@
 import { computed, effect, signal, untracked, type Signal } from '@angular/core';
 
-import type { PageInfo } from '../data-access/charter.models';
+import { MAX_PAGE_SIZE, type PageInfo } from '../data-access/charter.models';
 import type { Result } from '../data-access/result';
 import { viewOf, type CharterView } from './charter-view';
 
@@ -10,16 +10,23 @@ export interface PagedList<T> {
   readonly moreView: Signal<CharterView<unknown> | null>;
   readonly hasMore: Signal<boolean>;
   loadMore(): void;
+  /** The index of the first item that the latest press of the button below the list brought; null when it brought none since the list was read. */
+  lastPageStart(): number | null;
   reload(): void;
 }
 
-/**
- * A list Charter answers page by page, as a signal. Pages are fetched by the
- * cursor Charter gives; the list restarts whenever `params` changes.
- */
 /** The paging of a page, under the member name the operation uses (page or pageInfo). */
 function pagingOf(page: { page?: PageInfo; pageInfo?: PageInfo }): PageInfo | undefined {
   return page.page ?? page.pageInfo;
+}
+
+function reading(view: CharterView<unknown> | null): boolean {
+  return view?.status === 'loading' || !!view?.refreshing;
+}
+
+/** Charter answers a cursor of another state of the list with a `400` without a code. */
+function isCursorRefused(view: CharterView<unknown> | null): boolean {
+  return view?.status === 'refused' && view.problem?.status === 400 && !view.problem.code;
 }
 
 function nextCursor(page: { page?: PageInfo; pageInfo?: PageInfo }): string | null {
@@ -27,9 +34,15 @@ function nextCursor(page: { page?: PageInfo; pageInfo?: PageInfo }): string | nu
   return paging?.hasNextPage ? paging.nextPageCursor : null;
 }
 
+/**
+ * A list Charter answers page by page, as a signal. Pages are fetched by the
+ * cursor Charter gives; the list restarts whenever `params` changes. Reading
+ * the same list again brings as many rows as were shown.
+ */
 export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInfo?: PageInfo }>(options: {
   params: () => P | undefined;
-  load: (params: P, cursor?: string) => Promise<Result<R>>;
+  /** Reads a page: the first without a cursor, in the size Charter chooses without a size. */
+  load: (params: P, cursor?: string, size?: number) => Promise<Result<R>>;
   emptyWhenNone?: boolean;
 }): PagedList<T> {
   const first = signal<CharterView<T[]>>({ status: 'loading' });
@@ -38,22 +51,69 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
   const reloadToken = signal(0);
   let generation = 0;
   let current: P | undefined;
+  /** Whether the list is empty: no item in any page so far, and no next page by the last answer. */
+  const isEmpty = (items: T[], last: R) => (options.emptyWhenNone ?? true) && items.length === 0 && !pagingOf(last)?.hasNextPage;
+  let lastPageStart: number | null = null;
+  /** The most rows shown for these params after "Load more", and how many pages were asked for to see them. */
+  let wanted = 0;
+  let pages = 1;
+  /** Whether the list was read again only in part. */
+  let inPart = false;
 
-  const start = (params: P | undefined, again: boolean) => {
+  /**
+   * Reads as many rows as were shown, from the first page on: a cursor from
+   * before a change is refused after it. The new rows are shown once all are in,
+   * so old and new never mix. It takes no more requests than there were before.
+   * Rows after the first `shownBefore` count as a later page.
+   */
+  const read = async (params: P, gen: number, shownBefore: number) => {
+    const items: T[] = [];
+    let next: string | null = null;
+    let asked = 0;
+    let result: Result<R>;
+    do {
+      const missing = wanted - items.length;
+      const size = missing > 0 ? Math.min(missing, MAX_PAGE_SIZE) : undefined;
+      result = await options.load(params, next ?? undefined, size);
+      if (gen !== generation) return;
+      asked++;
+      if (result.kind === 'ok') {
+        items.push(...result.data.items);
+        next = nextCursor(result.data);
+      }
+    } while (result.kind === 'ok' && next !== null && items.length < wanted && asked < pages);
+
+    if (result.kind !== 'ok' && asked > 1) {
+      // What could be read is shown, and `next` still names the page that could not.
+      first.set({ status: 'ready', data: items });
+      more.set(viewOf(result));
+      inPart = true;
+    } else {
+      const view = viewOf(result, (r) => isEmpty(items, r));
+      first.set({ ...view, data: view.data && items, refreshing: false } as CharterView<T[]>);
+      more.set(null);
+    }
+    if (items.length > shownBefore) lastPageStart = shownBefore;
+    cursor.set(next);
+  };
+
+  /** Reads the list from its first page on. `forTheRest`: the button below the rows asked, so what stands there stays. */
+  const start = (params: P | undefined, again: boolean, forTheRest = false) => {
     const gen = ++generation;
     current = params;
+    lastPageStart = null;
+    inPart = false;
+    if (!again) {
+      wanted = 0;
+      pages = 1;
+    }
     // Reading the same list again keeps the rows shown, marked as refreshing;
     // a read for other params starts empty, so two choices never mix.
     first.update((v) => (again && v.status !== 'loading' ? { ...v, refreshing: true } : { status: 'loading' }));
-    more.set(null);
+    more.update((v) => (forTheRest && v ? { ...v, refreshing: true } : null));
     cursor.set(null);
     if (params === undefined) return;
-    void options.load(params).then((result) => {
-      if (gen !== generation) return;
-      const view = viewOf(result, (r) => (options.emptyWhenNone ?? true) && r.items.length === 0);
-      first.set({ ...view, data: view.data?.items, refreshing: false } as CharterView<T[]>);
-      if (result.kind === 'ok') cursor.set(nextCursor(result.data));
-    });
+    void read(params, gen, (forTheRest && untracked(first).data?.length) || Infinity);
   };
 
   let lastKey: string | undefined;
@@ -69,23 +129,33 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
   return {
     view: first.asReadonly(),
     moreView: more.asReadonly(),
-    hasMore: computed(() => cursor() !== null && first().status === 'ready' && more()?.status !== 'loading'),
+    hasMore: computed(() => cursor() !== null && first().status === 'ready' && !reading(more())),
     loadMore: () => {
       const c = cursor();
-      if (c === null || current === undefined || more()?.status === 'loading') return;
+      if (c === null || current === undefined || reading(more())) return;
+      // Once somebody else changed the activation, the cursor is refused for good: then only the first page leads on.
+      if (inPart && isCursorRefused(more())) return start(current, true, true);
       const gen = generation;
-      more.set({ status: 'loading' });
+      // After a failure the reason stays, marked as refreshing, until the answer is in.
+      more.update((v) => (v ? { ...v, refreshing: true } : { status: 'loading' }));
       void options.load(current, c).then((result) => {
         if (gen !== generation) return;
         if (result.kind !== 'ok') {
           more.set(viewOf(result));
           return;
         }
+        lastPageStart = untracked(first).data?.length ?? 0;
         more.set(null);
-        first.update((v) => ({ ...v, data: [...(v.data ?? []), ...result.data.items] }));
+        first.update((v) => {
+          const data = [...(v.data ?? []), ...result.data.items];
+          return { ...v, status: isEmpty(data, result.data) ? 'empty' : 'ready', data };
+        });
         cursor.set(nextCursor(result.data));
+        wanted = Math.max(wanted, untracked(first).data?.length ?? 0);
+        pages++;
       });
     },
+    lastPageStart: () => lastPageStart,
     reload: () => reloadToken.update((n) => n + 1),
   };
 }

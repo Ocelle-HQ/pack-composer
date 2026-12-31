@@ -1,0 +1,41 @@
+{
+  "rows": {
+    "#43": {
+      "evidence_ref": "fix(web-ui): let the top bar wrap on a narrow window; e2e/top-bar.spec.ts in research/browser-checks.patch",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": "spec.md",
+      "title": "The top bar is too wide for a phone",
+      "verdict": "fixed",
+      "wp": "WP01"
+    },
+    "#48": {
+      "evidence_ref": "fix(web-ui): let a row of tabs wrap on a narrow window; e2e/tabs.spec.ts in research/browser-checks.patch",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": "spec.md",
+      "title": "The row of tabs of an activation is too wide for a phone",
+      "verdict": "fixed",
+      "wp": "WP02"
+    },
+    "#49": {
+      "evidence_ref": "fix(web-ui): keep what has the focus below the top bar; e2e/top-bar.spec.ts in research/browser-checks.patch",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": "spec.md",
+      "title": "In a low window the bar hides the element that has the focus",
+      "verdict": "fixed",
+      "wp": "WP01"
+    }
+  },
+  "schema_version": 1
+}

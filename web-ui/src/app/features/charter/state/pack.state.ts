@@ -27,12 +27,12 @@ export class PackState {
       const id = this.packId();
       return id === undefined ? undefined : { packId: id, kind: this.kind() };
     },
-    load: (p, cursor) => this.port.packArtifacts(p.packId, p.kind || undefined, cursor),
+    load: (p, cursor, size) => this.port.packArtifacts(p.packId, p.kind || undefined, cursor, size),
   });
 
-  /** The kinds Charter lists as artefacts, for the filter. */
+  /** The kinds whose list in a pack Charter links, for the filter; it refuses to list any other. */
   readonly artifactKinds = computed(() =>
-    (this.kinds.view().data?.kinds ?? []).filter((k) => k.artifact).map((k) => k.kind),
+    (this.kinds.view().data?.kinds ?? []).filter((k) => k._links?.['artifacts']).map((k) => k.artifactKind ?? k.kind),
   );
 
   select(packId: string): void {

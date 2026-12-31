@@ -1,3 +1,4 @@
+export { AnnouncedNote } from './announced-note';
 export { AppBreadcrumb } from './breadcrumb';
 export type { BreadcrumbItem } from './breadcrumb';
 export { ConfirmDialog } from './confirm-dialog';

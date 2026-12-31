@@ -19,7 +19,7 @@ import { ActivationListState } from '../state';
         An activation names the packs it is built on and what it selects and excludes. Charter decides what is in force under it.
       </p>
       </div>
-      <a hlmBtn size="sm" routerLink="/activations/new">New activation</a>
+      <a hlmBtn size="sm" routerLink="/activations/-/new">New activation</a>
     </header>
     <app-charter-view-frame
       [view]="state.activations.view()"
@@ -28,7 +28,9 @@ import { ActivationListState } from '../state';
       (retry)="state.activations.reload()"
     >
       @if (state.activations.view().data; as list) {
-        <app-activation-table [items]="list.items" />
+        @if (list.items.length) {
+          <app-activation-table [items]="list.items" />
+        }
         @if (list.unreadable?.length) {
           <p class="text-destructive mt-2 text-sm">Charter could not read {{ list.unreadable?.length }} stored activation(s).</p>
         }
