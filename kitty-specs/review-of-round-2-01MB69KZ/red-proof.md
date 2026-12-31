@@ -46,6 +46,16 @@ On GitHub's machines the connection page needed 321 px at 320 px with text at 20
 | letter spacing of 0.08em | 357 px on `/`, 346 on a pack and an activation, 325 on `/register` |
 | letter spacing of 0.12em (WCAG 1.4.12), after those were repaired | 328 px on `/activations/-/new` |
 
+When the page's own fonts cannot be loaded, the system's are shown. Nine pages with all their tabs, text at 200%, in windows of 320, 390 and 768 px:
+
+| Fonts of the system | Before | After |
+| --- | --- | --- |
+| DejaVu | 4 pages too wide, up to 361 px; both tabs of `/register` outside | none |
+| Inter and JetBrains Mono | 4 pages, up to 347 px | none |
+| Liberation Sans and Mono | 3 pages, up to 327 px | none |
+
+If every text is in a font of fixed width, `/register` still needs 346 px and `/activations` 338. That is left as it is.
+
 After the repair every page fits in all of them. At the normal text size the tabs, lists and links that were changed have the same place and size as before, from 320 to 1280 px.
 
 ## Tests whose promise changed
