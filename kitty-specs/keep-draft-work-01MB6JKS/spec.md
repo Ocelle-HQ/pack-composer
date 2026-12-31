@@ -60,7 +60,7 @@ A person reads on the page what is not kept in a saved file, and what nobody has
 **Acceptance Scenarios**:
 
 1. **Given** a file that was handed over, **Then** the page says that dates, owners and permissions of the files are not in it, only whether a file can be executed.
-2. **Given** the same, **Then** the page says that Charter has not checked the draft, and that "Preview" on the Register page asks Charter without registering.
+2. **Given** the same, **Then** the page says that it does not have Charter check the draft, and that "Preview" on the Register page asks Charter without registering.
 3. **Given** an archive over one of the limits, **Then** the page says that this page does not open it. It does not say what Charter would do.
 4. **Given** a changed draft with a manifest, **Then** the page says that the manifest is left out because its checksums no longer fit.
 5. **Given** an open draft, **Then** its files are listed by the folder of the pack they are in, first those in no folder.

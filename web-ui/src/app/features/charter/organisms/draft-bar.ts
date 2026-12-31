@@ -59,8 +59,8 @@ import type { NotSaved } from '../state/draft.state';
         }
         <p class="mt-2">
           Next, put the files in the pack's repository, or upload the file on the
-          <a class="underline underline-offset-4" routerLink="/register">Register page</a> under "A pack of your own". Charter has not
-          checked this draft. "Preview" there asks it without registering anything. If Charter holds this pack, registering
+          <a class="underline underline-offset-4" routerLink="/register">Register page</a> under "A pack of your own". This page does
+          not have Charter check the draft; "Preview" there does, without registering anything. If Charter holds this pack, registering
           replaces all of it, also what was changed in Charter since.
         </p>
         <div class="mt-3 flex flex-wrap gap-2">

@@ -50,7 +50,7 @@ What it does today:
   because its checksums no longer fit. Dates, owners and permissions are not kept, only whether a file can be executed.
   A draft lives in one browser tab and nowhere else. The page cannot see whether the browser kept a file, so a draft
   counts as saved only once you say that you have it; until then the browser asks before the tab closes. Nothing of a
-  draft is sent to Charter, which has not checked it.
+  draft is sent to Charter, so Charter does not check it before you upload the file on the Register page.
 - **Understand refusals and unavailability**: every refusal is Charter's problem, rendered as it came (code, detail,
   violations by pointer, packs named), with how long Charter asks to wait when it says so on a refused write. A Charter
   that cannot be reached is shown as unavailable, never as empty.

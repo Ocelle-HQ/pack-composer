@@ -164,7 +164,7 @@ describe('the drafts area', () => {
     expect(text()).toContain('pack-manifest.yaml is not in it.');
     expect(text()).toContain("It lists checksums of the pack's files, and they no longer fit.");
     expect(text()).toContain('Dates, owners and permissions of the files are not in it, only whether a file can be executed.');
-    expect(text()).toContain('Charter has not checked this draft. "Preview" there asks it without registering anything.');
+    expect(text()).toContain('This page does not have Charter check the draft; "Preview" there does, without registering anything.');
     expect(text()).toMatch(/1 file changed since you opened it, and you have not said that you have the file of \d\d:\d\d:\d\d\./);
     expect(el().querySelector('[role=status]')!.textContent).toContain('was handed to the browser');
     type((t) => t + '# more\n');
