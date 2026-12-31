@@ -23,7 +23,7 @@
   "mission_base_sha": "7a2f6e92b3ad6b50d5498a2723fbb4733691789d",
   "mission_branch": "kitty/mission-keep-draft-work-01MB6JKS",
   "mission_id": "01MB6JKSFF4K0WFZ8KD3S60FSC",
-  "mission_number": null,
+  "mission_number": 4,
   "mission_slug": "keep-draft-work-01MB6JKS",
   "mission_type": "software-dev",
   "purpose_context": "The maintainer reviewed the first step of drafts. A file handed to the browser counted as saved although the browser may have dropped it, and the page repeated rules that are Charter's. This mission settles these points and the smaller ones, and brings the change up to date.",
