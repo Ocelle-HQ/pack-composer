@@ -136,8 +136,9 @@ export class PackState {
   /**
    * The revision that a first page is of; undefined when no read of the pack
    * can be tied to that page. Not even when the revision was the same before
-   * and after the page: a list goes on only with proof, and the pack can have
-   * been replaced and put back.
+   * and after the page, because the pack can have been replaced and put back
+   * around it. A later page is judged less strictly, by the revision read after
+   * it: otherwise the list would stop also when only another pack changed.
    */
   private async revisionOf(packId: string, first: Ok<ArtifactPage>): Promise<string | undefined> {
     const now = await this.readFor(packId, first);
