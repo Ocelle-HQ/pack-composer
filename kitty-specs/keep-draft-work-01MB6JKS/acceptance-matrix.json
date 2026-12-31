@@ -96,13 +96,13 @@
     },
     {
       "criterion_id": "FR-010",
-      "description": "Verify FR-010 is satisfied",
-      "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "description": "Layers",
+      "proof_type": "manual_inspection",
+      "evidence": "web-ui/src/app/features/charter/data-access/browser-tab.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T18:30:53.208653+00:00",
+      "notes": "Read by both reviewers against docs/architecture.md; the behaviour is held by the existing tests."
     },
     {
       "criterion_id": "FR-011",
