@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { CharterPort } from '../data-access/charter-port';
 import type { EffectiveArtifactDetail, EffectiveArtifactPage } from '../data-access/charter.models';
 import { ok, refused } from '../data-access/result';
-import { HeldCharterPort as HeldPort, smallGraph } from '../testing';
+import { HeldCharterPort as HeldPort, OLDER_MISSION_TYPE, smallGraph } from '../testing';
 import { EffectiveArtifactState } from './activation.state';
 import { RelationsState } from './relations.state';
 import { idOf } from './urn';
@@ -474,8 +474,9 @@ describe('RelationsState, answers of two moments', () => {
     expect(state.differentMoments()).toBe(true);
   });
 
-  it('are not claimed for a mission type, whose answer names no moment', async () => {
-    const { state, artifact, choose } = await open('moved');
+  it('are not claimed for a mission type whose answer names no moment', async () => {
+    const port = new HeldPort({ effectiveArtifact: ok(OLDER_MISSION_TYPE) });
+    const { state, artifact, choose } = await open('moved', port);
     await choose('mission_type:software-dev');
     const answer = artifact.effective.view().data!;
     expect('revision' in answer).toBe(false);

@@ -32,7 +32,7 @@ interface TitlesRead {
   failure?: Refused | Unavailable;
 }
 
-/** What Charter ties an answer to. A mission type's answer has neither. */
+/** What Charter ties an answer to. An older Charter answers a mission type without both. */
 type Moment = Partial<Pick<EffectiveArtifactPage, 'revision' | 'governanceFingerprint'>>;
 
 /**

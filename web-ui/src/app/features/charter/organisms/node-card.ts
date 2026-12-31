@@ -106,7 +106,7 @@ export class NodeCard {
   readonly activationId = input.required<string>();
   readonly relations = input.required<NodeRelations>();
   readonly title = input<string | null>(null);
-  /** The artefact, once read. A mission type's answer lacks state and reason. */
+  /** The artefact, once read. An older Charter answers a mission type without state and reason. */
   readonly artifact = input<Partial<EffectiveArtifactDetail>>();
   /** How far the reading of the artefact is; null when Charter links none to this node. */
   readonly reading = input<CharterView<unknown> | null>(null);

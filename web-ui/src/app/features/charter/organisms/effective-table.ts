@@ -14,8 +14,8 @@ export type ArtifactIntent = { type: 'select' | 'unselect' | 'exclude' | 'reacti
  * required, its policy and its enforcement. Provenance is Charter's.
  *
  * An artefact's name is a link, underlined at rest, only when Charter's answer
- * for it carries the link to read it under the activation; otherwise it is
- * plain text.
+ * for it links how it stands under the activation (`meta`) or its read there
+ * (`effective-artifact`); otherwise it is plain text.
  *
  * When editable, each row offers to select or unselect, and to exclude or
  * reactivate, by what the stored document lists; whether the write is allowed
@@ -49,7 +49,7 @@ export type ArtifactIntent = { type: 'select' | 'unselect' | 'exclude' | 'reacti
             <tr hlmTr>
               <td hlmTd class="font-mono text-xs">{{ a.kind }}</td>
               <td hlmTd>
-                @if (a._links?.['effective-artifact']) {
+                @if (a._links?.['meta'] || a._links?.['effective-artifact']) {
                   <a
                     [routerLink]="['/activations', activationId(), a.kind, a.artifactId]"
                     class="font-mono text-sm underline underline-offset-4"

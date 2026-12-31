@@ -71,18 +71,22 @@ const STEP = 'action:software-dev/implement';
 
 /** A small graph, made by hand, with one of everything a page has to show. */
 export function smallGraph(activationId: string): EffectiveGraph {
-  const page = (...parts: string[]) => ({
-    'effective-artifact': {
-      href: [
-        '/api/v1/activations',
-        ...[activationId, 'artifacts', ...parts].map(encodeURIComponent),
-      ].join('/'),
-    },
+  const at = (...parts: string[]) => ({
+    href: [
+      '/api/v1/activations',
+      ...[activationId, 'artifacts', ...parts].map(encodeURIComponent),
+    ].join('/'),
   });
+  // Every artefact links how it stands; some kinds also have a read of their own.
   const artifact = (kind: string, id: string): GraphNode => ({
     urn: `${kind}:${id}`,
     kind,
-    _links: page(kind, id),
+    _links: {
+      meta: at(kind, id, 'meta'),
+      ...(['agent_profile', 'mission_type'].includes(kind) && {
+        'effective-artifact': at(kind, id),
+      }),
+    },
   });
   const edge = (source: string, relation: string, target: string): GraphEdge => ({
     source,
@@ -103,13 +107,13 @@ export function smallGraph(activationId: string): EffectiveGraph {
     {
       urn: STEP,
       kind: 'action',
-      _links: page('mission_type', 'software-dev', 'steps', 'implement'),
+      _links: { 'effective-artifact': at('mission_type', 'software-dev', 'steps', 'implement') },
     },
     // The graph names this kind differently from the artefact's page.
     {
       urn: 'glossary_context:spec-kitty-core',
       kind: 'glossary_context',
-      _links: page('glossary', 'spec-kitty-core'),
+      _links: { meta: at('glossary', 'spec-kitty-core', 'meta') },
     },
     // Charter offers no page for these.
     { urn: 'anti_pattern:big-upfront-design', kind: 'anti_pattern' },
@@ -171,8 +175,7 @@ function sorted<T>(items: T[], by: (item: T) => string): T[] {
 
 /**
  * How an artefact stands under the activation; undefined if the graph does not link it.
- * Charter 0.3.0 answers this at `…/meta` alone for most kinds, which the port does not read yet:
- * there the real answer to this read is 404.
+ * Which address Charter answers it at is the adapter's matter.
  */
 export async function graphArtifact(
   activationId: string,
@@ -195,21 +198,6 @@ export async function graphArtifact(
   const inPack = {
     href: `/api/v1/packs/${packId}/artifacts/${encodeURIComponent(kind)}/${encodeURIComponent(artifactId)}`,
   };
-  if (kind === 'mission_type') {
-    // Charter answers a mission type with its definition: no state, reason, revision or fingerprint.
-    const definition = {
-      kind,
-      id: artifactId,
-      packId,
-      missionType: { id: artifactId, title: 'Software Development', guards: [], steps: [] },
-      _links: {
-        self: { href },
-        collection: { href: `${base}/artifacts?kind=mission_type` },
-        artifact: inPack,
-      },
-    };
-    return ok(definition as unknown as EffectiveArtifactDetail);
-  }
   const _links = { self: { href }, artifact: inPack, up: { href: base } };
   return ok({
     ...(known ?? {
@@ -228,6 +216,14 @@ export async function graphArtifact(
       activationId === 'moved' ? 'sha256:moved' : graph.data.governanceFingerprint,
   });
 }
+
+/** Charter 0.2.0-rc.10 answers a mission type with its definition: no state, reason, revision or fingerprint. */
+export const OLDER_MISSION_TYPE = {
+  kind: 'mission_type',
+  id: 'software-dev',
+  packId: 'foundation',
+  missionType: { id: 'software-dev', title: 'Software Development', guards: [], steps: [] },
+} as unknown as EffectiveArtifactDetail;
 
 /** DIRECTIVE_034 has no title here, as a body may lack one. */
 const SMALL_TITLES: Record<string, string> = {

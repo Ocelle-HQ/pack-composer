@@ -3,7 +3,7 @@ import { ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { ok, refused, unavailable } from '../data-access/result';
-import { HeldCharterPort, smallGraph } from '../testing';
+import { HeldCharterPort, OLDER_MISSION_TYPE, smallGraph } from '../testing';
 import { text } from '../testing/text';
 import { Visit, openVisit, startVisit } from '../testing/visit';
 
@@ -418,8 +418,9 @@ describe('RelationsPage, its states', () => {
     expect(text(visit.page.querySelector('app-node-card h2 + p'))).toBe('lane-recovery');
   });
 
-  it('leaves out what the answer about a mission type lacks', async () => {
-    const visit = await open(`${LIST}?artifact=mission_type/software-dev`);
+  it('leaves out what an older answer about a mission type lacks', async () => {
+    const port = new HeldCharterPort({ effectiveArtifact: ok(OLDER_MISSION_TYPE) });
+    const visit = await open(`${LIST}?artifact=mission_type/software-dev`, port);
     expect([...visit.page.querySelectorAll('app-node-card dt')].map(text)).toEqual(['From pack']);
     expect(visit.page.innerHTML).not.toContain('undefined');
     expect(visit.text).not.toContain('may not match');

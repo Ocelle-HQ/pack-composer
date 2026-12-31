@@ -279,10 +279,17 @@ export class CharterHttpAdapter extends CharterPort {
       `/activations/${enc(activationId)}/artifacts${qs ? `?${qs}` : ''}`,
     );
   }
-  override effectiveArtifact(activationId: string, kind: string, artifactId: string) {
-    return this.get<EffectiveArtifactDetail>(
-      `/activations/${enc(activationId)}/artifacts/${enc(kind)}/${enc(artifactId)}`,
-    );
+  /**
+   * How an item stands: read at its `/meta`, or, when Charter says it serves
+   * none there, at the item's own address. A refusal about the item itself, a
+   * refusal for another reason and no answer end the matter.
+   */
+  override async effectiveArtifact(activationId: string, kind: string, artifactId: string): Promise<Result<EffectiveArtifactDetail>> {
+    const own = `/activations/${enc(activationId)}/artifacts/${enc(kind)}/${enc(artifactId)}`;
+    const standing = await this.get<EffectiveArtifactDetail>(`${own}/meta`);
+    if (!isUnknownAddress(standing) && !isUnknownKind(standing)) return standing;
+    const item = await this.get<EffectiveArtifactDetail>(own);
+    return isUnknownAddress(item) ? standing : item;
   }
   override effectiveBody(activationId: string, kind: string, artifactId: string) {
     return this.get<ArtifactEnvelope>(`/activations/${enc(activationId)}/artifacts/${enc(kind)}/${enc(artifactId)}`);
@@ -296,6 +303,16 @@ export class CharterHttpAdapter extends CharterPort {
   override skipped(activationId: string) {
     return this.get<SkippedReport>(`/activations/${enc(activationId)}/skipped`);
   }
+}
+
+/** Whether Charter has no read at this address: its own reads give every 404 a code. */
+function isUnknownAddress(result: Result<unknown>): boolean {
+  return result.kind === 'refused' && result.status === 404 && !result.problem.code;
+}
+
+/** Whether Charter has the read, but not for items of this kind. */
+function isUnknownKind(result: Result<unknown>): boolean {
+  return result.kind === 'refused' && result.problem.code === 'kind_not_found';
 }
 
 function preconditionHeaders(precondition: RegistrationPrecondition): Record<string, string> {
