@@ -4,7 +4,7 @@ import type { ArtifactEnvelope } from '../data-access/charter.models';
 import { titleOf } from '../pages/artifact.page';
 import { ArtifactBody } from './artifact-body';
 
-/** Answers as the examples of the contract at 0.2.0 give them. */
+/** Answers as the examples of the contract give them. */
 const DIRECTIVE: ArtifactEnvelope = {
   kind: 'directive', id: 'GUARD', packId: 'qa', completeness: 'complete',
   directive: { id: 'GUARD', title: 'Guard the gate', intent: 'Guard it.' },
@@ -66,6 +66,7 @@ describe('The body of an item', () => {
     for (const answer of [MISSION_TYPE, without(MISSION_TYPE, 'completeness')]) {
       expect(headingsOf(render(answer))).toContain('Mission type');
       expect(stepsOf(render(answer))).toEqual(STEPS);
+      expect(render(answer).textContent?.split('Ask the question')).toHaveLength(2);
     }
   });
 

@@ -235,7 +235,7 @@ export class FixtureCharterPort extends CharterPort {
     if (kind === 'mission_type') {
       return this.answer<ArtifactEnvelope>('effectiveBody', [activationId, kind, artifactId], this.effectiveMissionType(artifactId));
     }
-    return this.answer<ArtifactEnvelope>('effectiveBody', [activationId, kind, artifactId], ok({ kind, id: artifactId, packId: 'foundation' }));
+    return this.answer<ArtifactEnvelope>('effectiveBody', [activationId, kind, artifactId], ok({ kind, id: artifactId, packId: 'foundation', ...(kind === 'agent_profile' && { completeness: 'complete' }), [memberOf(kind)]: { name: artifactId } }));
   }
   override tensions(activationId: string) {
     return this.answer<TensionsReport>('tensions', [activationId], ok({ ...FIXTURES.tensions, activationId }));

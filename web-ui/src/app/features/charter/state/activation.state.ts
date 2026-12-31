@@ -268,9 +268,10 @@ export class ActivationState {
 const LIST_STATES = new Set(['active', 'inactive', 'excluded']);
 
 /**
- * The kinds whose body is read under the activation, because it can differ
- * there from the pack's (charter API 0.3.0). A glossary and a routing catalog
- * have such a read too; it answers the pack's text.
+ * The kinds whose body is read under the activation (charter API 0.3.0). For
+ * an agent profile and a mission type it can differ there from the pack's. A
+ * skill, a glossary and a routing catalog are answered as their pack declares
+ * them; only the skill is read here.
  */
 const EFFECTIVE_BODY_KINDS = new Set(['agent_profile', 'skill', 'mission_type']);
 
