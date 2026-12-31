@@ -1,0 +1,13 @@
+diff --git a/web-ui/e2e/relations.spec.ts b/web-ui/e2e/relations.spec.ts
+index f77cc9f..e05628a 100644
+--- a/web-ui/e2e/relations.spec.ts
++++ b/web-ui/e2e/relations.spec.ts
+@@ -661,7 +661,7 @@ function hiddenFocus(page: Page): Promise<string | null> {
+     const header = document.querySelector('header')!;
+     if (header.contains(focused)) return null;
+     const { left, right, top, bottom, height } = focused.getBoundingClientRect();
+-    const [from, to] = [header.getBoundingClientRect().bottom, innerHeight];
++    const [from, to] = [Math.max(0, header.getBoundingClientRect().bottom), innerHeight];
+     const inHeight = height > to - from ? top < to && bottom > from : top >= from && bottom <= to;
+     const inWidth = left >= 0 && right <= document.documentElement.clientWidth;
+     const words = focused.textContent?.trim().replace(/\s+/g, ' ').slice(0, 60);

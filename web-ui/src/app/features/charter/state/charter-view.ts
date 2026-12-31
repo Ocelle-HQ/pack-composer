@@ -10,6 +10,8 @@ export interface CharterView<T> {
   readonly status: ViewStatus;
   readonly data?: T;
   readonly etag?: string;
+  /** Charter's mark of all packs it held for this answer. */
+  readonly fingerprint?: string;
   /** Charter's (or the host's) problem, unchanged, when refused or unavailable. */
   readonly problem?: Problem;
   /** Why it is unavailable, and who could not answer. */
@@ -28,6 +30,7 @@ export function viewOf<T>(result: Result<T> | undefined, isEmpty?: (data: T) => 
         status: isEmpty?.(result.data) ? 'empty' : 'ready',
         data: result.data,
         etag: result.etag,
+        fingerprint: result.fingerprint,
       };
     case 'refused':
       return { status: 'refused', problem: result.problem };
@@ -49,6 +52,8 @@ function whatIsSaid({ status, source, reason, problem }: CharterView<unknown>): 
 
 export interface CharterResource<T> {
   readonly view: Signal<CharterView<T>>;
+  /** How often `reload()` was called. A view that is neither loading nor refreshing answers the last call. */
+  readonly reloads: Signal<number>;
   reload(): void;
 }
 
@@ -113,6 +118,7 @@ export function charterResource<P, T>(options: {
 
   return {
     view: view.asReadonly(),
+    reloads: asked.asReadonly(),
     reload: () => {
       // Signals are lazy: take in the answer that is there, or it could not be kept.
       untracked(view);

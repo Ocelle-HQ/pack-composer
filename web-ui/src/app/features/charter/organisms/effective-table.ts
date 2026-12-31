@@ -1,8 +1,8 @@
-import { Component, ElementRef, input, output, viewChildren } from '@angular/core';
+import { Component, ElementRef, Injector, afterNextRender, inject, input, output, viewChildren, type OnChanges } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 
-import { ToneBadge } from '../../../ui';
+import { HoldFocus, ToneBadge, ignoreHeldEnter } from '../../../ui';
 import type { EffectiveArtifact } from '../data-access/charter.models';
 import { toneOf } from './tones';
 
@@ -13,14 +13,18 @@ export type ArtifactIntent = { type: 'select' | 'unselect' | 'exclude' | 'reacti
  * in force (state), why (reason), the pack it comes from, whether it is
  * required, its policy and its enforcement. Provenance is Charter's.
  *
+ * An artefact's name is a link, underlined at rest, only when Charter's answer
+ * for it carries the link to read it under the activation; otherwise it is
+ * plain text.
+ *
  * When editable, each row offers to select or unselect, and to exclude or
  * reactivate, by what the stored document lists; whether the write is allowed
  * is Charter's to say.
  */
 @Component({
   selector: 'app-effective-table',
-  imports: [HlmTableImports, RouterLink, ToneBadge],
-  host: { class: 'block' },
+  imports: [HlmTableImports, HoldFocus, RouterLink, ToneBadge],
+  host: { class: 'block', '(keydown)': 'ignoreHeldEnter($event)' },
   template: `
     <div hlmTableContainer>
       <table hlmTable>
@@ -45,10 +49,14 @@ export type ArtifactIntent = { type: 'select' | 'unselect' | 'exclude' | 'reacti
             <tr #row hlmTr>
               <td hlmTd class="font-mono text-xs">{{ a.kind }}</td>
               <td hlmTd>
-                <a
-                  [routerLink]="['/activations', activationId(), a.kind, a.artifactId]"
-                  class="font-mono text-sm underline-offset-4 hover:underline"
-                >{{ a.artifactId }}</a>
+                @if (a._links?.['effective-artifact']) {
+                  <a
+                    [routerLink]="['/activations', activationId(), a.kind, a.artifactId]"
+                    class="font-mono text-sm underline underline-offset-4"
+                  >{{ a.artifactId }}</a>
+                } @else {
+                  <span class="font-mono text-sm">{{ a.artifactId }}</span>
+                }
               </td>
               <td hlmTd>
                 <a [routerLink]="['/packs', a.packId]" class="font-mono text-xs underline-offset-4 hover:underline">{{ a.packId }}</a>
@@ -61,16 +69,11 @@ export type ArtifactIntent = { type: 'select' | 'unselect' | 'exclude' | 'reacti
               @if (editable()) {
                 @let key = a.kind + '/' + a.artifactId;
                 <td hlmTd class="whitespace-nowrap text-right">
-                  @if (selected().has(key)) {
-                    <button type="button" [class]="actionClass" [disabled]="disabled()" [attr.aria-label]="'Unselect ' + a.kind + ' ' + a.artifactId" (click)="intent.emit({ type: 'unselect', kind: a.kind, artifactId: a.artifactId })">Unselect</button>
-                  } @else {
-                    <button type="button" [class]="actionClass" [disabled]="disabled()" [attr.aria-label]="'Select ' + a.kind + ' ' + a.artifactId" (click)="intent.emit({ type: 'select', kind: a.kind, artifactId: a.artifactId })">Select</button>
-                  }
-                  @if (excluded().has(key)) {
-                    <button type="button" [class]="actionClass" [disabled]="disabled()" [attr.aria-label]="'Reactivate ' + a.kind + ' ' + a.artifactId" (click)="intent.emit({ type: 'reactivate', kind: a.kind, artifactId: a.artifactId })">Reactivate</button>
-                  } @else {
-                    <button type="button" [class]="actionClass" [disabled]="disabled()" [attr.aria-label]="'Exclude ' + a.kind + ' ' + a.artifactId" (click)="intent.emit({ type: 'exclude', kind: a.kind, artifactId: a.artifactId })">Exclude</button>
-                  }
+                  <!-- One button for both ways, so that it stays, and the focus on it, when the answer turns it round. -->
+                  @let choice = selected().has(key) ? 'unselect' : 'select';
+                  <button type="button" [appHoldFocus]="disabled()" [class]="actionClass" [attr.aria-label]="labels[choice] + ' ' + a.kind + ' ' + a.artifactId" (pressed)="intent.emit({ type: choice, kind: a.kind, artifactId: a.artifactId })">{{ labels[choice] }}</button>
+                  @let exclusion = excluded().has(key) ? 'reactivate' : 'exclude';
+                  <button type="button" [appHoldFocus]="disabled()" [class]="actionClass" [attr.aria-label]="labels[exclusion] + ' ' + a.kind + ' ' + a.artifactId" (pressed)="intent.emit({ type: exclusion, kind: a.kind, artifactId: a.artifactId })">{{ labels[exclusion] }}</button>
                 </td>
               }
             </tr>
@@ -80,7 +83,7 @@ export type ArtifactIntent = { type: 'select' | 'unselect' | 'exclude' | 'reacti
     </div>
   `,
 })
-export class EffectiveTable {
+export class EffectiveTable implements OnChanges {
   readonly activationId = input.required<string>();
   readonly items = input.required<EffectiveArtifact[]>();
   readonly editable = input(false);
@@ -91,13 +94,49 @@ export class EffectiveTable {
   readonly excluded = input<ReadonlySet<string>>(new Set());
   readonly intent = output<ArtifactIntent>();
   protected tone = toneOf;
+  protected readonly labels = { select: 'Select', unselect: 'Unselect', exclude: 'Exclude', reactivate: 'Reactivate' } as const;
+  protected readonly ignoreHeldEnter = ignoreHeldEnter;
   protected readonly actionClass =
-    'border-border hover:bg-muted focus-visible:ring-ring ml-1 rounded-md border px-2 py-0.5 text-xs outline-none focus-visible:ring-2 disabled:opacity-50';
+    'border-border hover:bg-muted focus-visible:ring-ring ml-1 rounded-md border px-2 py-0.5 text-xs outline-none focus-visible:ring-2';
 
   private readonly rows = viewChildren<ElementRef<HTMLElement>>('row');
 
   /** The first link in a row, by the row's index. */
   linkIn(row: number | null): HTMLElement | undefined {
     return (row === null ? undefined : this.rows()[row])?.nativeElement.querySelector('a') ?? undefined;
+  }
+
+  private readonly injector = inject(Injector);
+
+  /**
+   * Keeps the focus in the list when an answer takes away the row or the button
+   * that has it: it goes to the row that is there now. To its link, not to its
+   * button, so that pressing again changes no other artefact unseen.
+   */
+  ngOnChanges(): void {
+    const at = this.rows().findIndex((r) => r.nativeElement.contains(r.nativeElement.ownerDocument.activeElement));
+    if (at < 0) return;
+    const row = this.rows()[at].nativeElement;
+    const { activeElement: pressed, body } = row.ownerDocument;
+    const lost = () => row.ownerDocument.activeElement === body;
+    afterNextRender(
+      {
+        // Before the section looks, which takes the focus only when nothing here did.
+        write: () => {
+          // A row that only moved still has its button. The move took the focus
+          // from it, so it can be disabled by now, and would not take it back.
+          if (lost() && pressed?.isConnected) {
+            if (pressed instanceof HTMLButtonElement) pressed.disabled = false;
+            (pressed as HTMLElement).focus();
+          }
+          if (!lost()) return;
+          const rows = this.rows();
+          const now = rows.findIndex((r) => r.nativeElement === row);
+          // Scrolls: the buttons stand at the far end of a row that can be wider than the screen.
+          this.linkIn(now < 0 ? Math.min(at, rows.length - 1) : now)?.focus();
+        },
+      },
+      { injector: this.injector },
+    );
   }
 }
