@@ -57,6 +57,13 @@ export const FIXTURES = {
     revision: 'sha256:aaa',
     config: { schemaVersion: 2, packs: [{ packId: 'foundation' }], selected: { directive: ['DIRECTIVE_001'] } },
   } as Activation,
+  /** A mission type under an activation: Charter answers it as a pack's artefact, without state, reason or required. */
+  effectiveMissionType: {
+    kind: 'mission_type',
+    id: 'software-dev',
+    packId: 'foundation',
+    missionType: { id: 'software-dev', title: 'Software Development', steps: [{ id: 'specify', title: 'Specify' }, { id: 'plan', title: 'Plan' }] },
+  } as ArtifactEnvelope,
   effective: {
     activationId: 'my-project',
     revision: 'sha256:aaa',
@@ -119,6 +126,13 @@ export class FixtureCharterPort extends CharterPort {
     return Promise.resolve(override ?? fallback);
   }
 
+  /** Charter has one read for a mission type under an activation: it gives the pack and the body at once. */
+  private effectiveMissionType(id: string): Result<ArtifactEnvelope> {
+    return id === FIXTURES.effectiveMissionType.id
+      ? ok(FIXTURES.effectiveMissionType)
+      : refused({ title: 'Mission type not found', status: 404, code: 'mission_type_not_found' });
+  }
+
   override lastContractVersion(): string | null {
     return FIXTURES.info.contractVersion;
   }
@@ -176,6 +190,9 @@ export class FixtureCharterPort extends CharterPort {
     return this.answer<EffectiveArtifactPage>('effectiveArtifacts', [activationId, query], ok(FIXTURES.effective));
   }
   override effectiveArtifact(activationId: string, kind: string, artifactId: string) {
+    if (kind === 'mission_type') {
+      return this.answer<EffectiveArtifactDetail>('effectiveArtifact', [activationId, kind, artifactId], this.effectiveMissionType(artifactId));
+    }
     const item = FIXTURES.effective.items.find((i) => i.kind === kind && i.artifactId === artifactId);
     return this.answer<EffectiveArtifactDetail>(
       'effectiveArtifact',
@@ -186,6 +203,9 @@ export class FixtureCharterPort extends CharterPort {
     );
   }
   override effectiveBody(activationId: string, kind: string, artifactId: string) {
+    if (kind === 'mission_type') {
+      return this.answer<ArtifactEnvelope>('effectiveBody', [activationId, kind, artifactId], this.effectiveMissionType(artifactId));
+    }
     return this.answer<ArtifactEnvelope>('effectiveBody', [activationId, kind, artifactId], ok({ kind, id: artifactId, packId: 'foundation' }));
   }
   override tensions(activationId: string) {
