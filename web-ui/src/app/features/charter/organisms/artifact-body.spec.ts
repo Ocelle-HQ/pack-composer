@@ -13,6 +13,23 @@ const MISSION_TYPE: ArtifactEnvelope = {
   kind: 'mission_type', id: 'research', packId: 'core', completeness: 'complete',
   missionType: { id: 'research', title: 'Research', steps: [{ id: 'question', title: 'Ask the question' }, { id: 'methodology', title: 'Choose the method' }] },
 };
+const guard = (kind: string, pack: string, id: string) => ({ guard: 'review-ready', pack: 'flow-base', blocking: true, source: { kind, pack, id } });
+/** The lifecycle a mission type references, as Charter answers it under an activation in the contract's scenario of the effective definition. */
+const LIFECYCLE = {
+  ref: 'wp', pack: 'flow-base', id: 'wp', title: 'Work package', initial: 'planned',
+  states: [
+    { id: 'planned', title: 'Planned', terminal: false },
+    { id: 'doing', title: 'Doing', terminal: false },
+    { id: 'done', title: 'Done', terminal: true, outcome: 'complete' },
+    { id: 'dropped', title: 'Dropped', terminal: true, incorporation: 'excluded' },
+  ],
+  transitions: [
+    { from: 'planned', to: 'doing', event: 'claim', guards: [guard('step_enhancement', 'flow-gate', 'gate')], actions: [] },
+    { from: 'doing', to: 'done', event: 'next', guards: [guard('lifecycle', 'flow-base', 'wp'), { ...guard('mission_type', 'flow-base', 'flow'), blocking: false, config: '{"carrier":"notes.yaml"}' }], actions: [] },
+    { from: 'planned', to: 'dropped', event: 'drop', guards: [], actions: [] },
+  ],
+};
+const WITH_LIFECYCLE = { ...MISSION_TYPE, missionType: { ...(MISSION_TYPE['missionType'] as object), workPackageLifecycle: LIFECYCLE } } as ArtifactEnvelope;
 /** The read of a profile under an activation: its standing, the profile and more, in one answer. */
 const PROFILE = {
   activationId: 'project', revision: 'sha256:3f1b', governanceFingerprint: 'sha256:9e8d', completeness: 'complete',
@@ -51,6 +68,24 @@ describe('The body of an item', () => {
       expect(stepsOf(render(answer))).toEqual(STEPS);
       expect(render(answer).textContent?.split('Ask the question')).toHaveLength(2);
     }
+  });
+
+  it('has the lifecycle a mission type references laid out once, below its steps', () => {
+    const el = render(WITH_LIFECYCLE);
+    expect(headingsOf(el)).toEqual(['Steps, in the order Charter gives', 'Lifecycle', 'Mission type']);
+    expect(el.textContent).not.toContain('names no lifecycle');
+    expect(el.textContent).not.toContain('Work package lifecycle');
+    const text = el.querySelector('[aria-labelledby="mt-lifecycle-heading"]')?.textContent?.replace(/\s+/g, ' ');
+    // A state with its outcome, and an edge with its guard and where that comes from.
+    expect(text).toMatch(/Id ?done ?Title ?Done ?Terminal ?true ?Outcome ?complete/);
+    expect(text).toContain('notes.yaml');
+    expect(text).toMatch(/From ?planned ?To ?doing ?Event ?claim ?Guards ?Guard ?review-ready.*?Kind ?step_enhancement ?Pack ?flow-gate ?Id ?gate/);
+  });
+
+  it('says that Charter names no lifecycle when a mission type references none', () => {
+    const el = render(MISSION_TYPE);
+    expect(headingsOf(el)).not.toContain('Lifecycle');
+    expect(el.textContent).toContain("Charter's answer names no lifecycle for this mission type.");
   });
 
   it("comes first, and what neither the kind names nor the page's header says follows it", () => {
