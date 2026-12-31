@@ -48,7 +48,7 @@ const PAGES: Record<string, PageCheck> = {
     // One for each section: the host's answer and the service's.
     ready: (page) => [
       text(page, FIXTURES.host.charterUrl),
-      text(page, FIXTURES.info.serviceVersion),
+      page.locator('dt:text-is("Service") + dd', { hasText: FIXTURES.info.serviceVersion }),
     ],
   },
   packs: {
