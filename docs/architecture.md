@@ -30,7 +30,7 @@ flowchart TB
 
 | Folder | Holds | May depend on |
 |---|---|---|
-| `ui/` | Atoms and molecules that know no domain word: the Markdown renderer, the structured-value renderer, loading, empty and error states, badges, breadcrumbs | helm primitives (`libs/ui`), the Angular CDK |
+| `ui/` | Atoms and molecules that know no domain word: the Markdown renderer, the structured-value renderer, loading, empty and error states, badges, breadcrumbs, a button that keeps the focus while it is unavailable | helm primitives (`libs/ui`), the Angular CDK |
 | `features/charter/data-access/` | The contract types, the `Result` type, the `CharterPort` abstraction and its HTTP adapter | — |
 | `features/charter/state/` | Feature-local state on signals: one injectable per page, provided by that page, plus the connection context | the port |
 | `features/charter/organisms/` | Domain organisms: the offering table, artefact body, effective table, problem view, reports. Inputs in, outputs out, no injected services | `ui/`; types only (never values) from `data-access/` and `state/` |
@@ -81,10 +81,12 @@ Rules the code keeps:
   person reads the page again, the packs on offer are read too. A choice that is not saved stays, also when a read
   fails; only when the stored packs changed does it start again from them, and the page says so. A write names the
   entity tag the page last read (`If-Match`; a create under a chosen id sends `If-None-Match: *`). After a write the
-  page reads again what it may have changed; a `412` is reported as stale and never retried. An answer is told only on
-  the page of the activation it is about, and only that one is read again. If the page shows another activation by
-  then, it keeps the answer until it shows the right one again; once the page is left, the answer is lost. A done
-  delete or create leads only a person who is still there to the next page. The page offers select or unselect, exclude or
+  page reads again what it may have changed; a `412` is reported as stale and never retried. That notice goes once the
+  activation has been read again, by whichever button, and stays when that fails; after a delete at the revision of
+  Charter's list, reading that list again is enough. No other notice goes by reading. An answer is told only on the
+  page of the activation it is about, and only that one is read again. If the page shows another activation by then, it
+  keeps the answer until it shows the right one again; once the page is left, the answer is lost. A done delete or
+  create leads only a person who is still there to the next page. The page offers select or unselect, exclude or
   reactivate, by what the stored document lists; it does not predict whether Charter will allow it.
 - **Registration names a precondition too.** The page reads the offering, then each pack it lists and the pack each
   refused closure starts from (the offering names a held pack whose closure Charter refuses only there; an entry
@@ -124,6 +126,9 @@ Rules the code keeps:
   `web-ui/e2e/accessibility.spec.ts`.
 - **The delete dialog is checked on its own,** in `web-ui/e2e/confirm-dialog.spec.ts`: with axe, and in small windows with
   enlarged text.
+- **What only a browser shows is checked there too,** beside those two files in `web-ui/e2e/`: where the focus is while
+  Charter is asked for a change, and that the top bar, the tabs and every page fit a narrow window, also with enlarged
+  text. A new page must be added to `web-ui/e2e/enlarged-text.spec.ts`.
 
 ### Host (`host/`)
 
@@ -161,10 +166,61 @@ A person reads something again with "Read again" or a button in a section; the p
 - **It is seen.** A section that is read again says so above what it shows, in every state but loading. Screen readers
   hear it once for the whole page.
 - **No request to read is dropped.** One made while the same thing is still being read waits for that read, and the
-  older answer is not shown. A paged list starts anew at once instead, and a later page of it goes back to loading.
+  older answer is not shown. A paged list starts anew at once instead.
+- **A list keeps its length.** Read again, a paged list brings as many rows as the person had loaded, in no more
+  requests than before. It asks for all of them at once, at most 200 in one request. The old rows
+  stay until all new ones are in, so rows from before and after a change never mix. When a later part cannot be read,
+  what came is shown with the reason below it, and the button there reads on or, as said below, starts the list over.
+  Another filter, pack or activation starts with the first page.
+- **The focus is not lost.** When the answer takes away what had it, such as the button that asked, it goes to the
+  section, or to the button that asks again now. The page does not scroll, and focus that is elsewhere is left alone.
+  A section that has the focus is a group with a name for screen readers, only for that time.
+- **The next page of a list is asked for in place.** Below the list stands one button. It stays while the page is read,
+  keeps the focus and says that it is unavailable, because a press does nothing then. The reason stays too when the page
+  could not be read before. When rows come, focus that was on the button goes to the first of them.
+- **A list that Charter does not continue starts over.** Charter refuses the cursor of an activation's list for good
+  once the activation or one of its packs has changed. The page sees only a `400` without a code, which can have other
+  reasons, and never goes by the detail. So it says that Charter does not continue the list from here, on an
+  activation also that a change may be the reason, and the button reads the list from its first page: the rows shown
+  and one page more. It reads the list alone, so the rest of the page may be older then, and the page says so as below.
+  After every other failure the button asks for the same page again. Nothing is asked for without a press.
+- **The list of a pack holds one revision.** Charter goes on with this list after a change, so the page looks itself
+  before it adds a later page. The fingerprint that comes with each page covers all packs: the same one means that
+  nothing changed. After another one, or without one, the page reads the pack, and its revision decides. When that is
+  another one, or the revision of the first page is not known, no row is added. The page says that the pack may have
+  changed, and the list starts over as above. When the pack cannot be read, the reason is shown and the button asks for
+  the same page again. When the facts do not show the revision of the first page, the pack is read once more at once.
+- **The page says when a list and the rest of it may not match.** A filter reads the list alone, and so does a list that
+  starts over. A change can also come between two reads. So each list that was read from its start is compared with what
+  stands above it. On an activation the revision and the governance fingerprint tell, which come with both, and the
+  revision of the stored document, which a write names. On a pack the fingerprint of all packs tells; when it differs,
+  the page reads the pack once, and also when it is missing and the facts were there before the list was asked for. A
+  note between filter and list then says that they may not match: when they differ, when the list had to start over, and
+  on a pack also when Charter did not answer that question.
+- **That note leaves the reading to the person.** Its button reads the whole page again. The page does not do so by
+  itself: a choice not yet saved could be lost, or a write could name a document that nobody has seen. The note stays
+  until the rest has been read again.
 - **A refusal is not the end.** A refused section can be read again from where it stands, as an unavailable one can.
+- **The facts at the top of an activation say why they are missing.** Its revision, governance fingerprint and counts
+  are one read. When it fails, the reason stands there, with a button for that read alone. When the activation could not
+  be read for the same reason, the Document section gives it, and the top only points there. That is known once both
+  reads are answered; until then, what is still true stays, and otherwise the top says "Loading".
 - **Presets need the packs.** They are read for the packs of an activation. When those could not be read, the presets
   show why, and reading them again starts with the packs.
+
+## Changing something
+
+- **The place on the page is kept.** A browser takes the focus from a button that is disabled. So the button that asked
+  for a change of an activation is not disabled while it has the focus: it says that it is unavailable, looks so, and a
+  press or a held key sends nothing (`ui/hold-focus.ts`). Nor does a press that began then and ends after the
+  answer. Every other button that changes the activation is disabled meanwhile.
+- **One change at a time, from what is shown.** The next one can be made once the page has read again what the last one
+  was made from. In between, it would name a revision already used up.
+- **What an answer takes away hands the focus on.** In the list of an activation it goes to the row that is there now, to
+  its link and not to a button that would change another artefact, and the page scrolls to it. When no row is left, the
+  section takes it.
+- **A closed notice hands it on too**, to the chosen tab, which stands below it. The person can close every notice about
+  how a change of an activation ended, also when that is not known.
 
 ## What is deliberately not here
 

@@ -197,8 +197,8 @@ export class FixtureCharterPort extends CharterPort {
   override packPresets(packId: string) {
     return this.answer<PresetList>('packPresets', [packId], ok(FIXTURES.presets));
   }
-  override packArtifacts(packId: string, kind?: string, pageCursor?: string) {
-    return this.answer<ArtifactPage>('packArtifacts', [packId, kind, pageCursor], ok({ items: [{ kind: 'directive', id: 'DIRECTIVE_001', title: 'Architectural Integrity' }] }));
+  override packArtifacts(packId: string, kind?: string, pageCursor?: string, pageSize?: number) {
+    return this.answer<ArtifactPage>('packArtifacts', [packId, kind, pageCursor, pageSize], ok({ items: [{ kind: 'directive', id: 'DIRECTIVE_001', title: 'Architectural Integrity' }] }));
   }
   override packArtifact(packId: string, kind: string, artifactId: string) {
     const body =

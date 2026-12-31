@@ -7,7 +7,7 @@ import type { ArtifactReference } from '../data-access/charter.models';
   selector: 'app-reference-list',
   host: { class: 'block' },
   template: `
-    <ul class="flex flex-col gap-1 text-sm" role="list">
+    <ul class="flex flex-col gap-1 text-sm wrap-anywhere" role="list">
       @for (r of references(); track $index) {
         <li class="flex flex-wrap items-baseline gap-2">
           <span class="text-muted-foreground font-mono text-xs">{{ r.relation }}</span>

@@ -1,0 +1,39 @@
+{
+  "accept_commit": "3fd43eea30d630534e19365d19026d7b4a4a2365",
+  "acceptance_history": [
+    {
+      "accept_commit": "3fd43eea30d630534e19365d19026d7b4a4a2365",
+      "acceptance_mode": "pr",
+      "accepted_at": "2026-12-29T22:24:48.657323+00:00",
+      "accepted_by": "system",
+      "accepted_from_commit": "072d8b0d38d39076f997ff9742159738182862a4",
+      "path_conventions_waived": {
+        "reason": "The code is in web-ui/src and host/src, with the tests beside it."
+      }
+    }
+  ],
+  "acceptance_mode": "pr",
+  "accepted_at": "2026-12-29T22:24:48.657323+00:00",
+  "accepted_by": "system",
+  "accepted_from_commit": "072d8b0d38d39076f997ff9742159738182862a4",
+  "baseline_merge_commit": "d153e99c0993b908a2ae8d8da587390badc99089",
+  "contracts": "none",
+  "contracts_rationale": "No interface to Charter or the host changes.",
+  "created_at": "2026-12-29T21:38:59.588662+00:00",
+  "flattened": false,
+  "friendly_name": "An activation says why its facts are missing",
+  "merged_at": "2026-12-29T22:25:05.244704+00:00",
+  "merged_commit": "d153e99c0993b908a2ae8d8da587390badc99089",
+  "mid8": "01MB1VW0",
+  "mission_id": "01MB1VW07JA1S3DFJNH9VSTNZJ",
+  "mission_number": 3,
+  "mission_slug": "summary-says-why-01MB1VW0",
+  "mission_type": "software-dev",
+  "purpose_context": "At the top of an activation stand its revision, its governance fingerprint and how many artefacts are in each state. When Charter does not give them, they are missing without a word. This mission puts the reason and a way to ask again in their place.",
+  "purpose_tldr": "When the revision, fingerprint and counts of an activation cannot be read, the page says why and offers to ask again.",
+  "slug": "summary-says-why-01MB1VW0",
+  "status_phase": "1",
+  "target_branch": "claude/mission-summary-says-why",
+  "topology": "single_branch",
+  "topology_source": "explicit"
+}

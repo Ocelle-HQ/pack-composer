@@ -18,7 +18,7 @@ import { toneOf } from './tones';
   host: { class: 'block' },
   template: `
     @let h = inHand();
-    <section class="border-border flex flex-col gap-3 rounded-md border p-4" aria-labelledby="reg-status-heading">
+    <section class="border-border flex flex-col gap-3 rounded-md border p-4 wrap-anywhere" aria-labelledby="reg-status-heading">
       <div class="flex flex-wrap items-center gap-2">
         <h2 #heading id="reg-status-heading" tabindex="-1" class="text-sm font-semibold">{{ h.label }}</h2>
         @if (h.dryRun) {
@@ -52,7 +52,7 @@ import { toneOf } from './tones';
         </div>
       }
       @if (status(); as s) {
-        <dl class="text-muted-foreground grid grid-cols-[max-content_1fr] gap-x-4 gap-y-0.5 text-xs">
+        <dl class="text-muted-foreground fact-list gap-y-0.5 text-xs">
           <dt>Registration</dt><dd class="font-mono">{{ s.registrationId }}</dd>
           <dt>Accepted</dt><dd class="font-mono">{{ s.acceptedAt }}</dd>
           @if (s.finishedAt) {
@@ -61,7 +61,7 @@ import { toneOf } from './tones';
         </dl>
 
         @if (s.result; as r) {
-          <dl class="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+          <dl class="fact-list gap-y-1 text-sm">
             @if (r.outcome) {
               <dt class="text-muted-foreground">Outcome</dt><dd class="font-mono">{{ r.outcome }}</dd>
             }

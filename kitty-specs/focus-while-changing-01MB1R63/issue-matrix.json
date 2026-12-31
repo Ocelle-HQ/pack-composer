@@ -1,0 +1,41 @@
+{
+  "rows": {
+    "#22": {
+      "evidence_ref": "Cited for context in spec.md (C-003) and plan.md; no work owed here",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Pull request that brings the browser runner",
+      "verdict": "not-applicable",
+      "wp": null
+    },
+    "#65": {
+      "evidence_ref": "WP01, red-proof.md and research/browser-checks.patch",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Changing an activation with the keyboard loses your place on the page",
+      "verdict": "fixed",
+      "wp": "WP01"
+    },
+    "#66": {
+      "evidence_ref": "WP01, red-proof.md and research/browser-checks.patch",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": "spec.md",
+      "title": "Dismiss and Read it again in the notice of a change lose your place on the page",
+      "verdict": "fixed",
+      "wp": "WP01"
+    }
+  },
+  "schema_version": 1
+}

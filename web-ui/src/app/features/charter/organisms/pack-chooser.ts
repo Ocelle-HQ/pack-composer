@@ -1,7 +1,7 @@
 import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
-import { ToneBadge } from '../../../ui';
+import { HoldFocus, ToneBadge } from '../../../ui';
 import type { OfferingPack } from '../data-access/charter.models';
 
 interface Choice {
@@ -28,15 +28,15 @@ function choosesJust({ ticks }: Choice, packIds: string[]): boolean {
  */
 @Component({
   selector: 'app-pack-chooser',
-  imports: [HlmButtonImports, ToneBadge],
+  imports: [HlmButtonImports, HoldFocus, ToneBadge],
   host: { class: 'block' },
   template: `
     <fieldset class="flex flex-col gap-1" [disabled]="disabled()">
       <legend class="mb-2 text-sm font-medium">{{ legend() }}</legend>
       @for (box of boxes(); track box.packId) {
-        <label class="hover:bg-muted flex items-center gap-2 rounded px-1 py-0.5 text-sm">
+        <label class="hover:bg-muted flex flex-wrap items-center gap-x-2 rounded wrap-anywhere px-1 py-0.5 text-sm">
           <input type="checkbox" [checked]="chosen(box.packId)" (change)="toggle(box.packId)" />
-          <span class="font-mono">{{ box.packId }}</span>
+          <span class="max-w-[calc(100%-1.5rem)] font-mono">{{ box.packId }}</span>
           @if (box.offered; as p) {
             <span class="text-muted-foreground font-mono text-xs">{{ p.version }}</span>
             @if (p.level) {
@@ -48,8 +48,8 @@ function choosesJust({ ticks }: Choice, packIds: string[]): boolean {
         </label>
       }
     </fieldset>
-    <div class="mt-3 flex items-center gap-2">
-      <button hlmBtn size="sm" type="button" [disabled]="disabled() || !changed()" (click)="choose.emit(ordered())">{{ submitLabel() }}</button>
+    <div class="mt-3 flex flex-wrap items-center gap-2">
+      <button hlmBtn size="sm" type="button" [appHoldFocus]="disabled() || !changed()" (pressed)="choose.emit(ordered())">{{ submitLabel() }}</button>
       @if (changed()) {
         <span class="text-muted-foreground text-xs">{{ ordered().length }} pack(s) chosen</span>
       }

@@ -1,13 +1,15 @@
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { Component, ElementRef, Injector, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 
-import { AppBreadcrumb, ConfirmDialog, EmptyState, StructuredValue } from '../../../ui';
+import { AppBreadcrumb, ConfirmDialog, EmptyState, HoldFocus, StructuredValue } from '../../../ui';
 import {
+  ChangedNote,
   CharterViewFrame,
   EffectiveTable,
   KindFilter,
+  LaterPage,
   OfferingTable,
   PackChooser,
   PresetApply,
@@ -16,6 +18,7 @@ import {
   TensionsReportView,
   UnreadActivation,
   WriteOutcomeView,
+  handFocusOn,
 } from '../organisms';
 import { ActivationState, type ActivationIntent, type ActivationOutcome, type ListedTarget } from '../state';
 
@@ -24,15 +27,18 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
   selector: 'app-activation-page',
   imports: [
     AppBreadcrumb,
+    ChangedNote,
     EmptyState,
     CharterViewFrame,
     ConfirmDialog,
+    HoldFocus,
     PackChooser,
     PresetApply,
     RefusedClosures,
     WriteOutcomeView,
     EffectiveTable,
     KindFilter,
+    LaterPage,
     OfferingTable,
     UnreadActivation,
     SkippedReportView,
@@ -46,19 +52,29 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
   template: `
     <app-breadcrumb [items]="[{ label: 'Activations', routerLink: ['/activations'] }, { label: activationId() }]" />
 
-    <header class="flex flex-wrap items-start justify-between gap-3">
-      <div>
+    <header class="flex flex-wrap items-start justify-between gap-3 wrap-anywhere">
+      @let facts = state.facts();
+      @let unread = facts.status !== 'loading' && !facts.data;
+      <!-- The buttons keep their place beside a long reason. -->
+      <div [class]="unread ? 'min-w-0 grow basis-80' : ''">
         <h1 class="font-mono text-2xl font-semibold tracking-tight">{{ activationId() }}</h1>
-        @if (state.summary.view().data; as s) {
-          <dl class="text-muted-foreground mt-1 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-0.5 text-xs">
-            <dt>Revision</dt><dd class="font-mono break-all">{{ s.revision }}</dd>
-            <dt>Governance fingerprint</dt><dd class="font-mono break-all">{{ s.governanceFingerprint }}</dd>
-          </dl>
+        @if (unread) {
+          <h2 class="mt-1 mb-2 text-sm font-semibold">The revision, the governance fingerprint and the counts by state could not be read</h2>
         }
+        <app-charter-view-frame [view]="facts" refusedContext="Charter refused to read the revision, the fingerprint and the counts" readAgainLabel="Read these again" (retry)="state.summary.reload()">
+          @if (facts.data; as s) {
+            <dl class="text-muted-foreground mt-1 fact-list gap-y-0.5 text-xs">
+              <dt>Revision</dt><dd class="font-mono break-all">{{ s.revision }}</dd>
+              <dt>Governance fingerprint</dt><dd class="font-mono break-all">{{ s.governanceFingerprint }}</dd>
+            </dl>
+          } @else {
+            <p class="text-muted-foreground text-xs">The Document section says why.</p>
+          }
+        </app-charter-view-frame>
       </div>
-      <div class="flex gap-2">
+      <div class="flex flex-wrap gap-2">
         <button hlmBtn variant="outline" size="sm" type="button" (click)="state.reloadAll()">Read again</button>
-        <button hlmBtn variant="destructive" size="sm" type="button" [disabled]="!state.canDelete()" (click)="askDelete()">Delete</button>
+        <button hlmBtn variant="destructive" size="sm" type="button" [appHoldFocus]="!state.canDelete()" (pressed)="askDelete()">Delete</button>
       </div>
     </header>
 
@@ -94,7 +110,7 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
         <p class="text-muted-foreground text-sm">Asking Charter…</p>
       }
       @if (state.outcome(); as outcome) {
-        <app-write-outcome [outcome]="outcome" (reread)="rereadAfterStale()" (dismiss)="state.outcome.set(null)" />
+        <app-write-outcome [outcome]="outcome" (reread)="state.reloadAll()" (dismiss)="closeNotice()" />
       }
     </div>
 
@@ -130,7 +146,16 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
             </select>
           </label>
         </app-kind-filter>
+        <app-changed-note
+          [show]="state.revisions.mayDiffer()"
+          [comparing]="state.revisions.comparing()"
+          what="This activation or one of its packs"
+          [list]="listFrame"
+          listName="Effective artefacts"
+          (again)="state.reloadAll()"
+        />
         <app-charter-view-frame
+          #list
           [view]="state.effective.view()"
           emptyMessage="Charter lists no artefact for this choice."
           refusedContext="Charter refused to read the effective set"
@@ -149,12 +174,14 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
           } @else {
             <p class="text-muted-foreground text-sm">Charter has listed nothing so far, and has more.</p>
           }
-          @if (state.effective.moreView(); as more) {
-            <app-charter-view-frame class="mt-2" [view]="more" (retry)="state.effective.loadMore()" />
-          }
-          @if (state.effective.hasMore()) {
-            <button hlmBtn variant="outline" size="sm" type="button" class="mt-2" (click)="state.effective.loadMore()">Load more</button>
-          }
+          <app-later-page
+            [view]="state.effective.moreView()"
+            [hasMore]="state.effective.hasMore()"
+            [startsOver]="state.effective.startsOver()"
+            possibleReason="The activation or one of its packs may have changed."
+            [firstNew]="firstNew"
+            (more)="state.effective.loadMore()"
+          />
         </app-charter-view-frame>
       </div>
 
@@ -245,6 +272,11 @@ export class ActivationPage {
   /** What the confirmation names when the activation was not read. Kept as shown, so that no other revision is sent. */
   protected readonly deleteTarget = signal<ListedTarget | null>(null);
 
+  private readonly list = viewChild.required<string, ElementRef<HTMLElement>>('list', { read: ElementRef });
+  protected readonly listFrame = () => this.list().nativeElement;
+  private readonly table = viewChild(EffectiveTable);
+  protected readonly firstNew = () => this.table()?.linkIn(this.state.effective.lastPageStart());
+
   constructor() {
     effect(() => this.state.select(this.activationId()));
     // A confirmation is for the activation it was opened for.
@@ -255,6 +287,10 @@ export class ActivationPage {
     effect(() => {
       const target = this.deleteTarget();
       if (target && target.activationId !== this.state.unreadId()) this.confirmDelete.set(false);
+    });
+    // What the notice asks for is done, by whichever button.
+    effect(() => {
+      if (this.state.staleReread()) untracked(() => this.closeNotice());
     });
   }
 
@@ -284,8 +320,17 @@ export class ActivationPage {
     if (id === this.activationId() && !this.router.currentNavigation()) await this.router.navigate(['/activations']);
   }
 
-  protected rereadAfterStale(): void {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
+
+  /** A button of the notice goes with it. Its focus goes to the chosen tab, the first control below. */
+  protected closeNotice(): void {
+    const notice = this.host.querySelector<HTMLElement>('app-write-outcome');
+    if (notice) {
+      handFocusOn(notice, this.injector, 'read', (_, lost) => {
+        if (lost) this.host.querySelector<HTMLElement>('[role=tab][aria-selected=true]')?.focus({ preventScroll: true });
+      });
+    }
     this.state.outcome.set(null);
-    this.state.reloadAll();
   }
 }

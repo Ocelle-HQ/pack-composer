@@ -42,7 +42,7 @@ export class TensionsReportView {
     <ul class="flex flex-col gap-2" role="list">
       @for (b of buckets(); track b.key) {
         <li class="border-border rounded-md border p-3">
-          <div class="flex items-baseline justify-between gap-2">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-2">
             <span class="text-sm font-medium">{{ b.label }}</span>
             <span class="text-muted-foreground font-mono text-xs">{{ b.key }} · {{ b.items.length }}</span>
           </div>
