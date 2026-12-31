@@ -94,7 +94,7 @@ describe('The focus while an activation is changed', () => {
       providers: [
         provideRouter(
           [
-            { path: 'activations/new', component: NewActivationPage },
+            { path: 'activations/-/new', component: NewActivationPage },
             { path: 'activations/:activationId', component: ActivationPage },
           ],
           withComponentInputBinding(),
@@ -134,7 +134,7 @@ describe('The focus while an activation is changed', () => {
     { name: 'Reactivate directive b', before: () => void (excluded = ['b']), write: 'reactivateArtifact' },
     { name: 'Apply starter', ready: () => openTab('Presets'), write: 'applyPreset' },
     { name: 'Save packs', ready: () => choose('Packs'), write: 'replaceActivation' },
-    { name: 'Create activation', url: '/activations/new', ready: () => choose(), write: 'createActivation' },
+    { name: 'Create activation', url: '/activations/-/new', ready: () => choose(), write: 'createActivation' },
   ];
   /** Ticks the second pack. */
   async function choose(tab?: string): Promise<void> {
