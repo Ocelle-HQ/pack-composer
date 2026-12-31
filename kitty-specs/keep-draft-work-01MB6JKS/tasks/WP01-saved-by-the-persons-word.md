@@ -64,7 +64,7 @@ Make the changes of `plan.md`, test first, with their lines in `docs/architectur
 
 ### T001 - Handed over is not saved
 
-`Draft.has` holds the contents the person said they have. `unsavedFiles` compares with it, or else with what was opened. The notice of a file that was handed over offers "I have the file" while something is unsaved, and "Hide this" always. Both close it and move the focus to the heading. A save that fails takes the notice away. `lossOf` says that something is not saved, and when a file was handed over, that the person has not said that they have it.
+`Draft.confirmed` holds the last file the person said they have. `unsavedFiles` compares with it, or else with what was opened. The notice of a file that was handed over offers "I have the file" while something is unsaved, and "Hide this" always. Both close it and move the focus to the heading. A save that fails takes the notice away. `lossOf` says that something is not saved, and when a file was handed over, that the person has not said that they have it, and that later changes are not in it.
 
 ### T002 - What the page says
 
@@ -84,7 +84,7 @@ Two tests in place of the one, each shown red with its fault put back.
 
 ### T006 - Five links
 
-50rem in place of 46rem, everywhere in `app-shell.ts`, measured in a browser at the widths around it. axe for a draft that is handed over, that the person has, and in a narrow window.
+One row from 47rem, with tight links up to 50rem, so that a window of 768 px with a scrollbar keeps one row. Measured in a browser at the widths around it. axe for a draft that is handed over, that the person has, and in a narrow window.
 
 ### T007 - The mark
 

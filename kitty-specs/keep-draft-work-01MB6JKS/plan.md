@@ -41,7 +41,7 @@ No violations.
 | The person hides the notice | nothing | nothing |
 | A second file handed over, not confirmed | counts as saved | compared with the first, which the person has |
 
-`Draft.handedOver` stays what the notice tells of. `Draft.has` is the contents the person said they have. `unsavedFiles` compares with `has`, or else with what was opened. Everything that asks or warns already reads `unsaved`, so it follows.
+`Draft.handedOver` stays what the notice tells of. `Draft.confirmed` is the last file the person said they have. `unsavedFiles` compares with `confirmed`, or else with what was opened. Everything that asks or warns already reads `unsaved`, so it follows.
 
 Not chosen: the browser's own save dialog as an interface (`showSaveFilePicker`). It reports a cancelled save, but only Chromium has it, so the same button would mean two things. Not chosen: always asking before closing, also when the person has the file. A question that comes every time is no longer read.
 

@@ -37,6 +37,7 @@ A person changes a text, presses "Save as a file", and cancels the browser's dia
 6. **Given** a notice of an earlier file and a save that fails, **Then** the notice goes, so that nothing offers "I have the file" for a file that was not made.
 7. **Given** a confirmed file, **When** the person changes more and saves again, **Then** everything starts anew: unsaved until they say that they have the new file.
 8. **Given** unsaved changes, **When** the person wants to discard the draft or to open another, **Then** the question says that they are not saved, and, where a file was handed over, that the person has not said that they have it.
+9. **Given** a file that was handed over and a later change, **Then** the page and both questions say that the later change is not in that file.
 
 ### User Story 2 - An unsaved draft is seen from every page (Priority: P2)
 
@@ -49,7 +50,7 @@ A person changes a draft and goes on to the offering. The link "Drafts" in the t
 1. **Given** unsaved changes, **When** any page is open, **Then** the link "Drafts" has a mark, and its name says "unsaved changes".
 2. **Given** none, **Then** it has neither.
 3. **Given** forced colours or a bar of two rows, **Then** the mark is still seen, and moves nothing.
-4. **Given** the five links and the longest usual status, **When** the window is wide enough for one row, **Then** the bar is one row and stays; below that it wraps and scrolls away.
+4. **Given** the five links and the longest usual status, **When** the window is wide enough for one row, **Then** the bar is one row and stays, also in a window of 768 px with a scrollbar; below that it wraps and scrolls away.
 
 ### User Story 3 - The page says what it knows (Priority: P2)
 
@@ -79,7 +80,7 @@ A person with the keyboard moves through the selection field of files. Nothing e
 ### Edge Cases
 
 - The browser blocks the download, or the disk is full: as after a cancelled dialog, the draft stays unsaved.
-- The draft was handed over without a change: nothing is unsaved, and there is nothing to confirm.
+- The draft was handed over without a change: nothing is unsaved, and there is nothing to confirm, also not after a later change.
 - The person says that they have the file, and does not: the page takes their word. The draft stays in the tab until it is discarded or closed.
 - The browser drops a tab in the background, or crashes: the draft is lost. No page can ask then. The page says from the start that the draft is only in this tab.
 - A pack without folders: one group.
@@ -108,7 +109,7 @@ A person with the keyboard moves through the selection field of files. Nothing e
 |----|-------|-------------|----------|----------|--------|
 | NFR-001 | Red first | Every test for a [fix] or [build] fails before the change, on the assertion it is about. | Quality | High | Open |
 | NFR-002 | Nothing lost | All web UI, host and browser checks pass, 0 skipped. A test that goes is replaced by one that fails on the same fault. | Quality | High | Open |
-| NFR-003 | Accessible | axe finds 0 violations in both themes on the drafts pages: empty, refused, changed, handed over, and in a narrow window. | Accessibility | High | Open |
+| NFR-003 | Accessible | axe finds 0 violations in both themes on the drafts pages: empty, refused, changed, handed over, confirmed, and in a narrow window. | Accessibility | High | Open |
 | NFR-004 | The same bytes | Each pack of Open Packs v0.8.0, opened, changed in one value and saved, differs in that value only, but for the manifest. | Reliability | High | Open |
 
 ### Constraints
