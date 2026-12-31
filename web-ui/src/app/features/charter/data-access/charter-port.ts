@@ -63,6 +63,7 @@ export abstract class CharterPort {
   abstract activation(activationId: string): Promise<Result<Activation>>;
   abstract activationPacks(activationId: string): Promise<Result<ActivationPackList>>;
   abstract effectiveArtifacts(activationId: string, query?: EffectiveQuery): Promise<Result<EffectiveArtifactPage>>;
+  /** How one item stands under an activation. Where Charter answers that depends on the kind; the adapter finds it. */
   abstract effectiveArtifact(activationId: string, kind: string, artifactId: string): Promise<Result<EffectiveArtifactDetail>>;
   /**
    * The body of an artefact as it is in force under an activation, for the
