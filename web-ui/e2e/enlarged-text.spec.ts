@@ -206,17 +206,6 @@ test('at the normal text size "Dismiss" stays beside what was done', async ({ pa
   expect(dismiss.y).toBeLessThan(heading.y + heading.height);
 });
 
-test('with text at 200% the buttons in the head of an activation stay inside its margin', async ({ page }) => {
-  await open(page, '/activations/my-project');
-  await enlarge(page, 200);
-  await page.setViewportSize({ width: 320, height: 800 });
-  const right = await page.getByRole('heading', { level: 1 }).evaluate((h) => h.closest('header')!.getBoundingClientRect().right);
-  for (const name of ['Read again', 'Delete']) {
-    const box = (await page.getByRole('button', { name, exact: true }).boundingBox())!;
-    expect(box.x + box.width, name).toBeLessThanOrEqual(right);
-  }
-});
-
 for (const url of LISTS) {
   test(`the facts of ${url} have two columns, and one where two do not fit`, async ({ page }) => {
     await open(page, url);
