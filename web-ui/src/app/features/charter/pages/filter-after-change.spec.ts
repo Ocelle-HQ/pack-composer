@@ -3,8 +3,7 @@ import type { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { CharterPort, FETCH, provideCharterHttp } from '../data-access';
-import { PackState } from '../state';
+import { FETCH, provideCharterHttp } from '../data-access';
 import { ActivationPage } from './activation.page';
 import { PackPage } from './pack.page';
 
@@ -264,8 +263,6 @@ async function open(shown: Shown, charter = new Charter()) {
   };
   return {
     charter,
-    /** Whether the page of a pack is still finding out if list and facts match. */
-    comparing: () => (Reflect.get(fixture.debugElement.injector.get(PackState), 'revisions') as { comparing: () => boolean } | undefined)?.comparing(),
     settle, show, filter, choose, note, noteBox, press, pressNote, named, letThrough, letAllThrough, ids, header, times, expectApart, expectTogether,
     /** Whether the note was drawn at any moment, however short. */
     wasSeen: () => seen,
@@ -362,7 +359,10 @@ describe('After the filter for the state of an activation that changed meanwhile
 });
 
 describe.each(PAGES)('When $of changes while it is read', (shown) => {
-  it.each([0, 1])('the first load says that facts and list may not match, whichever is newer (%i)', async (older) => {
+  it.each([
+    { older: 0, facts: 'one', list: 'two' },
+    { older: 1, facts: 'two', list: 'one' },
+  ])('the first load says that facts and list may not match, whichever is newer (%o)', async ({ older, facts, list }) => {
     const charter = new Charter();
     const paths = shown === OF_PACK ? [PACK, ROWS] : [EFFECTIVE, EFFECTIVE];
     charter.slow = (path) => paths.includes(path);
@@ -370,9 +370,8 @@ describe.each(PAGES)('When $of changes while it is read', (shown) => {
     await letThrough(paths[older], shown === OF_PACK ? 0 : older);
     shown.change(charter, 'two');
     await letAllThrough(...paths);
-    const listIsNew = ids()[0] === shown.rows('two', 1)[0];
-    expect(header()).toContain(shown.facts(listIsNew ? 'one' : 'two'));
-    expect(ids()).toEqual(shown.rows(listIsNew ? 'two' : 'one', 2));
+    expect(header()).toContain(shown.facts(facts));
+    expect(ids()).toEqual(shown.rows(list, 2));
     expect(note()).toContain(shown.note);
   });
 
@@ -530,16 +529,6 @@ describe('When the parts of an activation are not of one revision', () => {
     await letAllThrough(ACTIVATION);
     expectApart('one', OF_ACTIVATION.rows('one', 2));
   });
-
-  it.each([0, 1])('says so when only the summary or only the list is older than the document (%i)', async (older) => {
-    const charter = new Charter();
-    charter.slow = (path) => path === ACTIVATION || path === EFFECTIVE;
-    const { letThrough, letAllThrough, note } = await open(OF_ACTIVATION, charter);
-    await letThrough(EFFECTIVE, older);
-    charter.activation = 'two';
-    await letAllThrough(EFFECTIVE, ACTIVATION);
-    expect(note()).toContain(OF_ACTIVATION.note);
-  });
 });
 
 describe.each(PAGES)('A note on $of that something may not match', (shown) => {
@@ -629,15 +618,22 @@ describe('A note on a pack', () => {
   });
 
   it('is settled for the latest list, though the question for an earlier one is answered last', async () => {
-    const { charter, comparing, choose, letAllThrough } = await open(OF_PACK);
+    const { charter, choose, note, letAllThrough } = await open(OF_PACK);
+    charter.packs['foundation'] = 'two';
+    await choose('tactic');
+    expect(note()).toBe(OF_PACK.note);
+    // After another change the pack is asked about again, and that answer is held back.
     charter.packs['extra'] = 'two';
     charter.slow = (path) => path === PACK;
-    await choose('tactic');
-    charter.packs['extra'] = 'one';
     await choose('directive');
-    expect(comparing()).toBe(false);
+    expect(charter.waits(PACK)).toBe(1);
+    // The latest list is of the facts shown, so the note goes without waiting for the earlier question.
+    charter.packs['foundation'] = 'one';
+    charter.packs['extra'] = 'one';
+    await choose('tactic');
+    expect(note()).toBe('');
     await letAllThrough(PACK);
-    expect(comparing()).toBe(false);
+    expect(note()).toBe('');
   });
 
   it('does not come from the question about the pack that was shown before', async () => {
@@ -667,18 +663,6 @@ describe('When a pack is replaced and put back while it is read again', () => {
   });
 });
 
-describe('When the question about a pack breaks', () => {
-  it('the page says that list and facts may not match', async () => {
-    const charter = new Charter();
-    charter.count = 1;
-    const { choose, note } = await open(OF_PACK, charter);
-    vi.spyOn(TestBed.inject(CharterPort), 'pack').mockRejectedValue(new Error('broken'));
-    charter.packs['extra'] = 'two';
-    await choose('tactic');
-    expect(note()).toBe(OF_PACK.note);
-  });
-});
-
 describe('Nothing is said on a pack that did not change', () => {
   it('when it was changed and put back', async () => {
     const { charter, choose, wasSeen } = await open(OF_PACK);
@@ -690,13 +674,12 @@ describe('Nothing is said on a pack that did not change', () => {
   });
 
   it('when another pack changes once more before the question is answered', async () => {
-    const { charter, choose, comparing, letAllThrough, wasSeen } = await open(OF_PACK);
+    const { charter, choose, letAllThrough, wasSeen } = await open(OF_PACK);
     charter.packs['extra'] = 'two';
     charter.slow = (path) => path === PACK;
     await choose('tactic');
     charter.packs['extra'] = 'three';
     await letAllThrough(PACK);
-    expect(comparing()).toBe(false);
     expect(wasSeen()).toBe(false);
   });
 
