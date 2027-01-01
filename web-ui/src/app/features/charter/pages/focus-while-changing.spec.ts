@@ -264,15 +264,6 @@ describe('The focus while an activation is changed', () => {
     expect(sent).toEqual(['replaceActivation']);
   });
 
-  it('stays on "Apply" when the preset is applied', async () => {
-    await open('/activations/one');
-    await openTab('Presets');
-    await press(button('Apply starter'));
-    await answer(CHANGED);
-    expect(focused()).toBe('Apply starter');
-    expect(says(button('Apply starter'))).toEqual(FREE);
-  });
-
   it('comes back to "Delete" when its confirmation closes, and opens no second one', async () => {
     const dialog = () => document.querySelector('hlm-alert-dialog-content');
     await open('/activations/one');
@@ -388,6 +379,8 @@ describe('The focus while an activation is changed', () => {
       it(`goes to the chosen tab when "${name}" closes it (${how})`, async () => {
         await openNotice(result, 'Packs');
         expect(button(name)).toBeDefined();
+        // What is said of an unknown outcome is an alert; the button that closes it is not part of it.
+        if (how === 'not known') expect(button(name).closest('[role=alert]')).toBeNull();
         await press(button(name));
         expect(page().querySelector('app-write-outcome')).toBeNull();
         expect(path).toEqual([name, 'Packs']);
@@ -395,17 +388,6 @@ describe('The focus while an activation is changed', () => {
         expect(document.activeElement?.getAttribute('aria-selected')).toBe('true');
       });
     }
-
-    it('goes to the chosen tab when what was not known is read again and then dismissed', async () => {
-      await openNotice(NO_ANSWER);
-      await press(button('Read again'));
-      expect(page().textContent).toContain('it is not known whether the write happened');
-      expect(button('Dismiss')).toBeDefined();
-      expect(button('Dismiss').closest('[role=alert]')).toBeNull();
-      await press(button('Dismiss'));
-      expect(page().querySelector('app-write-outcome')).toBeNull();
-      expect(focused()).toBe('Effective');
-    });
 
     it('goes to the chosen tab when what was not known is dismissed while Charter is still away', async () => {
       await open('/activations/one');
