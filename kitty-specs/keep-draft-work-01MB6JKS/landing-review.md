@@ -1,5 +1,29 @@
 # Landing review
 
+## On `main` `ab9e26a0`
+
+A new agent, which wrote none of it, read the whole branch against `main` in its own copy.
+
+**Result: land**, for the product files, tests and docs as of `1f33a6d3`. The look before, at `51e68281`, said "do not land yet", for the first finding. It found no defect in the product code.
+
+| Finding | Now |
+|---|---|
+| The test "leads from the link of the shown file to its text" could no longer fail after a rewording: the link and the heading read the same | it also asks that the focus has left the link, and fails without the code it guards |
+| The docs listed a file that is no archive both as checked and as not checked | they say which page is meant |
+| An unclear sentence on the focus of "Save as a file" | said plainly |
+| No test held that the links of the bar get their full padding back only from `50rem` | on a wide window nothing in the bar may become higher with a longer status |
+| A class without effect on one note | removed |
+| The docs did not name all that a saved draft leaves out | they do |
+
+**Left as they are, known:**
+
+- After "Hide this", a person can say that they have that file only by saving again. Until then the draft counts as not saved, so nothing is lost.
+- No test holds the exact limit of `47rem` from which the bar is one row. They start at 768 px.
+
+It broke the code in some twenty places, and looked at undo, at the question before a reload, and at a download under the host's security policy. Not checked by it: other browsers, a screen reader, a live Charter, the real packs, Windows and macOS, and the build of the documentation site.
+
+## Before round 2 landed
+
 The whole branch against `main` (`a530d1b7`), read by an agent that wrote none of it and did not review the work package. It ran its own copy, its own scripts and its own checks.
 
 **Result: land**, for the product files as of `ec7032f1`. The two looks before said "land after changes".

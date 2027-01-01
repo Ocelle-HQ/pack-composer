@@ -1,6 +1,6 @@
 # Red proof
 
-The tests ran against the code as it was after the merge of `main`. Two names that the tests use were added first without doing anything (`confirmFile()` as an empty method, `paxRecords` exported), so that the run compiles. 14 of 97 failed, each on the assertion it is about.
+The tests ran against the code as it was after the merge of `main`. Two names that the tests use were added first without doing anything (`confirmFile()` as an empty method, `paxRecords` exported), so that the run compiles. 14 of the 97 tests of that time failed, each on the assertion it is about.
 
 | Test | Failed with |
 |---|---|
@@ -64,3 +64,14 @@ Four lines were taken out again to see that something notices. In the first roun
 `doubts a second file beside one the person has, also when it is as the pack was opened` was written for code that was right already, so it was seen to fail with each of two lines changed: the doubt taken out of the line under the heading, and the second file compared with what was opened in place of the confirmed file. Before, no test noticed either.
 
 The real packs were opened, changed, saved and compared once more after the last round, with the same result.
+
+## On the new `main` (`ab9e26a0`)
+
+| Check | Seen to fail |
+|---|---|
+| "nothing widens a draft", text at 200% | 371 px needed at 320 px; "Discard…" and "Go on with this draft" ended past the margin |
+| the same with wider letter spacing | 438 px; once the buttons wrapped, 327 px, from the name of `pack-manifest.yaml` |
+| "Save as a file" keeps the focus | the focus was gone once the button was disabled |
+| who left while an archive was read stays where they went (now without a fixed wait) | with the check of leaving taken out |
+| the link of the shown file leads to its text | with the link leading nowhere |
+| on a wide window nothing in the bar breaks inside | with the full padding of the links from `47rem`: "Pack Composer" 48 px high in place of 24 |
