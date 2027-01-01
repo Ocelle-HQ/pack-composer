@@ -49,7 +49,7 @@ Rules the code keeps:
   never shown as empty.
 - **A list Charter pages is empty only when Charter has no more.** While no page held an item but the last answer names
   a next one, the page says that Charter has listed nothing so far and has more. Each further page is read only when
-  the person asks for it.
+  the person asks for it, or when the list is read again, as far as it was loaded.
 - **What Charter could not read or refuses is not nothing.** The list of activations says how many could not be read,
   and the offering and "New activation" show the pack closures Charter refuses, also when there is nothing else.
 - **Every view has five states**: loading, ready, empty, refused, unavailable. Reading the same thing again (after a
