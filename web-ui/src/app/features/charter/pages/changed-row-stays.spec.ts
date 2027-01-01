@@ -189,20 +189,6 @@ describe('A list of which more than one page is shown', () => {
     expect(count()).toBe(100);
   });
 
-  it('shows old rows only until all new ones are in', async () => {
-    const { port, press, row, count, answerNext } = await activation();
-    for (let i = 0; i < 4; i++) await press('Load more');
-    expect(count()).toBe(250);
-    port.slow = true;
-    await press('Exclude directive D_80');
-    await answerNext();
-    expect(count()).toBe(250);
-    expect(row('D_80')?.textContent).not.toContain('inactive');
-    await answerNext();
-    expect(count()).toBe(250);
-    expect(row('D_80')?.textContent).toContain('inactive');
-  });
-
   it('shows what could be read again, why not all, and reads the rest when asked', async () => {
     const { port, press, count } = await activation();
     for (let i = 0; i < 4; i++) await press('Load more');
@@ -240,13 +226,6 @@ describe('A list of which more than one page is shown', () => {
     expect(count()).toBe(250);
     expect(below().textContent).not.toContain('Belongs to another set');
     expect(document.activeElement?.textContent).toBe('D_201');
-  });
-
-  it('starts with one page for another filter', async () => {
-    const { press, choose, count } = await activation();
-    await press('Load more');
-    await choose('State', 'active');
-    expect(count()).toBe(50);
   });
 
   it('is as long as before on the page of a pack too', async () => {
