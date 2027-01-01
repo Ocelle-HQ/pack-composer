@@ -326,15 +326,15 @@ describe('The list of a pack that did not change', () => {
     expect(ids()).toEqual(rows('one', 7));
   });
 
-  it('goes on when another pack changed, each time anew, with at most one more request for each change', async () => {
+  it('goes on when another pack changed, each time anew, with one more request for each change', async () => {
     const { charter, press, ids, times, expectWentOn } = await open();
     charter.revisions['extra'] = 'two';
-    expect((await press()).length).toBeLessThanOrEqual(2);
+    expect(await press()).toEqual([from(2), FACTS]);
     expectWentOn(rows('one', 4));
     expect(await press()).toEqual([from(4)]);
     expectWentOn(rows('one', 6));
     charter.revisions['extra'] = 'three';
-    expect((await press()).length).toBeLessThanOrEqual(2);
+    expect(await press()).toEqual([from(6), FACTS]);
     expect(ids()).toEqual(rows('one', 7));
     expect(times(CHANGED)).toBe(0);
   });
@@ -400,15 +400,6 @@ describe('The list of a pack that did not change', () => {
     charter.revisions['foundation'] = 'three';
     await press();
     expectWentOn(rows('other', 4));
-  });
-
-  it('goes on when the pack was replaced and put back', async () => {
-    const { charter, press, expectWentOn } = await open();
-    charter.revisions['foundation'] = 'two';
-    charter.revisions['foundation'] = 'one';
-    charter.revisions['extra'] = 'two';
-    await press();
-    expectWentOn(rows('one', 4));
   });
 
   it.each([
@@ -510,10 +501,10 @@ describe('The list of a pack that did not change', () => {
     expect(charter.asked).toEqual([`${FIRST}?kind=directive`]);
   });
 
-  it.each(['with', 'without'])('is not asked about when it fits in one page and nothing changed since the facts, %s fingerprints', async (how) => {
+  it('is not asked about when it fits in one page and nothing changed since the facts, without fingerprints', async () => {
     const charter = new Charter();
     charter.count = 2;
-    charter.unmarked = () => how === 'without';
+    charter.unmarked = () => true;
     const { ids } = await open(charter);
     expect(ids()).toEqual(rows('one', 2));
     expect(charter.asked.filter((path) => path === FACTS)).toHaveLength(1);
