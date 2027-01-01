@@ -119,9 +119,12 @@ Rules the code keeps:
 - **Feature boundaries.** The Charter feature owns its port and state. Pages communicate through the URL. There is no
   global store and no event bus.
 - **Every page and tab is checked with axe, in both themes,** once its data is shown. So are a write that is done or
-  refused, a refused create, a refused page, a finished registration, the filled registration form and a mission type.
-  Not checked: the theme menu, loading, empty, unavailable and re-reading states, other refusals,
-  failed or stale outcomes, dry runs, a file that is no archive, and whatever the fixtures do not hold (such as refused
+  refused, a refused create, a refused page, a finished registration, the filled registration form, a mission type, a
+  list with a next page, the note that a list and its page may not match, and the reason at the top of an activation
+  whose facts are refused. `web-ui/e2e/focus-while-changing.spec.ts` checks where the focus is while something is
+  changed, and runs axe on the page while it says "Asking Charter…".
+  Not checked: the theme menu, other loading states, empty, unavailable and re-reading states, other refusals, the
+  reason below a partly read list, failed or stale outcomes, dry runs, a file that is no archive, and whatever the fixtures do not hold (such as refused
   closures, linked governance, write warnings or the violations in a refusal). A new page or tab must be added to
   `web-ui/e2e/accessibility.spec.ts`.
 - **The delete dialog is checked on its own,** in `web-ui/e2e/confirm-dialog.spec.ts`: with axe, and in small windows with
