@@ -179,12 +179,13 @@ test('a refusal with violations can be read and does not widen the page', async 
         value.selectNodeContents(cell);
         const { top } = cell.getBoundingClientRect();
         // The value's own text starts a line below the top of its cell when the name stands above it.
-        return { top, named: value.getClientRects()[0].top - top >= 16 };
+        return { top, named: value.getClientRects()[0].top - top >= 16, name: getComputedStyle(cell, '::before').content };
       }),
     );
   await page.setViewportSize({ width: 390, height: 800 });
   const narrow = await cells();
   expect(narrow.map((c) => c.named)).toEqual([true, true, true]);
+  ['Pointer', 'Code', 'Detail'].forEach((name, i) => expect(narrow[i].name, 'the name above the value').toContain(name));
   expect(new Set(narrow.map((c) => c.top)).size, 'below each other').toBe(3);
   await page.setViewportSize({ width: 1024, height: 800 });
   const wide = await cells();
