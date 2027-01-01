@@ -358,6 +358,23 @@ test('no accessibility error on a refused page', async ({ page }) => {
   expect(await scan(page)).toEqual([]);
 });
 
+test('no accessibility error where the top of an activation says why its facts are missing', async ({ page }) => {
+  const check = PAGES['activations/:activationId'];
+  await page.goto(check.url);
+  await expectReady(page, check.ready(page));
+  await answerWith(page, 'app-activation-page', {
+    effectiveArtifacts: { kind: 'refused', status: 503, problem: { title: 'Unavailable', status: 503 } },
+  });
+  await button(page.locator('main header'), 'Read again').click();
+  // Not `expectRefusal`: the list below is refused by the same read, so two problem views are shown.
+  const head = page.locator('main header');
+  await expect(head.locator('app-problem-view')).toBeVisible();
+  await expect(button(head, 'Read these again')).toBeVisible();
+  await expect(page.locator('app-loading-indicator').filter({ visible: true })).toHaveCount(0);
+
+  expect(await scan(page)).toEqual([]);
+});
+
 test('no accessibility error in the result of a finished registration', async ({ page }) => {
   await page.goto(PAGES['register'].url);
   const register = button(page, 'Register rust');
