@@ -130,8 +130,9 @@ Rules the code keeps:
 - **The delete dialog is checked on its own,** in `web-ui/e2e/confirm-dialog.spec.ts`: with axe, and in small windows with
   enlarged text.
 - **What only a browser shows is checked there too,** beside those two files in `web-ui/e2e/`: where the focus is while
-  Charter is asked for a change, and that the top bar, the tabs and every page fit a narrow window, also with enlarged
-  text. A new page must be added to `web-ui/e2e/enlarged-text.spec.ts`. A check that measures waits for the page's own
+  Charter is asked for a change, that the top bar and the rows of tabs fit a narrow window and enlarged text, and that
+  the pages listed in `web-ui/e2e/enlarged-text.spec.ts` do so with enlarged text; the page of a mission type is not
+  among them. A new page or artefact layout must be added to `web-ui/e2e/enlarged-text.spec.ts`. A check that measures waits for the page's own
   fonts first (`web-ui/e2e/own-fonts.ts`), because text in the font shown before them is wider.
 
 ### Host (`host/`)
