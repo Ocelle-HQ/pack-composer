@@ -302,6 +302,6 @@ describe('The part below a list', () => {
     const { press, reload } = await open(LISTS[0]);
     await press();
     await reload('nothing');
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('Answer');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Artefacts');
   });
 });

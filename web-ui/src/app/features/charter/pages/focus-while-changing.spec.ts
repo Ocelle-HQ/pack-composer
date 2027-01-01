@@ -327,8 +327,8 @@ describe('The focus while an activation is changed', () => {
     it('goes to the section when no row is left, once', async () => {
       await exclude('b', []);
       await answer(CHANGED);
-      expect(focused()).toBe('Answer');
-      expect(path).toEqual(['Exclude directive b', 'Answer']);
+      expect(focused()).toBe('Effective');
+      expect(path).toEqual(['Exclude directive b', 'Effective']);
     });
 
     it('is not followed by a key that is still held down', async () => {

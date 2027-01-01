@@ -330,8 +330,8 @@ test('when the last row leaves the list, the focus is on the section', async ({ 
   await page.keyboard.press('Enter');
   await expectHeld(page, button(page, EXCLUDE));
   await answer(page, 'ok');
-  await expect(page.getByRole('group', { name: 'Answer' })).toBeFocused();
-  expect((await fake(page, (f) => f.path)).slice(-2)).toEqual([EXCLUDE, 'Answer']);
+  await expect(page.getByRole('group', { name: 'Effective' })).toBeFocused();
+  expect((await fake(page, (f) => f.path)).slice(-2)).toEqual([EXCLUDE, 'Effective']);
 });
 
 test('a key that is held down sends one change', async ({ page }) => {

@@ -104,8 +104,14 @@ export class CharterViewFrame implements OnChanges {
       if (!lost) return;
       const next = this.again()?.nativeElement;
       if (next) (next.querySelector('button') ?? next).focus({ preventScroll: true });
-      else focusPart(this.host, 'Answer');
+      else focusPart(this.host, this.sectionName() || 'Answer');
     });
+  }
+
+  /** The heading or tab that names the section this stands in, if one does. */
+  private sectionName(): string | undefined {
+    const id = this.host.closest('[aria-labelledby]')?.getAttribute('aria-labelledby');
+    return id ? this.host.ownerDocument.getElementById(id)?.textContent?.trim() : undefined;
   }
 
   /** What to say when a reading ends in the failure that was shown while it went on; empty otherwise, and in a hidden tab. */

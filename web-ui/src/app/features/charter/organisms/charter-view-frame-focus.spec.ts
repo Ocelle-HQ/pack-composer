@@ -36,14 +36,20 @@ class SectionOfAnAnswer {
 
 describe('CharterViewFrame, when the button that asks again goes', () => {
   let elsewhere: HTMLButtonElement;
+  /** The section of a page that the frame stands in, with its heading. */
+  let section: HTMLElement;
 
   beforeEach(() => {
     elsewhere = document.createElement('button');
-    document.body.append(elsewhere);
+    section = document.createElement('section');
+    section.setAttribute('aria-labelledby', 'frame-heading');
+    section.innerHTML = '<h2 id="frame-heading">Tensions</h2>';
+    document.body.append(elsewhere, section);
   });
 
   afterEach(() => {
     elsewhere.remove();
+    section.remove();
     TestBed.resetTestingModule();
   });
 
@@ -51,6 +57,7 @@ describe('CharterViewFrame, when the button that asks again goes', () => {
   function asking(failure: View) {
     const fixture = TestBed.createComponent(CharterViewFrame);
     const el = fixture.nativeElement as HTMLElement;
+    section.append(el);
     const answer = (view: View) => {
       fixture.componentRef.setInput('view', view);
       fixture.detectChanges();
@@ -75,7 +82,7 @@ describe('CharterViewFrame, when the button that asks again goes', () => {
         // The section is no stop on the way through the page.
         expect(el.tabIndex).toBe(-1);
         expect(el.getAttribute('role')).toBe('group');
-        expect(el.getAttribute('aria-label')).toBe('Answer');
+        expect(el.getAttribute('aria-label')).toBe('Tensions');
       });
     }
 
@@ -98,11 +105,11 @@ describe('CharterViewFrame, when the button that asks again goes', () => {
     const { el, answer } = asking(DOWN);
     const says = () => [el.getAttribute('role'), el.getAttribute('aria-label'), el.getAttribute('tabindex')];
     answer(READY);
-    expect(says()).toEqual(['group', 'Answer', '-1']);
+    expect(says()).toEqual(['group', 'Tensions', '-1']);
     // Another window has the focus: the section is told, and is still the active element of its document.
     el.dispatchEvent(new FocusEvent('blur'));
     expect(document.activeElement).toBe(el);
-    expect(says()).toEqual(['group', 'Answer', '-1']);
+    expect(says()).toEqual(['group', 'Tensions', '-1']);
     elsewhere.focus();
     expect(says()).toEqual([null, null, null]);
   });
