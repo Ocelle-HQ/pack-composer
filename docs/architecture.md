@@ -171,8 +171,9 @@ A person reads something again with "Read again" or a button in a section; the p
 - **It is seen.** A section that is read again says so above what it shows, in every state but loading. Screen readers
   hear it once for the whole page. When the reading ends in the same refusal or outage as before, they hear that too.
 - **No request to read is dropped.** One made while the same thing is still being read waits for that read, and the
-  older answer is not shown. A paged list starts anew at once instead. The one exception is a press on the next page's
-  button while that page is read: the button says that it is unavailable.
+  older answer is not shown. A paged list starts anew at once instead. Two presses are exceptions: one on the next
+  page's button while that page is read, and one on "Read again" in the note that a list and its page may not match
+  while the page is read. Each button says that it is unavailable then.
 - **A list keeps its length.** Read again, a paged list brings as many rows as the person had loaded, in no more
   requests than before. It asks for them in as few requests as it can, at most 200 rows in each. The old rows
   stay until all new ones are in, so rows from before and after a change do not mix (a pack's list has two exceptions,
