@@ -51,6 +51,8 @@ async function open(page: Page, url: string, element: string, rows = 3): Promise
       let unreadable = false;
       const ok = (data: unknown, etag?: string) => ({ kind: 'ok', status: 200, data, etag });
       const problem = (status: number) => ({ kind: 'refused', status, problem: { title: 'Refused', status } });
+      // A refusal of a change that is higher than a small window.
+      const detail = 'Charter says at length why it refuses this change. '.repeat(20);
       const read = (data: () => unknown, list = false) => async () => {
         await (list ? gateOfList : gate);
         return unreadable ? problem(503) : ok(data(), `"${revision}"`);
@@ -66,7 +68,8 @@ async function open(page: Page, url: string, element: string, rows = 3): Promise
           return new Promise((resolve) => {
             fake.answer = (how) => {
               if (how === 'unanswered') return resolve({ kind: 'unavailable', source: 'charter', reason: 'gone' });
-              if (how === 'refused' || how === 'stale') return resolve(problem(how === 'stale' ? 412 : 409));
+              if (how === 'stale') return resolve(problem(412));
+              if (how === 'refused') return resolve({ kind: 'refused', status: 409, problem: { title: 'Refused', status: 409, detail } });
               const data = done(...args);
               revision++;
               unreadable = how === 'then unreadable';
@@ -291,6 +294,8 @@ test('on a narrow screen the artefact that takes the focus is in sight', async (
 
 for (const [name, how] of [['Dismiss', 'ok'], ['Dismiss', 'refused'], ['Dismiss', 'unanswered'], ['Read it again', 'stale']] as const)
   test(`"${name}" in the notice hands the focus to the chosen tab (${how})`, async ({ page }) => {
+    // Small, so that a long refusal takes the tabs far from where "Dismiss" is pressed.
+    if (how === 'refused') await page.setViewportSize({ width: 400, height: 400 });
     await open(page, PAGE, 'app-activation-page');
     await button(page, EXCLUDE).click();
     await answer(page, how);
@@ -299,6 +304,7 @@ for (const [name, how] of [['Dismiss', 'ok'], ['Dismiss', 'refused'], ['Dismiss'
     await expect(page.locator('app-write-outcome')).toHaveCount(0);
     await drawn(page);
     await expect(tab(page, 'Effective')).toBeFocused();
+    await expect(tab(page, 'Effective')).toBeInViewport();
     expect((await fake(page, (f) => f.path)).slice(-2)).toEqual([name, 'Effective']);
   });
 
