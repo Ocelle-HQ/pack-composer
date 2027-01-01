@@ -1,4 +1,4 @@
-import { Component, ElementRef, Injector, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
+import { Component, ElementRef, Injector, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
@@ -111,7 +111,7 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
       @if (state.busy()) {
         <p class="text-muted-foreground text-sm">Asking Charter…</p>
       }
-      @if (state.outcome(); as outcome) {
+      @if (state.notice(); as outcome) {
         <app-write-outcome [outcome]="outcome" (reread)="state.reloadAll()" (dismiss)="closeNotice()" />
       }
     </div>
@@ -294,6 +294,11 @@ export class ActivationPage {
     effect(() => {
       if (this.state.staleReread()) untracked(() => this.closeNotice());
     });
+    // A notice told as read since offers no "Read it again"; the focus on it goes to "Dismiss".
+    const readSince = computed(() => !!this.state.notice()?.readSince);
+    effect(() => {
+      if (readSince()) untracked(() => this.keepFocusInNotice());
+    });
   }
 
   protected askDelete(): void {
@@ -335,5 +340,14 @@ export class ActivationPage {
       });
     }
     this.state.outcome.set(null);
+  }
+
+  /** A button of the notice goes while the notice stays. Its focus goes to the notice's "Dismiss". */
+  private keepFocusInNotice(): void {
+    const notice = this.host.querySelector<HTMLElement>('app-write-outcome');
+    if (!notice) return;
+    handFocusOn(notice, this.injector, 'read', (_, lost) => {
+      if (lost) Array.from(notice.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Dismiss')?.focus();
+    });
   }
 }
