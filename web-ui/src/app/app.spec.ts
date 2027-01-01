@@ -7,7 +7,7 @@ import { routes } from './app.routes';
 import { DraftState } from './features/charter/state/draft.state';
 import { teamRules } from './features/charter/testing';
 import { CharterPort } from './features/charter/data-access/charter-port';
-import { FixtureCharterPort } from './features/charter/testing';
+import { FIXTURES, FixtureCharterPort } from './features/charter/testing';
 
 function stubMatchMedia(matches = false): void {
   Object.defineProperty(window, 'matchMedia', {
@@ -54,7 +54,7 @@ describe('App', () => {
     const links = Array.from(el.querySelectorAll('nav[aria-label="Primary"] a')).map((a) => a.textContent?.trim());
     expect(links).toEqual(['Connection', 'Offering', 'Activations', 'Drafts', 'Register']);
     expect(el.querySelector('button[aria-label="Theme selector"]')).toBeTruthy();
-    expect(el.textContent).toContain('Charter 0.2.0-rc.10');
+    expect(el.textContent).toContain(`Charter ${FIXTURES.info.contractVersion}`);
   });
 
   it('marks the link to the drafts on every page while a draft has unsaved changes', async () => {

@@ -14,6 +14,7 @@ import type {
   ApiRoot,
   ArtifactEnvelope,
   ArtifactPage,
+  EffectiveArtifact,
   EffectiveArtifactDetail,
   EffectiveArtifactPage,
   KindTaxonomy,
@@ -28,13 +29,13 @@ import type {
 } from '../data-access/charter.models';
 import { ok, refused, type Result } from '../data-access/result';
 
-/** Fixtures shaped like the answers of a running Charter 0.2.0-rc.10. */
+/** Fixtures shaped like the answers of a running Charter 0.3.0. */
 export const FIXTURES = {
   host: { charterUrl: 'http://127.0.0.1:18080', tokenConfigured: true, tokenSource: 'CHARTER_TOKEN_FILE' } as HostInfo,
   info: {
-    serviceVersion: '0.1.0-rc.10',
-    contractVersion: '0.2.0-rc.10',
-    packsContractVersion: '0.1.0-rc.5',
+    serviceVersion: '0.3.0',
+    contractVersion: '0.3.0',
+    packsContractVersion: '0.3.0',
     packSchemaVersions: [{ schema: 'pack-descriptor', schemaVersion: '2.0' }],
   } as ServiceInfo,
   offering: {
@@ -42,6 +43,7 @@ export const FIXTURES = {
       { packId: 'foundation', descriptorPackId: 'D-F', name: 'foundation', version: '4.0.0', level: 'built-in', dependsOn: [], registrationState: 'registered' },
       { packId: 'python', descriptorPackId: 'D-P', name: 'python', version: '3.1.0', level: 'org', dependsOn: [{ descriptorPackId: 'D-F', range: '>=4.0,<5' }], registrationState: 'modified' },
     ],
+    completeness: 'complete',
     refusedClosures: [],
   } as Offering,
   kinds: {
@@ -58,22 +60,24 @@ export const FIXTURES = {
     revision: 'sha256:aaa',
     config: { schemaVersion: 2, packs: [{ packId: 'foundation' }], selected: { directive: ['DIRECTIVE_001'] } },
   } as Activation,
-  /** A mission type under an activation: Charter answers it as a pack's artefact, without state, reason or required. */
+  /** The body of a mission type under an activation: Charter answers it as a pack's artefact. */
   effectiveMissionType: {
     kind: 'mission_type',
     id: 'software-dev',
     packId: 'foundation',
+    completeness: 'complete',
     missionType: { id: 'software-dev', title: 'Software Development', steps: [{ id: 'specify', title: 'Specify' }, { id: 'plan', title: 'Plan' }] },
   } as ArtifactEnvelope,
   effective: {
     activationId: 'my-project',
     revision: 'sha256:aaa',
     governanceFingerprint: 'sha256:fff',
+    completeness: 'complete',
     summary: { active: 1, inactive: 1 },
     pageInfo: { hasNextPage: true, nextPageCursor: 'c1', pageSize: 2 },
     items: [
-      { kind: 'directive', artifactId: 'DIRECTIVE_001', packId: 'foundation', state: 'active', reason: 'selected', required: false, policy: 'open', enforcement: 'required', _links: { 'effective-artifact': { href: '/api/v1/activations/my-project/artifacts/directive/DIRECTIVE_001' }, artifact: { href: '/api/v1/packs/foundation/artifacts/directive/DIRECTIVE_001' } } },
-      { kind: 'agent_profile', artifactId: 'generic-agent', packId: 'foundation', state: 'active', reason: 'locked', required: true, policy: 'locked', _links: { 'effective-artifact': { href: '/api/v1/activations/my-project/artifacts/agent_profile/generic-agent' }, artifact: { href: '/api/v1/packs/foundation/artifacts/agent_profile/generic-agent' } } },
+      { kind: 'directive', artifactId: 'DIRECTIVE_001', packId: 'foundation', state: 'active', reason: 'selected', required: false, policy: 'open', enforcement: 'required', _links: { meta: { href: '/api/v1/activations/my-project/artifacts/directive/DIRECTIVE_001/meta' }, artifact: { href: '/api/v1/packs/foundation/artifacts/directive/DIRECTIVE_001' } } },
+      { kind: 'agent_profile', artifactId: 'generic-agent', packId: 'foundation', state: 'active', reason: 'locked', required: true, policy: 'locked', _links: { meta: { href: '/api/v1/activations/my-project/artifacts/agent_profile/generic-agent/meta' }, 'effective-artifact': { href: '/api/v1/activations/my-project/artifacts/agent_profile/generic-agent' }, artifact: { href: '/api/v1/packs/foundation/artifacts/agent_profile/generic-agent' } } },
     ],
   } as EffectiveArtifactPage,
   presets: {
@@ -101,9 +105,14 @@ export const FIXTURES = {
       { id: 'plan', title: 'Plan the work' },
       { id: 'retrospect', onDemand: true },
     ],
-    lifecycle: {
-      states: ['planned', 'in_review', 'done'],
-      transitions: [{ from: 'planned', to: 'in_review', event: 'submitted' }],
+    workPackageLifecycle: {
+      ref: 'work-package', pack: 'foundation', id: 'work-package', title: 'Work package', initial: 'planned',
+      states: [
+        { id: 'planned', title: 'Planned', terminal: false },
+        { id: 'in_review', title: 'In review', terminal: false },
+        { id: 'done', title: 'Done', terminal: true },
+      ],
+      transitions: [{ from: 'planned', to: 'in_review', event: 'submitted', guards: [], actions: [] }],
     },
   },
 };
@@ -121,6 +130,14 @@ const EFFECTIVE_WITH_UNREADABLE: EffectiveArtifactPage = {
     { kind: 'anti_pattern', artifactId: 'anemic-domain-model', packId: 'architecture', state: 'inactive', reason: 'not_selected', required: false, policy: 'open' },
   ],
 };
+
+/** How the mission type stands under the activation. Its body is a read of its own. */
+const MISSION_TYPE_STANDING: EffectiveArtifact = {
+  kind: 'mission_type', artifactId: FIXTURES.effectiveMissionType.id, packId: 'foundation', state: 'active', reason: 'selected', required: false, policy: 'open',
+};
+
+/** The member an envelope holds its body in, as Charter names it: `agent_profile` in `agentProfile`. */
+const memberOf = (kind: string) => kind.replace(/_(\w)/g, (_, c: string) => c.toUpperCase());
 
 type Answers = { [K in keyof CharterPort]?: CharterPort[K] extends (...args: never[]) => Promise<infer R> ? R : never };
 
@@ -179,15 +196,15 @@ export class FixtureCharterPort extends CharterPort {
   override packPresets(packId: string) {
     return this.answer<PresetList>('packPresets', [packId], ok(FIXTURES.presets));
   }
-  override packArtifacts(packId: string, kind?: string, pageCursor?: string) {
-    return this.answer<ArtifactPage>('packArtifacts', [packId, kind, pageCursor], ok({ items: [{ kind: 'directive', id: 'DIRECTIVE_001', title: 'Architectural Integrity' }] }));
+  override packArtifacts(packId: string, kind?: string, pageCursor?: string, pageSize?: number) {
+    return this.answer<ArtifactPage>('packArtifacts', [packId, kind, pageCursor, pageSize], ok({ items: [{ kind: 'directive', id: 'DIRECTIVE_001', title: 'Architectural Integrity' }] }));
   }
   override packArtifact(packId: string, kind: string, artifactId: string) {
     const body =
       kind === 'mission_type'
         ? { missionType: FIXTURES.missionType }
-        : { directive: { title: 'Architectural Integrity', intent: 'Keep boundaries.' } };
-    return this.answer<ArtifactEnvelope>('packArtifact', [packId, kind, artifactId], ok({ kind, id: artifactId, packId, ...body }));
+        : { [memberOf(kind)]: { title: 'Architectural Integrity', intent: 'Keep boundaries.' } };
+    return this.answer<ArtifactEnvelope>('packArtifact', [packId, kind, artifactId], ok({ kind, id: artifactId, packId, completeness: 'complete', ...body }));
   }
   override artifactReferences(packId: string, kind: string, artifactId: string) {
     return this.answer<ReferenceList>('artifactReferences', [packId, kind, artifactId], ok(FIXTURES.references));
@@ -205,10 +222,7 @@ export class FixtureCharterPort extends CharterPort {
     return this.answer<EffectiveArtifactPage>('effectiveArtifacts', [activationId, query], ok(EFFECTIVE_WITH_UNREADABLE));
   }
   override effectiveArtifact(activationId: string, kind: string, artifactId: string) {
-    if (kind === 'mission_type') {
-      return this.answer<EffectiveArtifactDetail>('effectiveArtifact', [activationId, kind, artifactId], this.effectiveMissionType(artifactId));
-    }
-    const item = FIXTURES.effective.items.find((i) => i.kind === kind && i.artifactId === artifactId);
+    const item = [...FIXTURES.effective.items, MISSION_TYPE_STANDING].find((i) => i.kind === kind && i.artifactId === artifactId);
     return this.answer<EffectiveArtifactDetail>(
       'effectiveArtifact',
       [activationId, kind, artifactId],
@@ -221,7 +235,7 @@ export class FixtureCharterPort extends CharterPort {
     if (kind === 'mission_type') {
       return this.answer<ArtifactEnvelope>('effectiveBody', [activationId, kind, artifactId], this.effectiveMissionType(artifactId));
     }
-    return this.answer<ArtifactEnvelope>('effectiveBody', [activationId, kind, artifactId], ok({ kind, id: artifactId, packId: 'foundation' }));
+    return this.answer<ArtifactEnvelope>('effectiveBody', [activationId, kind, artifactId], ok({ kind, id: artifactId, packId: 'foundation', ...(kind === 'agent_profile' && { completeness: 'complete' }), [memberOf(kind)]: { name: artifactId } }));
   }
   override tensions(activationId: string) {
     return this.answer<TensionsReport>('tensions', [activationId], ok({ ...FIXTURES.tensions, activationId }));

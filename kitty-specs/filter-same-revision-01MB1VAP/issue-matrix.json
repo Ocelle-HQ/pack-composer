@@ -1,0 +1,17 @@
+{
+  "rows": {
+    "#82": {
+      "evidence_ref": "WP01; red-proof.md; landing-review.md",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": "spec.md",
+      "title": "After a filter, a list can be newer than the page around it",
+      "verdict": "fixed",
+      "wp": "WP01"
+    }
+  },
+  "schema_version": 1
+}

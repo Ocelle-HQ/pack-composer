@@ -48,7 +48,7 @@ const PAGES: Record<string, PageCheck> = {
     // One for each section: the host's answer and the service's.
     ready: (page) => [
       text(page, FIXTURES.host.charterUrl),
-      text(page, FIXTURES.info.serviceVersion),
+      page.locator('dt:text-is("Service") + dd', { hasText: FIXTURES.info.serviceVersion }),
     ],
   },
   packs: {
@@ -225,6 +225,19 @@ async function selectTab(page: Page, name: string): Promise<Locator> {
   return page.getByRole('tabpanel', { name, exact: true });
 }
 
+/** Puts other answers behind the page that is shown, for its next reads: ones the fixtures do not hold. */
+const answerWith = (page: Page, element: string, answers: Record<string, object>) =>
+  page.evaluate(
+    ([selector, byName]) => {
+      const ng = (window as never)['ng'] as { getComponent(e: Element): { state: { port: Record<string, unknown> } } };
+      const { port } = ng.getComponent(document.querySelector(selector)!).state;
+      for (const [name, answer] of Object.entries(byName)) port[name] = () => Promise.resolve(answer);
+    },
+    [element, answers] as const,
+  );
+
+const ARTEFACT = { kind: 'directive', id: 'DIRECTIVE_001', title: 'Architectural Integrity' };
+
 test.beforeEach(async ({ page }) => {
   // Fixtures answer everything; a live host behind the development proxy must not.
   await page.route('**/api/charter/**', (route) => route.abort());
@@ -384,6 +397,23 @@ test('no accessibility error on a refused page', async ({ page }) => {
   expect(await scan(page)).toEqual([]);
 });
 
+test('no accessibility error where the top of an activation says why its facts are missing', async ({ page }) => {
+  const check = PAGES['activations/:activationId'];
+  await page.goto(check.url);
+  await expectReady(page, check.ready(page));
+  await answerWith(page, 'app-activation-page', {
+    effectiveArtifacts: { kind: 'refused', status: 503, problem: { title: 'Unavailable', status: 503 } },
+  });
+  await button(page.locator('main header'), 'Read again').click();
+  // Not `expectRefusal`: the list below is refused by the same read, so two problem views are shown.
+  const head = page.locator('main header');
+  await expect(head.locator('app-problem-view')).toBeVisible();
+  await expect(button(head, 'Read these again')).toBeVisible();
+  await expect(page.locator('app-loading-indicator').filter({ visible: true })).toHaveCount(0);
+
+  expect(await scan(page)).toEqual([]);
+});
+
 test('no accessibility error in the result of a finished registration', async ({ page }) => {
   await page.goto(PAGES['register'].url);
   const register = button(page, 'Register rust');
@@ -409,6 +439,40 @@ test("no accessibility error in a mission type's steps and lifecycle", async ({ 
     text(page, 'done'),
     text(page, FIXTURES.references.items[1].reference),
   ]);
+
+  expect(await scan(page)).toEqual([]);
+});
+
+test('no accessibility error in the note that a list and its page may not match', async ({ page }) => {
+  const check = PAGES['packs/:packId'];
+  await page.goto(check.url);
+  const panel = page.getByRole('tabpanel', { name: 'Artefacts', exact: true });
+  await expectReady(page, [...check.ready(page), ...check.tabs!['Artefacts'].ready(panel)]);
+  // The list comes with another fingerprint, and the pack read to compare with it has another revision.
+  await answerWith(page, 'app-pack-page', {
+    packArtifacts: { kind: 'ok', status: 200, fingerprint: 'sha256:later', data: { items: [ARTEFACT] } },
+    pack: { kind: 'ok', status: 200, fingerprint: 'sha256:later', data: { revision: 'sha256:other' } },
+  });
+  await kindFilter(panel).selectOption('directive');
+  await expectReady(page, [panel.getByText('This pack may have changed'), button(panel, 'Read again')]);
+
+  expect(await scan(page)).toEqual([]);
+});
+
+test('no accessibility error below a list that has a next page', async ({ page }) => {
+  const check = PAGES['packs/:packId'];
+  await page.goto(check.url);
+  const panel = page.getByRole('tabpanel', { name: 'Artefacts', exact: true });
+  await expectReady(page, [...check.ready(page), ...check.tabs!['Artefacts'].ready(panel)]);
+  await answerWith(page, 'app-pack-page', {
+    packArtifacts: {
+      kind: 'ok',
+      status: 200,
+      data: { items: [ARTEFACT], page: { hasNextPage: true, nextPageCursor: 'c1', pageSize: 1 } },
+    },
+  });
+  await kindFilter(panel).selectOption('directive');
+  await expectReady(page, [link(panel, 'DIRECTIVE_001'), button(panel, 'Load more')]);
 
   expect(await scan(page)).toEqual([]);
 });

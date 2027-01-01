@@ -106,7 +106,7 @@ describe('Whether a paged list is empty', () => {
     const { list, asked, answer } = setup();
     await answer(rows([], 'c1'));
     list.loadMore();
-    await answer(refused({ title: 'Cursor expired', status: 400 }));
+    await answer(refused({ title: 'Stale input', status: 400, code: 'stale_input' }));
     expect(list.view().status).toBe('ready');
     expect(list.moreView()?.status).toBe('refused');
     expect(list.hasMore()).toBe(true);

@@ -1,13 +1,13 @@
 /**
- * The parts of Charter's contract (charter API 0.2.0-rc.10) this interface
+ * The parts of Charter's contract (charter API 0.3.0) this interface
  * reads. Written from the published OpenAPI document and the answers of a
- * running rc.10, not from any copy of Charter's rules. Values Charter names
+ * running 0.3.0, not from any copy of Charter's rules. Values Charter names
  * from a closed list it may extend (a state, a reason, a policy) are kept as
  * plain strings: the interface shows what Charter says.
  */
 
 /** The contract release this interface was written against. */
-export const PINNED_CONTRACT_VERSION = '0.2.0-rc.10';
+export const PINNED_CONTRACT_VERSION = '0.3.0';
 
 export interface Link {
   href: string;
@@ -114,6 +114,9 @@ export interface Pack {
   _links?: Links;
 }
 
+/** The most items a request may ask for in one page. */
+export const MAX_PAGE_SIZE = 200;
+
 export interface PageInfo {
   hasNextPage: boolean;
   nextPageCursor: string | null;
@@ -134,14 +137,17 @@ export interface ArtifactPage {
 }
 
 /**
- * An artefact as Charter answers it: kind, id and pack, plus one member that
+ * An artefact as Charter answers it: kind, id and pack, plus the member that
  * holds the kind's own body (for example `directive`, `agentProfile` or
- * `missionType`). The interface renders that body as it comes.
+ * `missionType`). The interface renders that body as it comes. Other members
+ * may stand beside it, such as `governance` or `diagnostics`.
  */
 export interface ArtifactEnvelope {
   kind: string;
   id: string;
   packId: string;
+  /** Whether Charter could answer all of it: `complete`, or another word. Not every answer says it; 0.2.0-rc.10 never does. */
+  completeness?: string;
   _links?: Links;
   [member: string]: unknown;
 }

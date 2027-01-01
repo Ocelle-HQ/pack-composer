@@ -1,14 +1,14 @@
-import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
+import { Injectable, computed, inject, linkedSignal, signal, untracked, type Signal } from '@angular/core';
 
 import { CharterPort } from '../data-access/charter-port';
 import type { EffectiveArtifact, EffectiveArtifactPage } from '../data-access/charter.models';
 import type { PresetList } from '../data-access/charter.models';
 import { ok, type Result } from '../data-access/result';
 import { DestroyRef } from '@angular/core';
-import type { ActivationList, Problem } from '../data-access/charter.models';
+import type { Activation, ActivationList, Problem } from '../data-access/charter.models';
 import { deleteAtRevision, performIntent, type ActivationIntent, type ActivationOutcome, type WriteOutcome } from './activation-editor';
-import { charterResource } from './charter-view';
-import type { CharterView } from './charter-view';
+import { charterResource, failedAlike, type CharterResource, type CharterView } from './charter-view';
+import { isReading, mayDiffer } from './may-differ';
 import { pagedList } from './paged-list';
 
 /** The activations Charter stores. */
@@ -63,24 +63,57 @@ export class ActivationState {
   /** The offering, to choose the activation's packs from. */
   readonly offering = charterResource({ params: () => true, load: () => this.port.offering() });
 
+  /** Whether the list has started over since the rest was read. The rest may be older then, whatever a comparison shows. */
+  private readonly listStartedOver = signal(false);
+
   readonly effective = pagedList<{ id: string; kind: string; state: string }, EffectiveArtifact, EffectiveArtifactPage>({
     params: () => {
       const id = this.activationId();
       return id === undefined ? undefined : { id, kind: this.kind(), state: this.state() };
     },
-    load: (p, cursor) =>
+    load: (p, cursor, size) =>
       this.port.effectiveArtifacts(p.id, {
         kind: p.kind || undefined,
         state: p.state || undefined,
         pageCursor: cursor,
+        pageSize: size,
       }),
+    startedOver: () => this.listStartedOver.set(true),
   });
 
   readonly activatableKinds = computed(() =>
     (this.kinds.view().data?.kinds ?? []).filter((k) => k.activatable).map((k) => k.artifactKind ?? k.kind),
   );
+  /**
+   * What the top of the page shows of the summary. When both could not be read
+   * for the same reason, this is `ready` without data: the document section
+   * gives the reason, and the top points there. Whether it does is known only
+   * once both are answered. Until then the top keeps what is still true: facts,
+   * marked as refreshing once their own read has failed; its own reason, or the
+   * new one; the pointer, while both still fail alike. Otherwise it is loading,
+   * so that no reason comes only to go again. Facts whose own read has not
+   * failed are not marked: the note would move the whole page.
+   */
+  readonly facts: Signal<CharterView<EffectiveArtifactPage>> = linkedSignal<
+    { id: string | undefined; summary: CharterView<EffectiveArtifactPage>; activation: CharterView<unknown> },
+    CharterView<EffectiveArtifactPage>
+  >({
+    source: () => ({ id: this.activationId(), summary: this.summary.view(), activation: this.activation.view() }),
+    computation: ({ id, summary, activation }, previous) => {
+      if (summary.status === 'loading') return summary;
+      if (summary.status === 'ready') return { ...summary, refreshing: false };
+      if (!summary.refreshing && !activation.refreshing && activation.status !== 'loading') {
+        return failedAlike(summary, activation) ? { status: 'ready' } : summary;
+      }
+      // Until both are answered, what was there before, as long as it is true.
+      const before: CharterView<EffectiveArtifactPage> = previous && previous.source.id === id ? previous.value : { status: 'loading' };
+      if (before.data) return { ...before, refreshing: true };
+      if (before.status === 'ready') return failedAlike(summary, activation) ? before : { status: 'loading' };
+      return before.status === 'loading' ? before : summary;
+    },
+  });
   /** What Charter's summary counts, in its order: the states, and more. */
-  readonly summaryEntries = computed(() => Object.entries(this.summary.view().data?.summary ?? {}));
+  readonly summaryEntries = computed(() => Object.entries(this.facts().data?.summary ?? {}));
   /**
    * The states to filter by: those Charter's summary names, and the chosen
    * one also when the summary no longer names it or cannot be read, because
@@ -124,10 +157,36 @@ export class ActivationState {
   readonly busy = computed(() => this.inFlight().get(this.activationId() ?? '') ?? null);
   /** How the last write to this activation ended. */
   readonly outcome = signal<ActivationOutcome | null>(null);
+  /** How often the activation and the list had been reloaded when that was told. */
+  private readonly toldAt = signal({ activation: 0, list: 0 });
+
+  /**
+   * Whether the list and what a person goes by beside it may be of different
+   * revisions: the summary above it, and the document whose tag a write names.
+   */
+  readonly revisions = mayDiffer(this.activationId, () => {
+    const summary = this.summary.view();
+    const activation = this.activation.view();
+    // What a write changed is read again after its answer.
+    if (this.busy() !== null || [summary, activation, this.effective.view()].some(isReading)) return 'reading';
+    const page = this.effective.firstPage()?.data;
+    if (!page) return 'unknown';
+    if (this.listStartedOver()) return 'differ';
+    if (summary.data && (summary.data.revision !== page.revision || summary.data.governanceFingerprint !== page.governanceFingerprint)) return 'differ';
+    if (activation.data && activation.data.revision !== page.revision) return 'differ';
+    return summary.data && activation.data ? 'same' : 'unknown';
+  });
 
   /** The tag the next write names: the one the activation was last read with. */
   readonly etag = computed(() => this.activation.view().etag ?? null);
-  readonly canWrite = computed(() => this.etag() !== null && this.busy() === null);
+  /** What the page showed when the last write was answered, if that write may have changed it. */
+  private readonly outdated = signal<Activation | ActivationList | undefined>(undefined);
+  /** Not while Charter is asked, nor while the page still shows what the write was made from: the next one would name an old revision. */
+  private readonly free = computed(() => {
+    const shown = [this.activation.view(), this.list.view()];
+    return this.busy() === null && !shown.some((v) => v.refreshing && v.data && v.data === this.outdated());
+  });
+  readonly canWrite = computed(() => this.etag() !== null && this.free());
 
   /** The packs the stored document builds on, in its order. */
   readonly rootPackIds = linkedSignal<{ id?: string; read?: string[] }, string[]>({
@@ -162,13 +221,27 @@ export class ActivationState {
     const listed = this.listed();
     return id !== undefined && listed?.held && listed.revision !== null ? { activationId: id, revision: listed.revision } : null;
   });
-  readonly canDelete = computed(() => this.canWrite() || (this.listedTarget() !== null && this.busy() === null));
+  readonly canDelete = computed(() => this.canWrite() || (this.listedTarget() !== null && this.free()));
+
+  /**
+   * Whether the outcome is a stale write and what that was made from has been
+   * read again: asked for after the outcome was told, and answered. After a
+   * delete at the revision of Charter's list, the list counts as well.
+   */
+  readonly staleReread = computed(() => {
+    const outcome = this.outcome();
+    if (outcome?.kind !== 'refused' || !outcome.stale) return false;
+    const { activation, list } = this.toldAt();
+    if (readSince(this.activation, activation)) return true;
+    return !!outcome.fromList && !this.activation.view().refreshing && readSince(this.list, list);
+  });
 
   /** Shows an activation, with the answer that came for it while another one was shown. */
   select(activationId: string): void {
     if (activationId !== this.activationId()) {
-      this.outcome.set(this.untold.get(activationId) ?? null);
+      this.tell(this.untold.get(activationId) ?? null);
       this.untold.delete(activationId);
+      this.listStartedOver.set(false);
     }
     this.activationId.set(activationId);
   }
@@ -182,14 +255,14 @@ export class ActivationState {
     const id = this.activationId();
     const etag = this.etag();
     const config = this.activation.view().data?.config;
-    if (!id || !etag || !config || this.busy() !== null) return null;
+    if (!id || !etag || !config || !this.free()) return null;
     const label = intent.type;
     this.setInFlight(id, label);
     try {
       const outcome = await performIntent(this.port, id, etag, config, intent);
       if (this.keepIfLeft(id, outcome)) return null;
-      this.outcome.set(outcome);
-      if (mayHaveChanged(outcome)) this.reloadActivation();
+      this.tell(outcome);
+      if (mayHaveChanged(outcome)) this.readAfterWrite(this.activation.view().data);
       return outcome;
     } finally {
       this.setInFlight(id, null);
@@ -202,17 +275,27 @@ export class ActivationState {
    * not the unread activation in hand is not deleted.
    */
   async deleteListed(target: ListedTarget): Promise<ActivationOutcome | null> {
-    if (target.activationId !== this.unreadId() || this.busy() !== null) return null;
+    if (target.activationId !== this.unreadId() || !this.free()) return null;
     this.setInFlight(target.activationId, 'delete');
     try {
       const outcome = await deleteAtRevision(this.port, target.activationId, target.revision);
       if (this.keepIfLeft(target.activationId, outcome)) return null;
-      this.outcome.set(outcome);
-      if (mayHaveChanged(outcome)) this.reloadAll();
+      this.tell(outcome);
+      if (mayHaveChanged(outcome)) this.readAfterWrite(this.list.view().data);
       return outcome;
     } finally {
       this.setInFlight(target.activationId, null);
     }
+  }
+
+  private tell(outcome: ActivationOutcome | null): void {
+    this.toldAt.set(untracked(() => ({ activation: this.activation.reloads(), list: this.list.reloads() })));
+    this.outcome.set(outcome);
+  }
+
+  private readAfterWrite(from: Activation | ActivationList | undefined): void {
+    this.outdated.set(from);
+    this.reloadActivation();
   }
 
   private setInFlight(activationId: string, label: string | null): void {
@@ -248,26 +331,32 @@ export class ActivationState {
 
   /** Reads again what a write to the activation may have changed. */
   private reloadActivation(): void {
+    this.listStartedOver.set(false);
     this.activation.reload();
     this.list.reload();
     this.packs.reload();
     this.tensions.reload();
     this.skipped.reload();
     this.summary.reload();
-    this.effective.reload();
     this.presets.reload();
     if (!this.kinds.view().data) this.kinds.reload();
+    this.effective.reload();
   }
 }
 
 /**
  * The states the list can be asked for: `EffectiveArtifactState` in Charter's
- * contract (charter API 0.2.0-rc.10). They stand here because no read answers
+ * contract (charter API 0.3.0). They stand here because no read answers
  * them as data, and the summary counts more than states.
  */
 const LIST_STATES = new Set(['active', 'inactive', 'excluded']);
 
-/** The kinds with a literal effective read that carries a body (charter API 0.2.0-rc.10). */
+/**
+ * The kinds whose body is read under the activation (charter API 0.3.0). For
+ * an agent profile and a mission type it can differ there from the pack's. A
+ * skill, a glossary and a routing catalog are answered as their pack declares
+ * them; only the skill is read here.
+ */
 const EFFECTIVE_BODY_KINDS = new Set(['agent_profile', 'skill', 'mission_type']);
 
 /**
@@ -290,6 +379,12 @@ export function mayHaveChanged(outcome: WriteOutcome): boolean {
  */
 function isUnserved(problem: Problem): boolean {
   return problem.status === 500 || problem.status === 422;
+}
+
+/** Whether a read that was asked for after that many calls of `reload()` has brought data. */
+function readSince(resource: CharterResource<unknown>, reloads: number): boolean {
+  const view = resource.view();
+  return resource.reloads() > reloads && !view.refreshing && view.data !== undefined;
 }
 
 function findListed(list: ActivationList, activationId: string): ListedActivation {

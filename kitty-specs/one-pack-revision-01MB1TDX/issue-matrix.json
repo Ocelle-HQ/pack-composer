@@ -1,0 +1,17 @@
+{
+  "rows": {
+    "#79": {
+      "evidence_ref": "WP01; red-proof.md; landing-review.md",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": "spec.md",
+      "title": "Load more on a pack can mix rows of two revisions",
+      "verdict": "fixed",
+      "wp": "WP01"
+    }
+  },
+  "schema_version": 1
+}

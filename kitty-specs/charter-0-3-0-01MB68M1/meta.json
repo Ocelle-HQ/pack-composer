@@ -1,0 +1,36 @@
+{
+  "accept_commit": "b6872274537220fd056018475e37b5bceb8ed9ea",
+  "acceptance_history": [
+    {
+      "accept_commit": "b6872274537220fd056018475e37b5bceb8ed9ea",
+      "acceptance_mode": "pr",
+      "accepted_at": "2026-12-31T15:16:04.658751+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "8283dec08745c2cfcd0afeb790fca467290aefe5",
+      "path_conventions_waived": {
+        "reason": "This project keeps its code and tests in web-ui/ and host/; its Spec Kitty configuration is not changed here."
+      }
+    }
+  ],
+  "acceptance_mode": "pr",
+  "accepted_at": "2026-12-31T15:16:04.658751+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "8283dec08745c2cfcd0afeb790fca467290aefe5",
+  "baseline_merge_commit": "a193ef0715eb3bbb74aeef105ea7004ae9963fa1",
+  "created_at": "2026-12-31T14:38:47.522765+00:00",
+  "flattened": false,
+  "friendly_name": "Work with Charter 0.3.0",
+  "merged_at": "2026-12-31T15:16:13.757950+00:00",
+  "merged_commit": "a193ef0715eb3bbb74aeef105ea7004ae9963fa1",
+  "mid8": "01MB68M1",
+  "mission_id": "01MB68M1BPE29K53PMR8MZQ6J9",
+  "mission_number": 4,
+  "mission_slug": "charter-0-3-0-01MB68M1",
+  "mission_type": "software-dev",
+  "purpose_context": "Pack Composer was written for a release candidate. With the released Charter most items of an activation have no link and no page. The finished repair for 0.2.0 is brought onto the new main, tried with 0.3.0 and named for it.",
+  "purpose_tldr": "Everything an activation holds can be opened again with the released Charter 0.3.0.",
+  "slug": "charter-0-3-0-01MB68M1",
+  "target_branch": "claude/mission-charter-0-3-0",
+  "topology": "single_branch",
+  "topology_source": "explicit"
+}
