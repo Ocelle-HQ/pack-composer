@@ -19,7 +19,7 @@ function rows(items: string[], next?: string, member: 'page' | 'pageInfo' = 'pag
   return ok<Rows>({ items, [member]: paging });
 }
 
-const PROBLEM = { title: 'Stale input', status: 500, code: 'stale_input' };
+const PROBLEM = { title: 'Stale input', status: 400, code: 'stale_input' };
 
 /** A list whose reads the test answers by hand, in any order. */
 function setup() {

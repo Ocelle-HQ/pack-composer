@@ -16,7 +16,7 @@ const STOPPED = 'Charter does not continue this list from here.';
 const CHANGED = 'The activation or one of its packs may have changed.';
 const AGAIN = 'Read the list again';
 const DOWN = unavailable('charter', 'down');
-const FAULT = refused({ title: 'Stale input', status: 500, code: 'stale_input' });
+const FAULT = refused({ title: 'Stale input', status: 400, code: 'stale_input' });
 
 /**
  * A Charter that holds seven artefacts and answers them in pages of two, or as

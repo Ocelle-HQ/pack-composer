@@ -34,7 +34,7 @@ describe('pagedList, a later page asked for again', () => {
   afterEach(() => TestBed.resetTestingModule());
 
   const failures: [string, Result<never>, object][] = [
-    ['refused', refused({ title: 'Stale input', status: 500, code: 'stale_input' }), { status: 'refused', problem: { title: 'Stale input' } }],
+    ['refused', refused({ title: 'Stale input', status: 400, code: 'stale_input' }), { status: 'refused', problem: { title: 'Stale input' } }],
     ['unavailable', unavailable('charter', 'down'), { status: 'unavailable', source: 'charter', reason: 'down' }],
   ];
   for (const [name, failure, shown] of failures) {

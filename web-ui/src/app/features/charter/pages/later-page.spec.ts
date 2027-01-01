@@ -57,7 +57,7 @@ class PagedCharter extends FixtureCharterPort {
 
 const DOWN = unavailable('charter', 'down');
 const EXPIRED = refused({ title: 'Cursor expired', status: 400 });
-const FAULT = refused({ title: 'Stale input', status: 500, code: 'stale_input' });
+const FAULT = refused({ title: 'Stale input', status: 400, code: 'stale_input' });
 
 interface Listed {
   readonly of: string;
