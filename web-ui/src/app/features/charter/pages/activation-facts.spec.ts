@@ -176,15 +176,6 @@ describe('The facts above the sections of an activation', () => {
     });
   }
 
-  it('say why themselves when the activation could not be read for another reason', async () => {
-    const port = new FactsFail();
-    port.facts = DOWN;
-    port.document = FORBIDDEN;
-    const { header, section } = await open(port);
-    expect(header.textContent).toContain('Charter is unavailable.');
-    expect(section('document').textContent).toContain('403 scope_missing');
-  });
-
   const refusal = (problem: Partial<Problem>) => refused({ title: 'Forbidden', status: 403, code: 'scope_missing', ...problem });
 
   it.each([
@@ -201,6 +192,7 @@ describe('The facts above the sections of an activation', () => {
   it.each([
     [refusal({ detail: 'It needs activation:effective.' }), refusal({ detail: 'It needs activation:read.' }), 'It needs activation:effective.'],
     [unavailable('network', 'gone'), DOWN, 'The local host did not answer.'],
+    [DOWN, FORBIDDEN, 'Charter is unavailable.'],
     [unavailable('host', 'No token.'), unavailable('host', 'No address.'), 'No token.'],
     [unavailable('charter', 'Facts store offline.'), unavailable('charter', 'Document store offline.'), 'Facts store offline.'],
   ])('take two reasons for different ones when they say different things (%#)', async (facts, activation, said) => {
