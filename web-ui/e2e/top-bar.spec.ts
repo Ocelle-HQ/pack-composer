@@ -242,7 +242,8 @@ test('on a wide window the bar is one row and stays', async ({ page }) => {
     // A status longer than any known one breaks inside; the bar stays as high as the room kept for it.
     const { bar: usual } = await measure(page);
     expect(usual.bottom, `one row at ${width} px`).toBeLessThan(70);
-    for (const status of [...STATUSES, 'Charter 0.2.0-rc.10-SNAPSHOT.20261229']) {
+    // `usual` measured the first status.
+    for (const status of [...STATUSES.slice(1), 'Charter 0.2.0-rc.10-SNAPSHOT.20261229']) {
       const { bar } = await measure(page, 100, status);
       expect.soft([bar.top, bar.bottom], `${width} px, "${status}"`).toEqual([0, usual.bottom]);
     }
@@ -265,7 +266,8 @@ test('the bar stays from 768 px beside a scrollbar that takes room', async ({
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(200);
     const { bar: usual } = await measure(page);
     expect(usual.bottom, 'one row').toBeLessThan(70);
-    for (const status of STATUSES) {
+    // `usual` measured the first status.
+    for (const status of STATUSES.slice(1)) {
       const { bar } = await measure(page, 100, status);
       expect.soft([bar.top, bar.bottom], status).toEqual([0, usual.bottom]);
     }
