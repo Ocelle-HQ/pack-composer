@@ -22,7 +22,7 @@ One question we ask here again, not as a condition: will Wayfinder's "Administra
 ## New on every page
 
 - **"Drafts" is a fifth link in the top bar.** The bar stays one row from 768 px, also beside a scrollbar; between 752 and 800 px the links stand closer for that. Below, it wraps and scrolls away with the page, as before.
-- **The link has a dot while a draft has unsaved changes**, and its name then says "unsaved changes". This is a commit of its own and can be taken out alone.
+- **The link has a dot while a draft has unsaved changes**, and its name then says "unsaved changes". It is also marked as the open page for screen readers, as #119 does for the other links. This is a commit of its own and can be taken out alone.
 
 ## The points of your review
 
@@ -40,7 +40,7 @@ One question we ask here again, not as a condition: will Wayfinder's "Administra
 
 ## How it was checked
 
-- Build without a warning; 1,063 web UI, 39 host and 290 browser checks pass, none skipped.
+- Build without a warning; 1,071 web UI, 39 host and 290 browser checks pass, none skipped.
 - The tests for the repairs were seen to fail first; the list is in `red-proof.md`.
 - By hand or by a script, once, so nothing repeats it in CI:
   - All 20 packs of Open Packs v0.8.0 (1,065 files) were opened, `pack_version` changed, saved, and compared file by file with another program, again on the code as it is now: only that value differs, and the manifest is left out.
@@ -56,15 +56,11 @@ Checked in Chromium only, and not with a screen reader.
 - Texts over 1 MiB are shown by their size only. The largest text in Open Packs has 122 kB.
 - In a file with two kinds of line ends, a deleted line can come back with the usual one when it is undone after another change.
 
-## With #119
-
-#119 marks the open page in the top bar and changes the same lines. Tried together: the link is then "Drafts (unsaved changes)" and the current page, both at once. Whichever lands second resolves two small conflicts; how is in `kitty-specs/keep-draft-work-01MB6JKS/research/merge-with-119.md`. #118 merges without a conflict.
-
 ## Landing it
 
 A squash works. A rebase does not: the branch took `main` in by merges, and its first commits conflict when they are replayed one by one.
 
-It is up to date with `main` (`ab9e26a0`), by a merge. The record of this work is in `kitty-specs/keep-draft-work-01MB6JKS/`, that of the first step in `kitty-specs/draft-packs-01MB1GWR/`.
+It is up to date with `main` (`b59316f9`), by a merge. The record of this work is in `kitty-specs/keep-draft-work-01MB6JKS/`, that of the first step in `kitty-specs/draft-packs-01MB1GWR/`.
 
 Refs #6
 

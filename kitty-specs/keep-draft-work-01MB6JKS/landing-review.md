@@ -22,6 +22,8 @@ A new agent, which wrote none of it, read the whole branch against `main` in its
 
 It broke the code in some twenty places, and looked at undo, at the question before a reload, and at a download under the host's security policy. Not checked by it: other browsers, a screen reader, a live Charter, the real packs, Windows and macOS, and the build of the documentation site.
 
+**After it:** #118 and #119 landed on `main` (`b59316f9`) and were merged in. Of the product, only the mark of the open page on the link "Drafts" is new, with two rows in the test of #119. The reviewer has not read that merge. All checks ran again on it: 1,071 web UI, 39 host and 290 browser checks pass.
+
 ## Before round 2 landed
 
 The whole branch against `main` (`a530d1b7`), read by an agent that wrote none of it and did not review the work package. It ran its own copy, its own scripts and its own checks.
