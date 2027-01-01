@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { PINNED_CONTRACT_VERSION } from '../src/app/features/charter/data-access/charter.models';
+import { openDraft } from './open-draft';
 import { ownFonts } from './own-fonts';
 
 /**
@@ -25,6 +26,7 @@ const ITEMS = [
   'Connection',
   'Offering',
   'Activations',
+  'Drafts',
   'Register',
   'status',
   'theme',
@@ -81,6 +83,7 @@ for (const [url, heading] of [
   ['/', 'Connection'],
   ['/packs', 'Offering'],
   ['/activations', 'Activations'],
+  ['/drafts', 'Drafts'],
   ['/register', 'Register packs'],
 ]) {
   test(`${heading} does not scroll sideways on a narrow window`, async ({ page }) => {
@@ -247,6 +250,23 @@ test('on a wide window the bar is one row and stays', async ({ page }) => {
       const { bar } = await measure(page, 100, status);
       expect.soft([bar.top, bar.bottom], `${width} px, "${status}"`).toEqual([0, usual.bottom]);
     }
+  }
+});
+
+test('the mark of a draft with unsaved changes moves nothing in the bar', async ({ page }) => {
+  await openDraft(page);
+  const field = page.getByRole('textbox');
+  const text = await field.inputValue();
+  await page.addStyleTag({ content: '* { transition: none !important; }' });
+  await ownFonts(page);
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: HEIGHT });
+    const { items: without } = await measure(page);
+    await field.fill('changed');
+    await expect(page.getByRole('link', { name: 'Drafts (unsaved changes)', exact: true })).toBeVisible();
+    expect.soft((await measure(page)).items, `${width} px`).toEqual(without);
+    await field.fill(text);
+    await expect(page.getByRole('link', { name: 'Drafts', exact: true })).toBeVisible();
   }
 });
 

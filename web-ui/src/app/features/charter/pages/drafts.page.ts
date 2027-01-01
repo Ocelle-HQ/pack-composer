@@ -31,7 +31,7 @@ const NAMED = 10;
           (save)="state.handOver()"
           (discard)="discard()"
         />
-        <a hlmBtn class="self-start" routerLink="/drafts/content">Go on with this draft</a>
+        <a hlmBtn class="h-auto min-h-8 max-w-full self-start py-1 text-center whitespace-normal" routerLink="/drafts/content">Go on with this draft</a>
       </div>
     } @else {
       <header>

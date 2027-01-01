@@ -2,7 +2,8 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import axe, { type AxeResults } from 'axe-core';
 
 import { CHARTER_ROUTES } from '../src/app/features/charter/charter.routes';
-import { FIXTURES, teamRules } from '../src/app/features/charter/testing';
+import { FIXTURES } from '../src/app/features/charter/testing';
+import { openDraft } from './open-draft';
 
 /** What must be on screen before a judgement: data from the section's own answer, and its controls. */
 type Ready<Scope> = (scope: Scope) => Locator[];
@@ -332,20 +333,8 @@ test('no accessibility error in the notice that a registration replaces a held p
   expect(await scan(page)).toEqual([]);
 });
 
-/** Hands the drafts page an archive, through the page: Playwright's own file upload needs Node's types. */
-async function openDraft(page: Page, archive: Blob): Promise<void> {
-  await page.goto(PAGES['drafts'].url);
-  const bytes = Array.from(new Uint8Array(await archive.arrayBuffer()));
-  await page.getByLabel('Pack archive (.tar.gz)', { exact: true }).evaluate((input: HTMLInputElement, content) => {
-    const chosen = new DataTransfer();
-    chosen.items.add(new File([new Uint8Array(content)], 'team-rules.tar.gz'));
-    input.files = chosen.files;
-    input.dispatchEvent(new Event('change'));
-  }, bytes);
-}
-
 test('no accessibility error in a draft, changed and saved', async ({ page }) => {
-  await openDraft(page, new Blob([await teamRules()]));
+  await openDraft(page);
   const field = page.getByRole('textbox', { name: /pack\.yaml/ });
   await field.fill('name: other');
   await button(page, 'Save as a file').click();

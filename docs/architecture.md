@@ -154,9 +154,10 @@ Rules the code keeps:
   enlarged text.
 - **What only a browser shows is checked there too,** beside those two files in `web-ui/e2e/`: where the focus is while
   Charter is asked for a change, that the top bar and the rows of tabs fit a narrow window and enlarged text, and that
-  the pages listed in `web-ui/e2e/enlarged-text.spec.ts` do so with enlarged text; the page of a mission type is not
-  among them. A new page or artefact layout must be added to `web-ui/e2e/enlarged-text.spec.ts`. A check that measures waits for the page's own
-  fonts first (`web-ui/e2e/own-fonts.ts`), because text in the font shown before them is wider.
+  the pages listed in `web-ui/e2e/enlarged-text.spec.ts` do so with enlarged text, those of a draft among them; the page
+  of a mission type is not. So is the focus on "Save as a file" while a draft is packed. A new page or artefact layout
+  must be added to `web-ui/e2e/enlarged-text.spec.ts`. A check that measures waits for the page's own fonts first
+  (`web-ui/e2e/own-fonts.ts`), because text in the font shown before them is wider.
 
 ### Host (`host/`)
 

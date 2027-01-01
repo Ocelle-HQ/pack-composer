@@ -2,7 +2,7 @@ import { Component, ElementRef, computed, input, output, signal, viewChild } fro
 import { RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
-import { ConfirmDialog } from '../../../ui';
+import { ConfirmDialog, HoldFocus } from '../../../ui';
 import type { Draft } from '../draft/draft-files';
 import type { Doubt, NotSaved } from '../state/draft.state';
 
@@ -12,7 +12,7 @@ import type { Doubt, NotSaved } from '../state/draft.state';
  */
 @Component({
   selector: 'app-draft-bar',
-  imports: [ConfirmDialog, HlmButtonImports, RouterLink],
+  imports: [ConfirmDialog, HlmButtonImports, HoldFocus, RouterLink],
   host: { class: 'flex flex-col gap-4' },
   template: `
     <header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
@@ -24,8 +24,8 @@ import type { Doubt, NotSaved } from '../state/draft.state';
           Only in this browser tab. {{ standing() }}
         </p>
       </div>
-      <div class="flex gap-2">
-        <button hlmBtn size="sm" variant="outline" type="button" [disabled]="busy()" (click)="save.emit()">Save as a file</button>
+      <div class="flex flex-wrap gap-2">
+        <button hlmBtn size="sm" variant="outline" type="button" [appHoldFocus]="busy()" (pressed)="save.emit()">Save as a file</button>
         <button hlmBtn size="sm" variant="ghost" type="button" (click)="asking.set(true)">Discard…</button>
       </div>
     </header>
@@ -40,7 +40,7 @@ import type { Doubt, NotSaved } from '../state/draft.state';
     }
 
     @if (told(); as h) {
-      <section class="border-border bg-muted/40 rounded-md border p-4 text-sm" aria-labelledby="draft-handed-over">
+      <section class="border-border bg-muted/40 rounded-md border p-4 text-sm wrap-anywhere" aria-labelledby="draft-handed-over">
         <h2 id="draft-handed-over" class="font-semibold">
           <span class="font-mono break-all">{{ h.name }}</span> was handed to the browser at {{ h.at }}
         </h2>
