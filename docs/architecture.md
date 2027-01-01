@@ -186,7 +186,7 @@ A person reads something again with "Read again" or a button in a section; the p
   reasons, and never goes by the detail. So it says that Charter does not continue the list from here, on an
   activation also that a change may be the reason, and the button reads the list from its first page: the rows shown
   and one page more. It reads the list alone, so the rest of the page may be older then, and the page says so as below.
-  After every other failure the button asks for the same page again. Nothing is asked for without a press.
+  After every other failure the button asks for the same page again. Neither happens without a press.
 - **The list of a pack holds one revision.** Charter goes on with this list after a change, so the page looks itself
   before it adds a later page. The fingerprint that comes with each page covers all packs: the same one means that
   nothing changed. After another one, or without one, the page reads the pack, and its revision decides. When that is
