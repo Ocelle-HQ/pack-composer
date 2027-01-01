@@ -328,7 +328,8 @@ export class ActivationPage {
     const notice = this.host.querySelector<HTMLElement>('app-write-outcome');
     if (notice) {
       handFocusOn(notice, this.injector, 'read', (_, lost) => {
-        if (lost) this.host.querySelector<HTMLElement>('[role=tab][aria-selected=true]')?.focus({ preventScroll: true });
+        // The page scrolls to it if needed: a long notice can leave it out of sight.
+        if (lost) this.host.querySelector<HTMLElement>('[role=tab][aria-selected=true]')?.focus();
       });
     }
     this.state.outcome.set(null);
