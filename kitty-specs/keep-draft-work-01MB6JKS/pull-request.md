@@ -22,7 +22,7 @@ One question we ask here again, not as a condition: will Wayfinder's "Administra
 ## New on every page
 
 - **"Drafts" is a fifth link in the top bar.** The bar stays one row from 768 px, also beside a scrollbar; between 752 and 800 px the links stand closer for that. Below, it wraps and scrolls away with the page, as before.
-- **The link has a dot while a draft has unsaved changes**, and its name then says "unsaved changes". It is also marked as the open page for screen readers, as #119 does for the other links. This is a commit of its own and can be taken out alone.
+- **The link has a dot while a draft has unsaved changes**, and its name then says "unsaved changes". It is also marked as the open page for screen readers, as #119 does for the other links.
 
 ## The points of your review
 
@@ -46,7 +46,7 @@ One question we ask here again, not as a condition: will Wayfinder's "Administra
   - All 20 packs of Open Packs v0.8.0 (1,065 files) were opened, `pack_version` changed, saved, and compared file by file with another program, again on the code as it is now: only that value differs, and the manifest is left out.
   - In Chromium, with each download really cancelled: the browser asks in every order of saving, hiding, going to another page and typing that was tried, and does not ask after "I have the file".
   - Charter 0.3.0 accepted such an archive of `java` in a dry run, with the first version of this branch. In the code that writes archives, only the wording of two refusals has changed since.
-- Another agent reviewed the work package and rejected it twice before it passed; a second one read the whole branch against `main` three times. What they found and what became of it is in `landing-review.md` and the review cycles of the record.
+- Another agent reviewed the work package and rejected it twice before it passed. A second one read the whole branch against `main` before round 2 landed, and a third one did so on the new `main`, up to the merge of #118 and #119. What they found and what became of it is in `landing-review.md` and the review cycles of the record.
 
 Checked in Chromium only, and not with a screen reader.
 

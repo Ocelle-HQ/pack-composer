@@ -22,7 +22,7 @@ A new agent, which wrote none of it, read the whole branch against `main` in its
 
 It broke the code in some twenty places, and looked at undo, at the question before a reload, and at a download under the host's security policy. Not checked by it: other browsers, a screen reader, a live Charter, the real packs, Windows and macOS, and the build of the documentation site.
 
-**After it:** #118 and #119 landed on `main` (`b59316f9`) and were merged in. Of the product, only the mark of the open page on the link "Drafts" is new, with two rows in the test of #119. The reviewer has not read that merge. All checks ran again on it: 1,071 web UI, 39 host and 290 browser checks pass.
+**After it:** #118 and #119 landed on `main` (`b59316f9`) and were merged in. Of the product, only the mark of the open page on the link "Drafts" is new, with two rows in the test of #119. The same reviewer read that merge and the text of the pull request, at `2f213686`: **land**. Nothing was lost in the merge, and both new rows fail without the mark. It found that the text still called the dot in the top bar a commit that can be taken out alone, which later commits have ended; the text no longer says so. All checks ran again on it: 1,071 web UI, 39 host and 290 browser checks pass.
 
 ## Before round 2 landed
 
