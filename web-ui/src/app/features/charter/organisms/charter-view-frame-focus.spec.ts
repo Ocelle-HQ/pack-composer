@@ -172,6 +172,8 @@ describe.each([
     answer({ status: 'empty' });
     expect(mine.isConnected).toBe(false);
     expect(document.activeElement).toBe(el.querySelector('app-charter-view-frame'));
+    // It stands in no section with a heading, so it keeps a name of its own.
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Answer');
   });
 
   it('leaves the focus there when the content stays', () => {
