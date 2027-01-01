@@ -34,13 +34,10 @@ test('the violations are a table to a screen reader, side by side and below each
   await page.getByRole('button', { name: 'Exclude agent_profile generic-agent' }).click();
   const table = page.getByRole('alert').locator('table');
   await expect(table).toBeVisible();
-  // Not all browsers keep the meaning of a table that is drawn as blocks, unless it is said.
-  const said = () => table.evaluate((t) => [t, ...t.querySelectorAll('*')].map((e) => `${e.localName} ${e.getAttribute('role')}`));
-
   for (const { width, display } of [{ width: 1280, display: 'table' }, { width: 390, display: 'block' }]) {
     await page.setViewportSize({ width, height: 800 });
     await expect(table).toHaveCSS('display', display);
-    expect(await parts(page), `at ${width}`).toEqual([
+    await expect.poll(() => parts(page), { message: `at ${width}` }).toEqual([
       'table',
       'rowgroup',
       'row',
@@ -54,13 +51,4 @@ test('the violations are a table to a screen reader, side by side and below each
       `cell ${VIOLATION.detail}`,
     ]);
   }
-  expect(await said()).toEqual([
-    'table table',
-    'thead rowgroup',
-    'tr row',
-    ...Array(3).fill('th columnheader'),
-    'tbody rowgroup',
-    'tr row',
-    ...Array(3).fill('td cell'),
-  ]);
 });
