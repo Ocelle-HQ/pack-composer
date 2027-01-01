@@ -35,3 +35,21 @@
     @apply bg-background text-foreground;
   }
 }
+
+/*
+ * A dl of facts: name and value side by side, or the value below its name where the page is narrower than
+ * 20rem. At the normal text size that is less than 320px, so it is for enlarged text, which rem follows here.
+ */
+@utility fact-list {
+  display: grid;
+  column-gap: --spacing(4);
+  overflow-wrap: anywhere;
+  @container (width >= 20rem) {
+    grid-template-columns: max-content 1fr;
+  }
+  @container (width < 20rem) {
+    > dd:not(:last-child) {
+      margin-bottom: --spacing(1.5);
+    }
+  }
+}

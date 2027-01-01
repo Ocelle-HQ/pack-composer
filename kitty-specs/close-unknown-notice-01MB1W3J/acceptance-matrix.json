@@ -1,0 +1,39 @@
+{
+  "mission_slug": "close-unknown-notice-01MB1W3J",
+  "mission_number": "",
+  "mission_type": "software-dev",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "The notice about an unknown outcome has the Dismiss of the others, and it closes the notice",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/focus-while-changing.spec.ts, web-ui/src/app/features/charter/pages/delete-unreadable.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T21:57:55.816785+00:00",
+      "notes": "Red on the unfixed code: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "The notice does not go by reading the activation again",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/stale-notice.spec.ts, web-ui/src/app/features/charter/pages/focus-while-changing.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T21:57:59.148206+00:00",
+      "notes": "Held before the change too; proved by a break in red-proof.md"
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "After closing it with the keyboard the focus is on the chosen tab, as with the other notices",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/focus-while-changing.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T21:58:02.489185+00:00",
+      "notes": "Red on the unfixed code; also run in Chromium with design/check.mjs"
+    }
+  ],
+  "negative_invariants": []
+}

@@ -1,0 +1,49 @@
+{
+  "mission_slug": "stale-notice-goes-01MB1THB",
+  "mission_number": "",
+  "mission_type": "software-dev",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "A notice about a stale write goes once the activation has been read again, by whichever button",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/stale-notice.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T21:41:55.588131+00:00",
+      "notes": "Red proof or break: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "It stays while the activation is being read, and when it cannot be read",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/stale-notice.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T21:41:59.717131+00:00",
+      "notes": "Red proof or break: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Every other notice stays when the activation is read again",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/stale-notice.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T21:42:03.487612+00:00",
+      "notes": "Red proof or break: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "The focus stays on the button that was pressed, and goes to the chosen tab when that button goes with the notice",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/stale-notice.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T21:42:06.745662+00:00",
+      "notes": "Red proof or break: see red-proof.md"
+    }
+  ],
+  "negative_invariants": []
+}

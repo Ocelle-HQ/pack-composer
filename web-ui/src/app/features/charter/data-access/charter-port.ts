@@ -38,6 +38,7 @@ export interface EffectiveQuery {
   kind?: string;
   state?: string;
   pageCursor?: string;
+  pageSize?: number;
 }
 
 /**
@@ -55,7 +56,7 @@ export abstract class CharterPort {
   abstract pack(packId: string): Promise<Result<Pack>>;
   abstract packDocument(packId: string): Promise<Result<PackDocument>>;
   abstract packPresets(packId: string): Promise<Result<PresetList>>;
-  abstract packArtifacts(packId: string, kind?: string, pageCursor?: string): Promise<Result<ArtifactPage>>;
+  abstract packArtifacts(packId: string, kind?: string, pageCursor?: string, pageSize?: number): Promise<Result<ArtifactPage>>;
   abstract packArtifact(packId: string, kind: string, artifactId: string): Promise<Result<ArtifactEnvelope>>;
   abstract artifactReferences(packId: string, kind: string, artifactId: string): Promise<Result<ReferenceList>>;
 

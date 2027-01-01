@@ -20,7 +20,7 @@ export interface BreadcrumbItem {
   imports: [HlmBreadcrumbImports],
   template: `
     <nav hlmBreadcrumb aria-label="Breadcrumb">
-      <ol hlmBreadcrumbList>
+      <ol hlmBreadcrumbList class="wrap-anywhere">
         @for (item of items(); track item.label + $index; let last = $last) {
           <li hlmBreadcrumbItem>
             @if (!last && item.routerLink) {

@@ -31,12 +31,13 @@ export class HlmTabsList {
   public readonly variant = input<ListVariants['variant']>('default');
 
   constructor() {
-    // Tabs that do not fit wrap. Not in listVariants: the paginated list uses that and must scroll.
-    // A share of an automatic height is nothing, so the row sets the height of a tab: 2rem less 6px of padding
-    // and 1px, as hlm-tabs-trigger has it.
+    // Tabs that do not fit wrap, and so does the text of one that is too wide alone. Not in listVariants: the
+    // paginated list uses that and must scroll. A share of an automatic height is nothing, so the row sets the
+    // least height of a tab: 2rem less 6px of padding and 1px, as hlm-tabs-trigger has it. Its own padding is a
+    // little less, so that one line of text still fits that height.
     classes(() => [
       listVariants({ variant: this.variant() }),
-      'group-data-horizontal/tabs:h-auto group-data-horizontal/tabs:min-h-8 group-data-horizontal/tabs:flex-wrap group-data-horizontal/tabs:*:h-[calc(--spacing(8)-7px)]',
+      'group-data-horizontal/tabs:h-auto group-data-horizontal/tabs:min-h-8 group-data-horizontal/tabs:flex-wrap group-data-horizontal/tabs:*:h-auto group-data-horizontal/tabs:*:min-h-[calc(--spacing(8)-7px)] group-data-horizontal/tabs:*:min-w-fit group-data-horizontal/tabs:*:py-[1.5px] group-data-horizontal/tabs:*:whitespace-normal',
     ]);
   }
 }

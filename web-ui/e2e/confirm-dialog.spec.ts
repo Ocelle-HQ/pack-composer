@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import axe, { type AxeResults } from 'axe-core';
 
+import { ownFonts } from './own-fonts';
+
 /** The question before an activation is deleted, at any window and text size. */
 
 const LONG_ID = 'a'.repeat(40);
@@ -57,11 +59,13 @@ async function ask(
   await settle(page);
 }
 
-/** Until all that moves has come to rest. */
-const settle = (page: Page) =>
-  page.evaluate(async () => {
+/** Until the page has its fonts, and all that moves has come to rest. */
+async function settle(page: Page): Promise<void> {
+  await ownFonts(page);
+  await page.evaluate(async () => {
     await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
   });
+}
 
 /** What is wider than the dialog, or outside it at the sides. */
 const tooWide = (page: Page) =>

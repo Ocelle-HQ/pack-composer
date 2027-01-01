@@ -142,7 +142,8 @@ export class CharterHttpAdapter extends CharterPort {
         // An answer that cannot be read is not an empty one.
         return unavailable('charter', `Charter answered ${response.status}, but ${unreadable ?? 'the answer is empty'}.`);
       }
-      return ok(body as T, response.status, response.headers.get('etag') ?? undefined);
+      const header = (name: string) => response.headers.get(name) ?? undefined;
+      return ok(body as T, response.status, header('etag'), header('charter-source-fingerprint'));
     }
     const retryAfter = delayOf(response.headers.get('retry-after'));
     if (isProblem(body)) {
@@ -240,10 +241,11 @@ export class CharterHttpAdapter extends CharterPort {
   override packPresets(packId: string) {
     return this.get<PresetList>(`/packs/${enc(packId)}/presets`);
   }
-  override packArtifacts(packId: string, kind?: string, pageCursor?: string) {
+  override packArtifacts(packId: string, kind?: string, pageCursor?: string, pageSize?: number) {
     const query = new URLSearchParams();
     if (kind) query.set('kind', kind);
     if (pageCursor) query.set('pageCursor', pageCursor);
+    if (pageSize) query.set('pageSize', String(pageSize));
     const qs = query.toString();
     return this.get<ArtifactPage>(`/packs/${enc(packId)}/artifacts${qs ? `?${qs}` : ''}`);
   }
@@ -271,6 +273,7 @@ export class CharterHttpAdapter extends CharterPort {
     if (query.kind) params.set('kind', query.kind);
     if (query.state) params.set('state', query.state);
     if (query.pageCursor) params.set('pageCursor', query.pageCursor);
+    if (query.pageSize) params.set('pageSize', String(query.pageSize));
     const qs = params.toString();
     return this.get<EffectiveArtifactPage>(
       `/activations/${enc(activationId)}/artifacts${qs ? `?${qs}` : ''}`,

@@ -1,0 +1,60 @@
+{
+  "event_count": 12,
+  "last_event_id": "01MB1W2YDS6T8E6HCGK84JH68D",
+  "materialized_at": "2026-12-29T21:42:46.457764+00:00",
+  "mission_number": "3",
+  "mission_slug": "focus-while-changing-01MB1R63",
+  "mission_type": "software-dev",
+  "schema_version": 2,
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 1,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude::frontend-freddy",
+      "lane": "done",
+      "last_event_id": "01MB1W2YDS6T8E6HCGK84JH68D",
+      "last_transition_at": "2026-12-29T21:42:46.457764+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Three product commits and one with tests, with red proof and the check in Chromium",
+        "Held keys are ignored across the answer and with Shift; the other findings are folded",
+        "Second review passed. F1 and F2 are repaired: in Chromium a space bar held across the answer, and Enter or space with Shift, send nothing more, and undoing each repair fails a test. N1 is accepted as a named known limit; N2 to N4 are done. 288 web UI tests and 44 checks in Chromium pass, and the build has no warning."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "kitty-specs/focus-while-changing-01MB1R63/tasks/WP01-the-focus-stays/review-cycle-2.md",
+        "reference": "review-cycle://focus-while-changing-01MB1R63/WP01-the-focus-stays/review-cycle-2.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 23314,
+      "shell_pid_created_at": "1798579530.79",
+      "subtasks": {
+        "T001": "done",
+        "T002": "done",
+        "T003": "done",
+        "T004": "done"
+      },
+      "tracker_refs": [
+        "#65",
+        "#66"
+      ]
+    }
+  }
+}

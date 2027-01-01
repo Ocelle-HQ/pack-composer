@@ -1,15 +1,14 @@
-import { Component, effect, inject, input } from '@angular/core';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { Component, ElementRef, effect, inject, input, viewChild } from '@angular/core';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 
 import { AppBreadcrumb, StructuredValue, ToneBadge } from '../../../ui';
-import { ArtifactTable, CharterViewFrame, KindFilter, PresetList, toneOf } from '../organisms';
+import { ArtifactTable, ChangedNote, CharterViewFrame, KindFilter, LaterPage, PresetList, toneOf } from '../organisms';
 import { PackState } from '../state';
 
 /** One pack: its record, artefacts by kind, presets and document. */
 @Component({
   selector: 'app-pack-page',
-  imports: [AppBreadcrumb, ArtifactTable, CharterViewFrame, KindFilter, PresetList, StructuredValue, ToneBadge, HlmButtonImports, HlmTabsImports],
+  imports: [AppBreadcrumb, ArtifactTable, ChangedNote, CharterViewFrame, KindFilter, LaterPage, PresetList, StructuredValue, ToneBadge, HlmTabsImports],
   providers: [PackState],
   host: { class: 'flex flex-col gap-4' },
   template: `
@@ -20,13 +19,13 @@ import { PackState } from '../state';
     }
     <app-charter-view-frame [view]="state.pack.view()" refusedContext="Charter refused to read this pack" (retry)="state.pack.reload()">
       @if (state.pack.view().data; as pack) {
-        <header class="flex flex-col gap-2">
+        <header class="flex flex-col gap-2 wrap-anywhere">
           <div class="flex flex-wrap items-baseline gap-3">
             <h1 class="font-mono text-2xl font-semibold tracking-tight">{{ pack.packId }}</h1>
             <span class="font-mono text-sm">{{ pack.version }}</span>
             <app-tone-badge [label]="pack.registrationState" [tone]="tone(pack.registrationState)" />
           </div>
-          <dl class="text-muted-foreground grid grid-cols-[max-content_1fr] gap-x-4 gap-y-0.5 text-xs">
+          <dl class="text-muted-foreground fact-list gap-y-0.5 text-xs">
             <dt>Name</dt><dd class="font-mono">{{ pack.name }}</dd>
             <dt>Descriptor pack id</dt><dd class="font-mono">{{ pack.descriptorPackId }}</dd>
             <dt>Revision</dt><dd class="font-mono break-all">{{ pack.revision }}</dd>
@@ -47,7 +46,16 @@ import { PackState } from '../state';
 
       <div hlmTabsContent="artifacts" class="mt-4 flex flex-col gap-3">
         <app-kind-filter [view]="state.kinds.view()" [names]="state.artifactKinds()" [(kind)]="state.kind" (retry)="state.kinds.reload()" />
+        <app-changed-note
+          [show]="state.revisions.mayDiffer()"
+          [comparing]="state.revisions.comparing()"
+          what="This pack"
+          [list]="listFrame"
+          listName="Artefacts"
+          (again)="state.reloadAll()"
+        />
         <app-charter-view-frame
+          #list
           [view]="state.artifacts.view()"
           [emptyMessage]="state.kind() ? 'This pack holds no ' + state.kind() + '.' : 'This pack holds no artefacts.'"
           refusedContext="Charter refused to list the artefacts"
@@ -58,14 +66,14 @@ import { PackState } from '../state';
           } @else {
             <p class="text-muted-foreground text-sm">Charter has listed nothing so far, and has more.</p>
           }
-          @if (state.artifacts.moreView(); as more) {
-            <app-charter-view-frame class="mt-2" [view]="more" (retry)="state.artifacts.loadMore()" />
-          }
-          @if (state.artifacts.hasMore()) {
-            <button hlmBtn variant="outline" size="sm" type="button" class="mt-2 self-start" (click)="state.artifacts.loadMore()">
-              Load more
-            </button>
-          }
+          <app-later-page
+            [view]="state.artifacts.moreView()"
+            [hasMore]="state.artifacts.hasMore()"
+            [startsOver]="state.artifacts.startsOver()"
+            notAdded="The pack may have changed meanwhile, so no more rows were added."
+            [firstNew]="firstNew"
+            (more)="state.artifacts.loadMore()"
+          />
         </app-charter-view-frame>
       </div>
 
@@ -96,6 +104,11 @@ export class PackPage {
   readonly packId = input.required<string>();
   protected readonly state = inject(PackState);
   protected tone = toneOf;
+
+  private readonly list = viewChild.required<string, ElementRef<HTMLElement>>('list', { read: ElementRef });
+  protected readonly listFrame = () => this.list().nativeElement;
+  private readonly table = viewChild(ArtifactTable);
+  protected readonly firstNew = () => this.table()?.linkIn(this.state.artifacts.lastPageStart());
 
   constructor() {
     effect(() => this.state.select(this.packId()));

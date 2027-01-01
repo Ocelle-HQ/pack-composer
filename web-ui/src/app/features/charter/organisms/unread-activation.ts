@@ -20,7 +20,7 @@ import type { ListedActivation } from '../state/activation.state';
       </p>
     } @else {
       <p>Charter's list still holds it. It can be deleted at the revision the list gives; nothing else about it can be changed here.</p>
-      <dl class="text-muted-foreground mt-2 grid grid-cols-[max-content_1fr] gap-x-4 text-xs">
+      <dl class="text-muted-foreground mt-2 fact-list text-xs">
         <dt>Revision in Charter's list</dt><dd class="font-mono break-all">{{ a.revision }}</dd>
       </dl>
     }

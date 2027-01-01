@@ -10,7 +10,7 @@ import { FixtureCharterPort, FIXTURES } from '../testing';
 import { ActivationPage } from './activation.page';
 import { PackPage } from './pack.page';
 
-const PROBLEM = { title: 'Cursor expired', status: 400 };
+const PROBLEM = { title: 'Stale input', status: 400, code: 'stale_input' };
 
 interface Asked {
   pageCursor?: string;

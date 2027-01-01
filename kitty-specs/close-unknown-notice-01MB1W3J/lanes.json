@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "mission_slug": "close-unknown-notice-01MB1W3J",
+  "mission_id": "01MB1W3JTAZW4NZ54CXN5VMFBG",
+  "mission_branch": "claude/mission-close-unknown-notice",
+  "target_branch": "claude/mission-close-unknown-notice",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "docs/architecture.md",
+        "web-ui/src/app/features/charter/organisms/write-outcome.ts",
+        "web-ui/src/app/features/charter/pages/delete-unreadable.spec.ts",
+        "web-ui/src/app/features/charter/pages/focus-while-changing.spec.ts"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-29T21:45:14.758662+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "ef3db00752cfcfae30c6fc1c3065d84538182300"
+}

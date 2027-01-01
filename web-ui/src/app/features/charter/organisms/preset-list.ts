@@ -8,7 +8,7 @@ import type { Preset, PresetMember } from '../data-access/charter.models';
   selector: 'app-preset-list',
   host: { class: 'block' },
   template: `
-    <ul class="flex flex-col gap-3" role="list">
+    <ul class="flex flex-col gap-3 wrap-anywhere" role="list">
       @for (p of rows(); track p.id) {
         <li class="border-border rounded-md border p-3">
           <div class="flex flex-wrap items-baseline gap-2">
