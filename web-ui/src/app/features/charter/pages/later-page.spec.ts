@@ -137,6 +137,10 @@ describe.each(LISTS)('The next page of the artefacts of $of', (listed) => {
     await answer(ok({ ids: [], more: true }));
     expect(document.activeElement?.textContent?.trim()).toBe('Load more');
     expect(document.activeElement?.hasAttribute('aria-disabled')).toBe(false);
+    // Nothing else holds where the focus goes when the first press finds Charter unavailable.
+    await press();
+    await answer(DOWN);
+    expect(document.activeElement?.textContent?.trim()).toBe('Try again');
   });
 
   it.each([true, false])('moves the focus to the first artefact that came, with more to come: %s', async (more) => {
