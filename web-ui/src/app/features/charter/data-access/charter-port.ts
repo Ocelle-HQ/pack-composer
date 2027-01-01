@@ -25,6 +25,7 @@ import type {
   SkippedReport,
   TensionsReport,
 } from './charter.models';
+import type { EffectiveGraph } from './graph.models';
 import type { Result } from './result';
 
 /** What the host says about itself: never the token, only whether it has one. */
@@ -38,6 +39,9 @@ export interface EffectiveQuery {
   kind?: string;
   state?: string;
   pageCursor?: string;
+  /** Asks for each artefact's body with it. */
+  include?: 'body';
+  pageSize?: number;
 }
 
 /**
@@ -55,7 +59,7 @@ export abstract class CharterPort {
   abstract pack(packId: string): Promise<Result<Pack>>;
   abstract packDocument(packId: string): Promise<Result<PackDocument>>;
   abstract packPresets(packId: string): Promise<Result<PresetList>>;
-  abstract packArtifacts(packId: string, kind?: string, pageCursor?: string): Promise<Result<ArtifactPage>>;
+  abstract packArtifacts(packId: string, kind?: string, pageCursor?: string, pageSize?: number): Promise<Result<ArtifactPage>>;
   abstract packArtifact(packId: string, kind: string, artifactId: string): Promise<Result<ArtifactEnvelope>>;
   abstract artifactReferences(packId: string, kind: string, artifactId: string): Promise<Result<ReferenceList>>;
 
@@ -63,13 +67,17 @@ export abstract class CharterPort {
   abstract activation(activationId: string): Promise<Result<Activation>>;
   abstract activationPacks(activationId: string): Promise<Result<ActivationPackList>>;
   abstract effectiveArtifacts(activationId: string, query?: EffectiveQuery): Promise<Result<EffectiveArtifactPage>>;
+  /** How one item stands under an activation. Where Charter answers that depends on the kind; the adapter finds it. */
   abstract effectiveArtifact(activationId: string, kind: string, artifactId: string): Promise<Result<EffectiveArtifactDetail>>;
   /**
    * The body of an artefact as it is in force under an activation, for the
-   * kinds Charter answers one for (agent_profile, skill, mission_type): a
-   * mission type there carries the guards the step enhancements in force add.
+   * kinds read there (agent_profile, skill, mission_type). It can differ from
+   * the pack's: a mission type carries the guards the step enhancements in
+   * force add. A skill is answered as its pack declares it.
    */
   abstract effectiveBody(activationId: string, kind: string, artifactId: string): Promise<Result<ArtifactEnvelope>>;
+  /** What is in force under an activation and the relations among it, in one answer. */
+  abstract effectiveGraph(activationId: string): Promise<Result<EffectiveGraph>>;
   abstract tensions(activationId: string): Promise<Result<TensionsReport>>;
   abstract skipped(activationId: string): Promise<Result<SkippedReport>>;
 

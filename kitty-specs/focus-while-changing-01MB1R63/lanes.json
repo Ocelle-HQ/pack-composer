@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "mission_slug": "focus-while-changing-01MB1R63",
+  "mission_id": "01MB1R638VS9714Q0NKZGXES92",
+  "mission_branch": "claude/mission-focus-while-changing",
+  "target_branch": "claude/mission-focus-while-changing",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "docs/architecture.md",
+        "web-ui/src/app/features/charter/organisms/effective-table.ts",
+        "web-ui/src/app/features/charter/organisms/pack-chooser.ts",
+        "web-ui/src/app/features/charter/organisms/preset-apply.ts",
+        "web-ui/src/app/features/charter/pages/activation.page.ts",
+        "web-ui/src/app/features/charter/pages/focus-while-changing.spec.ts",
+        "web-ui/src/app/features/charter/state/activation.state.ts",
+        "web-ui/src/app/ui/hold-focus.spec.ts",
+        "web-ui/src/app/ui/hold-focus.ts",
+        "web-ui/src/app/ui/index.ts"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-29T20:46:23.110402+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "9968c4ac410f3cd4083e4ee1cfe17a20a503d3ec"
+}

@@ -1,13 +1,13 @@
 /**
- * The parts of Charter's contract (charter API 0.2.0-rc.10) this interface
+ * The parts of Charter's contract (charter API 0.3.0) this interface
  * reads. Written from the published OpenAPI document and the answers of a
- * running rc.10, not from any copy of Charter's rules. Values Charter names
+ * running 0.3.0, not from any copy of Charter's rules. Values Charter names
  * from a closed list it may extend (a state, a reason, a policy) are kept as
  * plain strings: the interface shows what Charter says.
  */
 
 /** The contract release this interface was written against. */
-export const PINNED_CONTRACT_VERSION = '0.2.0-rc.10';
+export const PINNED_CONTRACT_VERSION = '0.3.0';
 
 export interface Link {
   href: string;
@@ -75,6 +75,8 @@ export interface OfferingPack {
 }
 
 export interface RefusedClosure {
+  /** The pack id the closure starts from. */
+  root?: string;
   code?: string;
   detail?: string;
   packs?: RefusalPack[];
@@ -82,6 +84,8 @@ export interface RefusedClosure {
 }
 
 export interface Offering {
+  /** `partial` exactly when `refusedClosures` lists something. Older services do not say. */
+  completeness?: string;
   packs: OfferingPack[];
   refusedClosures?: RefusedClosure[];
   _links?: Links;
@@ -92,7 +96,9 @@ export interface KindEntry {
   artifact: boolean;
   activatable: boolean;
   plural?: string;
+  /** The word Charter's lists take and show for the kind; not always the kind's own. */
   artifactKind?: string;
+  _links?: Links;
 }
 
 export interface KindTaxonomy {
@@ -109,6 +115,9 @@ export interface Pack {
   registeredRevision?: string;
   _links?: Links;
 }
+
+/** The most items a request may ask for in one page. */
+export const MAX_PAGE_SIZE = 200;
 
 export interface PageInfo {
   hasNextPage: boolean;
@@ -130,14 +139,17 @@ export interface ArtifactPage {
 }
 
 /**
- * An artefact as Charter answers it: kind, id and pack, plus one member that
+ * An artefact as Charter answers it: kind, id and pack, plus the member that
  * holds the kind's own body (for example `directive`, `agentProfile` or
- * `missionType`). The interface renders that body as it comes.
+ * `missionType`). The interface renders that body as it comes. Other members
+ * may stand beside it, such as `governance` or `diagnostics`.
  */
 export interface ArtifactEnvelope {
   kind: string;
   id: string;
   packId: string;
+  /** Whether Charter could answer all of it: `complete`, or another word. Not every answer says it; 0.2.0-rc.10 never does. */
+  completeness?: string;
   _links?: Links;
   [member: string]: unknown;
 }
@@ -225,6 +237,8 @@ export interface EffectiveArtifactPage {
   activationId: string;
   revision: string;
   governanceFingerprint: string;
+  /** `complete`, or `partial` when something is missing. Older services do not say. */
+  completeness?: string;
   summary?: EffectiveSummary;
   items: EffectiveArtifact[];
   /** The effective list names its paging pageInfo (a pack's artefact list names it page). */
@@ -232,10 +246,26 @@ export interface EffectiveArtifactPage {
   _links?: Links;
 }
 
-export interface EffectiveArtifactDetail extends EffectiveArtifact {
-  activationId: string;
-  revision: string;
-  governanceFingerprint: string;
+/**
+ * One artefact under one activation. What Charter says of it depends on the
+ * kind: a mission type is answered in the envelope of a pack's artefact, with
+ * only its kind, id, pack, body and links; an asset has no state, reason,
+ * required or enforcement.
+ * The activation and the artefact's id are left out here: a mission type's
+ * answer has no activation and calls its id `id`. Take both from what was
+ * asked for.
+ */
+export interface EffectiveArtifactDetail {
+  kind: string;
+  packId: string;
+  state?: string;
+  reason?: string;
+  required?: boolean;
+  policy?: string;
+  enforcement?: string;
+  revision?: string;
+  governanceFingerprint?: string;
+  _links?: Links;
 }
 
 export interface TensionsReport {

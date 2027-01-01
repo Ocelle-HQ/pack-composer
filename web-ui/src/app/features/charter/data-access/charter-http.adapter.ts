@@ -28,6 +28,7 @@ import type {
   SkippedReport,
   TensionsReport,
 } from './charter.models';
+import type { EffectiveGraph } from './graph.models';
 import { CharterPort, type EffectiveQuery, type HostInfo } from './charter-port';
 import { ok, refused, unavailable, type Result } from './result';
 
@@ -66,6 +67,13 @@ function isProblem(value: unknown): value is Problem {
     typeof (value as Problem).title === 'string' &&
     typeof (value as Problem).status === 'number'
   );
+}
+
+const HTTP_DATE = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4} \d{2}:\d{2}:\d{2} GMT$/;
+
+/** A `Retry-After` of whole seconds or an HTTP date, as sent; anything else is left out. */
+function delayOf(header: string | null): string | undefined {
+  return header !== null && (/^\d+$/.test(header) || HTTP_DATE.test(header)) ? header : undefined;
 }
 
 /**
@@ -135,15 +143,17 @@ export class CharterHttpAdapter extends CharterPort {
         // An answer that cannot be read is not an empty one.
         return unavailable('charter', `Charter answered ${response.status}, but ${unreadable ?? 'the answer is empty'}.`);
       }
-      return ok(body as T, response.status, response.headers.get('etag') ?? undefined);
+      const header = (name: string) => response.headers.get(name) ?? undefined;
+      return ok(body as T, response.status, header('etag'), header('charter-source-fingerprint'));
     }
+    const retryAfter = delayOf(response.headers.get('retry-after'));
     if (isProblem(body)) {
-      return refused(body);
+      return refused(body, retryAfter);
     }
     if (response.status >= 500) {
       return unavailable('charter', `Charter answered ${response.status} without a problem body.`);
     }
-    return refused({ title: response.statusText || 'Refused', status: response.status });
+    return refused({ title: response.statusText || 'Refused', status: response.status }, retryAfter);
   }
 
   private get<T>(path: string): Promise<Result<T>> {
@@ -232,10 +242,11 @@ export class CharterHttpAdapter extends CharterPort {
   override packPresets(packId: string) {
     return this.get<PresetList>(`/packs/${enc(packId)}/presets`);
   }
-  override packArtifacts(packId: string, kind?: string, pageCursor?: string) {
+  override packArtifacts(packId: string, kind?: string, pageCursor?: string, pageSize?: number) {
     const query = new URLSearchParams();
     if (kind) query.set('kind', kind);
     if (pageCursor) query.set('pageCursor', pageCursor);
+    if (pageSize) query.set('pageSize', String(pageSize));
     const qs = query.toString();
     return this.get<ArtifactPage>(`/packs/${enc(packId)}/artifacts${qs ? `?${qs}` : ''}`);
   }
@@ -263,18 +274,30 @@ export class CharterHttpAdapter extends CharterPort {
     if (query.kind) params.set('kind', query.kind);
     if (query.state) params.set('state', query.state);
     if (query.pageCursor) params.set('pageCursor', query.pageCursor);
+    if (query.include) params.set('include', query.include);
+    if (query.pageSize) params.set('pageSize', String(query.pageSize));
     const qs = params.toString();
     return this.get<EffectiveArtifactPage>(
       `/activations/${enc(activationId)}/artifacts${qs ? `?${qs}` : ''}`,
     );
   }
-  override effectiveArtifact(activationId: string, kind: string, artifactId: string) {
-    return this.get<EffectiveArtifactDetail>(
-      `/activations/${enc(activationId)}/artifacts/${enc(kind)}/${enc(artifactId)}`,
-    );
+  /**
+   * How an item stands: read at its `/meta`, or, when Charter says it serves
+   * none there, at the item's own address. A refusal about the item itself, a
+   * refusal for another reason and no answer end the matter.
+   */
+  override async effectiveArtifact(activationId: string, kind: string, artifactId: string): Promise<Result<EffectiveArtifactDetail>> {
+    const own = `/activations/${enc(activationId)}/artifacts/${enc(kind)}/${enc(artifactId)}`;
+    const standing = await this.get<EffectiveArtifactDetail>(`${own}/meta`);
+    if (!isUnknownAddress(standing) && !isUnknownKind(standing)) return standing;
+    const item = await this.get<EffectiveArtifactDetail>(own);
+    return isUnknownAddress(item) ? standing : item;
   }
   override effectiveBody(activationId: string, kind: string, artifactId: string) {
     return this.get<ArtifactEnvelope>(`/activations/${enc(activationId)}/artifacts/${enc(kind)}/${enc(artifactId)}`);
+  }
+  override effectiveGraph(activationId: string) {
+    return this.get<EffectiveGraph>(`/activations/${enc(activationId)}/graph`);
   }
   override tensions(activationId: string) {
     return this.get<TensionsReport>(`/activations/${enc(activationId)}/tensions`);
@@ -282,6 +305,16 @@ export class CharterHttpAdapter extends CharterPort {
   override skipped(activationId: string) {
     return this.get<SkippedReport>(`/activations/${enc(activationId)}/skipped`);
   }
+}
+
+/** Whether Charter has no read at this address: its own reads give every 404 a code. */
+function isUnknownAddress(result: Result<unknown>): boolean {
+  return result.kind === 'refused' && result.status === 404 && !result.problem.code;
+}
+
+/** Whether Charter has the read, but not for items of this kind. */
+function isUnknownKind(result: Result<unknown>): boolean {
+  return result.kind === 'refused' && result.problem.code === 'kind_not_found';
 }
 
 function preconditionHeaders(precondition: RegistrationPrecondition): Record<string, string> {

@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, input } from '@angular/core';
 
 import { AppBreadcrumb } from '../../../ui';
-import { ArtifactBody, CharterViewFrame, ReferenceList } from '../organisms';
+import { ArtifactBody, CharterViewFrame, ReferenceList, bodyMemberOf } from '../organisms';
 import { ArtifactState } from '../state';
 
 /** One artefact of one pack, as the pack holds it. */
@@ -18,9 +18,12 @@ import { ArtifactState } from '../state';
         { label: kind() + ' ' + artifactId() },
       ]"
     />
+    @if (state.artifact.view().status !== 'ready') {
+      <h1 class="sr-only">{{ artifactId() }}</h1>
+    }
     <app-charter-view-frame [view]="state.artifact.view()" refusedContext="Charter refused to read this artefact" (retry)="state.artifact.reload()">
       @if (state.artifact.view().data; as envelope) {
-        <header class="flex flex-col gap-1">
+        <header class="flex flex-col gap-1 wrap-anywhere">
           <p class="text-muted-foreground font-mono text-xs">{{ envelope.kind }} · pack {{ envelope.packId }}</p>
           <h1 class="text-2xl font-semibold tracking-tight">{{ title() ?? envelope.id }}</h1>
           @if (title()) {
@@ -57,14 +60,11 @@ export class ArtifactPage {
   }
 }
 
-/** The title or name the body gives, if any. */
+/** The title or name the body gives, if any. The body is the member the envelope's kind names. */
 export function titleOf(envelope: Record<string, unknown> | undefined): string | null {
-  if (!envelope) return null;
-  for (const [key, value] of Object.entries(envelope)) {
-    if (key === '_links' || !value || typeof value !== 'object' || Array.isArray(value)) continue;
-    const body = value as Record<string, unknown>;
-    const t = body['title'] ?? body['name'];
-    if (typeof t === 'string' && t.trim()) return t;
-  }
-  return null;
+  const member = envelope ? bodyMemberOf(envelope) : null;
+  if (!envelope || !member) return null;
+  const body = envelope[member] as Record<string, unknown>;
+  const title = body['title'] ?? body['name'];
+  return typeof title === 'string' && title.trim() ? title : null;
 }

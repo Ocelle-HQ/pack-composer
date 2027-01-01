@@ -27,6 +27,11 @@
                 "glob": "*/OFL.txt",
                 "input": "node_modules/@open-kitty/design/fonts",
                 "output": "media/licences"
+              },
+              {
+                "glob": "THIRD-PARTY-NOTICES.md",
+                "input": ".",
+                "output": "media/licences"
               }
             ],
             "styles": [
@@ -61,6 +66,13 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "fixture": {
+              "browser": "src/main.fixture.ts",
+              "outputPath": "dist/fixture",
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
             }
           },
           "defaultConfiguration": "production"
@@ -73,6 +85,9 @@
             },
             "development": {
               "buildTarget": "web-ui:build:development"
+            },
+            "fixture": {
+              "buildTarget": "web-ui:build:fixture"
             }
           },
           "defaultConfiguration": "development",
