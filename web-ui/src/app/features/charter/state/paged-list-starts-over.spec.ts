@@ -108,11 +108,13 @@ describe('pagedList, once Charter does not take its cursor any more', () => {
   });
 
   it('asks for as many rows at the next try when Charter could not be reached for the new ones', async () => {
-    const { list, asked, answer, showThen, reload } = setup();
+    const { list, asked, answer, showThen, reload, startedOver } = setup();
     await showThen(2, LOST);
     list.loadMore();
     await answer(DOWN);
     expect(list.view().data).toEqual(some('old', 4));
+    // Nothing was replaced, so what was read beside the rows still belongs to them.
+    expect(startedOver).not.toHaveBeenCalled();
     expect(list.startsOver()).toBe(true);
     reload();
     expect(asked.at(-1)?.size).toBe(6);
