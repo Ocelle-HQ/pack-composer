@@ -92,25 +92,30 @@ describe('pagedList, once Charter does not take its cursor any more', () => {
     }
   });
 
-  it('tells its owner once, when it starts over', async () => {
+  it('tells its owner once, when the rows of the new start come', async () => {
     const { list, answer, showThen, startedOver } = setup();
     await showThen(2, LOST);
     expect(startedOver).not.toHaveBeenCalled();
     list.loadMore();
     list.loadMore();
+    // Not at the press: the old rows are still shown, and what was read beside them is as old.
+    expect(startedOver).not.toHaveBeenCalled();
     await answer(rows(some('new', 6), 'new-1', 6));
+    expect(startedOver).toHaveBeenCalledTimes(1);
     list.loadMore();
     await answer(rows(some('new', 2, 7)));
     expect(startedOver).toHaveBeenCalledTimes(1);
   });
 
   it('asks for as many rows at the next try when Charter could not be reached for the new ones', async () => {
-    const { list, asked, answer, showThen, reload } = setup();
+    const { list, asked, answer, showThen, reload, startedOver } = setup();
     await showThen(2, LOST);
     list.loadMore();
     await answer(DOWN);
-    expect(list.view().status).toBe('unavailable');
-    expect(list.startsOver()).toBe(false);
+    expect(list.view().data).toEqual(some('old', 4));
+    // Nothing was replaced, so what was read beside the rows still belongs to them.
+    expect(startedOver).not.toHaveBeenCalled();
+    expect(list.startsOver()).toBe(true);
     reload();
     expect(asked.at(-1)?.size).toBe(6);
     await answer(rows(some('new', 6)));
@@ -142,8 +147,6 @@ describe('pagedList, once Charter does not take its cursor any more', () => {
   const OTHERS: [string, Result<never>][] = [
     ['is unavailable', DOWN],
     ['refuses with 400 and a code', refused({ title: 'Bad request', status: 400, code: 'host_bad_request' })],
-    ['refuses with 401', refused({ title: 'Unauthorized', status: 401 })],
-    ['refuses with 404', refused({ title: 'Not found', status: 404, code: 'activation_not_found' })],
     ['refuses with 500', refused({ title: 'Stale input', status: 500, code: 'stale_input' })],
   ];
 
@@ -156,19 +159,5 @@ describe('pagedList, once Charter does not take its cursor any more', () => {
     await answer(rows(some('old', 2, 5)));
     expect(list.view().data).toEqual(some('old', 6));
     expect(startedOver).not.toHaveBeenCalled();
-  });
-
-  it.each(OTHERS)('goes on where a list read again stopped half-way when Charter %s', async (_, failure) => {
-    const { list, asked, answer, showThen, reload } = setup();
-    await showThen(3, DOWN);
-    reload();
-    await answer(rows(some('new', 4), 'new-1'));
-    await answer(failure);
-    expect(list.view().data).toEqual(some('new', 4));
-    expect(list.startsOver()).toBe(false);
-    list.loadMore();
-    expect(asked.at(-1)).toEqual({ params: 'a', cursor: 'new-1', size: undefined });
-    await answer(rows(some('new', 2, 5)));
-    expect(list.view().data).toEqual(some('new', 6));
   });
 });

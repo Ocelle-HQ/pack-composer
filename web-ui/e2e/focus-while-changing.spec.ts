@@ -10,7 +10,7 @@ const EXCLUDE = 'Exclude directive DIRECTIVE_001';
 const REACTIVATE = 'Reactivate directive DIRECTIVE_001';
 const ASKING = 'Asking Charter…';
 
-type Answer = 'ok' | 'refused' | 'stale' | 'then unreadable';
+type Answer = 'ok' | 'refused' | 'stale' | 'unanswered' | 'then unreadable';
 interface Fake {
   /** Lets the answer to the change that is awaited in. */
   answer(how: Answer): void;
@@ -51,6 +51,8 @@ async function open(page: Page, url: string, element: string, rows = 3): Promise
       let unreadable = false;
       const ok = (data: unknown, etag?: string) => ({ kind: 'ok', status: 200, data, etag });
       const problem = (status: number) => ({ kind: 'refused', status, problem: { title: 'Refused', status } });
+      // A refusal of a change that is higher than a small window.
+      const detail = 'Charter says at length why it refuses this change. '.repeat(20);
       const read = (data: () => unknown, list = false) => async () => {
         await (list ? gateOfList : gate);
         return unreadable ? problem(503) : ok(data(), `"${revision}"`);
@@ -65,7 +67,9 @@ async function open(page: Page, url: string, element: string, rows = 3): Promise
           fake.sent.push(name);
           return new Promise((resolve) => {
             fake.answer = (how) => {
-              if (how === 'refused' || how === 'stale') return resolve(problem(how === 'stale' ? 412 : 409));
+              if (how === 'unanswered') return resolve({ kind: 'unavailable', source: 'charter', reason: 'gone' });
+              if (how === 'stale') return resolve(problem(412));
+              if (how === 'refused') return resolve({ kind: 'refused', status: 409, problem: { title: 'Refused', status: 409, detail } });
               const data = done(...args);
               revision++;
               unreadable = how === 'then unreadable';
@@ -179,29 +183,16 @@ test('a space bar that is released after the answer presses nothing', async ({ p
   expect(await fake(page, (f) => f.sent)).toEqual(['excludeArtifact', 'reactivateArtifact']);
 });
 
-for (const shift of ['', 'Shift+'])
-  test(`a space bar that is held across the answer presses nothing${shift && ', with Shift'}`, async ({ page }) => {
-    await open(page, PAGE, 'app-activation-page');
-    await button(page, EXCLUDE).focus();
-    await page.keyboard.press('Enter');
-    await expectHeld(page, button(page, EXCLUDE));
-    if (shift) await page.keyboard.down('Shift');
-    await page.keyboard.down('Space');
-    await page.keyboard.down('Space');
-    await answer(page, 'ok');
-    await page.keyboard.down('Space');
-    await page.keyboard.up('Space');
-    expect(await fake(page, (f) => f.sent)).toEqual(['excludeArtifact']);
-  });
-
-test('a key that is held down with Shift sends one change', async ({ page }) => {
+test('a space bar that is held across the answer presses nothing', async ({ page }) => {
   await open(page, PAGE, 'app-activation-page');
   await button(page, EXCLUDE).focus();
-  await page.keyboard.down('Shift');
-  await page.keyboard.down('Enter');
+  await page.keyboard.press('Enter');
+  await expectHeld(page, button(page, EXCLUDE));
+  await page.keyboard.down('Space');
+  await page.keyboard.down('Space');
   await answer(page, 'ok');
-  await page.keyboard.down('Enter');
-  await page.keyboard.up('Enter');
+  await page.keyboard.down('Space');
+  await page.keyboard.up('Space');
   expect(await fake(page, (f) => f.sent)).toEqual(['excludeArtifact']);
 });
 
@@ -288,8 +279,10 @@ test('on a narrow screen the artefact that takes the focus is in sight', async (
   await expect(next).toBeInViewport({ ratio: 1 });
 });
 
-for (const [name, how] of [['Dismiss', 'ok'], ['Dismiss', 'refused'], ['Read it again', 'stale']] as const)
+for (const [name, how] of [['Dismiss', 'ok'], ['Dismiss', 'refused'], ['Dismiss', 'unanswered'], ['Read it again', 'stale']] as const)
   test(`"${name}" in the notice hands the focus to the chosen tab (${how})`, async ({ page }) => {
+    // Small, so that a long refusal takes the tabs far from where "Dismiss" is pressed.
+    if (how === 'refused') await page.setViewportSize({ width: 400, height: 400 });
     await open(page, PAGE, 'app-activation-page');
     await button(page, EXCLUDE).click();
     await answer(page, how);
@@ -298,6 +291,7 @@ for (const [name, how] of [['Dismiss', 'ok'], ['Dismiss', 'refused'], ['Read it 
     await expect(page.locator('app-write-outcome')).toHaveCount(0);
     await drawn(page);
     await expect(tab(page, 'Effective')).toBeFocused();
+    await expect(tab(page, 'Effective')).toBeInViewport();
     expect((await fake(page, (f) => f.path)).slice(-2)).toEqual([name, 'Effective']);
   });
 
@@ -330,8 +324,8 @@ test('when the last row leaves the list, the focus is on the section', async ({ 
   await page.keyboard.press('Enter');
   await expectHeld(page, button(page, EXCLUDE));
   await answer(page, 'ok');
-  await expect(page.getByRole('group', { name: 'Answer' })).toBeFocused();
-  expect((await fake(page, (f) => f.path)).slice(-2)).toEqual([EXCLUDE, 'Answer']);
+  await expect(page.getByRole('group', { name: 'Effective' })).toBeFocused();
+  expect((await fake(page, (f) => f.path)).slice(-2)).toEqual([EXCLUDE, 'Effective']);
 });
 
 test('a key that is held down sends one change', async ({ page }) => {

@@ -26,7 +26,7 @@ for (const { url, tabs } of PAGES) {
           const all = [...document.querySelectorAll('[role=tab]')];
           return {
             page: root.scrollWidth,
-            height: box.height,
+            tops: [...new Set(all.map((tab) => Math.round(tab.getBoundingClientRect().top)))],
             // Inside the row, and high enough to press.
             wrong: all
               .filter((tab) => {
@@ -42,7 +42,7 @@ for (const { url, tabs } of PAGES) {
         expect.soft(row.wrong, `outside at ${at}`).toEqual([]);
         if (textSize === 100) {
           expect.soft(row.page, `width of the page at ${at}`).toBe(width);
-          if (width >= 768) expect.soft(row.height, `one row at ${at}`).toBe(32);
+          if (width >= 768) expect.soft(row.tops, `one row at ${at}`).toHaveLength(1);
         }
       }
     }

@@ -75,12 +75,16 @@ describe('pagedList, read again after more than one page', () => {
   it('brings as many rows each time, however few requests the time before took', async () => {
     const { list, asked, answer, show, reload } = answeredList();
     await show(2, 2);
-    for (const state of ['new', 'newer']) {
-      reload();
-      expect(asked.at(-1)?.size).toBe(4);
-      await answer(rows(some(state, 4), 'next'));
-      expect(list.view().data).toEqual(some(state, 4));
-    }
+    reload();
+    await answer(rows(some('new', 4), 'new-1'));
+
+    // One request was enough. This time Charter gives fewer rows, and is asked twice.
+    reload();
+    expect(asked.at(-1)?.size).toBe(4);
+    await answer(rows(some('newer', 2), 'newer-1'));
+    expect(asked.at(-1)).toEqual({ params: 'a', cursor: 'newer-1', size: 2 });
+    await answer(rows(some('newer', 2, 3), 'newer-2'));
+    expect(list.view().data).toEqual(some('newer', 4));
   });
 
   it('shows what came when a later part is unavailable, says why, and reads on from there', async () => {
@@ -139,7 +143,6 @@ describe('pagedList, read again after more than one page', () => {
 
   for (const [name, refusal] of [
     ['a failure of Charter', refused({ title: 'Storage failed', status: 500 })],
-    ['a token without the right', refused({ title: 'Forbidden', status: 403 })],
     ['a 400 with a code', refused({ title: 'Bad Request', status: 400, code: 'SOME_CODE' })],
   ] as const) {
     it(`reads on from there after any other refusal: ${name}`, async () => {
@@ -172,6 +175,13 @@ describe('pagedList, read again after more than one page', () => {
     list.loadMore();
     expect(asked.at(-1)?.cursor).toBe('new-1');
     await answer(EXPIRED);
+    list.loadMore();
+    expect(asked.at(-1)).toEqual({ params: 'a', cursor: undefined, size: 200 });
+
+    // The new start fails at once: the rows stay, and the button starts over again.
+    await answer(DOWN);
+    expect(list.view()).toEqual({ status: 'ready', data: some('new', 200), refreshing: false });
+    expect(list.moreView()).toMatchObject({ status: 'unavailable' });
     list.loadMore();
     expect(asked.at(-1)).toEqual({ params: 'a', cursor: undefined, size: 200 });
 

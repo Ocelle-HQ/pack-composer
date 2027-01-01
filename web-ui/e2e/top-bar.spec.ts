@@ -12,8 +12,11 @@ const HEIGHT = 640;
 /** Up to 600 the bar has several rows. From 768, at the normal text size, it has one and stays. */
 const WIDTHS = [320, 390, 600, 768, 1280];
 const TEXT_SIZES = [100, 200];
-/** Every word the status can say. The fixtures know one answer; for the layout only the length counts. */
-const STATUSES = ['0.2.0-rc.10', 'connected', 'connecting', 'refused', 'unavailable'].map(
+/**
+ * Every word the status can say. The fixtures know one answer; for the layout only the length counts. Beside the
+ * version expected stands the longest that a release in use answers.
+ */
+const STATUSES = [PINNED_CONTRACT_VERSION, '0.2.0-rc.10', 'connected', 'connecting', 'refused', 'unavailable'].map(
   (word) => `Charter ${word}`,
 );
 /** Everything in the bar, in the order the keyboard and a screen reader go through it. */
@@ -237,9 +240,12 @@ test('on a wide window the bar is one row and stays', async ({ page }) => {
     await page.evaluate(() => scrollTo(0, 200));
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(200);
     // A status longer than any known one breaks inside; the bar stays as high as the room kept for it.
-    for (const status of [...STATUSES, 'Charter 0.2.0-rc.10-SNAPSHOT.20261229']) {
+    const { bar: usual } = await measure(page);
+    expect(usual.bottom, `one row at ${width} px`).toBeLessThan(70);
+    // `usual` measured the first status.
+    for (const status of [...STATUSES.slice(1), 'Charter 0.2.0-rc.10-SNAPSHOT.20261229']) {
       const { bar } = await measure(page, 100, status);
-      expect.soft([bar.top, bar.bottom], `${width} px, "${status}"`).toEqual([0, 57]);
+      expect.soft([bar.top, bar.bottom], `${width} px, "${status}"`).toEqual([0, usual.bottom]);
     }
   }
 });
@@ -258,9 +264,12 @@ test('the bar stays from 768 px beside a scrollbar that takes room', async ({
     expect(window, 'the scrollbar takes room').toBeLessThan(768);
     await page.evaluate(() => scrollTo(0, 200));
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(200);
-    for (const status of STATUSES) {
+    const { bar: usual } = await measure(page);
+    expect(usual.bottom, 'one row').toBeLessThan(70);
+    // `usual` measured the first status.
+    for (const status of STATUSES.slice(1)) {
       const { bar } = await measure(page, 100, status);
-      expect.soft([bar.top, bar.bottom], status).toEqual([0, 57]);
+      expect.soft([bar.top, bar.bottom], status).toEqual([0, usual.bottom]);
     }
   } finally {
     await browser.close();

@@ -1,3 +1,4 @@
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Injector, afterNextRender, effect, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -56,7 +57,7 @@ class PagedCharter extends FixtureCharterPort {
 
 const DOWN = unavailable('charter', 'down');
 const EXPIRED = refused({ title: 'Cursor expired', status: 400 });
-const FAULT = refused({ title: 'Stale input', status: 500, code: 'stale_input' });
+const FAULT = refused({ title: 'Stale input', status: 400, code: 'stale_input' });
 
 interface Listed {
   readonly of: string;
@@ -136,6 +137,7 @@ describe.each(LISTS)('The next page of the artefacts of $of', (listed) => {
     await answer(ok({ ids: [], more: true }));
     expect(document.activeElement?.textContent?.trim()).toBe('Load more');
     expect(document.activeElement?.hasAttribute('aria-disabled')).toBe(false);
+    // Nothing else holds where the focus goes when the first press finds Charter unavailable.
     await press();
     await answer(DOWN);
     expect(document.activeElement?.textContent?.trim()).toBe('Try again');
@@ -148,7 +150,8 @@ describe.each(LISTS)('The next page of the artefacts of $of', (listed) => {
     await answer(ok({ ids: ['D_3', 'D_4'], more }));
     expect(labels()).toEqual(more ? ['Load more'] : []);
     expect(document.activeElement?.textContent).toBe('D_3');
-    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
+    expect(focus).toHaveBeenCalled();
+    expect(focus.mock.calls.every(([options]) => options?.preventScroll)).toBe(true);
     focus.mockRestore();
   });
 });
@@ -174,6 +177,7 @@ describe('The part below a list', () => {
     await answer(failure);
     expect(list().textContent).not.toContain(NOTE);
     const before = reads();
+    const announce = vi.spyOn(TestBed.inject(LiveAnnouncer), 'announce');
 
     const button = await press();
     expect(reads()).toBe(before + 1);
@@ -187,8 +191,20 @@ describe('The part below a list', () => {
     await answer(failure);
     expect(list().textContent).toContain(said);
     expect(list().textContent).not.toContain(NOTE);
+    // The same failure again leaves the alert as it was, so it is said.
+    expect(announce).toHaveBeenLastCalledWith(expect.stringContaining(said), 'polite', expect.any(Number));
     expect(document.activeElement).toBe(button);
     expect(button.hasAttribute('aria-disabled')).toBe(false);
+  });
+
+  it('leaves a refusal that changed below its heading to its own alert', async () => {
+    const { press, answer } = await open(LISTS[0]);
+    await press();
+    await answer(FAULT);
+    const announce = vi.spyOn(TestBed.inject(LiveAnnouncer), 'announce');
+    await press();
+    await answer(refused({ title: 'Stale input', status: 400, code: 'stale_input', detail: 'The list changed.' }));
+    expect(announce).not.toHaveBeenCalledWith(expect.stringContaining('Stale input'), 'polite', expect.any(Number));
   });
 
   it('moves the focus to the first artefact that came after a failure, and takes the reason away', async () => {
@@ -215,11 +231,14 @@ describe('The part below a list', () => {
       return view;
     }
 
-    it('has the focus on "Load more" when nothing came but there is more', async () => {
-      const { answer } = await pressed();
-      await answer(ok({ ids: [], more: true }));
-      expect(document.activeElement?.textContent?.trim()).toBe('Load more');
-    });
+    // After the first press, the test of "Load more" above holds this.
+    if (fails) {
+      it('has the focus on "Load more" when nothing came but there is more', async () => {
+        const { answer } = await pressed();
+        await answer(ok({ ids: [], more: true }));
+        expect(document.activeElement?.textContent?.trim()).toBe('Load more');
+      });
+    }
 
     it('has the focus below the list when nothing came and there is no more', async () => {
       const { list, labels, answer } = await pressed();
@@ -298,6 +317,6 @@ describe('The part below a list', () => {
     const { press, reload } = await open(LISTS[0]);
     await press();
     await reload('nothing');
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('Answer');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Artefacts');
   });
 });

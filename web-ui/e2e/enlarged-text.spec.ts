@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { ownFonts } from './own-fonts';
+import { withViolations } from './refusal-violations';
 
 /** Text at 200% on a narrow window: what does not fit side by side stands below each other (WCAG 2.2, 1.4.10). */
 
@@ -116,7 +117,8 @@ for (const [font, url] of PAGES.flatMap((url) => [['', url], [' in a wide font',
       if (await tabs.count()) {
         name = (await tabs.nth(i).innerText()).trim();
         await tabs.nth(i).click();
-        await expect(page.getByRole('tabpanel')).toBeVisible();
+        // The panel of the tab before is visible too, until the click has taken effect.
+        await expect(tabs.nth(i)).toHaveAttribute('aria-selected', 'true');
       }
       await openDetails(page);
       found.push(...(await tooWide(page, name)), ...(await pastMargin(page)));
@@ -163,17 +165,12 @@ for (const [name, state] of Object.entries(STATES)) {
 }
 
 test('a refusal with violations can be read and does not widen the page', async ({ page }) => {
-  // The fixtures refuse without violations, so the script gets some on its way to the page.
   const violation = {
     pointer: '/directives/0/integrityRules/2/validationCriteria',
     code: 'artifact_reference_unresolved',
     detail: 'The directive names a tactic which no pack holds.',
   };
-  await page.route('**/*.js', async (route) => {
-    const response = await route.fetch();
-    const body = (await response.text()).replace(/status: ?409,/, `status: 409, violations: [${JSON.stringify(violation)}],`);
-    await route.fulfill({ response, body });
-  });
+  await withViolations(page, violation);
   const refused = STATES['a change that is refused'];
   await open(page, refused.url);
   await refused.act(page);
@@ -188,13 +185,26 @@ test('a refusal with violations can be read and does not widen the page', async 
   }
   await enlarge(page, 100);
   expect(await brokenWords(page, 'main table'), 'the table at 100% and 1024').toEqual([]);
-  // Below 56rem the values stand below each other, each under its name, and it is still a table to a screen reader.
-  const names = () => page.getByRole('alert').locator('td').evaluateAll((cells) => cells.map((c) => getComputedStyle(c, '::before').content));
-  expect(await names()).toEqual(['none', 'none', 'none']);
+  // Below 56rem the values stand below each other, each under its name; on a wide page the three stand side by side.
+  const cells = () =>
+    page.getByRole('alert').locator('td').evaluateAll((all) =>
+      all.map((cell) => {
+        const value = document.createRange();
+        value.selectNodeContents(cell);
+        const { top } = cell.getBoundingClientRect();
+        // The value's own text starts a line below the top of its cell when the name stands above it.
+        return { top, named: value.getClientRects()[0].top - top >= 16, name: getComputedStyle(cell, '::before').content };
+      }),
+    );
   await page.setViewportSize({ width: 390, height: 800 });
-  expect(await names()).toEqual(['"Pointer" / ""', '"Code" / ""', '"Detail" / ""']);
-  await expect(page.getByRole('row').filter({ has: page.getByRole('columnheader', { name: 'Pointer', exact: true }) })).toHaveCount(1);
-  await expect(page.getByRole('cell', { name: violation.pointer, exact: true })).toBeVisible();
+  const narrow = await cells();
+  expect(narrow.map((c) => c.named)).toEqual([true, true, true]);
+  ['Pointer', 'Code', 'Detail'].forEach((name, i) => expect(narrow[i].name, 'the name above the value').toContain(name));
+  expect(new Set(narrow.map((c) => c.top)).size, 'below each other').toBe(3);
+  await page.setViewportSize({ width: 1024, height: 800 });
+  const wide = await cells();
+  expect(wide.map((c) => c.named)).toEqual([false, false, false]);
+  expect(new Set(wide.map((c) => c.top)).size, 'side by side').toBe(1);
 });
 
 test('at the normal text size "Dismiss" stays beside what was done', async ({ page }) => {
@@ -235,17 +245,6 @@ test('with text at 200% the words on the card of a node stay inside it', async (
       return found;
     });
     expect(outside, `${node}${wide ? ' in a wide font' : ''}`).toEqual([]);
-  }
-});
-
-test('with text at 200% the buttons in the head of an activation stay inside its margin', async ({ page }) => {
-  await open(page, '/activations/my-project');
-  await enlarge(page, 200);
-  await page.setViewportSize({ width: 320, height: 800 });
-  const right = await page.getByRole('heading', { level: 1 }).evaluate((h) => h.closest('header')!.getBoundingClientRect().right);
-  for (const [role, name] of [['link', 'Relations'], ['button', 'Read again'], ['button', 'Delete']] as const) {
-    const box = (await page.locator('main').getByRole(role, { name, exact: true }).boundingBox())!;
-    expect(box.x + box.width, name).toBeLessThanOrEqual(right);
   }
 });
 

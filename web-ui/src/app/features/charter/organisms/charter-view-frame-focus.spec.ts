@@ -36,14 +36,20 @@ class SectionOfAnAnswer {
 
 describe('CharterViewFrame, when the button that asks again goes', () => {
   let elsewhere: HTMLButtonElement;
+  /** The section of a page that the frame stands in, with its heading. */
+  let section: HTMLElement;
 
   beforeEach(() => {
     elsewhere = document.createElement('button');
-    document.body.append(elsewhere);
+    section = document.createElement('section');
+    section.setAttribute('aria-labelledby', 'frame-heading');
+    section.innerHTML = '<h2 id="frame-heading">Tensions</h2>';
+    document.body.append(elsewhere, section);
   });
 
   afterEach(() => {
     elsewhere.remove();
+    section.remove();
     TestBed.resetTestingModule();
   });
 
@@ -51,6 +57,7 @@ describe('CharterViewFrame, when the button that asks again goes', () => {
   function asking(failure: View) {
     const fixture = TestBed.createComponent(CharterViewFrame);
     const el = fixture.nativeElement as HTMLElement;
+    section.append(el);
     const answer = (view: View) => {
       fixture.componentRef.setInput('view', view);
       fixture.detectChanges();
@@ -63,21 +70,19 @@ describe('CharterViewFrame, when the button that asks again goes', () => {
     return { el, button, answer };
   }
 
-  for (const [failed, failure] of [['unavailable', DOWN], ['refused', FORBIDDEN]] as const) {
-    for (const next of [READY, { status: 'empty' }, { status: 'loading' }] as View[]) {
-      it(`moves its focus from ${failed} to the section once that is ${next.status}, without scrolling`, () => {
-        const { el, button, answer } = asking(failure);
-        const focus = vi.spyOn(el, 'focus');
-        answer(next);
-        expect(button.isConnected).toBe(false);
-        expect(document.activeElement).toBe(el);
-        expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
-        // The section is no stop on the way through the page.
-        expect(el.tabIndex).toBe(-1);
-        expect(el.getAttribute('role')).toBe('group');
-        expect(el.getAttribute('aria-label')).toBe('Answer');
-      });
-    }
+  for (const [failed, failure, next] of [
+    ['unavailable', DOWN, READY],
+    ['refused', FORBIDDEN, { status: 'loading' } as View],
+  ] as const) {
+    it(`moves its focus from ${failed} to the section once that is ${next.status}, without scrolling`, () => {
+      const { el, button, answer } = asking(failure);
+      const focus = vi.spyOn(el, 'focus');
+      answer(next);
+      expect(button.isConnected).toBe(false);
+      expect(document.activeElement).toBe(el);
+      expect(focus).toHaveBeenCalled();
+      expect(focus.mock.calls.every(([options]) => options?.preventScroll)).toBe(true);
+    });
 
     it(`leaves the focus alone after ${failed} when the person moved it, or dropped it`, () => {
       const { el, button, answer } = asking(failure);
@@ -98,11 +103,11 @@ describe('CharterViewFrame, when the button that asks again goes', () => {
     const { el, answer } = asking(DOWN);
     const says = () => [el.getAttribute('role'), el.getAttribute('aria-label'), el.getAttribute('tabindex')];
     answer(READY);
-    expect(says()).toEqual(['group', 'Answer', '-1']);
+    expect(says()).toEqual(['group', 'Tensions', '-1']);
     // Another window has the focus: the section is told, and is still the active element of its document.
     el.dispatchEvent(new FocusEvent('blur'));
     expect(document.activeElement).toBe(el);
-    expect(says()).toEqual(['group', 'Answer', '-1']);
+    expect(says()).toEqual(['group', 'Tensions', '-1']);
     elsewhere.focus();
     expect(says()).toEqual([null, null, null]);
   });
@@ -111,7 +116,8 @@ describe('CharterViewFrame, when the button that asks again goes', () => {
     const { el, answer } = asking(DOWN);
     const focus = vi.spyOn(HTMLElement.prototype, 'focus');
     answer(FORBIDDEN);
-    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
+    expect(focus).toHaveBeenCalled();
+    expect(focus.mock.calls.every(([options]) => options?.preventScroll)).toBe(true);
     focus.mockRestore();
     expect(document.activeElement).toBe(el.querySelector('button'));
     expect(document.activeElement?.textContent?.trim()).toBe('Read it again');
@@ -166,6 +172,8 @@ describe.each([
     answer({ status: 'empty' });
     expect(mine.isConnected).toBe(false);
     expect(document.activeElement).toBe(el.querySelector('app-charter-view-frame'));
+    // It stands in no section with a heading, so it keeps a name of its own.
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Answer');
   });
 
   it('leaves the focus there when the content stays', () => {

@@ -55,7 +55,7 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
   /** Reads a page: the first without a cursor, in the size Charter chooses without a size. */
   load: (params: P, cursor?: string, size?: number) => Promise<Result<R>>;
   emptyWhenNone?: boolean;
-  /** Called when the list has to start over: what else was read before may be older than it from then on. */
+  /** Called when the rows of a list that started over come: what else was read before may be older than it from then on. */
   startedOver?: () => void;
   /**
    * Called with the first page of each reading that has more to come. Gives the
@@ -98,9 +98,10 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
    * Reads `wanted` rows in at most `pages` requests, from the first page on: a
    * cursor from before a change is refused after it, or its page does not pass
    * `follow`. The new rows are shown once all are in, so old and new never mix.
-   * Rows after the first `shownBefore` count as a later page.
+   * Rows after the first `shownBefore` count as a later page. `keptFrom` is the
+   * cursor of rows that stay when the first request fails.
    */
-  const read = async (params: P, gen: number, shownBefore: number) => {
+  const read = async (params: P, gen: number, shownBefore: number, keptFrom: string | null) => {
     const items: T[] = [];
     let next: string | null = null;
     let asked = 0;
@@ -122,6 +123,16 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
         }
       }
     } while (result.kind === 'ok' && next !== null && items.length < wanted && asked < pages);
+
+    if (keptFrom !== null && asked === 1 && (result.kind === 'refused' || result.kind === 'unavailable')) {
+      // The button below the rows asked and nothing came: the reason goes below them, and asking again starts over.
+      first.update((v) => ({ ...v, refreshing: false }));
+      more.set({ ...viewOf(result), lost: true });
+      cursor.set(keptFrom);
+      return;
+    }
+    // The rows are about to be replaced by those of a list that started over.
+    if (keptFrom !== null) options.startedOver?.();
 
     firstPage.set(begins);
     if (result.kind === 'stopped') {
@@ -151,9 +162,10 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
     // a read for other params starts empty, so two choices never mix.
     first.update((v) => (again && v.status !== 'loading' ? { ...v, refreshing: true } : { status: 'loading' }));
     more.update((v) => (forTheRest && v ? { ...v, refreshing: true } : null));
+    const keptFrom = forTheRest ? untracked(cursor) : null;
     cursor.set(null);
     if (params === undefined) return;
-    void read(params, gen, (forTheRest && untracked(first).data?.length) || Infinity);
+    void read(params, gen, (forTheRest && untracked(first).data?.length) || Infinity, keptFrom);
   };
 
   let lastKey: string | undefined;
@@ -182,7 +194,6 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
           wanted = enough;
           pages++;
         }
-        options.startedOver?.();
         return start(current, true, true);
       }
       const gen = generation;

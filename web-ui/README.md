@@ -1,14 +1,14 @@
 # Pack Composer web UI
 
-The Angular application of Pack Composer. See the [repository README](../README.md) to run it with the host and a
-local Charter, and [docs/architecture.md](../docs/architecture.md) for how it is arranged.
+The Angular application of Pack Composer. See [Run Pack Composer locally](../docs/guides/run-locally.md) to run it with the host and
+a local Charter, and [docs/architecture.md](../docs/architecture.md) for how it is arranged.
 
 ```bash
 npm ci
 npm run build      # into dist/web-ui/browser, which the host serves
 npm start          # development server on http://localhost:4200/, forwarding to the host on port 4310
 npm test -- --watch=false
-npm run test:a11y  # in a browser: axe on every page and tab, the focus, narrow windows; no Charter
+npm run test:a11y  # in a browser, light and dark: axe, the focus, narrow windows; no Charter
 ```
 
 Run `npx playwright install chromium` before the first `npm run test:a11y`, and again after a Playwright update. Install

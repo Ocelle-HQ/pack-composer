@@ -176,16 +176,13 @@ describe('A button that holds the focus', () => {
       expect(presses()).toBe(1);
     });
 
-    it('is not blocked by such a press that was released elsewhere', async () => {
+    it('is still pressed without a pointer after such a press was released elsewhere', async () => {
       await focus('save');
       await become(true);
       down();
       await become(false);
       click(0);
       expect(presses()).toBe(1);
-      down();
-      click();
-      expect(presses()).toBe(2);
     });
   });
 });

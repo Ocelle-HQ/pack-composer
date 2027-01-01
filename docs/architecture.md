@@ -1,3 +1,13 @@
+---
+title: Architecture
+description: The layers of Pack Composer's web UI and host, what each may depend on, and what is deliberately left out.
+doc_status: active
+updated: 2027-01-01T00:00:00Z
+kind: Explanation
+related:
+  - what-it-does
+---
+
 # Architecture
 
 Pack Composer is a presentation of Charter. Charter answers what is registered, what composes, what is in force and
@@ -42,14 +52,14 @@ Rules the code keeps:
 
 - **The page of an artefact under an activation shows only what Charter answered.** What is missing has no row: it is
   never shown there as "no", a dash or an empty value. Charter answers an asset without state, reason, required and
-  enforcement. 0.2.0-rc.10 also answers a mission type without these, and without policy, revision and fingerprint. The
-  page takes the ids it needs from its own address.
-- **A port never throws.** Every call returns `ok` (with the entity tag, when Charter answered one), `refused`
+  enforcement. Contract 0.2.0-rc.10 (release `service-v0.1.0-rc.10`) also answers a mission type without these, and
+  without policy, revision and fingerprint. The page takes the ids it needs from its own address.
+- **A port never throws.** Every call returns `ok` (with the entity tag and Charter's source fingerprint, each when Charter sent one), `refused`
   (Charter's problem, unchanged) or `unavailable` (the host, Charter or the network could not answer). Unavailable is
   never shown as empty.
 - **A list Charter pages is empty only when Charter has no more.** While no page held an item but the last answer names
   a next one, the page says that Charter has listed nothing so far and has more. Each further page is read only when
-  the person asks for it.
+  the person asks for it, or when the list is read again, as far as it was loaded.
 - **What Charter could not read or refuses is not nothing.** The list of activations says how many could not be read,
   and the offering and "New activation" show the pack closures Charter refuses, also when there is nothing else.
 - **Every view has five states**: loading, ready, empty, refused, unavailable. Reading the same thing again (after a
@@ -118,11 +128,12 @@ Rules the code keeps:
   the activation called `new`.
 - **Feature boundaries.** The Charter feature owns its port and state. Pages communicate through the URL. There is no
   global store and no event bus.
-- **Relations are Charter's edges.** The relations page reads Charter's graph of an activation once per visit. For a
-  chosen artefact or step it shows every edge that starts or ends there, under Charter's own word. It joins nothing over
-  several steps. The graph holds only what is in force, and the page says so. When the graph has no link to an artefact,
-  the page says that; it does not show it as one without relations. When Charter calls the graph `partial`, the page says
-  that something may be missing. Lines are decoration: headings and lists say the same.
+- **Relations are Charter's edges.** The relations page reads Charter's graph of an activation once per visit, and
+  again only when asked. For a chosen artefact or step it shows every edge that starts or ends there, under Charter's
+  own word. It joins nothing over several steps. The graph holds only what is in force, and the page says so. When the
+  graph has no link to an artefact, the page says that; it does not show it as one without relations. When Charter
+  calls the graph `partial`, the page says that something may be missing. Lines are decoration: headings and lists say
+  the same.
 - **Titles of directives are a second read, and may be missing.** The graph gives ids only. The page reads the titles
   after the graph. If all or some cannot be read, the page says so and why, and offers to read them again. Everything
   else works by id. The page says that no title matches only when Charter calls its answers complete, or does not say,
@@ -134,20 +145,24 @@ Rules the code keeps:
 - **Every page loads what an `index.ts` exports.** So what only one page needs, and is large, is imported from its own
   file and not exported there: the relations and the picture of the packs.
 - **Every page and tab is checked with axe, in both themes,** once its data is shown. So are a write that is done or
-  refused, a refused create, a refused page, a finished registration, the filled registration form and a mission type.
-  A new page or tab must be added to `web-ui/e2e/accessibility.spec.ts`.
-- **The relations and the picture of the packs are checked further,** in `web-ui/e2e/relations.spec.ts`: more states,
-  narrow windows, lines, the keyboard and the time to draw.
+  refused, a refused create, a refused page, a finished registration, the filled registration form, a mission type, a
+  list with a next page, the note that a list and its page may not match, and the reason at the top of an activation
+  whose facts are refused. `web-ui/e2e/focus-while-changing.spec.ts` checks where the focus is while something is
+  changed, and runs axe on the page while it says "Asking Charter…".
+  Not checked: the theme menu, other loading states, empty, unavailable and re-reading states, other refusals, the
+  reason below a partly read list, failed or stale outcomes, dry runs, a file that is no archive, and whatever the fixtures do not hold (such as refused
+  closures, linked governance, write warnings or the violations in a refusal). A new page or tab must be added to
+  `web-ui/e2e/accessibility.spec.ts`.
+- **The relations and the picture of the packs are checked further,** in `web-ui/e2e/relations.spec.ts`: with axe
+  also empty, refused, unavailable and partial answers, each in a wide and a narrow window; and where the lines end,
+  the ways by keyboard and the time to draw.
 - **The delete dialog is checked on its own,** in `web-ui/e2e/confirm-dialog.spec.ts`: with axe, and in small windows with
   enlarged text.
 - **What only a browser shows is checked there too,** beside those two files in `web-ui/e2e/`: where the focus is while
-  Charter is asked for a change, and that the top bar, the tabs and every page fit a narrow window, also with enlarged
-  text. A new page must be added to `web-ui/e2e/enlarged-text.spec.ts`. A check that measures waits for the page's own
+  Charter is asked for a change, that the top bar and the rows of tabs fit a narrow window and enlarged text, and that
+  the pages listed in `web-ui/e2e/enlarged-text.spec.ts` do so with enlarged text; the page of a mission type is not
+  among them. A new page or artefact layout must be added to `web-ui/e2e/enlarged-text.spec.ts`. A check that measures waits for the page's own
   fonts first (`web-ui/e2e/own-fonts.ts`), because text in the font shown before them is wider.
-- **Not checked with axe:** the theme menu, loading and re-reading states, empty and unavailable states and narrow
-  windows of the other pages, other refusals, failed or stale outcomes, dry runs, a file that is no archive, and
-  whatever the fixtures do not hold (such as refused closures, linked governance, write warnings or the violations in a
-  refusal).
 
 ### Host (`host/`)
 
@@ -183,18 +198,25 @@ Charter's.
 A person reads something again with "Read again" or a button in a section; the page does so itself after a change.
 
 - **It is seen.** A section that is read again says so above what it shows, in every state but loading. Screen readers
-  hear it once for the whole page.
+  hear it once for the whole page. When the reading ends in the same refusal or outage as before, they hear that too.
 - **No request to read is dropped.** One made while the same thing is still being read waits for that read, and the
-  older answer is not shown. A paged list starts anew at once instead.
+  older answer is not shown. A paged list starts anew at once instead. Two presses are exceptions: one on the next
+  page's button while that page is read, and one on "Read again" in the note that a list and its page may not match
+  while the page is read. Each button says that it is unavailable then.
 - **A list keeps its length.** Read again, a paged list brings as many rows as the person had loaded, in no more
-  requests than before. It asks for all of them at once, at most 200 in one request. The old rows
-  stay until all new ones are in, so rows from before and after a change never mix. When a later part cannot be read,
+  requests than before. It asks for them in as few requests as it can, at most 200 rows in each. The old rows
+  stay until all new ones are in, so rows from before and after a change do not mix (a pack's list has two exceptions,
+  below). When a later part cannot be read,
   what came is shown with the reason below it, and the button there reads on or, as said below, starts the list over.
+  When that button started the list over and its first part cannot be read, the rows stay, the reason stands below
+  them, and the button starts over again.
   Another filter, pack or activation starts with the first page.
 - **The focus is not lost.** When the answer takes away what had it, such as the button that asked, it goes to the
-  section, or to the button that asks again now. The page does not scroll, and focus that is elsewhere is left alone.
-  A section that has the focus is a group with a name for screen readers, only for that time. On the page of relations
-  the focus goes to the page's heading instead, and the page scrolls as far as the heading needs to be seen.
+  section, or to the button that asks again now. The page does not scroll, except to a tab that a closed notice hands
+  the focus to, and focus that is elsewhere is left alone.
+  A section that has the focus is a group with a name for screen readers, only for that time.
+  On the page of relations the focus goes to the page's heading instead, and the page scrolls as far as the heading
+  needs to be seen.
 - **The next page of a list is asked for in place.** Below the list stands one button. It stays while the page is read,
   keeps the focus and says that it is unavailable, because a press does nothing then. The reason stays too when the page
   could not be read before. When rows come, focus that was on the button goes to the first of them.
@@ -203,13 +225,16 @@ A person reads something again with "Read again" or a button in a section; the p
   reasons, and never goes by the detail. So it says that Charter does not continue the list from here, on an
   activation also that a change may be the reason, and the button reads the list from its first page: the rows shown
   and one page more. It reads the list alone, so the rest of the page may be older then, and the page says so as below.
-  After every other failure the button asks for the same page again. Nothing is asked for without a press.
+  After every other failure the button asks for the same page again, or, after a new start that failed, starts over
+  again. Neither happens without a press.
 - **The list of a pack holds one revision.** Charter goes on with this list after a change, so the page looks itself
   before it adds a later page. The fingerprint that comes with each page covers all packs: the same one means that
   nothing changed. After another one, or without one, the page reads the pack, and its revision decides. When that is
   another one, or the revision of the first page is not known, no row is added. The page says that the pack may have
   changed, and the list starts over as above. When the pack cannot be read, the reason is shown and the button asks for
   the same page again. When the facts do not show the revision of the first page, the pack is read once more at once.
+  Rows of two revisions can still mix in two cases: when Charter sends no fingerprint, which its contract does not
+  allow, and when a pack is replaced and put back between a page and the question after it.
 - **The page says when a list and the rest of it may not match.** A filter reads the list alone, and so does a list that
   starts over. A change can also come between two reads. So each list that was read from its start is compared with what
   stands above it. On an activation the revision and the governance fingerprint tell, which come with both, and the
@@ -239,7 +264,8 @@ A person reads something again with "Read again" or a button in a section; the p
 - **What an answer takes away hands the focus on.** In the list of an activation it goes to the row that is there now, to
   its link and not to a button that would change another artefact, and the page scrolls to it. When no row is left, the
   section takes it.
-- **A closed notice hands it on too**, to the chosen tab, which stands below it. The person can close every notice about
+- **A closed notice hands it on too**, to the chosen tab, which stands below it, and the page scrolls to the tab when it
+  is out of sight. The person can close every notice about
   how a change of an activation ended, also when that is not known.
 
 ## What is deliberately not here

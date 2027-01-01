@@ -156,7 +156,7 @@ describe('The notice that a write was made from an old state', () => {
     await press('Try again');
     expect(text()).not.toContain(STALE);
     // The section takes the focus of its button, as it does without a notice.
-    expect(focused()).toBe('Answer');
+    expect(focused()).toBe('The packs it builds on');
   });
 
   it('leaves the focus in a confirmation that is open', async () => {
@@ -264,7 +264,7 @@ describe('The notice that a write was made from an old state', () => {
       list = listAt('sha256:bbb');
       await press('Try again');
       expect(text()).not.toContain(STALE_IN_LIST);
-      expect(focused()).toBe('Answer');
+      expect(focused()).toBe('Charter refused to read this activation');
     });
 
     it('stays when only the activation was asked for and is refused as before', async () => {

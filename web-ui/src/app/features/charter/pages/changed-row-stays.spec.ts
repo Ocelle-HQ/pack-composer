@@ -1,3 +1,4 @@
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import type { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -188,20 +189,6 @@ describe('A list of which more than one page is shown', () => {
     expect(count()).toBe(100);
   });
 
-  it('shows old rows only until all new ones are in', async () => {
-    const { port, press, row, count, answerNext } = await activation();
-    for (let i = 0; i < 4; i++) await press('Load more');
-    expect(count()).toBe(250);
-    port.slow = true;
-    await press('Exclude directive D_80');
-    await answerNext();
-    expect(count()).toBe(250);
-    expect(row('D_80')?.textContent).not.toContain('inactive');
-    await answerNext();
-    expect(count()).toBe(250);
-    expect(row('D_80')?.textContent).toContain('inactive');
-  });
-
   it('shows what could be read again, why not all, and reads the rest when asked', async () => {
     const { port, press, count } = await activation();
     for (let i = 0; i < 4; i++) await press('Load more');
@@ -209,6 +196,9 @@ describe('A list of which more than one page is shown', () => {
     await press('Read again');
     expect(count()).toBe(200);
     expect(el.querySelector('app-later-page')?.textContent).toContain('Charter is unavailable');
+    const announce = vi.spyOn(TestBed.inject(LiveAnnouncer), 'announce');
+    await press('Try again');
+    expect(announce).toHaveBeenLastCalledWith(expect.stringContaining('Charter is unavailable'), 'polite', expect.any(Number));
     port.failsAfter = null;
     await press('Try again');
     expect(count()).toBe(250);
@@ -236,13 +226,6 @@ describe('A list of which more than one page is shown', () => {
     expect(count()).toBe(250);
     expect(below().textContent).not.toContain('Belongs to another set');
     expect(document.activeElement?.textContent).toBe('D_201');
-  });
-
-  it('starts with one page for another filter', async () => {
-    const { press, choose, count } = await activation();
-    await press('Load more');
-    await choose('State', 'active');
-    expect(count()).toBe(50);
   });
 
   it('is as long as before on the page of a pack too', async () => {

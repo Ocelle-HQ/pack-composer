@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import type { PageInfo } from '../data-access/charter.models';
-import { ok, refused, type Result } from '../data-access/result';
+import { ok, refused, unavailable, type Result } from '../data-access/result';
 import { pagedList } from './paged-list';
 
 interface Rows {
@@ -19,7 +19,7 @@ function rows(items: string[], next?: string, member: 'page' | 'pageInfo' = 'pag
   return ok<Rows>({ items, [member]: paging });
 }
 
-const PROBLEM = { title: 'Stale input', status: 500, code: 'stale_input' };
+const PROBLEM = { title: 'Stale input', status: 400, code: 'stale_input' };
 
 /** A list whose reads the test answers by hand, in any order. */
 function setup() {
@@ -174,21 +174,45 @@ describe('pagedList', () => {
     expect(list.view().data).toEqual(['a1', 'a2']);
   });
 
-  it('keeps the rows when a later page is refused, and reads that page again on request', async () => {
-    const { list, asked, answer } = setup();
-    // `pageInfo` is the other name under which Charter sends a page's cursor.
-    await answer(0, rows(['a1', 'a2'], 'c1', 'pageInfo'));
-    list.loadMore();
-    await answer(1, refused(PROBLEM));
+  it.each([
+    ['refused', refused(PROBLEM), { status: 'refused', problem: PROBLEM }],
+    [
+      'unavailable',
+      unavailable('charter', 'down'),
+      { status: 'unavailable', source: 'charter', reason: 'down' },
+    ],
+  ])(
+    'keeps the rows when a later page is %s, and reads that page again on request',
+    async (_, failure, shown) => {
+      const { list, asked, answer } = setup();
+      // `pageInfo` is the other name under which Charter sends a page's cursor.
+      await answer(0, rows(['a1', 'a2'], 'c1', 'pageInfo'));
+      list.loadMore();
+      expect(list.moreView()).toEqual({ status: 'loading' });
+      await answer(1, failure);
 
-    expect(list.moreView()).toMatchObject({ status: 'refused', problem: PROBLEM });
-    expect(list.view()).toMatchObject({ status: 'ready', data: ['a1', 'a2'] });
-    expect(list.hasMore()).toBe(true);
+      expect(list.moreView()).toMatchObject(shown);
+      expect(list.moreView()?.refreshing).toBeFalsy();
+      expect(list.view()).toMatchObject({ status: 'ready', data: ['a1', 'a2'] });
+      expect(list.hasMore()).toBe(true);
 
-    list.loadMore();
-    expect(asked.at(-1)).toEqual(['a', 'c1']);
-    await answer(2, rows(['a3'], undefined, 'pageInfo'));
-    expect(list.view().data).toEqual(['a1', 'a2', 'a3']);
-    expect(list.moreView()).toBeNull();
-  });
+      // The reason stays, marked as refreshing, and a second press asks for nothing.
+      list.loadMore();
+      expect(list.moreView()).toMatchObject({ ...shown, refreshing: true });
+      expect(list.hasMore()).toBe(false);
+      list.loadMore();
+      expect(asked).toHaveLength(3);
+      expect(asked.at(-1)).toEqual(['a', 'c1']);
+
+      await answer(2, failure);
+      expect(list.moreView()).toMatchObject(shown);
+      expect(list.moreView()?.refreshing).toBeFalsy();
+      expect(list.hasMore()).toBe(true);
+
+      list.loadMore();
+      await answer(3, rows(['a3'], undefined, 'pageInfo'));
+      expect(list.view().data).toEqual(['a1', 'a2', 'a3']);
+      expect(list.moreView()).toBeNull();
+    },
+  );
 });

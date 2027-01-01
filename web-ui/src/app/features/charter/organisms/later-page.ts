@@ -8,9 +8,10 @@ import { focusPart, handFocusOn } from './focus-part';
 
 /**
  * What stands below a list that Charter answers page by page: the one button
- * that asks for the next page, and why that page added nothing. The button
- * stays while the page is read. When rows come, focus on it goes to the first
- * of them.
+ * that asks for more, and why nothing was added. It asks for the next page, or
+ * reads the list from its start when the list cannot go on from where it
+ * stopped. The button stays while that is read. When rows come, focus on it
+ * goes to the first new one.
  */
 @Component({
   selector: 'app-later-page',
