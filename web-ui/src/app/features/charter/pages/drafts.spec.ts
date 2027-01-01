@@ -125,7 +125,8 @@ describe('the drafts area', () => {
     const link = el().querySelector('nav a[aria-current]') as HTMLElement;
     link.focus();
     link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-    await until(() => focused() === 'README.md');
+    // The link reads the same as the name above the text.
+    await until(() => document.activeElement !== link && focused() === 'README.md');
   });
 
   it('goes to a file chosen in the selection field only when asked, and to its name', async () => {

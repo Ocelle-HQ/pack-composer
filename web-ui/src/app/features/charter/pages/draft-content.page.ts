@@ -34,7 +34,7 @@ import { DISCARD, DraftState } from '../state/draft.state';
         </p>
       }
       @if (!state.hasPackFile()) {
-        <p class="border-caution-border bg-caution-surface rounded-md border p-3 text-sm wrap-anywhere">
+        <p class="border-caution-border bg-caution-surface rounded-md border p-3 text-sm">
           There is no <span class="font-mono">pack.yaml</span> at the top of this archive, so it may be no pack, or be packed one folder too deep.
         </p>
       }

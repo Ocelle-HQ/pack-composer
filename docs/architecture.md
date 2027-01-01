@@ -142,22 +142,23 @@ Rules the code keeps:
   global store and no event bus.
 - **Every page and tab is checked with axe, in both themes,** once its data is shown. So are a write that is done or
   refused, a refused create, a refused page, a finished registration, the filled registration form, a mission type, a
-  list with a next page, the note that a list and its page may not match, the reason at the top of an activation
-  whose facts are refused, a draft that is changed, saved and then confirmed, also in a narrow window, and an archive
-  that Drafts does not open. `web-ui/e2e/focus-while-changing.spec.ts` checks where the focus is while something is
-  changed, and runs axe on the page while it says "Asking Charter…".
+  list with a next page, the note that a list and its page may not match, the reason at the top of an activation whose
+  facts are refused, a draft that is changed, saved and then confirmed, also in a narrow window, what its page says of
+  files it does not change or keep and of a save that failed, and an archive that Drafts does not open.
+  `web-ui/e2e/focus-while-changing.spec.ts` checks where the focus is while something is changed, and runs axe on the
+  page while it says "Asking Charter…".
   Not checked: the theme menu, other loading states, empty, unavailable and re-reading states, other refusals, the
-  reason below a partly read list, failed or stale outcomes, dry runs, a file that is no archive, and whatever the fixtures do not hold (such as refused
-  closures, linked governance, write warnings or the violations in a refusal). A new page or tab must be added to
-  `web-ui/e2e/accessibility.spec.ts`.
+  reason below a partly read list, failed or stale outcomes, dry runs, a file that is no archive on the Register page,
+  and whatever the fixtures do not hold (such as refused closures, linked governance, write warnings or the violations
+  in a refusal). A new page or tab must be added to `web-ui/e2e/accessibility.spec.ts`.
 - **The delete dialog is checked on its own,** in `web-ui/e2e/confirm-dialog.spec.ts`: with axe, and in small windows with
   enlarged text.
 - **What only a browser shows is checked there too,** beside those two files in `web-ui/e2e/`: where the focus is while
   Charter is asked for a change, that the top bar and the rows of tabs fit a narrow window and enlarged text, and that
   the pages listed in `web-ui/e2e/enlarged-text.spec.ts` do so with enlarged text, those of a draft among them; the page
-  of a mission type is not. So is the focus on "Save as a file" while a draft is packed. A new page or artefact layout
-  must be added to `web-ui/e2e/enlarged-text.spec.ts`. A check that measures waits for the page's own fonts first
-  (`web-ui/e2e/own-fonts.ts`), because text in the font shown before them is wider.
+  of a mission type is not. The focus on "Save as a file" while a draft is packed is checked as well. A new page or
+  artefact layout must be added to `web-ui/e2e/enlarged-text.spec.ts`. A check that measures waits for the page's own
+  fonts first (`web-ui/e2e/own-fonts.ts`), because text in the font shown before them is wider.
 
 ### Host (`host/`)
 
