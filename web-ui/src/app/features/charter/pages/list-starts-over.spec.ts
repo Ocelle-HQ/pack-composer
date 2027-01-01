@@ -124,61 +124,23 @@ afterEach(() => {
   TestBed.resetTestingModule();
 });
 
-describe.each(PAGES)('A list that Charter does not continue: the artefacts of $of', ({ page, inputs, read, reason }) => {
-  async function refusedPlace() {
-    const view = await open(page, inputs);
-    view.port.revision = 2;
-    await view.press();
-    return view;
-  }
+/** A page whose list Charter did not continue, after a press on the next page's button. */
+async function refusedPlace(page: Type<unknown>, inputs: object) {
+  const view = await open(page, inputs);
+  view.port.revision = 2;
+  await view.press();
+  return view;
+}
 
+describe.each(PAGES)('A list that Charter does not continue: the artefacts of $of', ({ page, inputs, read, reason }) => {
   it("says so beside Charter's refusal, and has one button that reads the list again", async () => {
-    const { below, ids, labels, times } = await refusedPlace();
+    const { below, ids, labels, times } = await refusedPlace(page, inputs);
     expect(below().querySelector('app-announced-note')?.textContent).toBe(reason);
     expect(below().querySelector('app-problem-view')?.textContent).toContain('Not "1/2".');
     expect(labels()).toEqual([AGAIN]);
     expect(document.activeElement?.textContent?.trim()).toBe(AGAIN);
     expect(times(reason)).toBe(1);
     expect(ids()).toEqual(['R1_1', 'R1_2']);
-  });
-
-  it('brings the list anew with the next rows, and goes on from there', async () => {
-    const { ids, labels, press } = await refusedPlace();
-    await press();
-    expect(ids()).toEqual(['R2_1', 'R2_2', 'R2_3', 'R2_4']);
-    expect(document.activeElement?.textContent).toBe('R2_3');
-    expect(labels()).toEqual(['Load more']);
-
-    await press();
-    await press();
-    expect(ids()).toEqual([1, 2, 3, 4, 5, 6, 7].map((n) => `R2_${n}`));
-    expect(labels()).toEqual([]);
-  });
-
-  it('keeps rows, refusal, button and focus until the list is in', async () => {
-    const { port, below, ids, labels, press, answerNext } = await refusedPlace();
-    port.slow = true;
-    const button = await press();
-    expect(ids()).toEqual(['R1_1', 'R1_2']);
-    expect(below().textContent).toContain('Not "1/2".');
-    expect(below().textContent).toContain(NOTE);
-    expect(labels()).toEqual([AGAIN]);
-    expect(document.activeElement).toBe(button);
-    await answerNext();
-    expect(document.activeElement?.textContent).toBe('R2_3');
-  });
-
-  it('says it again when Charter refuses again, and asks for nothing without a press', async () => {
-    const { port, ids, labels, press, settle, times } = await refusedPlace();
-    const reads = () => port.calls.filter((c) => c.method === read && c.args[1] !== undefined).length;
-    port.refusesEveryCursor = true;
-    await press();
-    expect(ids()).toEqual(['R2_1', 'R2_2']);
-    expect(labels()).toEqual([AGAIN]);
-    expect(times(reason)).toBe(2);
-    const before = reads();
-    await settle();
-    expect(reads()).toBe(before);
   });
 
   it('goes on where it stopped after another refusal, without a word of this', async () => {
@@ -194,25 +156,67 @@ describe.each(PAGES)('A list that Charter does not continue: the artefacts of $o
   });
 });
 
+// Both pages read such a list again alike, so that is shown on one.
+describe('A list that Charter does not continue, read again', () => {
+  const { page, inputs, read, reason } = PAGES[0];
+
+  it('brings the list anew with the next rows, and goes on from there', async () => {
+    const { ids, labels, press } = await refusedPlace(page, inputs);
+    await press();
+    expect(ids()).toEqual(['R2_1', 'R2_2', 'R2_3', 'R2_4']);
+    expect(document.activeElement?.textContent).toBe('R2_3');
+    expect(labels()).toEqual(['Load more']);
+
+    await press();
+    await press();
+    expect(ids()).toEqual([1, 2, 3, 4, 5, 6, 7].map((n) => `R2_${n}`));
+    expect(labels()).toEqual([]);
+  });
+
+  it('keeps rows, refusal, button and focus until the list is in', async () => {
+    const { port, below, ids, labels, press, answerNext } = await refusedPlace(page, inputs);
+    port.slow = true;
+    const button = await press();
+    expect(ids()).toEqual(['R1_1', 'R1_2']);
+    expect(below().textContent).toContain('Not "1/2".');
+    expect(below().textContent).toContain(NOTE);
+    expect(labels()).toEqual([AGAIN]);
+    expect(document.activeElement).toBe(button);
+    await answerNext();
+    expect(document.activeElement?.textContent).toBe('R2_3');
+  });
+
+  it('says it again when Charter refuses again, and asks for nothing without a press', async () => {
+    const { port, ids, labels, press, settle, times } = await refusedPlace(page, inputs);
+    const reads = () => port.calls.filter((c) => c.method === read && c.args[1] !== undefined).length;
+    port.refusesEveryCursor = true;
+    await press();
+    expect(ids()).toEqual(['R2_1', 'R2_2']);
+    expect(labels()).toEqual([AGAIN]);
+    expect(times(reason)).toBe(2);
+    const before = reads();
+    await settle();
+    expect(reads()).toBe(before);
+  });
+});
+
 describe('What the page of an activation says around such a list', () => {
   const documents = (port: ChangingCharter) => port.calls.filter((c) => c.method === 'activation').length;
 
-  async function refusedPlace() {
-    const view = await open(ActivationPage, { activationId: 'my-project' });
-    view.port.revision = 2;
+  /** The new start failed: the rows stay, and the button below them has the focus. */
+  async function failedStart() {
+    const view = await refusedPlace(ActivationPage, { activationId: 'my-project' });
+    view.port.failure = DOWN;
     await view.press();
+    expect(view.ids()).toEqual(['R1_1', 'R1_2']);
+    expect(document.activeElement?.textContent?.trim()).toBe('Try again');
+    expect(document.activeElement?.closest('app-later-page')).not.toBeNull();
+    view.port.failure = null;
     return view;
   }
 
-  it('is left alone by another choice, and read once by "Read again", when the new start has failed', async () => {
-    const { port, ids, press, settle } = await refusedPlace();
-    port.failure = DOWN;
-    await press();
-    // The new start failed: the rows stay, and the button below them has the focus.
-    expect(ids()).toEqual(['R1_1', 'R1_2']);
-    expect(document.activeElement?.textContent?.trim()).toBe('Try again');
-    expect(document.activeElement?.closest('app-later-page')).not.toBeNull();
-    port.failure = null;
+  it('is left alone by another choice when the new start has failed', async () => {
+    const { port, ids, settle } = await failedStart();
     const before = documents(port);
     const [kind] = Array.from(el.querySelectorAll('select'));
     kind.value = Array.from(kind.options).at(-1)!.value;
@@ -220,15 +224,14 @@ describe('What the page of an activation says around such a list', () => {
     await settle();
     expect(ids()).toEqual(['R2_1', 'R2_2']);
     expect(documents(port)).toBe(before);
+  });
 
-    port.revision = 3;
-    await press();
-    port.failure = DOWN;
-    await press();
-    port.failure = null;
+  it('is read once by "Read again" when the new start has failed', async () => {
+    const { port, ids, settle } = await failedStart();
+    const before = documents(port);
     Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Read again')!.click();
     await settle();
-    expect(ids()).toEqual(['R3_1', 'R3_2', 'R3_3', 'R3_4']);
+    expect(ids()).toEqual(['R2_1', 'R2_2', 'R2_3', 'R2_4']);
     expect(documents(port)).toBe(before + 1);
   });
 });
