@@ -10,7 +10,7 @@ const EXCLUDE = 'Exclude directive DIRECTIVE_001';
 const REACTIVATE = 'Reactivate directive DIRECTIVE_001';
 const ASKING = 'Asking Charter…';
 
-type Answer = 'ok' | 'refused' | 'stale' | 'then unreadable';
+type Answer = 'ok' | 'refused' | 'stale' | 'unanswered' | 'then unreadable';
 interface Fake {
   /** Lets the answer to the change that is awaited in. */
   answer(how: Answer): void;
@@ -65,6 +65,7 @@ async function open(page: Page, url: string, element: string, rows = 3): Promise
           fake.sent.push(name);
           return new Promise((resolve) => {
             fake.answer = (how) => {
+              if (how === 'unanswered') return resolve({ kind: 'unavailable', source: 'charter', reason: 'gone' });
               if (how === 'refused' || how === 'stale') return resolve(problem(how === 'stale' ? 412 : 409));
               const data = done(...args);
               revision++;
@@ -288,7 +289,7 @@ test('on a narrow screen the artefact that takes the focus is in sight', async (
   await expect(next).toBeInViewport({ ratio: 1 });
 });
 
-for (const [name, how] of [['Dismiss', 'ok'], ['Dismiss', 'refused'], ['Read it again', 'stale']] as const)
+for (const [name, how] of [['Dismiss', 'ok'], ['Dismiss', 'refused'], ['Dismiss', 'unanswered'], ['Read it again', 'stale']] as const)
   test(`"${name}" in the notice hands the focus to the chosen tab (${how})`, async ({ page }) => {
     await open(page, PAGE, 'app-activation-page');
     await button(page, EXCLUDE).click();
