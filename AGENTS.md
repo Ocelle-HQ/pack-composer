@@ -7,7 +7,9 @@
 - Where a Charter service is available, the activation of this repository is `pack-composer`. Ask it for the step you are
   doing (for example `software-dev`, `implement`) and the agent profile that fits, then read the items that bear on the
   task: `frontend-freddy` and `designer-dagmar` for the web UI, `node-norris` for the host, `reviewer-renata` for reviews.
-  Without a service, carry on with the rules in this repository.
+  Without a service, carry on with the rules in this repository. If the service answers but has no activation
+  `pack-composer`, do not fall back to another activation: carry on with the rules in this repository and tell the
+  Operator.
 - Before a decision that reaches other repositories, read the intended architecture in
   [open-kitty/wayfinder](https://github.com/open-kitty/wayfinder/blob/main/docs/README.md). Accepted decisions there are
   ratified; drafts are candidates.
@@ -16,7 +18,7 @@
 
 - The project is on Spec Kitty 4.0.0. Use that release or a later one: rc9 and earlier cannot work on Missions that
   rc10 and later create. The Missions in `kitty-specs/` from before the rc10 upgrade are an archive; do not continue them.
-- The Mission Type `software-dev` is kept in `.kittify/mission-types/`, taken from Open Packs v0.8.0.
+- The Mission Type `software-dev` is kept in `.kittify/mission-types/`, taken from Open Packs v0.8.0; v0.8.1 leaves it unchanged.
 - `spec-kitty` itself is not connected to Charter here: there is no `.kittify/charter/charter-service.json`, because with
   it nobody could create a Mission without a Charter service. `spec-kitty charter context` therefore answers
   `CHARTER_PROVIDER_NOT_ESTABLISHED`.
