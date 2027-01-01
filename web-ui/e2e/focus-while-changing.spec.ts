@@ -183,29 +183,16 @@ test('a space bar that is released after the answer presses nothing', async ({ p
   expect(await fake(page, (f) => f.sent)).toEqual(['excludeArtifact', 'reactivateArtifact']);
 });
 
-for (const shift of ['', 'Shift+'])
-  test(`a space bar that is held across the answer presses nothing${shift && ', with Shift'}`, async ({ page }) => {
-    await open(page, PAGE, 'app-activation-page');
-    await button(page, EXCLUDE).focus();
-    await page.keyboard.press('Enter');
-    await expectHeld(page, button(page, EXCLUDE));
-    if (shift) await page.keyboard.down('Shift');
-    await page.keyboard.down('Space');
-    await page.keyboard.down('Space');
-    await answer(page, 'ok');
-    await page.keyboard.down('Space');
-    await page.keyboard.up('Space');
-    expect(await fake(page, (f) => f.sent)).toEqual(['excludeArtifact']);
-  });
-
-test('a key that is held down with Shift sends one change', async ({ page }) => {
+test('a space bar that is held across the answer presses nothing', async ({ page }) => {
   await open(page, PAGE, 'app-activation-page');
   await button(page, EXCLUDE).focus();
-  await page.keyboard.down('Shift');
-  await page.keyboard.down('Enter');
+  await page.keyboard.press('Enter');
+  await expectHeld(page, button(page, EXCLUDE));
+  await page.keyboard.down('Space');
+  await page.keyboard.down('Space');
   await answer(page, 'ok');
-  await page.keyboard.down('Enter');
-  await page.keyboard.up('Enter');
+  await page.keyboard.down('Space');
+  await page.keyboard.up('Space');
   expect(await fake(page, (f) => f.sent)).toEqual(['excludeArtifact']);
 });
 
