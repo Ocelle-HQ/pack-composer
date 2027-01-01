@@ -41,9 +41,9 @@ flowchart TB
 Rules the code keeps:
 
 - **The page of an artefact under an activation shows only what Charter answered.** What is missing has no row: it is
-  never shown there as "no", a dash or an empty value. Charter answers a mission type without state, reason, required,
-  policy, enforcement, revision and fingerprint, and an asset without state, reason, required and enforcement. The page
-  takes the ids it needs from its own address.
+  never shown there as "no", a dash or an empty value. Charter answers an asset without state, reason, required and
+  enforcement. Contract 0.2.0-rc.10 (release `service-v0.1.0-rc.10`) also answers a mission type without these, and
+  without policy, revision and fingerprint. The page takes the ids it needs from its own address.
 - **A port never throws.** Every call returns `ok` (with the entity tag, when Charter answered one), `refused`
   (Charter's problem, unchanged) or `unavailable` (the host, Charter or the network could not answer). Unavailable is
   never shown as empty.
@@ -228,9 +228,15 @@ A person reads something again with "Read again" or a button in a section; the p
 - No registry, activation store or conflict resolution of its own.
 - No multi-user authorisation: the host is for one local operator. Per-user authority is Charter's to decide.
 - No list of kinds that decides which names are links or what a Kind filter offers. An artefact's name in an
-  activation's list is a link only when Charter's answer for it carries the link to read it; the page it opens is Pack
-  Composer's own. A pack's Kind filter offers only the kinds whose list Charter links. Both Kind filters show and send
-  a kind's `artifactKind`, the word Charter's lists take, not its `kind`.
+  activation's list is a link only when Charter's answer for it links `meta` or `effective-artifact`; the page it opens
+  is Pack Composer's own. A pack's Kind filter offers only the kinds whose list Charter links. Both Kind filters show
+  and send a kind's `artifactKind`, the word Charter's lists take, not its `kind`.
+- No kind and no version decides where the standing of an item under an activation is read. The HTTP adapter asks its
+  `/meta`. Only when Charter answers that it serves none there (a `404` without a code, or `kind_not_found`) does it ask
+  the item's own address. A refusal about the item, any other refusal or no answer is shown as it is.
+- No guess at the body of an item: it is the member that its kind names (`agent_profile` names `agentProfile`), and only
+  that rule finds it; whatever else Charter answers is shown after it, but for links, empty members and what the page's
+  header shows. An answer that Charter calls anything but `complete` says so above the body, in Charter's word.
 - No pack-source authoring.
 - No repair of an activation Charter cannot serve: its read is refused with `500` or `422`, for example because a pack
   it builds on is gone. It can only be deleted. The page asks for Charter's list, which reads no pack, and the delete

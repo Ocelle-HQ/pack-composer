@@ -78,5 +78,5 @@ export class MissionTypeDefinition {
     const s = this.definition()['steps'];
     return Array.isArray(s) ? (s as Step[]) : [];
   });
-  protected readonly lifecycle = computed(() => this.definition()['lifecycle'] ?? null);
+  protected readonly lifecycle = computed(() => this.definition()['workPackageLifecycle'] ?? null);
 }

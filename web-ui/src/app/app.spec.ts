@@ -5,7 +5,7 @@ import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 import { App } from './app';
 import { routes } from './app.routes';
 import { CharterPort } from './features/charter/data-access/charter-port';
-import { FixtureCharterPort } from './features/charter/testing';
+import { FIXTURES, FixtureCharterPort } from './features/charter/testing';
 
 function stubMatchMedia(matches = false): void {
   Object.defineProperty(window, 'matchMedia', {
@@ -52,6 +52,6 @@ describe('App', () => {
     const links = Array.from(el.querySelectorAll('nav[aria-label="Primary"] a')).map((a) => a.textContent?.trim());
     expect(links).toEqual(['Connection', 'Offering', 'Activations', 'Register']);
     expect(el.querySelector('button[aria-label="Theme selector"]')).toBeTruthy();
-    expect(el.textContent).toContain('Charter 0.2.0-rc.10');
+    expect(el.textContent).toContain(`Charter ${FIXTURES.info.contractVersion}`);
   });
 });
