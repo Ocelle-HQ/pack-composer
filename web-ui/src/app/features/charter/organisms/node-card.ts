@@ -2,7 +2,7 @@ import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
-import { ToneBadge } from '../../../ui';
+import { AnnouncedNote, ToneBadge } from '../../../ui';
 import type { EffectiveArtifactDetail } from '../data-access/charter.models';
 import type { CharterView } from '../state/charter-view';
 import type { NodeRelations } from '../state/relations';
@@ -13,7 +13,7 @@ import { toneOf } from './tones';
 /** The chosen node: what Charter answers about it, and the ways to its pages. */
 @Component({
   selector: 'app-node-card',
-  imports: [CharterViewFrame, HlmButtonImports, KindIcon, RouterLink, ToneBadge],
+  imports: [AnnouncedNote, CharterViewFrame, HlmButtonImports, KindIcon, RouterLink, ToneBadge],
   host: { class: 'border-primary bg-card block rounded-lg border-2 p-4' },
   template: `
     @let node = relations().node;
@@ -40,6 +40,10 @@ import { toneOf } from './tones';
         [view]="reading()!"
       />
     } @else if (reading()) {
+      <!-- In every other state the frame below says it. -->
+      @if (reading()!.status === 'ready' && reading()!.refreshing) {
+        <app-announced-note class="mt-3" message="Reading Charter again…" />
+      }
       @if (facts(); as fact) {
         <dl class="mt-3 fact-list items-center gap-x-3 gap-y-1 text-xs">
           @if (fact.state) {

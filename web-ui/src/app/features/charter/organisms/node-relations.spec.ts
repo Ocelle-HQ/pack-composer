@@ -168,6 +168,13 @@ describe('NodeRelationsView, what points where', () => {
 });
 
 describe('NodeRelationsView, a tension', () => {
+  it('stands beside every other tension of the same node', async () => {
+    const answer = await graphOf('everything');
+    const graph = answer.kind === 'ok' ? answer.data : undefined;
+    const { headings } = await render('procedure:keep-change-local', { graph });
+    expect(headings('h2').filter((h) => h.startsWith('tension with'))).toHaveLength(3);
+  });
+
   it('names the other side, its condition, and that nothing in force reconciles them', async () => {
     const { el, headings, link } = await render('directive:DIRECTIVE_024');
     expect(headings('h2')).toContain(

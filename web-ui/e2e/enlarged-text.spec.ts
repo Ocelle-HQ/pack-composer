@@ -286,3 +286,21 @@ for (const url of ['/', `/packs/${LONG}`, NEW, `/activations/${LONG}`]) {
     expect(found).toEqual([]);
   });
 }
+
+// Words of Charter on the relations and in the picture that are short today.
+for (const [url, words] of [
+  ['/activations/my-project/relations?node=action:software-dev/implement', /^(tactic|directive)$/],
+  ['/packs?view=picture&pack=python', /^\S*\d+\.\d.*$/],
+] as const) {
+  test(`a long word of Charter does not widen ${url}`, async ({ page }) => {
+    await open(page, url);
+    const main = page.getByRole('main');
+    const shown = main.getByText(words);
+    await expect(shown.first()).toBeVisible();
+    await shown.evaluateAll((all, long) => all.forEach((e) => (e.textContent = long)), LONG);
+    const found = await tooWide(page, 'at 100%');
+    await enlarge(page, 200);
+    found.push(...(await tooWide(page, 'at 200%')));
+    expect(found).toEqual([]);
+  });
+}

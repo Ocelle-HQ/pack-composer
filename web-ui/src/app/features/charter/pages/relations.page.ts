@@ -250,7 +250,10 @@ export class RelationsPage {
     if (!this.state.artifactChosen()) return null;
     const effective = this.artifact.effective.view();
     // Without a pack there is no body to wait for.
-    return effective.data?.packId ? this.artifact.body.view() : effective;
+    if (!effective.data?.packId) return effective;
+    const body = this.artifact.body.view();
+    // The body can be in before the artefact it belongs to is read again.
+    return effective.refreshing && body.status !== 'loading' ? { ...body, refreshing: true } : body;
   });
 
   /** Why titles are missing. While they are read again, what was last known. */

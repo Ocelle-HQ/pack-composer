@@ -56,7 +56,9 @@ import type { PackLinks } from './pack-links';
             }
           </h2>
           @if (links(); as chosen) {
-            <p class="text-muted-foreground font-mono text-xs">{{ chosen.pack.version }}</p>
+            <p class="text-muted-foreground font-mono text-xs [overflow-wrap:anywhere]">
+              {{ chosen.pack.version }}
+            </p>
             <a
               class="inline-flex min-h-6 items-center underline underline-offset-4"
               [routerLink]="['/packs', named.id]"
@@ -86,7 +88,10 @@ import type { PackLinks } from './pack-links';
                     <span class="[overflow-wrap:anywhere]">{{ end.name }}</span>
                   }
                   @if (end.range) {
-                    &ngsp;<span class="range text-muted-foreground">{{ end.range }}</span>
+                    &ngsp;<span
+                      class="range text-muted-foreground min-w-0 [overflow-wrap:anywhere]"
+                      >{{ end.range }}</span
+                    >
                   }
                   @if (end.held && end.name === packId()) {
                     &ngsp;<span class="text-muted-foreground">itself</span>

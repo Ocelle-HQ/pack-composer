@@ -63,7 +63,9 @@ const FIRST = 12;
           }
         </span>
         @if (withKind()) {
-          &ngsp;<span class="text-muted-foreground shrink-0">{{ node.kind }}</span>
+          &ngsp;<span class="text-muted-foreground min-w-0 [overflow-wrap:anywhere]">{{
+            node.kind
+          }}</span>
         }
       </span>
     </ng-template>

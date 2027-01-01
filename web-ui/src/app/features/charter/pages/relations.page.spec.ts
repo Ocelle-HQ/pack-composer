@@ -177,6 +177,33 @@ describe('RelationsPage, the list', () => {
   });
 });
 
+describe('RelationsPage, the card while Charter is read again', () => {
+  it.each(['effectiveArtifact', 'effectiveBody'])(
+    'says so as long as %s is not in, also when the graph is',
+    async (late) => {
+      const visit = await open(`${LIST}?node=directive:DIRECTIVE_001`);
+      const card = () => text(visit.page.querySelector('app-node-card'));
+      visit.port.hold();
+      await visit.press('Read again', true);
+      for (const method of [
+        'effectiveGraph',
+        'effectiveArtifacts',
+        'effectiveArtifact',
+        'effectiveBody',
+      ]) {
+        if (method !== late) visit.port.release(method);
+        await visit.arrived();
+      }
+      expect(card()).toContain('Reading Charter again…');
+      expect(card()).toContain('selected');
+      visit.port.release();
+      await visit.settled();
+      expect(card()).not.toContain('Reading Charter again…');
+      expect(card()).toContain('selected');
+    },
+  );
+});
+
 describe('RelationsPage, the focus', () => {
   it('is left alone on the first load of the document', async () => {
     const visit = await start(`${LIST}?node=directive:DIRECTIVE_001`);
