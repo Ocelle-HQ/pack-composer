@@ -208,6 +208,10 @@ describe('What the page of an activation says around such a list', () => {
     const { port, ids, press, settle } = await refusedPlace();
     port.failure = DOWN;
     await press();
+    // The new start failed: the rows stay, and the button below them has the focus.
+    expect(ids()).toEqual(['R1_1', 'R1_2']);
+    expect(document.activeElement?.textContent?.trim()).toBe('Try again');
+    expect(document.activeElement?.closest('app-later-page')).not.toBeNull();
     port.failure = null;
     const before = documents(port);
     const [kind] = Array.from(el.querySelectorAll('select'));

@@ -109,8 +109,8 @@ describe('pagedList, once Charter does not take its cursor any more', () => {
     await showThen(2, LOST);
     list.loadMore();
     await answer(DOWN);
-    expect(list.view().status).toBe('unavailable');
-    expect(list.startsOver()).toBe(false);
+    expect(list.view().data).toEqual(some('old', 4));
+    expect(list.startsOver()).toBe(true);
     reload();
     expect(asked.at(-1)?.size).toBe(6);
     await answer(rows(some('new', 6)));

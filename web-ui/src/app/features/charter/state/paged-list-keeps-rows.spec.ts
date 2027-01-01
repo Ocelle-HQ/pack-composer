@@ -175,6 +175,13 @@ describe('pagedList, read again after more than one page', () => {
     list.loadMore();
     expect(asked.at(-1)).toEqual({ params: 'a', cursor: undefined, size: 200 });
 
+    // The new start fails at once: the rows stay, and the button starts over again.
+    await answer(DOWN);
+    expect(list.view()).toEqual({ status: 'ready', data: some('new', 200), refreshing: false });
+    expect(list.moreView()).toMatchObject({ status: 'unavailable' });
+    list.loadMore();
+    expect(asked.at(-1)).toEqual({ params: 'a', cursor: undefined, size: 200 });
+
     // Fewer rows than were shown: none of them is new below the others.
     await answer(rows(some('newer', 150)));
     expect(list.view().data).toEqual(some('newer', 150));
