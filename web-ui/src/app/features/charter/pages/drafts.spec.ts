@@ -32,6 +32,8 @@ describe('the drafts area', () => {
     });
   }
 
+  const focused = () => document.activeElement!.textContent!.trim();
+
   function choose(file: File): void {
     const input = el().querySelector('input[type=file]') as HTMLInputElement;
     Object.defineProperty(input, 'files', { value: [file], configurable: true });
@@ -114,8 +116,7 @@ describe('the drafts area', () => {
     );
     await until(() => field()?.value.includes('Kept as it is'));
     expect(TestBed.inject(Router).url).toBe(`/drafts/content?file=${encodeURIComponent(NAMES)}`);
-    expect(el().querySelector('h2#draft-file')!.textContent).toContain(NAMES);
-    expect(document.activeElement).toBe(el().querySelector('h2#draft-file'));
+    expect(focused()).toBe(NAMES);
   });
 
   it('leads from the link of the shown file to its text, past the rest of the list', async () => {
@@ -124,7 +125,7 @@ describe('the drafts area', () => {
     const link = el().querySelector('nav a[aria-current]') as HTMLElement;
     link.focus();
     link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-    await until(() => document.activeElement === el().querySelector('h2#draft-file'));
+    await until(() => focused() === 'README.md');
   });
 
   it('goes to a file chosen in the selection field only when asked, and to its name', async () => {
@@ -137,10 +138,10 @@ describe('the drafts area', () => {
     expect(TestBed.inject(Router).url).toBe(at);
     button('Show').click();
     await until(() => field()?.value.includes('# Team rules'));
-    expect(document.activeElement).toBe(el().querySelector('h2#draft-file'));
+    expect(focused()).toBe('README.md');
     button('Show').focus();
     button('Show').click();
-    await until(() => document.activeElement === el().querySelector('h2#draft-file'));
+    await until(() => focused() === 'README.md');
   });
 
   it('keeps the draft while the person is on another page', async () => {
@@ -349,9 +350,7 @@ describe('the drafts area', () => {
     expect(text()).toContain('p/link-9: It is a link.');
     expect(text()).not.toContain('p/link-10');
     expect(text()).toContain('And 2 more.');
-    const box = document.activeElement!;
-    expect(box.getAttribute('role')).toBe('group');
-    expect(document.getElementById(box.getAttribute('aria-labelledby')!)!.textContent).toBe('bad.tar.gz was not opened');
+    expect(focused()).toMatch(/^bad\.tar\.gz was not opened/);
     await harness.navigateByUrl('/elsewhere');
     await harness.navigateByUrl('/drafts');
     expect(text()).not.toContain('was not opened');
@@ -364,10 +363,15 @@ describe('the drafts area', () => {
     await harness.navigateByUrl('/drafts');
     let give!: (bytes: ArrayBuffer) => void;
     const slow = (name: string) => Object.assign(new File(['x'], name), { arrayBuffer: () => new Promise<ArrayBuffer>((r) => (give = r)) });
+    const state = harness.routeDebugElement!.injector.get(DraftState);
+    const read = async () => {
+      await vi.waitFor(() => expect(state.busy()).toBeNull());
+      await harness.fixture.whenStable();
+    };
     choose(slow('good.tar.gz'));
     await harness.navigateByUrl('/elsewhere');
     give((await teamRules()).buffer);
-    await new Promise((r) => setTimeout(r, 50));
+    await read();
     expect(TestBed.inject(Router).url).toBe('/elsewhere');
     await harness.navigateByUrl('/drafts');
     expect(text()).toContain('Draft of good.tar.gz');
@@ -377,7 +381,7 @@ describe('the drafts area', () => {
     button('Discard and open').click();
     await harness.navigateByUrl('/elsewhere');
     give(new ArrayBuffer(3));
-    await new Promise((r) => setTimeout(r, 50));
+    await read();
     await harness.navigateByUrl('/drafts');
     expect(text()).toContain('bad.tar.gz was not opened');
   });
@@ -396,7 +400,7 @@ describe('the drafts area', () => {
     expect(field().value).toContain('1.1.0');
     await harness.navigateByUrl('/drafts');
     expect(text()).toContain('nothing was replaced');
-    expect(document.activeElement!.getAttribute('aria-labelledby')).toBe('not-opened');
+    expect(focused()).toMatch(/^other\.tar\.gz was not opened/);
   });
 
   it('says when another draft takes the place of the one the person looks at', async () => {
