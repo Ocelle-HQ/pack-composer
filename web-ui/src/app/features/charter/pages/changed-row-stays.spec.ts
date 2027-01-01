@@ -1,3 +1,4 @@
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import type { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -209,6 +210,9 @@ describe('A list of which more than one page is shown', () => {
     await press('Read again');
     expect(count()).toBe(200);
     expect(el.querySelector('app-later-page')?.textContent).toContain('Charter is unavailable');
+    const announce = vi.spyOn(TestBed.inject(LiveAnnouncer), 'announce');
+    await press('Try again');
+    expect(announce).toHaveBeenLastCalledWith(expect.stringContaining('Charter is unavailable'), 'polite', expect.any(Number));
     port.failsAfter = null;
     await press('Try again');
     expect(count()).toBe(250);

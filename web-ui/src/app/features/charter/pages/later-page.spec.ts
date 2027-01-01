@@ -1,3 +1,4 @@
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Injector, afterNextRender, effect, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -174,6 +175,7 @@ describe('The part below a list', () => {
     await answer(failure);
     expect(list().textContent).not.toContain(NOTE);
     const before = reads();
+    const announce = vi.spyOn(TestBed.inject(LiveAnnouncer), 'announce');
 
     const button = await press();
     expect(reads()).toBe(before + 1);
@@ -187,6 +189,8 @@ describe('The part below a list', () => {
     await answer(failure);
     expect(list().textContent).toContain(said);
     expect(list().textContent).not.toContain(NOTE);
+    // The same failure again leaves the alert as it was, so it is said.
+    expect(announce).toHaveBeenLastCalledWith(expect.stringContaining(said), 'polite', expect.any(Number));
     expect(document.activeElement).toBe(button);
     expect(button.hasAttribute('aria-disabled')).toBe(false);
   });
