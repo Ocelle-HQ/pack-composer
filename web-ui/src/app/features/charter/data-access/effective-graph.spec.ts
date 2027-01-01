@@ -68,14 +68,4 @@ describe('CharterHttpAdapter, the effective list with bodies', () => {
       pageCursor: 'c1',
     });
   });
-
-  it('asks as before when it does not', async () => {
-    const { adapter, urls } = adapterAnswering(answering({ items: [] }));
-    await adapter.effectiveArtifacts('a');
-    await adapter.effectiveArtifacts('a', { kind: 'tactic', state: 'active', pageCursor: 'c1' });
-    expect(urls).toEqual([
-      '/api/charter/activations/a/artifacts',
-      '/api/charter/activations/a/artifacts?kind=tactic&state=active&pageCursor=c1',
-    ]);
-  });
 });

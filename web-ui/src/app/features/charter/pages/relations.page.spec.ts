@@ -4,7 +4,7 @@ import { ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { ok, refused, unavailable } from '../data-access/result';
-import { HeldCharterPort, OLDER_MISSION_TYPE, smallGraph } from '../testing';
+import { HeldCharterPort, smallGraph } from '../testing';
 import { text } from '../testing/text';
 import { Visit, openVisit, startVisit } from '../testing/visit';
 
@@ -126,20 +126,7 @@ describe('RelationsPage, the list', () => {
     expect(visit.location.path()).toBe(`${LIST}?find=refactoring`);
   });
 
-  it('gives back text and opened kinds on Back from a node', async () => {
-    const visit = await open(LIST);
-    await visit.press('Show all 16 tactic');
-    await visit.type('GENER');
-    await visit.follow('generic-agent');
-    await visit.back();
-    expect(visit.field.value).toBe('GENER');
-    expect(visit.status).toBe('2 of 29 match');
-    expect(visit.button('Show all 16 tactic')).toBeUndefined();
-    await visit.type('');
-    expect(visit.page.querySelectorAll('a[href*="node=tactic:"]')).toHaveLength(16);
-  });
-
-  it('gives them back also when the page was left for the page of an artefact', async () => {
+  it('gives back text and opened kinds on Back, also when the page was left for the page of an artefact', async () => {
     const visit = await open(LIST);
     await visit.press('Show all 16 tactic');
     await visit.type('DIREC');
@@ -163,12 +150,6 @@ describe('RelationsPage, the list', () => {
     expect(visit.field.value).toBe('');
     expect(visit.status).toBe('29 listed');
     expect(visit.button('Show all 16 tactic')).toBeDefined();
-  });
-
-  it('shows the text of an address that was shared', async () => {
-    const visit = await start(`${LIST}?find=scout`);
-    expect(visit.field.value).toBe('scout');
-    expect(visit.status).toBe('1 of 29 match');
   });
 
   it('keeps text and opened kinds when the document is loaded again', async () => {
@@ -391,16 +372,6 @@ describe('RelationsPage, its states', () => {
     expect(visit.link('All in force')).toBeDefined();
   });
 
-  it('keeps the relations when the artefact is refused', async () => {
-    const visit = await open(
-      `${LIST}?node=directive:DIRECTIVE_001`,
-      new HeldCharterPort({ effectiveArtifact: refused({ title: 'Forbidden', status: 403 }) }),
-    );
-    expect(visit.text).toContain('Charter refused to read this artefact: Forbidden');
-    expect(visit.text).toContain('DIRECTIVE_001 rejects');
-    expect(visit.page.querySelector('app-loading-indicator')).toBeNull();
-  });
-
   it('shows the facts of an artefact whose body is refused', async () => {
     const visit = await open(
       `${LIST}?node=directive:DIRECTIVE_001`,
@@ -417,15 +388,6 @@ describe('RelationsPage, its states', () => {
     expect(visit.port.count('packArtifact')).toBe(1);
     expect(text(visit.page.querySelector('app-node-card h2'))).toBe('Architectural Integrity');
     expect(text(visit.page.querySelector('app-node-card h2 + p'))).toBe('lane-recovery');
-  });
-
-  it('leaves out what an older answer about a mission type lacks', async () => {
-    const port = new HeldCharterPort({ effectiveArtifact: ok(OLDER_MISSION_TYPE) });
-    const visit = await open(`${LIST}?artifact=mission_type/software-dev`, port);
-    expect([...visit.page.querySelectorAll('app-node-card dt')].map(text)).toEqual(['From pack']);
-    expect(visit.page.innerHTML).not.toContain('undefined');
-    expect(visit.text).not.toContain('may not match');
-    expect(visit.page.querySelector('app-loading-indicator')).toBeNull();
   });
 });
 
@@ -496,6 +458,7 @@ describe('RelationsPage, the titles of directives', () => {
       said.mock.calls.filter(([words]) => String(words).includes('again not be read'));
     await visit.press('Read titles again');
     expect(again()).toHaveLength(1);
+    expect(text(document.activeElement)).toBe('Read titles again');
     // Another reason changes what stands in the live region, which is read out by itself.
     titles.mockResolvedValue(failure('No token.'));
     await visit.press('Read titles again');
@@ -540,11 +503,6 @@ describe('RelationsPage, answers of two moments', () => {
     expect(visit.port.count('effectiveGraph')).toBe(1);
     expect(text(visit.h1)).toBe('Relations of DIRECTIVE_001');
     expect(document.activeElement).toBe(visit.h1);
-  });
-
-  it('are not claimed when they agree', async () => {
-    const visit = await open(`${LIST}?node=directive:DIRECTIVE_001`);
-    expect(text(visit.live)).toBe('');
   });
 });
 

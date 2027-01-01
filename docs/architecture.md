@@ -148,14 +148,15 @@ Rules the code keeps:
   refused, a refused create, a refused page, a finished registration, the filled registration form, a mission type, a
   list with a next page, the note that a list and its page may not match, and the reason at the top of an activation
   whose facts are refused. `web-ui/e2e/focus-while-changing.spec.ts` checks where the focus is while something is
-  changed, and runs axe on the page while it says "Asking Charter…".
-  Not checked: the theme menu, other loading states, empty, unavailable and re-reading states, other refusals, the
-  reason below a partly read list, failed or stale outcomes, dry runs, a file that is no archive, and whatever the fixtures do not hold (such as refused
-  closures, linked governance, write warnings or the violations in a refusal). A new page or tab must be added to
-  `web-ui/e2e/accessibility.spec.ts`.
-- **The relations and the picture of the packs are checked further,** in `web-ui/e2e/relations.spec.ts`: with axe
-  also empty, refused, unavailable and partial answers, each in a wide and a narrow window; and where the lines end,
-  the ways by keyboard and the time to draw.
+  changed, and runs axe on the page while it says "Asking Charter…". Not checked, except as the next point says: the
+  theme menu, other loading states, empty, unavailable and re-reading states, other refusals, the reason below a
+  partly read list, failed or stale outcomes, dry runs, a file that is no archive, and whatever the fixtures do not
+  hold (such as refused closures, linked governance, write warnings or the violations in a refusal). A new page or tab
+  must be added to `web-ui/e2e/accessibility.spec.ts`.
+- **The relations and the picture of the packs are checked further,** in `web-ui/e2e/relations.spec.ts`. With axe, in a
+  wide and a narrow window: the relations also when the answer is empty, refused, missing or partial, the picture plain,
+  with a chosen pack and with one the offering does not list. Without it: where the lines end, the ways by keyboard, and
+  that the relations of one among 762 nodes are drawn within a second.
 - **The delete dialog is checked on its own,** in `web-ui/e2e/confirm-dialog.spec.ts`: with axe, and in small windows with
   enlarged text.
 - **What only a browser shows is checked there too,** beside those two files in `web-ui/e2e/`: where the focus is while
@@ -200,9 +201,10 @@ A person reads something again with "Read again" or a button in a section; the p
 - **It is seen.** A section that is read again says so above what it shows, in every state but loading. Screen readers
   hear it once for the whole page. When the reading ends in the same refusal or outage as before, they hear that too.
 - **No request to read is dropped.** One made while the same thing is still being read waits for that read, and the
-  older answer is not shown. A paged list starts anew at once instead. Two presses are exceptions: one on the next
-  page's button while that page is read, and one on "Read again" in the note that a list and its page may not match
-  while the page is read. Each button says that it is unavailable then.
+  older answer is not shown. A paged list starts anew at once instead. Three presses are exceptions: one on the next
+  page's button while that page is read, one on "Read again" in the note that a list and its page may not match while
+  the page is read, and one on "Read titles again" while the titles are read. Each button says that it is unavailable
+  then.
 - **A list keeps its length.** Read again, a paged list brings as many rows as the person had loaded, in no more
   requests than before. It asks for them in as few requests as it can, at most 200 rows in each. The old rows
   stay until all new ones are in, so rows from before and after a change do not mix (a pack's list has two exceptions,

@@ -1,5 +1,4 @@
 import { CharterPort, type EffectiveQuery, type HostInfo } from '../data-access/charter-port';
-import { PINNED_CONTRACT_VERSION } from '../data-access/charter.models';
 import type {
   RegistrationPrecondition,
   OpenPacksIndexAnswer,

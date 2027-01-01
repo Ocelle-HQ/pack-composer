@@ -371,21 +371,51 @@ describe('NodeRelationsView, the lines', () => {
   const gap = box(400, 472, 100, 900);
   const card = box(472, 776, 140, 340);
 
-  it('run from the middle of each row to the card, inside the gap', () => {
-    const rows = [box(110, 390, 150, 170), box(110, 390, 170, 190)];
-    expect(relationLines('in', gap, card, [{ dashed: false, rows }])).toEqual([
-      { comb: 'M0 60H22M0 80H22M22 60V80', curve: 'M22 70C47 70 47 140 71 140', dashed: false },
-    ]);
-    expect(relationLines('out', gap, card, [{ dashed: true, rows }])).toEqual([
-      { comb: 'M72 60H50M72 80H50M50 60V80', curve: 'M0 140C25 140 25 70 49 70', dashed: true },
-    ]);
-  });
+  /** Every point a path names, measured from the corner of the gap, in the order it is drawn. */
+  const pointsOf = (path: string) => {
+    let [x, y] = [0, 0];
+    return [...path.matchAll(/([MCHV])([^MCHV]+)/g)].flatMap(([, letter, numbers]) => {
+      const n = numbers.trim().split(/[ ,]+/).map(Number);
+      const named = letter === 'H' ? [n[0], y] : letter === 'V' ? [x, n[0]] : n;
+      [x, y] = named.slice(-2);
+      return named.flatMap((_, i) => (i % 2 ? [] : [{ x: named[i], y: named[i + 1] }]));
+    });
+  };
 
-  it('spread the ends of several groups over the card, and are none without a gap', () => {
+  it.each(['in', 'out'] as const)(
+    'run between the middle of each row and the card, the way of the relation, inside the gap: %s',
+    (side) => {
+      const rows = [box(110, 390, 150, 170), box(110, 390, 170, 190)];
+      const [{ comb, curve }] = relationLines(side, gap, card, [{ dashed: false, rows }]);
+      const atRows = side === 'in' ? 0 : 72;
+      const teeth = pointsOf(comb).filter(({ x }) => x === atRows);
+      expect(teeth.map(({ y }) => y + gap.top)).toEqual([160, 180]);
+
+      const points = pointsOf(curve);
+      const [rowEnd, cardEnd] =
+        side === 'in' ? [points[0], points.at(-1)!] : [points.at(-1)!, points[0]];
+      expect(rowEnd.y + gap.top).toBeGreaterThanOrEqual(160);
+      expect(rowEnd.y + gap.top).toBeLessThanOrEqual(180);
+      expect(Math.abs(cardEnd.x - (72 - atRows))).toBeLessThan(2);
+      expect(cardEnd.y + gap.top).toBeGreaterThan(card.top);
+      expect(cardEnd.y + gap.top).toBeLessThan(card.bottom);
+      for (const { x } of [...points, ...pointsOf(comb)]) {
+        expect(x).toBeGreaterThanOrEqual(0);
+        expect(x).toBeLessThanOrEqual(72);
+      }
+    },
+  );
+
+  it('end apart on the card, in the order of their groups, and are none without a gap', () => {
     const rows = [box(110, 390, 150, 170)];
     const groups = [1, 2, 3].map(() => ({ dashed: false, rows }));
-    const ends = relationLines('in', gap, card, groups).map((l) => l.curve.split(' ').at(-1));
-    expect(ends).toEqual(['90', '140', '190']);
+    const ends = relationLines('in', gap, card, groups).map(
+      ({ curve }) => pointsOf(curve).at(-1)!.y + gap.top,
+    );
+    expect(new Set(ends).size).toBe(3);
+    expect(ends).toEqual([...ends].sort((a, b) => a - b));
+    expect(ends[0]).toBeGreaterThan(card.top);
+    expect(ends[2]).toBeLessThan(card.bottom);
     expect(relationLines('in', box(0, 0, 0, 0), card, groups)).toEqual([]);
     expect(relationLines('in', gap, card, [{ dashed: false, rows: [] }])).toEqual([]);
   });

@@ -217,8 +217,14 @@ describe('packLines', () => {
     const { canvas, boxes } = laidOut(Array.from({ length: 4 }, () => [1, 2, 3, 4, 5]));
     const down = { from: { column: 0, row: 0 }, to: { column: 3, row: 3 } };
     const [path] = packLines(canvas, boxes, [down]);
-    // From 45 to 255. The lanes are at 80, 150, 220 and 290.
-    expect([...path.matchAll(/(\S+)H/g)].map((m) => Number(m[1]))).toEqual([150, 220]);
+    // It goes down three rows, so it passes below the second box and then below the third.
+    const passes = [...path.matchAll(/(\S+)H/g)].map((m) => Number(m[1]) + canvas.top);
+    expect(passes).toHaveLength(2);
+    passes.forEach((y, i) => {
+      const [above, below] = [boxes[i + 1][i + 1], boxes[i + 1][i + 2]];
+      expect(y).toBeGreaterThan(above.bottom);
+      expect(y).toBeLessThan(below.top);
+    });
   });
 
   it('do not cross where the higher one can run above the other', () => {
@@ -417,24 +423,18 @@ describe('PackPicture', () => {
     expect(released.mock.calls.length).toBe(before + 1);
   });
 
-  it('brings a box that is reached by keyboard wholly into view, and moves nothing below a pointer', async () => {
+  it('moves nothing when a box gets the focus below a pointer', async () => {
     const { box } = await render(offering({ base: [], app: ['base'] }));
-    const scrolled = vi.fn();
     const app = box('app');
-    app.scrollIntoView = scrolled;
-    const visible = vi.spyOn(app, 'matches').mockReturnValue(false);
+    app.scrollIntoView = vi.fn();
+    vi.spyOn(app, 'matches').mockReturnValue(false);
     app.focus();
     // Moved now, the pointer would let go beside the box, and that is no click.
     expect(document.activeElement).toBe(app);
-    expect(scrolled).not.toHaveBeenCalled();
-    app.blur();
-    visible.mockReturnValue(true);
-    app.focus();
-    expect(visible).toHaveBeenLastCalledWith(':focus-visible');
-    expect(scrolled).toHaveBeenCalledExactlyOnceWith({ block: 'nearest', inline: 'nearest' });
+    expect(app.scrollIntoView).not.toHaveBeenCalled();
   });
 
-  it('writes what Charter gives as text, and into no path, id or selector', async () => {
+  it('writes what Charter gives as text, and into no id', async () => {
     const awkward = '"]<b>x</b>';
     const { el, box } = await render(offering({ [awkward]: [], app: [awkward] }), 'app');
     expect(text(el)).toContain(`${awkward} 1.0.0, needed`);

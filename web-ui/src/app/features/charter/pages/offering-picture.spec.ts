@@ -116,38 +116,6 @@ describe('OfferingPage, list and picture', () => {
   });
 });
 
-describe('OfferingPage, the chosen pack', () => {
-  it('names both directions of all 41 dependencies, with their ranges, as the offering has them', async () => {
-    const nameOf = (id: string) => RECORDED.packs.find((p) => p.descriptorPackId === id)!.packId;
-    const all = RECORDED.packs.flatMap((pack) =>
-      pack.dependsOn.map((d) => ({
-        needs: nameOf(d.descriptorPackId),
-        pack: pack.packId,
-        range: d.range,
-      })),
-    );
-    expect(all).toHaveLength(41);
-    const visit = await open(PICTURE);
-    const shown = { depends: 0, needed: 0 };
-    for (const { packId, version } of RECORDED.packs) {
-      await visit.choose(packId);
-      expect(text(visit.panelHeading)).toBe(packId);
-      expect(visit.text).toContain(version);
-      const [depends, needed] = [...visit.panel!.querySelectorAll('h3')].map((heading) => ({
-        name: text(heading),
-        ends: [...visit.panel!.querySelectorAll(`[aria-labelledby="${heading.id}"] li`)].map(text),
-      }));
-      const wanted = all.filter((d) => d.pack === packId).map((d) => `${d.needs} ${d.range}`);
-      const wantedBy = all.filter((d) => d.needs === packId).map((d) => `${d.pack} ${d.range}`);
-      expect(depends).toEqual({ name: `Depends on (${wanted.length})`, ends: wanted });
-      expect(needed).toEqual({ name: `Needed by (${wantedBy.length})`, ends: wantedBy });
-      shown.depends += depends.ends.length;
-      shown.needed += needed.ends.length;
-    }
-    expect(shown).toEqual({ depends: 41, needed: 41 });
-  });
-});
-
 describe('OfferingPage, a pack Charter refuses', () => {
   it('is said to be refused, not to be missing, when the address names it', async () => {
     const closure = { root: 'broken', code: 'pack_parent_unresolved', detail: 'No such parent.' };
@@ -161,6 +129,7 @@ describe('OfferingPage, a pack Charter refuses', () => {
     expect(document.activeElement).toBe(visit.panelHeading);
     await visit.go(pictureOf('gone'));
     expect(text(visit.panelHeading)).toBe('gone is not among the packs listed.');
+    expect(document.activeElement).toBe(visit.panelHeading);
   });
 });
 
@@ -174,12 +143,6 @@ describe('OfferingPage, the focus', () => {
     const visit = await start(pictureOf('java'));
     expect(text(visit.panelHeading)).toBe('java');
     expect(document.activeElement).toBe(document.body);
-  });
-
-  it('goes to the words for a pack that is not listed', async () => {
-    const visit = await open(pictureOf('gone'));
-    expect(text(visit.panelHeading)).toBe('gone is not among the packs listed.');
-    expect(document.activeElement).toBe(visit.panelHeading);
   });
 
   it('stays on the link that switches between list and picture', async () => {

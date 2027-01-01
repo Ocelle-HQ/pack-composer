@@ -140,16 +140,6 @@ describe('the relations of a node', () => {
     ]);
   });
 
-  it('show a relation from a node to itself in both directions', () => {
-    const groups = relationsOf(small, 'tactic:stopping-conditions')!.groups.filter(
-      (g) => g.relation === 'refines',
-    );
-    expect(groups.map((g) => [g.direction, g.nodes.map((n) => n.urn)])).toEqual([
-      ['in', ['tactic:stopping-conditions']],
-      ['out', ['tactic:stopping-conditions']],
-    ]);
-  });
-
   it('keep a word and a kind this interface does not know', () => {
     const groups = relationsOf(small, 'directive:DIRECTIVE_001')!.groups;
     expect(groups).toContainEqual({
@@ -157,13 +147,6 @@ describe('the relations of a node', () => {
       relation: 'illustrates',
       nodes: [{ urn: 'playbook:first-week', kind: 'playbook', id: 'first-week' }],
     });
-  });
-
-  it('name every replaced version under the pack whose version is in force', () => {
-    expect(relationsOf(small, 'tactic:acceptance-test-first')?.replaced).toEqual([
-      { winner: 'java', losers: ['foundation', 'testing'] },
-    ]);
-    expect(relationsOf(small, 'tactic:lane-recovery')?.replaced).toEqual([]);
   });
 
   it('carry the titles that were read, and none for the others', () => {

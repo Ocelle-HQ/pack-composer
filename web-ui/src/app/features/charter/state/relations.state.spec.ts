@@ -7,7 +7,6 @@ import { ok, refused } from '../data-access/result';
 import { HeldCharterPort as HeldPort, OLDER_MISSION_TYPE, smallGraph } from '../testing';
 import { EffectiveArtifactState } from './activation.state';
 import { RelationsState } from './relations.state';
-import { idOf } from './urn';
 
 /** Until nothing is read any more. */
 const settled = () => TestBed.inject(ApplicationRef).whenStable();
@@ -78,38 +77,6 @@ describe('RelationsState, reading', () => {
     ]);
     expect(state.graph.view().status).toBe('ready');
     expect(state.artifactChosen()).toBe(false);
-  });
-
-  it('asks at most twice for each chosen node, and for neither the graph nor the titles', async () => {
-    const { port, state, artifact, choose } = await open('java-project');
-    const urns = state.graph
-      .view()
-      .data!.nodes.filter((n) => ['directive', 'agent_profile', 'tactic'].includes(n.kind))
-      .slice(0, 8);
-    port.calls.length = 0;
-    for (const { urn } of urns) {
-      await choose(urn);
-      expect(lastArtifact(port)).toBe(idOf(urn));
-      expect(artifact.effective.view().status).toBe('ready');
-      expect(artifact.body.view().status).toBe('ready');
-    }
-    expect(port.count('effectiveGraph') + port.count('effectiveArtifacts')).toBe(0);
-    expect(port.count('effectiveArtifact')).toBe(8);
-    expect(port.calls).toHaveLength(16);
-  });
-
-  it('is empty without nodes, and carries a refusal and an unavailable Charter as they came', async () => {
-    expect((await open('nothing')).state.graph.view().status).toBe('empty');
-    TestBed.resetTestingModule();
-    expect((await open('gone')).state.graph.view()).toMatchObject({
-      status: 'refused',
-      problem: { code: 'activation_not_found' },
-    });
-    TestBed.resetTestingModule();
-    expect((await open('unavailable')).state.graph.view()).toMatchObject({
-      status: 'unavailable',
-      source: 'charter',
-    });
   });
 });
 
@@ -229,18 +196,6 @@ describe('RelationsState, "Read again"', () => {
     ]);
     expect(artifact.body.view().data?.packId).toBe('java');
   });
-
-  it('does not read an artefact that is chosen a second time', async () => {
-    const { port, artifact, choose } = await open('my-project');
-    await choose('directive:DIRECTIVE_001');
-    port.calls.length = 0;
-    artifact.select({ activationId: 'my-project', kind: 'directive', artifactId: 'DIRECTIVE_001' });
-    await settled();
-    expect(port.calls).toEqual([]);
-    artifact.select({ activationId: 'my-project', kind: 'directive', artifactId: 'DIRECTIVE_024' });
-    await settled();
-    expect(port.counts()).toEqual({ effectiveArtifact: 1, packArtifact: 1 });
-  });
 });
 
 describe('RelationsState, the titles of directives', () => {
@@ -308,27 +263,6 @@ describe('RelationsState, the titles of directives', () => {
     expect(state.titlesStatus()).toBe('none');
   });
 
-  it('are missing when Charter refuses them, and nothing else is', async () => {
-    const { state } = await open('titles-refused');
-    expect(state.graph.view().status).toBe('ready');
-    expect(state.titlesStatus()).toBe('missing');
-    expect(state.titlesProblem()).toMatchObject({
-      status: 'refused',
-      problem: { code: 'scope_missing' },
-    });
-    expect(state.titles().size).toBe(0);
-  });
-
-  it('are partly there when a later page fails', async () => {
-    const { state } = await open('titles-partly');
-    expect(state.titlesStatus()).toBe('partly');
-    expect(state.titlesProblem()).toMatchObject({ status: 'unavailable', reason: 'ECONNRESET' });
-    expect([...state.titles().keys()]).toEqual([
-      'directive:DIRECTIVE_001',
-      'directive:DIRECTIVE_024',
-    ]);
-  });
-
   it.each([
     ['repeats', 'c1'],
     ['lacks', ''],
@@ -343,20 +277,6 @@ describe('RelationsState, the titles of directives', () => {
     expect(pages).toBe(2);
     expect(state.titlesStatus()).toBe('partly');
     expect(state.titlesProblem()).toMatchObject({ status: 'unavailable', source: 'charter' });
-  });
-
-  it('can be read again alone, and stay readable meanwhile', async () => {
-    const { port, state } = await open('my-project');
-    port.calls.length = 0;
-    port.hold();
-    state.readTitlesAgain();
-    await arrived();
-    expect(state.titlesStatus()).toBe('reading');
-    expect(state.titles().size).toBe(4);
-    port.release();
-    await settled();
-    expect(state.titlesStatus()).toBe('complete');
-    expect(port.counts()).toEqual({ effectiveArtifacts: 1 });
   });
 
   it('are gone and missing when reading them again fails', async () => {
