@@ -44,10 +44,10 @@ export function failedAlike(a: CharterView<unknown>, b: CharterView<unknown>): b
   return (a.status === 'refused' || a.status === 'unavailable') && whatIsSaid(a) === whatIsSaid(b);
 }
 
-/** What a failure says, to compare two: without the problem's type and address, and with a reason only from the host, because the frame shows no other. */
+/** What a failure says, to compare two: without the problem's type and address, and with a reason from the host or Charter, because the frame shows those and no reason of the network. */
 function whatIsSaid({ status, source, reason, problem }: CharterView<unknown>): string {
   const { type: _type, instance: _instance, ...words } = problem ?? {};
-  return JSON.stringify([status, source, source === 'host' ? reason : null, words]);
+  return JSON.stringify([status, source, source === 'network' ? null : reason, words]);
 }
 
 export interface CharterResource<T> {

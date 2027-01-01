@@ -189,7 +189,6 @@ describe('The facts above the sections of an activation', () => {
 
   it.each([
     [refusal({ type: 'urn:a', instance: '/activations/my-project/artifacts' }), refusal({ type: 'urn:b', instance: '/activations/my-project' })],
-    [unavailable('charter', 'Not shown.'), unavailable('charter', 'Not shown either.')],
   ])('take a reason for the same one when they differ in nothing that is shown (%#)', async (facts, activation) => {
     const port = new FactsFail();
     port.facts = facts;
@@ -203,6 +202,7 @@ describe('The facts above the sections of an activation', () => {
     [refusal({ detail: 'It needs activation:effective.' }), refusal({ detail: 'It needs activation:read.' }), 'It needs activation:effective.'],
     [unavailable('network', 'gone'), DOWN, 'The local host did not answer.'],
     [unavailable('host', 'No token.'), unavailable('host', 'No address.'), 'No token.'],
+    [unavailable('charter', 'Facts store offline.'), unavailable('charter', 'Document store offline.'), 'Facts store offline.'],
   ])('take two reasons for different ones when they say different things (%#)', async (facts, activation, said) => {
     const port = new FactsFail();
     port.facts = facts;
