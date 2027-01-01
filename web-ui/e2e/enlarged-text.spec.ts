@@ -102,7 +102,8 @@ for (const [font, url] of PAGES.flatMap((url) => [['', url], [' in a wide font',
       if (await tabs.count()) {
         name = (await tabs.nth(i).innerText()).trim();
         await tabs.nth(i).click();
-        await expect(page.getByRole('tabpanel')).toBeVisible();
+        // The panel of the tab before is visible too, until the click has taken effect.
+        await expect(tabs.nth(i)).toHaveAttribute('aria-selected', 'true');
       }
       await openDetails(page);
       found.push(...(await tooWide(page, name)), ...(await pastMargin(page)));
