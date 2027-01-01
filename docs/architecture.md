@@ -170,7 +170,7 @@ A person reads something again with "Read again" or a button in a section; the p
   older answer is not shown. A paged list starts anew at once instead. The one exception is a press on the next page's
   button while that page is read: the button says that it is unavailable.
 - **A list keeps its length.** Read again, a paged list brings as many rows as the person had loaded, in no more
-  requests than before. It asks for all of them at once, at most 200 in one request. The old rows
+  requests than before. It asks for them in as few requests as it can, at most 200 rows in each. The old rows
   stay until all new ones are in, so rows from before and after a change never mix. When a later part cannot be read,
   what came is shown with the reason below it, and the button there reads on or, as said below, starts the list over.
   Another filter, pack or activation starts with the first page.
