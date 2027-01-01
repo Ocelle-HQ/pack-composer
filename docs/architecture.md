@@ -169,7 +169,7 @@ Charter's.
 A person reads something again with "Read again" or a button in a section; the page does so itself after a change.
 
 - **It is seen.** A section that is read again says so above what it shows, in every state but loading. Screen readers
-  hear it once for the whole page.
+  hear it once for the whole page. When the reading ends in the same refusal or outage as before, they hear that too.
 - **No request to read is dropped.** One made while the same thing is still being read waits for that read, and the
   older answer is not shown. A paged list starts anew at once instead. The one exception is a press on the next page's
   button while that page is read: the button says that it is unavailable.
@@ -178,9 +178,12 @@ A person reads something again with "Read again" or a button in a section; the p
   stay until all new ones are in, so rows from before and after a change do not mix (a pack's list has two exceptions,
   below). When a later part cannot be read,
   what came is shown with the reason below it, and the button there reads on or, as said below, starts the list over.
+  When that button started the list over and its first part cannot be read, the rows stay, the reason stands below
+  them, and the button starts over again.
   Another filter, pack or activation starts with the first page.
 - **The focus is not lost.** When the answer takes away what had it, such as the button that asked, it goes to the
-  section, or to the button that asks again now. The page does not scroll, and focus that is elsewhere is left alone.
+  section, or to the button that asks again now. The page does not scroll, except to a tab that a closed notice hands
+  the focus to, and focus that is elsewhere is left alone.
   A section that has the focus is a group with a name for screen readers, only for that time.
 - **The next page of a list is asked for in place.** Below the list stands one button. It stays while the page is read,
   keeps the focus and says that it is unavailable, because a press does nothing then. The reason stays too when the page
@@ -190,7 +193,8 @@ A person reads something again with "Read again" or a button in a section; the p
   reasons, and never goes by the detail. So it says that Charter does not continue the list from here, on an
   activation also that a change may be the reason, and the button reads the list from its first page: the rows shown
   and one page more. It reads the list alone, so the rest of the page may be older then, and the page says so as below.
-  After every other failure the button asks for the same page again. Neither happens without a press.
+  After every other failure the button asks for the same page again, or, after a new start that failed, starts over
+  again. Neither happens without a press.
 - **The list of a pack holds one revision.** Charter goes on with this list after a change, so the page looks itself
   before it adds a later page. The fingerprint that comes with each page covers all packs: the same one means that
   nothing changed. After another one, or without one, the page reads the pack, and its revision decides. When that is
@@ -228,7 +232,8 @@ A person reads something again with "Read again" or a button in a section; the p
 - **What an answer takes away hands the focus on.** In the list of an activation it goes to the row that is there now, to
   its link and not to a button that would change another artefact, and the page scrolls to it. When no row is left, the
   section takes it.
-- **A closed notice hands it on too**, to the chosen tab, which stands below it. The person can close every notice about
+- **A closed notice hands it on too**, to the chosen tab, which stands below it, and the page scrolls to the tab when it
+  is out of sight. The person can close every notice about
   how a change of an activation ended, also when that is not known.
 
 ## What is deliberately not here
