@@ -420,6 +420,24 @@ test('no accessibility error in the note that a list and its page may not match'
   expect(await scan(page)).toEqual([]);
 });
 
+test('no accessibility error below a list that has a next page', async ({ page }) => {
+  const check = PAGES['packs/:packId'];
+  await page.goto(check.url);
+  const panel = page.getByRole('tabpanel', { name: 'Artefacts', exact: true });
+  await expectReady(page, [...check.ready(page), ...check.tabs!['Artefacts'].ready(panel)]);
+  await answerWith(page, 'app-pack-page', {
+    packArtifacts: {
+      kind: 'ok',
+      status: 200,
+      data: { items: [ARTEFACT], page: { hasNextPage: true, nextPageCursor: 'c1', pageSize: 1 } },
+    },
+  });
+  await kindFilter(panel).selectOption('directive');
+  await expectReady(page, [link(panel, 'DIRECTIVE_001'), button(panel, 'Load more')]);
+
+  expect(await scan(page)).toEqual([]);
+});
+
 test('the check reports low contrast and a missing name', async ({ page }) => {
   const check = PAGES['packs/:packId'];
   await page.goto(check.url);
