@@ -285,8 +285,10 @@ describe('the drafts area', () => {
       await harness.navigateByUrl('/drafts');
       expect(said()).toEqual(['']);
       expect(text()).not.toContain('Hide this');
-      await harness.routeDebugElement!.injector.get(DraftState).open(new File(['no archive'], 'notes.txt'));
-      harness.detectChanges();
+      choose(new File(['no archive'], 'notes.txt'));
+      await until(() => button('Discard and open'));
+      button('Discard and open').click();
+      await until(() => text().includes('notes.txt was not opened'));
       expect(said()).toEqual(['notes.txt was not opened.']);
     } finally {
       vi.useRealTimers();

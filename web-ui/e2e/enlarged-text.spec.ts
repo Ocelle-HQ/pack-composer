@@ -121,7 +121,8 @@ for (const font of ['', ' in a wide font']) {
     await expect(page.getByRole('textbox')).toBeVisible();
     await page.addStyleTag({ content: '* { transition: none !important; }' });
     await ownFonts(page);
-    await page.getByRole('textbox').fill('name: other');
+    const field = page.getByRole('textbox');
+    await field.fill((await field.inputValue()).replace('1.0.0', '1.1.0'));
     await page.getByRole('button', { name: 'Save as a file' }).click();
     await expect(page.getByRole('button', { name: 'I have the file' })).toBeVisible();
     if (font) await widen(page);

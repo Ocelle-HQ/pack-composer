@@ -3,6 +3,7 @@ import axe, { type AxeResults } from 'axe-core';
 
 import { CHARTER_ROUTES } from '../src/app/features/charter/charter.routes';
 import { FIXTURES } from '../src/app/features/charter/testing';
+import { gzipped, rawTar } from '../src/app/features/charter/testing/archives';
 import { openDraft } from './open-draft';
 
 /** What must be on screen before a judgement: data from the section's own answer, and its controls. */
@@ -336,7 +337,7 @@ test('no accessibility error in the notice that a registration replaces a held p
 test('no accessibility error in a draft, changed and saved', async ({ page }) => {
   await openDraft(page);
   const field = page.getByRole('textbox', { name: /pack\.yaml/ });
-  await field.fill('name: other');
+  await field.fill((await field.inputValue()).replace('1.0.0', '1.1.0'));
   await button(page, 'Save as a file').click();
   await expectReady(page, [field, button(page, 'I have the file'), button(page, 'Hide this')]);
   expect(await scan(page)).toEqual([]);
@@ -346,6 +347,50 @@ test('no accessibility error in a draft, changed and saved', async ({ page }) =>
   expect(await scan(page)).toEqual([]);
   await button(page, 'I have the file').click();
   await expectReady(page, [page.getByText(/You have all of it in the file of/)]);
+  expect(await scan(page)).toEqual([]);
+});
+
+test('no accessibility error in what a draft says of files it does not change or keep', async ({ page }) => {
+  await openDraft(page);
+  for (const [file, said] of [
+    ['pack-manifest.yaml', /It lists the checksums/],
+    ['logo.bin', /This file is not text/],
+  ] as const) {
+    await page.getByRole('navigation', { name: 'Files of the draft' }).getByRole('link', { name: file }).click();
+    await expectReady(page, [page.getByText(said)]);
+    expect.soft(await scan(page), file).toEqual([]);
+  }
+  const oneFolderTooDeep = rawTar({ name: 'packs/team-rules/pack.yaml', text: 'name: team-rules\n' }, { name: 'packs/templates/', type: '5' }, { name: '._packs' });
+  await openDraft(page, new Blob([await gzipped(oneFolderTooDeep)]));
+  await expectReady(page, [page.getByText(/There is no pack\.yaml at the top/), page.getByText(/A draft holds files/), page.getByText(/macOS put this beside/)]);
+  expect(await scan(page)).toEqual([]);
+});
+
+test('no accessibility error when a draft is not saved, and when another archive is refused beside it', async ({ page }) => {
+  await openDraft(page);
+  await page.evaluate(() => Object.assign(window, { CompressionStream: undefined }));
+  await button(page, 'Save as a file').click();
+  await expectReady(page, [page.getByRole('heading', { name: /^The draft was not saved at/ })]);
+  expect.soft(await scan(page), 'not saved').toEqual([]);
+
+  await page.getByRole('link', { name: 'Drafts', exact: true }).click();
+  // The reading waits until the person is back at the draft.
+  await page.getByLabel('Pack archive (.tar.gz)', { exact: true }).evaluate((input: HTMLInputElement) => {
+    const read = File.prototype.arrayBuffer;
+    File.prototype.arrayBuffer = async function () {
+      await new Promise<void>((goOn) => addEventListener('go on', () => goOn(), { once: true }));
+      return read.call(this);
+    };
+    const files = new DataTransfer();
+    files.items.add(new File(['no archive'], 'notes.txt'));
+    input.files = files.files;
+    input.dispatchEvent(new Event('change'));
+  });
+  await button(page, 'Discard and open').click();
+  await page.getByRole('link', { name: 'Go on with this draft' }).click();
+  await expect(page.getByRole('textbox')).toBeVisible();
+  await page.evaluate(() => dispatchEvent(new Event('go on')));
+  await expectReady(page, [page.getByText(/^notes\.txt was not opened, and this draft stays/)]);
   expect(await scan(page)).toEqual([]);
 });
 

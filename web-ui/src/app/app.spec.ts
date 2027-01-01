@@ -57,7 +57,7 @@ describe('App', () => {
     expect(el.textContent).toContain(`Charter ${FIXTURES.info.contractVersion}`);
   });
 
-  it('marks the link to the drafts on every page while a draft has unsaved changes', async () => {
+  it('marks the link to the drafts while a draft has unsaved changes', async () => {
     const draft = TestBed.runInInjectionContext(() => new DraftState());
     const fixture = TestBed.createComponent(App);
     await TestBed.inject(Router).navigateByUrl('/packs');
