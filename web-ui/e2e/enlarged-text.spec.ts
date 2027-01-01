@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { ownFonts } from './own-fonts';
+import { withViolations } from './refusal-violations';
 
 /** Text at 200% on a narrow window: what does not fit side by side stands below each other (WCAG 2.2, 1.4.10). */
 
@@ -150,17 +151,12 @@ for (const [name, state] of Object.entries(STATES)) {
 }
 
 test('a refusal with violations can be read and does not widen the page', async ({ page }) => {
-  // The fixtures refuse without violations, so the script gets some on its way to the page.
   const violation = {
     pointer: '/directives/0/integrityRules/2/validationCriteria',
     code: 'artifact_reference_unresolved',
     detail: 'The directive names a tactic which no pack holds.',
   };
-  await page.route('**/*.js', async (route) => {
-    const response = await route.fetch();
-    const body = (await response.text()).replace(/status: ?409,/, `status: 409, violations: [${JSON.stringify(violation)}],`);
-    await route.fulfill({ response, body });
-  });
+  await withViolations(page, violation);
   const refused = STATES['a change that is refused'];
   await open(page, refused.url);
   await refused.act(page);

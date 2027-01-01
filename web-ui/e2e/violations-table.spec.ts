@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { withViolations } from './refusal-violations';
+
 /**
  * The violations of a refusal are a table. On a narrow page they are drawn as
  * blocks below each other, and a browser may take a table drawn so for plain
@@ -24,12 +26,7 @@ async function parts(page: Page): Promise<string[]> {
 }
 
 test('the violations are a table to a screen reader, side by side and below each other', async ({ page }) => {
-  // The fixtures refuse without violations, so the script gets one on its way to the page.
-  await page.route('**/*.js', async (route) => {
-    const response = await route.fetch();
-    const body = (await response.text()).replace(/status: ?409,/, `status: 409, violations: [${JSON.stringify(VIOLATION)}],`);
-    await route.fulfill({ response, body });
-  });
+  await withViolations(page, VIOLATION);
   await page.goto('/activations/my-project');
   await page.getByRole('button', { name: 'Exclude agent_profile generic-agent' }).click();
   const table = page.getByRole('alert').locator('table');
