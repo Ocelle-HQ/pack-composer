@@ -25,7 +25,8 @@ import { focusPart, handFocusOn } from './focus-part';
             <app-announced-note class="text-foreground! text-sm!" [message]="message()" />
           }
         </div>
-        <button hlmBtn size="sm" type="button" (click)="press()">Read again</button>
+        <!-- Not disabled while the page is read, because it would lose the focus. A press does nothing then. -->
+        <button hlmBtn size="sm" type="button" class="aria-disabled:opacity-60" [attr.aria-disabled]="pressed() ? 'true' : null" (click)="press()">Read again</button>
       </div>
     }
   `,
@@ -61,6 +62,7 @@ export class ChangedNote {
   }
 
   protected press(): void {
+    if (this.pressed()) return;
     this.again.emit();
     this.pressed.set(true);
   }

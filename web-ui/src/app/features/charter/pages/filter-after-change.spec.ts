@@ -305,6 +305,9 @@ describe.each(PAGES)('The note after a filter on $of', (shown) => {
     expect((await pressNote()).filter((path) => path !== 'offering')).toEqual(shown.all(list).sort());
     expect(note()).toBe(READING);
     expect(document.activeElement?.textContent?.trim()).toBe('Read again');
+    // A second press does nothing now, and the button says so.
+    expect(document.activeElement?.getAttribute('aria-disabled')).toBe('true');
+    expect(await pressNote()).toEqual([]);
     await letAllThrough(list);
     expectTogether('two', shown.rows('two', 2));
     expect(document.activeElement?.tagName).toBe('APP-CHARTER-VIEW-FRAME');
