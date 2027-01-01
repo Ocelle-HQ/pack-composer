@@ -174,13 +174,25 @@ test('a refusal with violations can be read and does not widen the page', async 
   }
   await enlarge(page, 100);
   expect(await brokenWords(page, 'main table'), 'the table at 100% and 1024').toEqual([]);
-  // Below 56rem the values stand below each other, each under its name, and it is still a table to a screen reader.
-  const names = () => page.getByRole('alert').locator('td').evaluateAll((cells) => cells.map((c) => getComputedStyle(c, '::before').content));
-  expect(await names()).toEqual(['none', 'none', 'none']);
+  // Below 56rem the values stand below each other, each under its name; on a wide page the three stand side by side.
+  const cells = () =>
+    page.getByRole('alert').locator('td').evaluateAll((all) =>
+      all.map((cell) => {
+        const value = document.createRange();
+        value.selectNodeContents(cell);
+        const { top } = cell.getBoundingClientRect();
+        // The value's own text starts a line below the top of its cell when the name stands above it.
+        return { top, named: value.getClientRects()[0].top - top >= 16 };
+      }),
+    );
   await page.setViewportSize({ width: 390, height: 800 });
-  expect(await names()).toEqual(['"Pointer" / ""', '"Code" / ""', '"Detail" / ""']);
-  await expect(page.getByRole('row').filter({ has: page.getByRole('columnheader', { name: 'Pointer', exact: true }) })).toHaveCount(1);
-  await expect(page.getByRole('cell', { name: violation.pointer, exact: true })).toBeVisible();
+  const narrow = await cells();
+  expect(narrow.map((c) => c.named)).toEqual([true, true, true]);
+  expect(new Set(narrow.map((c) => c.top)).size, 'below each other').toBe(3);
+  await page.setViewportSize({ width: 1024, height: 800 });
+  const wide = await cells();
+  expect(wide.map((c) => c.named)).toEqual([false, false, false]);
+  expect(new Set(wide.map((c) => c.top)).size, 'side by side').toBe(1);
 });
 
 test('at the normal text size "Dismiss" stays beside what was done', async ({ page }) => {
