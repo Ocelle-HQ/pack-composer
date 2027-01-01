@@ -44,7 +44,7 @@ Rules the code keeps:
   never shown there as "no", a dash or an empty value. Charter answers an asset without state, reason, required and
   enforcement. Contract 0.2.0-rc.10 (release `service-v0.1.0-rc.10`) also answers a mission type without these, and
   without policy, revision and fingerprint. The page takes the ids it needs from its own address.
-- **A port never throws.** Every call returns `ok` (with the entity tag, when Charter answered one), `refused`
+- **A port never throws.** Every call returns `ok` (with the entity tag and Charter's source fingerprint, each when Charter sent one), `refused`
   (Charter's problem, unchanged) or `unavailable` (the host, Charter or the network could not answer). Unavailable is
   never shown as empty.
 - **A list Charter pages is empty only when Charter has no more.** While no page held an item but the last answer names
