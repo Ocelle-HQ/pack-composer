@@ -1,12 +1,13 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
+import { AnnouncedNote, HoldFocus } from '../../../ui';
 import type { CharterView } from '../state/charter-view';
 
 /** That titles of directives are missing, all or some, and why. Everything else of the page works by id. */
 @Component({
   selector: 'app-titles-notice',
-  imports: [HlmButtonImports],
+  imports: [AnnouncedNote, HlmButtonImports, HoldFocus],
   host: {
     class:
       'border-caution-border bg-caution-surface flex flex-wrap items-center justify-between gap-3 rounded-md border p-3 text-sm',
@@ -28,12 +29,20 @@ import type { CharterView } from '../state/charter-view';
       variant="outline"
       size="sm"
       type="button"
-      class="h-auto min-h-7 max-w-full py-0.5 text-center whitespace-normal aria-disabled:opacity-50"
-      [attr.aria-disabled]="reading() ? 'true' : null"
-      (click)="reading() || readAgain.emit()"
+      class="h-auto min-h-7 max-w-full py-0.5 text-center whitespace-normal"
+      [appHoldFocus]="reading()"
+      (pressed)="readAgain.emit()"
     >
       Read titles again
     </button>
+    <!-- The same words again change nothing here, so nobody would hear how the reading ended. -->
+    @if (failedAsBefore()) {
+      <app-announced-note
+        class="sr-only"
+        aria-hidden="true"
+        message="The titles of directives could again not be read."
+      />
+    }
   `,
 })
 export class TitlesNotice {
@@ -53,5 +62,12 @@ export class TitlesNotice {
     }
     const who = source === 'charter' ? 'Charter' : 'The local host';
     return reason ? `${who} could not answer: ${reason}` : `${who} could not answer.`;
+  });
+
+  /** Whether titles were just read again and the same are missing for the same reason. */
+  protected readonly failedAsBefore = linkedSignal<{ reading: boolean; words: string }, boolean>({
+    source: () => ({ reading: this.reading(), words: `${this.partly()} ${this.reason()}` }),
+    computation: ({ reading, words }, before) =>
+      !reading && !!before?.source.reading && before.source.words === words,
   });
 }

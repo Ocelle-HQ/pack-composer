@@ -1,3 +1,4 @@
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Location } from '@angular/common';
 import { ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -483,6 +484,23 @@ describe('RelationsPage, the titles of directives', () => {
   ])('are said to be missing because of the one who did not answer', async (answer, words) => {
     const visit = await open(LIST, new HeldCharterPort({ effectiveArtifacts: answer }));
     expect(text(visit.live)).toContain(`by id only. ${words} Read titles again`);
+  });
+
+  it('are said to be missing again when reading them again fails as before', async () => {
+    const failure = (detail: string) => refused({ title: 'Forbidden', status: 403, detail });
+    const port = new HeldCharterPort();
+    const titles = vi.spyOn(port, 'effectiveArtifacts').mockResolvedValue(failure('No scope.'));
+    const visit = await open(LIST, port);
+    const said = vi.spyOn(TestBed.inject(LiveAnnouncer), 'announce');
+    const again = () =>
+      said.mock.calls.filter(([words]) => String(words).includes('again not be read'));
+    await visit.press('Read titles again');
+    expect(again()).toHaveLength(1);
+    // Another reason changes what stands in the live region, which is read out by itself.
+    titles.mockResolvedValue(failure('No token.'));
+    await visit.press('Read titles again');
+    expect(text(visit.live)).toContain('No token.');
+    expect(again()).toHaveLength(1);
   });
 
   it('are read again alone; the button stays meanwhile, and hands the focus on when it goes', async () => {

@@ -18,7 +18,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { filter } from 'rxjs';
 
 import { AppBreadcrumb } from '../../../ui';
-import { CharterViewFrame } from '../organisms';
+import { CharterViewFrame, handFocusOn } from '../organisms';
 // Not from the index: every page loads what the index holds.
 import { NodeList } from '../organisms/node-list';
 import { NodeRelationsView } from '../organisms/node-relations';
@@ -269,7 +269,7 @@ export class RelationsPage {
   constructor() {
     effect(() => this.state.select(this.activationId()));
     effect(() => this.state.choose(this.urn()));
-    effect(() => this.handFocusOn());
+    effect(() => this.followFocus());
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),
@@ -317,24 +317,16 @@ export class RelationsPage {
     this.opened.set(Array.isArray(opened) ? opened : []);
   }
 
-  /**
-   * An answer can take away the button that asked for it. Effects run before
-   * the page changes, so what has the focus is still known here; if it is
-   * gone afterwards, the heading takes over.
-   */
-  private handFocusOn(): void {
+  /** An answer can take away the button that asked for it. The heading takes the focus over then. */
+  private followFocus(): void {
     this.state.graph.view();
     this.missingTitles();
     this.state.differentMoments();
     this.artifactReading();
-    const focused = document.activeElement;
-    if (!focused || !this.host.contains(focused)) return;
-    afterNextRender(
-      () => {
-        if (!focused.isConnected) this.focusHeading();
-      },
-      { injector: this.injector },
-    );
+    // Before a section does: the heading also says which relations these are.
+    handFocusOn(this.host, this.injector, 'mixedReadWrite', (_, lost) => {
+      if (lost) this.focusHeading();
+    });
   }
 
   private focusHeading(): void {
