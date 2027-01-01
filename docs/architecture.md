@@ -171,7 +171,8 @@ A person reads something again with "Read again" or a button in a section; the p
   button while that page is read: the button says that it is unavailable.
 - **A list keeps its length.** Read again, a paged list brings as many rows as the person had loaded, in no more
   requests than before. It asks for them in as few requests as it can, at most 200 rows in each. The old rows
-  stay until all new ones are in, so rows from before and after a change never mix. When a later part cannot be read,
+  stay until all new ones are in, so rows from before and after a change do not mix (a pack's list has two exceptions,
+  below). When a later part cannot be read,
   what came is shown with the reason below it, and the button there reads on or, as said below, starts the list over.
   Another filter, pack or activation starts with the first page.
 - **The focus is not lost.** When the answer takes away what had it, such as the button that asked, it goes to the
@@ -192,6 +193,8 @@ A person reads something again with "Read again" or a button in a section; the p
   another one, or the revision of the first page is not known, no row is added. The page says that the pack may have
   changed, and the list starts over as above. When the pack cannot be read, the reason is shown and the button asks for
   the same page again. When the facts do not show the revision of the first page, the pack is read once more at once.
+  Rows of two revisions can still mix in two cases: when Charter sends no fingerprint, which its contract does not
+  allow, and when a pack is replaced and put back between a page and the question after it.
 - **The page says when a list and the rest of it may not match.** A filter reads the list alone, and so does a list that
   starts over. A change can also come between two reads. So each list that was read from its start is compared with what
   stands above it. On an activation the revision and the governance fingerprint tell, which come with both, and the
