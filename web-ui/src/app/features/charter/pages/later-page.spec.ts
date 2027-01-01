@@ -193,6 +193,16 @@ describe('The part below a list', () => {
     expect(button.hasAttribute('aria-disabled')).toBe(false);
   });
 
+  it('leaves a refusal that changed below its heading to its own alert', async () => {
+    const { press, answer } = await open(LISTS[0]);
+    await press();
+    await answer(FAULT);
+    const announce = vi.spyOn(TestBed.inject(LiveAnnouncer), 'announce');
+    await press();
+    await answer(refused({ title: 'Stale input', status: 400, code: 'stale_input', detail: 'The list changed.' }));
+    expect(announce).not.toHaveBeenCalledWith(expect.stringContaining('Stale input'), 'polite', expect.any(Number));
+  });
+
   it('moves the focus to the first artefact that came after a failure, and takes the reason away', async () => {
     const { list, press, answer } = await open(LISTS[0]);
     await press();

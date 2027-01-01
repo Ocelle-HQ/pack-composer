@@ -118,6 +118,8 @@ export class CharterViewFrame implements OnChanges {
   private sameFailure(before: CharterView<unknown> | undefined, now: CharterView<unknown>): string {
     if (!before?.refreshing || now.refreshing || before.status !== now.status || this.host.closest('[hidden]')) return '';
     const words = this.failureWords(now);
+    // A refusal that changed below its heading is drawn anew, and its alert says it.
+    if (now.status === 'refused' && refusalSaid(now) !== refusalSaid(before)) return '';
     return words === this.failureWords(before) ? words : '';
   }
 
@@ -128,4 +130,10 @@ export class CharterViewFrame implements OnChanges {
     const context = this.refusedContext();
     return context ? `${context}: ${v.problem!.title}` : v.problem!.title;
   }
+}
+
+/** What a refusal shows, without the problem's type and address. */
+function refusalSaid(v: CharterView<unknown>): string {
+  const { type: _type, instance: _instance, ...words } = v.problem ?? {};
+  return JSON.stringify(words);
 }
